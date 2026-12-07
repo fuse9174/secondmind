@@ -180,3 +180,21 @@ describe('reminders and undo', () => {
     expect(_s.getState().undo).toBeNull()
   })
 })
+
+import { groupTasks } from './groups'
+describe('groupTasks', () => {
+  const mk = (id: string, o: Partial<Task> = {}) => t({ id, title: id, ...o })
+  const ts = [mk('a', { project: 'Zed', status: 'done', priority: 'high' }), mk('b', { project: 'Alpha', priority: 'low', due: '2026-12-08' }), mk('c', { status: 'waiting' })]
+  const keys = (m: Parameters<typeof groupTasks>[1]) => groupTasks(ts, m, '2026-12-07', 3).filter((g) => g.tasks.length).map((g) => `${g.label}:${g.tasks.map((t) => t.id)}`)
+  it('status groups', () => expect(keys('status')).toEqual(['Backlog:b', 'Waiting:c', 'Done:a']))
+  it('project: A-Z, no project last', () => expect(groupTasks(ts, 'project', '2026-12-07', 3).map((g) => g.label)).toEqual(['Alpha', 'Zed', 'No project']))
+  it('priority keeps unsorted apart and covers every task', () => {
+    const g = groupTasks(ts, 'priority', '2026-12-07', 3)
+    expect(g.at(-1)!.label).toBe('To sort')
+    expect(g.flatMap((x) => x.tasks).length).toBe(3)
+  })
+  it('week mode covers every task; empty list is safe', () => {
+    expect(groupTasks(ts, 'week', '2026-12-07', 3).flatMap((x) => x.tasks).length).toBe(3)
+    for (const m of ['week', 'priority', 'status', 'project'] as const) expect(groupTasks([], m, '2026-12-07', 3).flatMap((x) => x.tasks)).toEqual([])
+  })
+})

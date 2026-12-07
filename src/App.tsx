@@ -1,4 +1,4 @@
-import { CalendarDays, FolderKanban, GanttChart, History, LayoutGrid, Link2, ListTodo, Network, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
+import { CalendarDays, FolderKanban, GanttChart, LayoutGrid, Link2, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,6 @@ import { ExportMenu } from '@/components/ExportMenu'
 import { ReportDialog } from '@/components/ReportDialog'
 import { SettingsPopover } from '@/components/SettingsPopover'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { DepGraph } from '@/components/DepGraph'
 import { Timeline } from '@/components/Timeline'
 import { Releases } from '@/components/Releases'
 import { Links } from '@/components/Links'
@@ -24,7 +23,8 @@ import { FloatingClock } from '@/components/FloatingClock'
 import { Weather } from '@/components/Weather'
 import { WeeklyDialog } from '@/components/WeeklyDialog'
 import { QuickAdd } from '@/components/QuickAdd'
-import { Board, Matrix } from '@/components/Lanes'
+import { TasksPage } from '@/components/TasksPage'
+import { VersionHistory } from '@/components/VersionHistory'
 import { blank, TaskDialog, type Editing } from '@/components/TaskDialog'
 import { backupJson } from '@/lib/backup'
 import { backupStale, urgentCount } from '@/lib/live'
@@ -38,8 +38,8 @@ import { useHtmlLang, useT } from '@/lib/i18n'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
 const Tools = lazy(() => import('@/components/Tools'))
-const VIEWS = ['Overview', 'Tasks', 'Projects', 'Timeline', 'Dependencies', 'Releases', 'Links', 'Changelog', 'Tools'] as const
-const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Projects: FolderKanban, Changelog: History, Timeline: GanttChart, Dependencies: Network, Releases: Rocket, Links: Link2, Tools: Wrench }
+const VIEWS = ['Overview', 'Tasks', 'Timeline', 'Projects', 'Releases', 'Links', 'Tools'] as const
+const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Projects: FolderKanban, Timeline: GanttChart, Releases: Rocket, Links: Link2, Tools: Wrench }
 
 export default function App() {
   const t = useT()
@@ -107,7 +107,7 @@ export default function App() {
           <span className="text-lg">{t('Tracker kits')}</span>
         </div>
         <nav className="flex w-full gap-1 overflow-x-auto lg:w-auto lg:flex-col lg:overflow-visible" aria-label={t('Views')}>
-          {VIEWS.filter((v) => v !== 'Changelog').map((v) => {
+          {VIEWS.map((v) => {
             const Icon = ICONS[v]
             return (
               <button key={v} onClick={() => go(v)} aria-current={v === view ? 'page' : undefined}
@@ -119,8 +119,8 @@ export default function App() {
         </nav>
         <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:flex-col">
           <SettingsPopover onBackup={exportJson} />
-          <button onClick={() => go('Changelog')} aria-current={view === 'Changelog' ? 'page' : undefined} aria-label={t('Changelog')}
-            className={cn(navRow, view === 'Changelog' && 'bg-foreground text-background hover:bg-foreground hover:text-background')}><History className="size-4" /><span className="max-lg:hidden">{t('Changelog')}</span></button>
+          <Changelog onOpen={open} />
+          <VersionHistory />
           <ExportMenu onBackup={exportJson} onImport={() => file.current?.click()} onReport={() => setReportOpen(true)} onWeekly={() => setWeeklyOpen(true)} onProject={() => setProjectOpen(true)} onDaily={() => setDailyOpen(true)} />
           <input ref={file} type="file" accept="application/json" hidden onChange={(e) => { importJson(e.target.files?.[0]); e.target.value = '' }} />
         </div>
@@ -133,7 +133,7 @@ export default function App() {
             className="float inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'yyyy/MM/dd')}<Weather /></button>
           <ThemeToggle />
           <Bell onOpen={(id) => { const t = useStore.getState().tasks.find((x) => x.id === id); if (t) open(t) }} />
-          {view !== 'Tools' && view !== 'Changelog' && (
+          {view !== 'Tools' && (
             <>
               <SearchBox inputRef={search} onOpen={open} />
               <FilterMenu />
@@ -144,18 +144,10 @@ export default function App() {
         </header>
         {view === 'Overview' && <Overview go={go} onOpen={open} />}
         {view === 'Tasks' && (
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
-            <section>
-              <h2 className="mb-3 text-base font-medium">{t('Priority matrix')}</h2>
-              <Matrix onOpen={open} onCreate={(priority, urgent) => setEditing({ task: { ...blank(tasks, settings.urgentDays), priority, urgent }, edit: true })} />
-            </section>
-            <Board onOpen={open} />
-          </div>
+          <TasksPage onOpen={open} onCreate={(priority, urgent) => setEditing({ task: { ...blank(tasks, settings.urgentDays), priority, urgent }, edit: true })} />
         )}
         {view === 'Projects' && <Projects onOpen={open} onCreate={(project) => setEditing({ task: { ...blank(tasks, settings.urgentDays), project }, edit: true })} />}
-        {view === 'Changelog' && <Changelog onOpen={open} />}
         {view === 'Timeline' && <Timeline onOpen={open} />}
-        {view === 'Dependencies' && <DepGraph onOpen={open} />}
         {view === 'Releases' && <Releases onOpen={open} />}
         {view === 'Links' && <Links onOpen={open} />}
         {view === 'Tools' && <Suspense fallback={<p className="text-sm text-muted-foreground">{t('Loading')}</p>}><Tools /></Suspense>}

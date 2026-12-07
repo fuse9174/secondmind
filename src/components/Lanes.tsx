@@ -8,9 +8,7 @@ import { inRange, isBlocked, quadrantOf, type Range } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn, transition } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
-import { groupByWeek } from '@/lib/weeks'
 import { Count } from './Count'
-import { TaskTable } from './TaskTable'
 import { CardBody, DueStamp, lightCard, TaskCard, today, useProjectCard } from './TaskCard'
 
 type Lane = { id: string; title: string; hint?: string; dot?: string; bg?: string; tasks: Task[] }
@@ -94,12 +92,10 @@ function Quad({ q, tasks, focused, onOpen, onAdd, onFocus }: { q: (typeof QUADRA
 /** A 2 x 2 grid: columns are urgent / not urgent, rows are high / low priority. Add in place, focus one quadrant, or switch to a list. */
 export function Matrix({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCreate: (priority: 'high' | 'low', urgent: boolean) => void }) {
   const t = useT()
-  const all = useVisible()
-  const open = all.filter((x) => x.status !== 'done') // done tasks leave the matrix
+  const open = useVisible().filter((x) => x.status !== 'done') // done tasks leave the matrix
   const days = useStore((s) => s.settings.urgentDays)
   const patch = useStore((s) => s.patch)
   const now = today()
-  const [view, setView] = useState<'matrix' | 'list' | 'table'>('matrix')
   const [focus, setFocus] = useState<string | null>(null)
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && focus && !document.querySelector('[role=dialog]')) setFocus(null) }
@@ -112,19 +108,12 @@ export function Matrix({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCrea
     const q = QUADRANTS.find((x) => x.id === l)
     patch(id, q ? { priority: q.priority, urgent: q.urgent } : { priority: '', urgent: null })
   }
-  const weekGroups = groupByWeek(all, now)
   const axis = 'text-xs text-muted-foreground'
   return (
     <Dnd tasks={open} onDrop={drop}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
-        <div className="flex items-center gap-2">
-          <Tabs value={view} onValueChange={(v) => transition(() => setView(v as 'matrix' | 'list' | 'table'))}>
-            <TabsList><TabsTrigger value="matrix">{t('Matrix')}</TabsTrigger><TabsTrigger value="list">{t('List')}</TabsTrigger><TabsTrigger value="table">{t('Table')}</TabsTrigger></TabsList>
-          </Tabs>
-          {focus && <button onClick={() => transition(() => setFocus(null))} className="h-8 rounded-lg border px-3 text-sm hover:bg-hover">{t('Show all quadrants')}</button>}
-        </div>
-        {view === 'matrix' ? (
-          <>
+        {focus && <div><button onClick={() => transition(() => setFocus(null))} className="h-8 rounded-lg border px-3 text-sm hover:bg-hover">{t('Show all quadrants')}</button></div>}
+        <>
             <div className="grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-2">
               {!focus && <><span /><span className={cn(axis, 'px-1')}>{t('Urgent')}</span><span className={cn(axis, 'px-1')}>{t('Not urgent')}</span></>}
               {focus ? (
@@ -153,12 +142,7 @@ export function Matrix({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCrea
               )}
             </div>
             <ToSort tasks={unsorted} onOpen={onOpen} />
-          </>
-        ) : view === 'list' ? (
-          <TaskTable onOpen={onOpen} groups={[...QUADRANTS.map((q) => ({ key: q.id, label: `${t(q.hint)} · ${t(q.label)}`, tasks: of(q.id) })), { key: 'sort', label: 'To sort', tasks: unsorted }]} />
-        ) : (
-          <TaskTable panel onOpen={onOpen} groups={weekGroups} />
-        )}
+        </>
       </div>
     </Dnd>
   )
@@ -194,8 +178,7 @@ export function Board({ onOpen }: { onOpen: (t: Task) => void }) {
   const tasks = useVisible().filter((t) => inRange(t, range, now))
   return (
     <section>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-medium">{tt('Status board')}</h2>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         <Tabs value={range} onValueChange={(v) => transition(() => setRange(v as Range))}>
           <TabsList>{RANGES.map((r) => <TabsTrigger key={r.id} value={r.id}>{tt(r.label)}</TabsTrigger>)}</TabsList>
         </Tabs>

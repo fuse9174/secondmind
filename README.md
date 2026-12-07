@@ -54,3 +54,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Error screen with **Download backup** instead of a blank page; the tab title shows `(n)` overdue + due today; the page refreshes itself at midnight and when the tab wakes; tabs of the same browser stay in sync; the browser is asked to keep the storage.
 - **Settings**: Desktop reminders (due today, newly overdue, newly waiting too long, a daily plan; only while the tab is open) and Auto-backup to a file (Chromium only; the browser may ask to re-allow access after a restart).
 - **Undo** on the toast after deleting tasks, bulk changes and Restore.
+
+## v18
+
+- Tasks page has four views: Matrix, Table, Board, Dependencies. The Table groups by due week, priority, status or project (radio buttons) and keeps the side panel.
+- The bulk action bar floats at the bottom of the screen while rows are selected.
+- Sidebar: Overview, Tasks, Timeline, Projects, Releases, Links, Tools. Settings, Changelog, Version history and Reports are popups at the bottom.
+- Version notes live in `src/lib/versions.ts`; add a line per release.

@@ -75,7 +75,7 @@ function BulkBar({ ids, clear }: { ids: string[]; clear: () => void }) {
   const n = ids.length
   const sel = 'h-8 w-36'
   return (
-    <div role="toolbar" aria-label={t('Bulk actions')} className="float sticky bottom-3 z-30 flex flex-wrap items-center gap-2 rounded-2xl border border-section bg-card-raised p-2 shadow-lg">
+    <div role="toolbar" aria-label={t('Bulk actions')} className="float fixed inset-x-4 bottom-4 z-40 flex flex-wrap lg:left-[504px] items-center gap-2 rounded-2xl border border-section bg-card-raised p-2 shadow-lg">
       <span className="px-2 text-sm font-medium">{t('{n} selected', { n })}</span>
       <Select value="" onValueChange={(v) => patchMany(ids, { status: v as Status }, `${t('Status')} → ${t(STATUSES.find((s) => s.id === v)!.label)}`)}>
         <SelectTrigger className={sel} aria-label={t('Set status')}><SelectValue placeholder={t('Set status')} /></SelectTrigger>
@@ -185,7 +185,7 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
           </table>
           {total === 0 && <p className="p-8 text-center text-sm text-muted-foreground">{empty ?? t('Nothing here')}</p>}
         </div>
-        {ids.length > 0 && <div className="mt-3"><BulkBar ids={ids} clear={() => setSel(new Set())} /></div>}
+        {ids.length > 0 && <><div className="h-24" /><BulkBar ids={ids} clear={() => setSel(new Set())} /></>}
       </div>
       {panel && active && live.has(active) && <Panel id={active} onClose={() => setActive(null)} onOpen={onOpen} />}
     </div>

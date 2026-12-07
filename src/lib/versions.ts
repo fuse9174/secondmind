@@ -1,0 +1,9 @@
+/** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
+export const VERSIONS = [
+  { v: 'v18', date: '2026/12/07', note: 'Tasks page with Matrix, Table, Board and Dependencies views; floating bulk bar; Changelog and Version history popups' },
+  { v: 'v17', date: '2026/12/06', note: 'Always-on tab: reminders, tab badge, multi-tab sync, backup file, undo' },
+  { v: 'v16', date: '2026/12/05', note: 'Projects replace epics; dates shown as yyyy/MM/dd with a picker; release close and reopen' },
+  { v: 'v15', date: '2026/12/04', note: 'Table view with side panel, Projects page, Changelog, floating clock, richer Quick add' },
+  { v: 'v14', date: '2026/12/03', note: 'Releases tab and grey cards' },
+  { v: 'v13', date: '2026/12/02', note: 'Search, customizable dashboard, Thai language' },
+]

@@ -369,4 +369,13 @@ export const TH: Record<string, string> = {
   'Auto-backup to a file': 'สำรองอัตโนมัติลงไฟล์',
   'Rewrites a JSON file you choose when data changes. Tasks, releases and projects.': 'เขียนทับไฟล์ JSON ที่คุณเลือกเมื่อข้อมูลเปลี่ยน มีงาน รุ่นปล่อย และโปรเจกต์',
   'Undo': 'เลิกทำ',
+  'Version history': 'ประวัติเวอร์ชัน',
+  'Board': 'บอร์ด',
+  'Due week': 'สัปดาห์ที่ครบกำหนด',
+  'Tasks page with Matrix, Table, Board and Dependencies views; floating bulk bar; Changelog and Version history popups': 'หน้างานมีมุมมองเมทริกซ์ ตาราง บอร์ด และความเกี่ยวข้อง แถบจัดการหลายรายการลอยตามหน้าจอ ประวัติการเปลี่ยนแปลงและประวัติเวอร์ชันเป็นป๊อปอัป',
+  'Always-on tab: reminders, tab badge, multi-tab sync, backup file, undo': 'แท็บเปิดทิ้งไว้: แจ้งเตือน ตัวเลขบนแท็บ ซิงก์หลายแท็บ ไฟล์สำรอง เลิกทำ',
+  'Projects replace epics; dates shown as yyyy/MM/dd with a picker; release close and reopen': 'โปรเจกต์แทนที่เอพิก วันที่แสดงแบบ yyyy/MM/dd พร้อมตัวเลือกวันที่ ปิดและเปิดรุ่นปล่อยใหม่ได้',
+  'Table view with side panel, Projects page, Changelog, floating clock, richer Quick add': 'มุมมองตารางพร้อมแผงด้านข้าง หน้าโปรเจกต์ ประวัติการเปลี่ยนแปลง นาฬิกาลอย เพิ่มด่วนที่ครบขึ้น',
+  'Releases tab and grey cards': 'แท็บรุ่นปล่อยและการ์ดสีเทา',
+  'Search, customizable dashboard, Thai language': 'ค้นหา แดชบอร์ดที่ปรับแต่งได้ ภาษาไทย',
 }
