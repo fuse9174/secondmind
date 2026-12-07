@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
-import { applyStatus, defaults, wouldCycle } from '@/lib/tasks'
-import { STATUSES, type Status, type Task } from '@/lib/types'
+import { defaults, wouldCycle } from '@/lib/tasks'
+import type { Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/store'
 import { Button } from '@/components/ui/button'
@@ -11,11 +11,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { fmt, today } from './TaskCard'
+import { today } from './TaskCard'
+import { TaskDetail } from './TaskDetail'
 
 /** New task with the due date, project and env already filled in. */
 export const blank = (tasks: Task[], urgentDays: number): Task => ({
-  id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', priority: '', urgent: null, startedAt: '', finishedAt: '',
+  id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', priority: '', urgent: null, createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [],
   dependsOn: [], links: [], tags: [], ...defaults(tasks, urgentDays, today()),
 })
 
@@ -30,15 +31,24 @@ function Field({ label, children, className }: { label: string; children: React.
   )
 }
 
-export function TaskDialog({ task, onClose }: { task: Task | null; onClose: () => void }) {
+export type Editing = { task: Task; edit: boolean } | null
+
+export function TaskDialog({ editing, onClose }: { editing: Editing; onClose: () => void }) {
   return (
-    <Dialog open={!!task} onOpenChange={(o) => !o && onClose()}>
-      {task && <Form key={task.id} task={task} onClose={onClose} />}
+    <Dialog open={!!editing} onOpenChange={(o) => !o && onClose()}>
+      {editing && <Body key={editing.task.id} task={editing.task} edit={editing.edit} onClose={onClose} />}
     </Dialog>
   )
 }
 
-function Form({ task, onClose }: { task: Task; onClose: () => void }) {
+function Body({ task, edit, onClose }: { task: Task; edit: boolean; onClose: () => void }) {
+  const [editMode, setEditMode] = useState(edit)
+  const live = useStore((s) => s.tasks.find((x) => x.id === task.id))
+  if (!editMode && live) return <TaskDetail task={live} onEdit={() => setEditMode(true)} />
+  return <Form task={live ?? task} onClose={onClose} onSaved={() => (live ? setEditMode(false) : onClose())} />
+}
+
+function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onSaved: () => void }) {
   const { tasks, save, remove, settings } = useStore()
   const exists = tasks.some((x) => x.id === task.id)
   const [t, setT] = useState(task)
@@ -54,7 +64,7 @@ function Form({ task, onClose }: { task: Task; onClose: () => void }) {
     e.preventDefault()
     if (!t.title.trim()) return
     save({ ...t, title: t.title.trim(), tags: tags.split(',').map((s) => s.trim().replace(/^#/, '')).filter(Boolean), links: lines(links) })
-    onClose()
+    onSaved()
   }
 
   return (
@@ -67,13 +77,7 @@ function Form({ task, onClose }: { task: Task; onClose: () => void }) {
           <Field label="Title">
             <Input autoFocus value={t.title} onChange={(e) => set({ title: e.target.value })} required />
           </Field>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Field label="Status">
-              <Select value={t.status} onValueChange={(v) => setT((x) => applyStatus(x, v as Status))}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent>{STATUSES.map((s) => <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>)}</SelectContent>
-              </Select>
-            </Field>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Priority">
               <Select value={t.priority || 'none'} onValueChange={(v) => set({ priority: v === 'none' ? '' : (v as Task['priority']) })}>
                 <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
@@ -140,11 +144,6 @@ function Form({ task, onClose }: { task: Task; onClose: () => void }) {
                   })}
                 </div>
               </Field>
-              {(t.startedAt || t.finishedAt) && (
-                <p className="font-mono text-xs text-muted-foreground">
-                  {t.startedAt && `Started ${fmt(t.startedAt)}`}{t.startedAt && t.finishedAt && ' · '}{t.finishedAt && `Finished ${fmt(t.finishedAt)}`}
-                </p>
-              )}
             </div>
           )}
         </div>
@@ -153,7 +152,7 @@ function Form({ task, onClose }: { task: Task; onClose: () => void }) {
             <Button type="button" variant="ghost" className="text-destructive" onClick={() => { remove(t.id); onClose() }}>Delete</Button>
           ) : <span />}
           <div className="flex gap-2">
-            <Button type="button" variant="outline" className="rounded-xl" onClick={onClose}>Cancel</Button>
+            <Button type="button" variant="outline" className="rounded-xl" onClick={exists ? onSaved : onClose}>Cancel</Button>
             <Button type="submit" className="rounded-xl bg-foreground text-background hover:bg-foreground/90">Save</Button>
           </div>
         </DialogFooter>

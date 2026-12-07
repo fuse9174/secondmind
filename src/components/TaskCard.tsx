@@ -30,24 +30,21 @@ export function DueStamp({ task }: { task: Task }) {
   )
 }
 
-export function TaskCard({ task, onOpen }: { task: Task; onOpen: (t: Task) => void }) {
+export function CardBody({ task, className, ...rest }: { task: Task } & React.ComponentProps<'div'>) {
   const all = useStore((s) => s.tasks)
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: task.id })
   const blocked = isBlocked(task, all)
   const meta = [task.project, task.env].filter(Boolean)
-  const stamp = task.status === 'done' && task.finishedAt ? `Finished ${fmt(task.finishedAt)}` : task.status === 'inprogress' && task.startedAt ? `Started ${fmt(task.startedAt)}` : ''
+  const stamp =
+    task.status === 'done' && task.finishedAt ? `Finished ${fmt(task.finishedAt)}`
+    : task.status === 'waiting' && task.waitingAt ? `Waiting since ${fmt(task.waitingAt)}`
+    : task.status === 'inprogress' && task.startedAt ? `Started ${fmt(task.startedAt)}` : ''
   return (
     <div
-      ref={setNodeRef}
-      {...listeners}
-      {...attributes}
-      onClick={() => onOpen(task)}
-      style={transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : undefined}
+      {...rest}
       className={cn(
-        'cursor-grab touch-none rounded-lg border border-border/60 bg-card-raised px-3 py-2.5 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_14px_-6px_rgb(0_0_0/0.16)] transition-[box-shadow,border-color] hover:border-foreground/20 hover:shadow-[0_2px_4px_rgb(0_0_0/0.08),0_14px_24px_-8px_rgb(0_0_0/0.24)]',
-        'focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
-        isDragging && 'relative z-50 cursor-grabbing shadow-xl',
+        'rounded-lg border border-border/60 bg-card-raised px-3 py-2.5 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_14px_-6px_rgb(0_0_0/0.16)] transition-[box-shadow,border-color,opacity] hover:border-foreground/20 hover:shadow-[0_2px_4px_rgb(0_0_0/0.08),0_14px_24px_-8px_rgb(0_0_0/0.24)]',
         task.status === 'done' && 'text-muted-foreground',
+        className,
       )}
     >
       <div className={cn('font-medium', task.status === 'done' && 'line-through')}>{task.title}</div>
@@ -60,5 +57,15 @@ export function TaskCard({ task, onOpen }: { task: Task; onOpen: (t: Task) => vo
       </div>
       {stamp && <div className="mt-1.5 font-mono text-xs text-muted-foreground">{stamp}</div>}
     </div>
+  )
+}
+
+export function TaskCard({ task, onOpen }: { task: Task; onOpen: (t: Task) => void }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: task.id })
+  return (
+    <CardBody
+      task={task} ref={setNodeRef} {...listeners} {...attributes} onClick={() => onOpen(task)}
+      className={cn('shrink-0 cursor-grab touch-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none', isDragging && 'opacity-40')}
+    />
   )
 }

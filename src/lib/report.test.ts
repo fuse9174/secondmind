@@ -3,7 +3,7 @@ import { buildReport, reportYears } from './report'
 import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
-  id, title: id, notes: '', status: 'done', priority: '', urgent: null, due: '', startedAt: '', finishedAt: '',
+  id, title: id, notes: '', status: 'done', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [],
   dependsOn: [], links: [], project: '', env: '', tags: ['secret'], ...o,
 })
 

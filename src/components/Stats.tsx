@@ -1,5 +1,5 @@
 import { addDays, format, parseISO } from 'date-fns'
-import { AlertTriangle, ChevronRight, Clock, Lock, Play } from 'lucide-react'
+import { AlertTriangle, ChevronRight, Clock, Hourglass, Lock, Play } from 'lucide-react'
 import { useMemo } from 'react'
 import { computeStats, type Group } from '@/lib/tasks'
 import { QUADRANTS } from '@/lib/types'
@@ -93,8 +93,8 @@ export function Stats({ go }: { go: (v: 'Tasks' | 'Dependencies') => void }) {
           <div className="text-6xl tracking-tighter">{pct(s.done, s.total)}%</div>
           <span className="mt-2 inline-flex rounded-full bg-card-raised px-2.5 py-1 text-xs shadow-xs">{open} open</span>
           <div className="mt-5"><Bar value={s.done} max={s.total} /></div>
-          <dl className="mt-5 grid grid-cols-3 gap-3 border-t pt-4">
-            {[['Total', s.total], ['In progress', s.inprogress], ['Done', s.done]].map(([l, v]) => (
+          <dl className="mt-5 grid grid-cols-4 gap-3 border-t pt-4">
+            {[['Total', s.total], ['In progress', s.inprogress], ['Waiting', s.waiting], ['Done', s.done]].map(([l, v]) => (
               <div key={l}><dt className="text-xs text-muted-foreground">{l}</dt><dd className="mt-0.5 font-mono text-xl">{v}</dd></div>
             ))}
           </dl>
@@ -147,6 +147,7 @@ export function Stats({ go }: { go: (v: 'Tasks' | 'Dependencies') => void }) {
           <NeedRow icon={Clock} tint="bg-[var(--q3-dot)]/15 text-[var(--q3-dot)]" title="Due today" sub="Finish before midnight" count={s.today} onClick={toCalendar} />
           <NeedRow icon={Lock} tint="bg-[var(--hatch-blue)]/15 text-[var(--hatch-blue)]" title="Blocked" sub="Waiting on a dependency" count={s.blocked} onClick={() => go('Dependencies')} />
           <NeedRow icon={Play} tint="bg-secondary text-foreground" title="In progress" sub="Started, not finished" count={s.inprogress} onClick={() => go('Tasks')} />
+          <NeedRow icon={Hourglass} tint="bg-[var(--q3-dot)]/15 text-[var(--q3-dot)]" title="Waiting" sub="Parked on someone or something" count={s.waiting} onClick={() => go('Tasks')} />
         </Panel>
 
         <Panel title="Due next 7 days" sub="Open tasks per day, late tasks first">

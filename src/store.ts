@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { applyStatus, normalizeTask } from '@/lib/tasks'
+import { commit, normalizeTask } from '@/lib/tasks'
 import type { Status, Task } from '@/lib/types'
 
 export type Filter = { project: string; env: string; tag: string } // '' = all
@@ -25,9 +25,13 @@ export const useStore = create<S>()(
       settings: { urgentDays: 3 },
       filter: { project: '', env: '', tag: '' },
       save: (t) =>
-        set((s) => ({ tasks: s.tasks.some((x) => x.id === t.id) ? s.tasks.map((x) => (x.id === t.id ? t : x)) : [...s.tasks, t] })),
-      patch: (id, p) => set((s) => ({ tasks: s.tasks.map((x) => (x.id === id ? { ...x, ...p } : x)) })),
-      setStatus: (id, status) => set((s) => ({ tasks: s.tasks.map((x) => (x.id === id ? applyStatus(x, status) : x)) })),
+        set((s) => {
+          const prev = s.tasks.find((x) => x.id === t.id) ?? null
+          const next = commit(prev, t)
+          return { tasks: prev ? s.tasks.map((x) => (x.id === t.id ? next : x)) : [...s.tasks, next] }
+        }),
+      patch: (id, p) => set((s) => ({ tasks: s.tasks.map((x) => (x.id === id ? commit(x, { ...x, ...p }) : x)) })),
+      setStatus: (id, status) => set((s) => ({ tasks: s.tasks.map((x) => (x.id === id ? commit(x, { ...x, status }) : x)) })),
       setUrgentDays: (n) => set({ settings: { urgentDays: Math.min(30, Math.max(1, Math.round(n) || 1)) } }),
       remove: (id) =>
         set((s) => ({
@@ -38,7 +42,7 @@ export const useStore = create<S>()(
     }),
     {
       name: 'secondmind-tasks',
-      version: 1,
+      version: 2,
       partialize: (s) => ({ tasks: s.tasks, settings: s.settings }),
       migrate: (state) => {
         const s = state as { tasks?: Record<string, unknown>[] }

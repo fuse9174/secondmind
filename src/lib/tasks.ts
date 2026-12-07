@@ -1,5 +1,5 @@
 import { addDays, addWeeks, endOfMonth, endOfWeek, format, parseISO, startOfMonth, startOfWeek } from 'date-fns'
-import type { Quadrant, Status, Task } from './types'
+import { STATUSES, type Quadrant, type Status, type Task } from './types'
 
 /** True if making `id` depend on `depId` would create a loop (or a self-dependency). */
 export function wouldCycle(tasks: Task[], id: string, depId: string): boolean {
@@ -58,6 +58,7 @@ export function computeStats(tasks: Task[], today: string, urgentDays: number) {
     total: tasks.length,
     done,
     inprogress: tasks.filter((t) => t.status === 'inprogress').length,
+    waiting: tasks.filter((t) => t.status === 'waiting').length,
     overdue: b.overdue.length,
     today: b.today.length,
     blocked: tasks.filter((t) => isBlocked(t, tasks)).length,
@@ -88,9 +89,35 @@ export function quadrantOf(t: Task, days: number, today: string): Quadrant | nul
 /** Status change with its automatic timestamps. */
 export function applyStatus(t: Task, status: Status, now = new Date().toISOString()): Task {
   if (status === t.status) return t
-  if (status === 'inprogress') return { ...t, status, startedAt: t.startedAt || now, finishedAt: '' }
-  if (status === 'done') return { ...t, status, startedAt: t.startedAt || now, finishedAt: now }
-  return { ...t, status, startedAt: '', finishedAt: '' }
+  if (status === 'inprogress') return { ...t, status, startedAt: t.startedAt || now, waitingAt: '', finishedAt: '' }
+  if (status === 'waiting') return { ...t, status, waitingAt: now, finishedAt: '' }
+  if (status === 'done') return { ...t, status, startedAt: t.startedAt || now, waitingAt: '', finishedAt: now }
+  return { ...t, status, startedAt: '', waitingAt: '', finishedAt: '' }
+}
+
+const label = (s: Status) => STATUSES.find((x) => x.id === s)!.label
+const pri = (p: Task['priority']) => (p ? p[0].toUpperCase() + p.slice(1) : 'None')
+const urg = (u: boolean | null) => (u === null ? 'Auto' : u ? 'Yes' : 'No')
+const dd = (d: string) => (d ? format(parseISO(d), 'MMM d') : 'none')
+
+/**
+ * The single write path: stamps status timestamps and appends one history line per tracked change.
+ * `prev` is null for a brand new task.
+ */
+export function commit(prev: Task | null, next: Task, now = new Date().toISOString()): Task {
+  if (!prev) {
+    const t = applyStatus({ ...next, status: 'backlog' }, next.status, now)
+    return { ...t, createdAt: now, history: [...next.history, { at: now, text: 'Created' }] }
+  }
+  const t = applyStatus({ ...next, status: prev.status }, next.status, now)
+  const lines: string[] = []
+  if (next.status !== prev.status) lines.push(`${label(prev.status)} → ${label(next.status)}`)
+  if (next.priority !== prev.priority) lines.push(`Priority ${pri(prev.priority)} → ${pri(next.priority)}`)
+  if (next.urgent !== prev.urgent) lines.push(`Urgent ${urg(prev.urgent)} → ${urg(next.urgent)}`)
+  if (next.due !== prev.due) lines.push(`Due ${dd(prev.due)} → ${dd(next.due)}`)
+  if (next.project !== prev.project) lines.push(`Project ${prev.project || 'none'} → ${next.project || 'none'}`)
+  if (next.env !== prev.env) lines.push(`Env ${prev.env || 'none'} → ${next.env || 'none'}`)
+  return { ...t, history: [...prev.history, ...lines.map((text) => ({ at: now, text }))] }
 }
 
 export type Range = 'all' | 'week' | 'biweekly' | 'month'
@@ -115,12 +142,20 @@ export function inRange(t: Task, range: Range, today: string): boolean {
 export function normalizeTask(raw: Record<string, unknown>): Task {
   const q = raw.quadrant as string | null | undefined
   const legacy = q ? { priority: q === 'q1' || q === 'q2' ? 'high' : 'low', urgent: q === 'q1' || q === 'q3' } : {}
-  return {
-    id: '', title: '', notes: '', status: 'backlog', priority: '', urgent: null, due: '', startedAt: '', finishedAt: '',
+  const t = {
+    id: '', title: '', notes: '', status: 'backlog', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [],
     dependsOn: [], links: [], project: '', env: '', tags: [],
     ...legacy,
     ...raw,
   } as Task
+  if (!Array.isArray(raw.history)) {
+    // old cards: rebuild what the timestamps already say
+    t.history = [
+      ...(t.startedAt ? [{ at: t.startedAt, text: 'Backlog → In progress' }] : []),
+      ...(t.finishedAt ? [{ at: t.finishedAt, text: `${label(t.status === 'done' ? 'inprogress' : t.status)} → Done` }] : []),
+    ]
+  }
+  return t
 }
 
 /** Prefill for a new task: due just after the urgent window, project/env from the latest task that has them. */

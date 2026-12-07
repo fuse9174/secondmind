@@ -12,7 +12,7 @@ import { SettingsPopover } from '@/components/SettingsPopover'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { DepGraph } from '@/components/DepGraph'
 import { Board, Matrix } from '@/components/Lanes'
-import { blank, TaskDialog } from '@/components/TaskDialog'
+import { blank, TaskDialog, type Editing } from '@/components/TaskDialog'
 import { normalizeTask } from '@/lib/tasks'
 import { cn, navRow } from '@/lib/utils'
 import type { Task } from '@/lib/types'
@@ -40,7 +40,8 @@ function FilterSelect({ k, label }: { k: keyof Filter; label: string }) {
 
 export default function App() {
   const [view, setView] = useState<(typeof VIEWS)[number]>('Overview')
-  const [editing, setEditing] = useState<Task | null>(null)
+  const [editing, setEditing] = useState<Editing>(null)
+  const open = (task: Task) => setEditing({ task, edit: false })
   const go = (v: (typeof VIEWS)[number]) => {
     if (v === view) return
     if (!document.startViewTransition) return setView(v)
@@ -106,13 +107,13 @@ export default function App() {
           <FilterSelect k="project" label="projects" />
           <FilterSelect k="env" label="envs" />
           <FilterSelect k="tag" label="tags" />
-          <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => setEditing(blank(tasks, settings.urgentDays))}><Plus /> New task</Button>
+          <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => setEditing({ task: blank(tasks, settings.urgentDays), edit: true })}><Plus /> New task</Button>
         </header>
         {view === 'Overview' && (
           <div className="grid gap-8">
             <section id="calendar" className="scroll-mt-6">
               <h2 className="mb-3 text-base font-medium">Calendar and upcoming</h2>
-              <CalendarView onOpen={setEditing} />
+              <CalendarView onOpen={open} />
             </section>
             <Stats go={go} />
           </div>
@@ -121,14 +122,14 @@ export default function App() {
           <div className="grid gap-8">
             <section>
               <h2 className="mb-3 text-base font-medium">Priority matrix</h2>
-              <Matrix onOpen={setEditing} />
+              <Matrix onOpen={open} />
             </section>
-            <Board onOpen={setEditing} />
+            <Board onOpen={open} />
           </div>
         )}
-        {view === 'Dependencies' && <DepGraph onOpen={setEditing} />}
+        {view === 'Dependencies' && <DepGraph onOpen={open} />}
       </main>
-      <TaskDialog task={editing} onClose={() => setEditing(null)} />
+      <TaskDialog editing={editing} onClose={() => setEditing(null)} />
     </div>
     <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} />
     </>

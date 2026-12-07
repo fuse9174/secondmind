@@ -1,4 +1,4 @@
-export type Status = 'backlog' | 'inprogress' | 'done'
+export type Status = 'backlog' | 'inprogress' | 'waiting' | 'done'
 export type Quadrant = 'q1' | 'q2' | 'q3' | 'q4'
 export type Priority = 'high' | 'low' | ''
 
@@ -9,7 +9,9 @@ export type Task = {
   status: Status
   priority: Priority // '' = unsorted, shows in the Backlog lane
   urgent: boolean | null // null = auto from due date
+  createdAt: string
   startedAt: string // ISO datetime, set when moved to In progress
+  waitingAt: string // ISO datetime, set when moved to Waiting, cleared when it leaves
   finishedAt: string // ISO datetime, set when moved to Done
   due: string // yyyy-MM-dd or ''
   dependsOn: string[]
@@ -17,11 +19,13 @@ export type Task = {
   project: string
   env: string
   tags: string[]
+  history: { at: string; text: string }[]
 }
 
 export const STATUSES: { id: Status; label: string; dot: string }[] = [
   { id: 'backlog', label: 'Backlog', dot: 'bg-muted-foreground/50' },
   { id: 'inprogress', label: 'In progress', dot: 'bg-primary' },
+  { id: 'waiting', label: 'Waiting', dot: 'bg-q3-dot' },
   { id: 'done', label: 'Done', dot: 'bg-emerald-600' },
 ]
 

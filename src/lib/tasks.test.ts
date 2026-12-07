@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { applyStatus, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
+import { applyStatus, commit, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
 import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
-  id, title: id, notes: '', status: 'backlog', priority: '', urgent: null, due: '', startedAt: '', finishedAt: '',
+  id, title: id, notes: '', status: 'backlog', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [],
   dependsOn: [], links: [], project: '', env: '', tags: [], ...o,
 })
 
@@ -111,4 +111,34 @@ it('defaults: due is urgent window + 1 day, project and env come from the latest
   const r = defaults([t('a', { project: 'Old', env: 'dev' }), t('b', { project: 'Payments' }), t('c')], 3, '2026-12-07')
   expect(r).toEqual({ due: '2026-12-11', project: 'Payments', env: 'dev' })
   expect(defaults([], 3, '2026-12-07')).toEqual({ due: '2026-12-11', project: '', env: '' })
+})
+
+describe('commit', () => {
+  const now = '2026-12-07T10:00:00.000Z'
+  it('logs Created and stamps a new task', () => {
+    const n = commit(null, t('a', { status: 'waiting' }), now)
+    expect(n.createdAt).toBe(now); expect(n.waitingAt).toBe(now)
+    expect(n.history.map((h) => h.text)).toEqual(['Created'])
+  })
+  it('stamps waiting, logs it, clears it on leaving', () => {
+    const a = commit(t('a', { status: 'inprogress', startedAt: 'S' }), t('a', { status: 'waiting', startedAt: 'S' }), now)
+    expect([a.waitingAt, a.startedAt]).toEqual([now, 'S'])
+    expect(a.history.map((h) => h.text)).toEqual(['In progress → Waiting'])
+    const b = commit(a, { ...a, status: 'inprogress' }, '2026-12-08T10:00:00.000Z')
+    expect(b.waitingAt).toBe('')
+    expect(b.history).toHaveLength(2)
+  })
+  it('logs priority, urgent, due, project, env changes and nothing when unchanged', () => {
+    const p = t('a')
+    expect(commit(p, { ...p }, now).history).toHaveLength(0)
+    const n = commit(p, { ...p, priority: 'high', urgent: true, due: '2026-12-10', project: 'P', env: 'prod' }, now)
+    expect(n.history.map((h) => h.text)).toEqual(['Priority None → High', 'Urgent Auto → Yes', 'Due none → Dec 10', 'Project none → P', 'Env none → prod'])
+  })
+})
+
+it('normalizeTask adds v2 fields and rebuilds history from timestamps', () => {
+  const n = normalizeTask({ id: 'a', status: 'done', startedAt: 'S', finishedAt: 'F' })
+  expect([n.waitingAt, n.createdAt]).toEqual(['', ''])
+  expect(n.history.map((h) => h.at)).toEqual(['S', 'F'])
+  expect(normalizeTask({ id: 'b', history: [{ at: 'x', text: 'y' }] }).history).toHaveLength(1)
 })
