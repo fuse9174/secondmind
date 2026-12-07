@@ -1,22 +1,18 @@
 import { format, parseISO } from 'date-fns'
-import { BookOpen, FileCode, GitBranch, Hourglass, Link2, PenTool, Pencil, Ticket } from 'lucide-react'
+import { Hourglass, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { checklistProgress, isStale, isUrgent, linkKind, waitingDays, type LinkKind } from '@/lib/tasks'
+import { checklistProgress, fmtDuration, isStale, isUrgent, linkKind, statusTrail, waitingDays } from '@/lib/tasks'
 import { STATUSES, type LogKind, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/store'
+import { LINKS, safe } from './linkKinds'
 import { fmt, StatusChip, TagChip, today } from './TaskCard'
 
-const safe = (u: string) => /^https?:\/\//i.test(u)
-const LINKS: Record<LinkKind, { icon: typeof Link2; label: string }> = {
-  jira: { icon: Ticket, label: 'Jira' }, confluence: { icon: BookOpen, label: 'Confluence' }, figma: { icon: PenTool, label: 'Figma' },
-  api: { icon: FileCode, label: 'API doc' }, github: { icon: GitBranch, label: 'Repo' }, link: { icon: Link2, label: 'Link' },
-}
 const KINDS: { id: LogKind; label: string }[] = [{ id: 'decision', label: 'Decision' }, { id: 'question', label: 'Question' }, { id: 'note', label: 'Note' }]
 const kindTone: Record<LogKind, string> = { decision: 'bg-[var(--hatch-green)]/20', question: 'bg-[var(--q3-dot)]/20', note: 'bg-secondary' }
 
@@ -54,6 +50,20 @@ function Checklist({ t }: { t: Task }) {
   )
 }
 
+function Answer({ id, index }: { id: string; index: number }) {
+  const answer = useStore((s) => s.answerQuestion)
+  const [open, setOpen] = useState(false)
+  const [text, setText] = useState('')
+  if (!open) return <button onClick={() => setOpen(true)} className="ml-2 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">Answer</button>
+  const send = (e: React.FormEvent) => { e.preventDefault(); answer(id, index, text); setOpen(false) }
+  return (
+    <form onSubmit={send} className="mt-1.5 flex gap-2">
+      <Input autoFocus className="h-8" value={text} onChange={(e) => setText(e.target.value)} placeholder="Your answer" aria-label="Answer" />
+      <Button type="submit" variant="outline" className="h-8 rounded-lg" disabled={!text.trim()}>Save</Button>
+    </form>
+  )
+}
+
 function LogForm({ id }: { id: string }) {
   const addLog = useStore((s) => s.addLog)
   const [kind, setKind] = useState<LogKind>('decision')
@@ -78,6 +88,13 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
   const stale = isStale(t, settings.staleDays, now)
   const openQ = t.history.filter((h) => h.kind === 'question' && !h.resolved).length
   const deps = t.dependsOn.map((id) => tasks.find((x) => x.id === id)).filter((x): x is Task => !!x)
+  const trail = statusTrail(t, new Date().toISOString())
+  // each status-change line shows how long the task had been in the status it left
+  const after: Record<string, string> = {}
+  trail.segments.forEach((seg, n) => {
+    const next = t.history.find((h) => h.at === seg.to && h.text.startsWith(`${STATUSES.find((x) => x.id === seg.status)!.label} → `))
+    if (next && n < trail.segments.length) after[next.at + next.text] = `${fmtDuration(seg.ms)} in ${STATUSES.find((x) => x.id === seg.status)!.label}`
+  })
   const blocks = tasks.filter((x) => x.dependsOn.includes(t.id))
   const rel = (label: string, list: Task[]) =>
     list.length > 0 && (
@@ -140,6 +157,14 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
         {rel('Blocks', blocks)}
         <section>
           <h3 className="mb-2 text-sm font-medium">History</h3>
+          <dl className="mb-3 grid grid-cols-4 gap-2" aria-label="Time in status">
+            {STATUSES.map((st) => (
+              <div key={st.id} className={cn('rounded-lg border px-2.5 py-1.5', st.id === t.status && 'border-foreground/40')}>
+                <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className={cn('size-1.5 rounded-full', st.dot)} />{st.label}</dt>
+                <dd className="font-mono text-sm">{st.id === 'done' ? (t.status === 'done' ? 'now' : '–') : trail.totals[st.id] || st.id === t.status ? fmtDuration(trail.totals[st.id]) : '–'}</dd>
+              </div>
+            ))}
+          </dl>
           <LogForm id={t.id} />
           <ol className="grid gap-3 border-l-2 border-foreground/25 pl-4">
             {t.history.map((h, i) => ({ h, i })).reverse().map(({ h, i }, n) => (
@@ -147,10 +172,16 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
                 <span className={cn('absolute top-1.5 -left-[1.4rem] size-2 rounded-full', n === 0 ? 'bg-primary' : 'bg-foreground/60')} />
                 {h.kind && <span className={cn('mr-2 rounded-md px-1.5 py-0.5 text-xs', kindTone[h.kind])}>{KINDS.find((k) => k.id === h.kind)!.label}</span>}
                 <span className={cn(h.resolved && 'text-muted-foreground line-through')}>{h.text}</span>
-                {h.kind === 'question' && (
-                  <button onClick={() => toggleResolved(t.id, i)} className="ml-2 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">{h.resolved ? 'Reopen' : 'Resolve'}</button>
+                {h.kind === 'question' && !h.resolved && <Answer id={t.id} index={i} />}
+                {h.kind === 'question' && h.resolved && (
+                  <button onClick={() => toggleResolved(t.id, i)} className="ml-2 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">Reopen</button>
                 )}
-                <div className="font-mono text-xs text-muted-foreground">{fmt(h.at)}</div>
+                {h.answer && <div className="mt-1 rounded-lg bg-secondary px-2.5 py-1.5"><span className="text-muted-foreground">A: </span>{h.answer}</div>}
+                <div className="font-mono text-xs text-muted-foreground">
+                  {fmt(h.at)}
+                  {h.answeredAt && ` · answered after ${fmtDuration(new Date(h.answeredAt).getTime() - new Date(h.at).getTime())}`}
+                  {after[h.at + h.text] && ` · after ${after[h.at + h.text]}`}
+                </div>
               </li>
             ))}
             {t.history.length === 0 && <li className="text-sm text-muted-foreground">No history yet</li>}

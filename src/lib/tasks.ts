@@ -219,12 +219,17 @@ export function downstream(tasks: Task[], id: string): Task[] {
   return out
 }
 
-export type LinkKind = 'jira' | 'confluence' | 'figma' | 'api' | 'github' | 'link'
+export type LinkKind = 'jira' | 'confluence' | 'figma' | 'api' | 'github' | 'google' | 'notion' | 'miro' | 'slack' | 'microsoft' | 'link'
 
 /** Guesses what a link points to from its URL. */
 export function linkKind(url: string): LinkKind {
   const u = url.toLowerCase()
   if (/figma\.com/.test(u)) return 'figma'
+  if (/notion\.(so|site)/.test(u)) return 'notion'
+  if (/miro\.com/.test(u)) return 'miro'
+  if (/slack\.com/.test(u)) return 'slack'
+  if (/(docs|drive|sheets|slides)\.google\.com/.test(u)) return 'google'
+  if (/sharepoint\.com|onedrive|office\.com|1drv\.ms/.test(u)) return 'microsoft'
   if (/github\.com|gitlab\.com|bitbucket\.org/.test(u)) return 'github'
   if (/\/wiki\b|confluence/.test(u)) return 'confluence'
   if (/atlassian\.net\/browse|jira|\/browse\/[a-z]+-\d+/.test(u)) return 'jira'
@@ -233,3 +238,39 @@ export function linkKind(url: string): LinkKind {
 }
 
 export const checklistProgress = (t: Task) => ({ done: t.checklist.filter((c) => c.done).length, total: t.checklist.length })
+
+export type Segment = { status: Status; from: string; to: string; ms: number }
+
+/**
+ * How long the task sat in each status, rebuilt from the "A → B" history lines `commit` writes.
+ * shortcut: parses history text, a hand-edited status line breaks the clock for that task.
+ */
+export function statusTrail(t: Task, now = new Date().toISOString()): { segments: Segment[]; totals: Record<Status, number> } {
+  const ids = Object.fromEntries(STATUSES.map((s) => [s.label, s.id])) as Record<string, Status>
+  const moves = t.history.flatMap((h) => {
+    const m = /^(.+) → (.+)$/.exec(h.text)
+    return m && ids[m[1]] && ids[m[2]] ? [{ at: h.at, from: ids[m[1]], to: ids[m[2]] }] : []
+  })
+  const totals = { backlog: 0, inprogress: 0, waiting: 0, done: 0 } as Record<Status, number>
+  const segments: Segment[] = []
+  let cur: Status = moves[0]?.from ?? t.status
+  let since = t.createdAt || t.history[0]?.at || moves[0]?.at || now
+  const push = (status: Status, to: string) => {
+    const ms = Math.max(0, new Date(to).getTime() - new Date(since).getTime())
+    segments.push({ status, from: since, to, ms })
+    totals[status] += ms
+  }
+  for (const m of moves) { push(cur, m.at); cur = m.to; since = m.at }
+  if (cur !== 'done') push(cur, now) // Done is the end state, nothing runs after it
+  return { segments, totals }
+}
+
+/** 45m, 3h 10m, 2d 4h. */
+export function fmtDuration(ms: number): string {
+  const m = Math.floor(ms / 6e4)
+  if (m < 1) return '<1m'
+  if (m < 60) return `${m}m`
+  const h = Math.floor(m / 60)
+  if (h < 24) return m % 60 ? `${h}h ${m % 60}m` : `${h}h`
+  return h % 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : `${Math.floor(h / 24)}d`
+}

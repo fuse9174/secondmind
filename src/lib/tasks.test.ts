@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyStatus, commit, hideDoneGroups, span, waitingDays, isStale, downstream, linkKind, checklistProgress, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
+import { applyStatus, commit, hideDoneGroups, span, waitingDays, isStale, downstream, linkKind, statusTrail, fmtDuration, checklistProgress, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
 import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
@@ -213,4 +213,26 @@ describe('commit stakeholder', () => {
     const next = commit(prev, { ...prev, stakeholder: 'Ana', approver: 'Bo' }, '2026-12-07T09:00:00.000Z')
     expect(next.history.map((h) => h.text)).toEqual(['Stakeholder none → Ana', 'Approver none → Bo'])
   })
+})
+
+describe('statusTrail / fmtDuration', () => {
+  const h = (at: string, text: string) => ({ at, text })
+  const base = { ...normalizeTask({ id: 'a' }), createdAt: '2026-01-01T00:00:00Z' }
+  it('adds up time per status, re-entering counts twice', () => {
+    const t = { ...base, status: 'waiting' as const, history: [h('2026-01-01T00:00:00Z', 'Created'), h('2026-01-02T00:00:00Z', 'Backlog → In progress'), h('2026-01-04T00:00:00Z', 'In progress → Waiting'), h('2026-01-05T00:00:00Z', 'Waiting → In progress'), h('2026-01-06T00:00:00Z', 'In progress → Waiting')] }
+    const { segments, totals } = statusTrail(t, '2026-01-08T00:00:00Z')
+    expect(segments).toHaveLength(5)
+    expect(totals).toEqual({ backlog: 864e5, inprogress: 3 * 864e5, waiting: 3 * 864e5, done: 0 })
+  })
+  it('stops the clock at Done and ignores other lines', () => {
+    const t = { ...base, status: 'done' as const, history: [h('2026-01-01T00:00:00Z', 'Created'), h('2026-01-02T00:00:00Z', 'Priority none → High'), h('2026-01-03T00:00:00Z', 'Backlog → Done')] }
+    const { totals } = statusTrail(t, '2026-02-01T00:00:00Z')
+    expect(totals).toEqual({ backlog: 2 * 864e5, inprogress: 0, waiting: 0, done: 0 })
+  })
+  it('falls back to history without createdAt and to the current status without moves', () => {
+    const t = { ...base, createdAt: '', status: 'inprogress' as const, history: [h('2026-01-01T00:00:00Z', 'Created')] }
+    expect(statusTrail(t, '2026-01-01T03:00:00Z').totals.inprogress).toBe(3 * 36e5)
+  })
+  it.each([[0, '<1m'], [45 * 6e4, '45m'], [190 * 6e4, '3h 10m'], [3 * 36e5, '3h'], [100 * 36e5, '4d 4h'], [48 * 36e5, '2d']])('%s -> %s', (ms, out) => expect(fmtDuration(ms)).toBe(out))
+  it.each([['https://www.notion.so/x', 'notion'], ['https://miro.com/app/board/1', 'miro'], ['https://docs.google.com/d/1', 'google'], ['https://acme.slack.com/archives/C1', 'slack'], ['https://acme.sharepoint.com/s', 'microsoft']])('%s -> %s', (u, k) => expect(linkKind(u)).toBe(k))
 })

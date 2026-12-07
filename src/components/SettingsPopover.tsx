@@ -1,4 +1,4 @@
-import { Download, Settings, Trash2 } from 'lucide-react'
+import { Download, LayoutTemplate, Settings, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -8,6 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { clearWeather } from '@/lib/weather'
 import { navRow } from '@/lib/utils'
 import { useStore } from '@/store'
+import { TemplatesDialog } from './TemplatesDialog'
 
 export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
   const days = useStore((s) => s.settings.urgentDays)
@@ -18,6 +19,7 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
   const reset = useStore((s) => s.reset)
   const [pop, setPop] = useState(false)
   const [confirm, setConfirm] = useState(false)
+  const [tpl, setTpl] = useState(false)
   return (
     <>
       <Popover open={pop} onOpenChange={setPop}>
@@ -30,11 +32,15 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
           <p className="mt-2 text-xs text-muted-foreground">Applies to tasks with Urgent set to Auto. Overdue tasks count as urgent.</p>
           <Label htmlFor="stale-days" className="mt-4">Flag Waiting after (days)</Label>
           <Input id="stale-days" type="number" min={1} max={60} className="mt-2" value={staleDays} onChange={(e) => setStale(e.target.valueAsNumber)} />
-          <Button variant="ghost" className="mt-4 w-full justify-start rounded-xl text-destructive hover:text-destructive" onClick={() => { setPop(false); setConfirm(true) }}>
+          <Button variant="ghost" className="mt-4 w-full justify-start rounded-xl" onClick={() => { setPop(false); setTpl(true) }}>
+            <LayoutTemplate /> Task templates
+          </Button>
+          <Button variant="ghost" className="w-full justify-start rounded-xl text-destructive hover:text-destructive" onClick={() => { setPop(false); setConfirm(true) }}>
             <Trash2 /> Clear all data
           </Button>
         </PopoverContent>
       </Popover>
+      <TemplatesDialog open={tpl} onClose={() => setTpl(false)} />
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>

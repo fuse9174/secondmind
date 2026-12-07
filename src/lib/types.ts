@@ -27,7 +27,7 @@ export type Task = {
 
 export type ChecklistItem = { id: string; text: string; done: boolean }
 export type LogKind = 'decision' | 'question' | 'note'
-export type LogEntry = { at: string; text: string; kind?: LogKind; resolved?: boolean }
+export type LogEntry = { at: string; text: string; kind?: LogKind; resolved?: boolean; answer?: string; answeredAt?: string }
 
 export const STATUSES: { id: Status; label: string; dot: string }[] = [
   { id: 'backlog', label: 'Backlog', dot: 'bg-muted-foreground/50' },

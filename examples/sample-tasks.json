@@ -95,7 +95,9 @@
     "due": "2026-12-08",
     "dependsOn": [],
     "links": [
-      "https://letsencrypt.org/docs/"
+      "https://letsencrypt.org/docs/",
+      "https://www.notion.so/acme/Onboarding-checklist-8f2a",
+      "https://miro.com/app/board/uXjVPlan01=/"
     ],
     "project": "Infra",
     "env": "prod",
@@ -341,7 +343,9 @@
     "links": [
       "https://example.com/crdt-notes",
       "https://example.com/sync-engines",
-      "see Notion page \"Offline\""
+      "see Notion page \"Offline\"",
+      "https://docs.google.com/document/d/1AbC/edit",
+      "https://acme.slack.com/archives/C024/p1700000000"
     ],
     "project": "Mobile app",
     "env": "dev",
@@ -695,7 +699,9 @@
         "at": "2026-12-04T12:00:00.000Z",
         "text": "Which currency rounding rule applies?",
         "kind": "question",
-        "resolved": true
+        "resolved": true,
+        "answer": "Round half up to 2 decimals, per the finance policy",
+        "answeredAt": "2026-12-05T14:00:00Z"
       }
     ],
     "stakeholder": "Bo Chen",
@@ -739,7 +745,8 @@
     "dependsOn": [],
     "links": [
       "https://www.figma.com/file/xyz/Checkout",
-      "https://acme.atlassian.net/browse/WEB-31"
+      "https://acme.atlassian.net/browse/WEB-31",
+      "https://acme.sharepoint.com/sites/pmo/Shared%20Documents/plan.xlsx"
     ],
     "project": "Website",
     "env": "staging",
@@ -1249,7 +1256,7 @@
     ],
     "createdAt": "2026-11-23T09:00:00.000Z",
     "startedAt": "2026-12-01T09:00:00.000Z",
-    "waitingAt": "2026-12-05T09:00:00.000Z",
+    "waitingAt": "2026-11-29T09:00:00Z",
     "finishedAt": "",
     "history": [
       {
@@ -1257,16 +1264,25 @@
         "text": "Created"
       },
       {
-        "at": "2026-12-01T09:00:00.000Z",
+        "at": "2026-11-24T09:00:00Z",
         "text": "Backlog → In progress"
       },
       {
-        "at": "2026-12-02T10:00:00.000Z",
-        "text": "Reviewer asked for a demo account",
-        "kind": "note"
+        "at": "2026-11-26T13:00:00Z",
+        "text": "In progress → Waiting"
       },
       {
-        "at": "2026-12-05T09:00:00.000Z",
+        "at": "2026-11-28T09:00:00Z",
+        "text": "Waiting → In progress"
+      },
+      {
+        "at": "2026-11-28T11:00:00Z",
+        "text": "Reviewer asked for a demo account",
+        "kind": "question",
+        "resolved": false
+      },
+      {
+        "at": "2026-11-29T09:00:00Z",
         "text": "In progress → Waiting"
       }
     ],
@@ -1560,7 +1576,8 @@
     "due": "2026-12-22",
     "dependsOn": [],
     "links": [
-      "https://example.com/tracking/1Z999"
+      "https://example.com/tracking/1Z999",
+      "https://docs.google.com/document/d/1AbC/edit"
     ],
     "project": "Mobile app",
     "env": "dev",

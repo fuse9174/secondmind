@@ -1,4 +1,4 @@
-import { CalendarDays, GanttChart, LayoutGrid, ListTodo, Network, Plus, Rocket, Wrench, Zap } from 'lucide-react'
+import { CalendarDays, GanttChart, LayoutGrid, Link2, ListTodo, Network, Plus, Rocket, Wrench, Zap } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { format } from 'date-fns'
@@ -13,6 +13,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { DepGraph } from '@/components/DepGraph'
 import { Timeline } from '@/components/Timeline'
 import { Releases } from '@/components/Releases'
+import { Links } from '@/components/Links'
 import { Weather } from '@/components/Weather'
 import { WeeklyDialog } from '@/components/WeeklyDialog'
 import { QuickAdd } from '@/components/QuickAdd'
@@ -25,8 +26,8 @@ import { useStore, type Filter } from '@/store'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
 const Tools = lazy(() => import('@/components/Tools'))
-const VIEWS = ['Overview', 'Tasks', 'Timeline', 'Dependencies', 'Releases', 'Tools'] as const
-const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Timeline: GanttChart, Dependencies: Network, Releases: Rocket, Tools: Wrench }
+const VIEWS = ['Overview', 'Tasks', 'Timeline', 'Dependencies', 'Releases', 'Links', 'Tools'] as const
+const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Timeline: GanttChart, Dependencies: Network, Releases: Rocket, Links: Link2, Tools: Wrench }
 
 function FilterSelect({ k, label }: { k: keyof Filter; label: string }) {
   const tasks = useStore((s) => s.tasks)
@@ -149,6 +150,7 @@ export default function App() {
         {view === 'Timeline' && <Timeline onOpen={open} />}
         {view === 'Dependencies' && <DepGraph onOpen={open} />}
         {view === 'Releases' && <Releases onOpen={open} />}
+        {view === 'Links' && <Links onOpen={open} />}
         {view === 'Tools' && <Suspense fallback={<p className="text-sm text-muted-foreground">Loading</p>}><Tools /></Suspense>}
       </main>
       <TaskDialog editing={editing} onClose={() => setEditing(null)} />
