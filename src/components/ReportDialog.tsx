@@ -25,7 +25,7 @@ async function downloadExcel(r: Report) {
     [bold('Project'), bold('Completed'), bold('Share')],
     ...r.groups.map((g) => [g.project, g.rows.length, `${Math.round((g.rows.length / Math.max(1, r.total)) * 100)}%`]),
   ]
-  const head = ['Project', 'Task', 'Env', 'Priority', 'Due', 'Started', 'Finished', 'Hours', 'Notes'].map(bold)
+  const head = ['Project', 'Task', 'Environment', 'Priority', 'Due', 'Started', 'Finished', 'Hours', 'Notes'].map(bold)
   const tasks = [
     head,
     ...r.groups.flatMap((g) => g.rows).map((x) => [
@@ -60,7 +60,7 @@ function Summary({ r }: { r: Report }) {
             <colgroup>{['26%', '8%', '8%', '11%', '11%', '11%', '7%', '18%'].map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
             <thead>
               <tr className="text-left text-muted-foreground">
-                {['Task', 'Env', 'Priority', 'Due', 'Started', 'Finished', 'Time', 'Notes'].map((h) => <th key={h} className="border-b px-1 py-1 font-normal">{h}</th>)}
+                {['Task', 'Environment', 'Priority', 'Due', 'Started', 'Finished', 'Time', 'Notes'].map((h) => <th key={h} className="border-b px-1 py-1 font-normal">{h}</th>)}
               </tr>
             </thead>
             <tbody>

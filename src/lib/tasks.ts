@@ -116,7 +116,7 @@ export function commit(prev: Task | null, next: Task, now = new Date().toISOStri
   if (next.urgent !== prev.urgent) lines.push(`Urgent ${urg(prev.urgent)} → ${urg(next.urgent)}`)
   if (next.due !== prev.due) lines.push(`Due ${dd(prev.due)} → ${dd(next.due)}`)
   if (next.project !== prev.project) lines.push(`Project ${prev.project || 'none'} → ${next.project || 'none'}`)
-  if (next.env !== prev.env) lines.push(`Env ${prev.env || 'none'} → ${next.env || 'none'}`)
+  if (next.env !== prev.env) lines.push(`Environment ${prev.env || 'none'} → ${next.env || 'none'}`)
   return { ...t, history: [...prev.history, ...lines.map((text) => ({ at: now, text }))] }
 }
 
@@ -162,4 +162,35 @@ export function normalizeTask(raw: Record<string, unknown>): Task {
 export function defaults(tasks: Task[], urgentDays: number, today: string): Pick<Task, 'due' | 'project' | 'env'> {
   const last = (k: 'project' | 'env') => [...tasks].reverse().find((t) => t[k])?.[k] ?? ''
   return { due: ymd(addDays(parseISO(today), urgentDays + 1)), project: last('project'), env: last('env') }
+}
+
+/** Drops every group of linked tasks (and every lone task) that is entirely done. */
+export function hideDoneGroups(tasks: Task[]): Task[] {
+  const byId = new Map(tasks.map((t) => [t.id, t]))
+  const adj = new Map<string, string[]>(tasks.map((t) => [t.id, []]))
+  for (const t of tasks) for (const d of t.dependsOn) if (byId.has(d)) { adj.get(t.id)!.push(d); adj.get(d)!.push(t.id) }
+  const seen = new Set<string>()
+  const out: Task[] = []
+  for (const t of tasks) {
+    if (seen.has(t.id)) continue
+    const group: Task[] = []
+    const stack = [t.id]
+    seen.add(t.id)
+    while (stack.length) {
+      const id = stack.pop()!
+      group.push(byId.get(id)!)
+      for (const n of adj.get(id)!) if (!seen.has(n)) { seen.add(n); stack.push(n) }
+    }
+    if (group.some((g) => g.status !== 'done')) out.push(...group)
+  }
+  return tasks.filter((t) => out.includes(t))
+}
+
+/** Timeline bar as yyyy-MM-dd start/end, or null when the task has no usable date. */
+export function span(t: Task, today: string): { start: string; end: string } | null {
+  const day = (iso: string) => (iso.length > 10 ? ymd(new Date(iso)) : iso)
+  const start = day(t.startedAt || t.createdAt || t.due || '')
+  if (!start) return null
+  const end = t.status === 'done' ? day(t.finishedAt || t.due || start) : [t.due, today, start].filter(Boolean).sort().at(-1)!
+  return { start, end: end < start ? start : end }
 }

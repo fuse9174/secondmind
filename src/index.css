@@ -66,6 +66,11 @@
   --q4: #1b231d; --q4-dot: #7fae88;
 }
 
+@utility on-light {
+  --foreground: #1c1c1e; --card-foreground: #1c1c1e; --muted-foreground: #6b6b70;
+  --border: rgb(28 28 30 / 0.1); --secondary: #ececea; --destructive: #b42318;
+}
+
 @theme inline {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;

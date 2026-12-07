@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyStatus, commit, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
+import { applyStatus, commit, hideDoneGroups, span, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
 import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
@@ -132,7 +132,7 @@ describe('commit', () => {
     const p = t('a')
     expect(commit(p, { ...p }, now).history).toHaveLength(0)
     const n = commit(p, { ...p, priority: 'high', urgent: true, due: '2026-12-10', project: 'P', env: 'prod' }, now)
-    expect(n.history.map((h) => h.text)).toEqual(['Priority None → High', 'Urgent Auto → Yes', 'Due none → Dec 10', 'Project none → P', 'Env none → prod'])
+    expect(n.history.map((h) => h.text)).toEqual(['Priority None → High', 'Urgent Auto → Yes', 'Due none → Dec 10', 'Project none → P', 'Environment none → prod'])
   })
 })
 
@@ -141,4 +141,35 @@ it('normalizeTask adds v2 fields and rebuilds history from timestamps', () => {
   expect([n.waitingAt, n.createdAt]).toEqual(['', ''])
   expect(n.history.map((h) => h.at)).toEqual(['S', 'F'])
   expect(normalizeTask({ id: 'b', history: [{ at: 'x', text: 'y' }] }).history).toHaveLength(1)
+})
+
+describe('hideDoneGroups', () => {
+  const ids = (x: Task[]) => x.map((y) => y.id)
+  it('drops lone done tasks and all-done chains', () => {
+    const tasks = [t('lone', { status: 'done' }), t('a', { status: 'done' }), t('b', { status: 'done', dependsOn: ['a'] }), t('open')]
+    expect(ids(hideDoneGroups(tasks))).toEqual(['open'])
+  })
+  it('keeps a whole chain while one task is open, including its done parent', () => {
+    const tasks = [t('a', { status: 'done' }), t('b', { status: 'inprogress', dependsOn: ['a'] }), t('c', { dependsOn: ['b'] })]
+    expect(ids(hideDoneGroups(tasks))).toEqual(['a', 'b', 'c'])
+  })
+  it('ignores links to tasks that are filtered out', () => {
+    expect(ids(hideDoneGroups([t('a', { status: 'done', dependsOn: ['gone'] })]))).toEqual([])
+  })
+})
+
+describe('span', () => {
+  const today = '2026-12-07'
+  it('is null without any date', () => expect(span(t('x'), today)).toBeNull())
+  it('open task runs from start to the later of due and today', () => {
+    expect(span(t('x', { startedAt: '2026-12-01T09:00:00.000Z', due: '2026-12-20' }), today)).toEqual({ start: '2026-12-01', end: '2026-12-20' })
+    expect(span(t('x', { startedAt: '2026-12-01T09:00:00.000Z', due: '2026-12-03' }), today)).toEqual({ start: '2026-12-01', end: today })
+  })
+  it('done task ends at its finish date', () => {
+    expect(span(t('x', { status: 'done', startedAt: '2026-11-01T09:00:00.000Z', finishedAt: '2026-11-09T17:00:00.000Z', due: '2026-11-30' }), today)).toEqual({ start: '2026-11-01', end: '2026-11-09' })
+  })
+  it('falls back to createdAt, then due', () => {
+    expect(span(t('x', { createdAt: '2026-12-05T09:00:00.000Z' }), today)?.start).toBe('2026-12-05')
+    expect(span(t('x', { due: '2026-12-09' }), today)).toEqual({ start: '2026-12-09', end: '2026-12-09' })
+  })
 })

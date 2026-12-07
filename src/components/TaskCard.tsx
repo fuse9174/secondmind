@@ -13,7 +13,7 @@ export const fmt = (iso: string) => format(new Date(iso), 'MMM d HH:mm')
 export function StatusChip({ status }: { status: Task['status'] }) {
   const s = STATUSES.find((x) => x.id === status)!
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
       <span className={cn('size-1.5 rounded-full', s.dot)} />
       {s.label}
     </span>
@@ -24,16 +24,23 @@ export function DueStamp({ task }: { task: Task }) {
   if (!task.due) return null
   const overdue = task.status !== 'done' && task.due < today()
   return (
-    <span className={cn('shrink-0 whitespace-nowrap font-mono text-xs', overdue ? 'text-destructive' : 'text-muted-foreground')}>
+    <span className={cn('whitespace-nowrap font-mono text-xs', overdue ? 'text-destructive' : 'text-muted-foreground')}>
       {format(parseISO(task.due), 'MMM d')}
     </span>
   )
 }
 
+export function TagChip({ tag }: { tag: string }) {
+  return <span className="rounded-md border bg-secondary px-1.5 py-0.5 text-xs text-secondary-foreground">#{tag}</span>
+}
+
+/** Dark mode cards are near-white; .on-light re-scopes the text and border tokens for them. */
+export const lightCard = 'dark:bg-[#f1f1ee] dark:text-[#1c1c1e] dark:on-light'
+
 export function CardBody({ task, className, ...rest }: { task: Task } & React.ComponentProps<'div'>) {
   const all = useStore((s) => s.tasks)
   const blocked = isBlocked(task, all)
-  const meta = [task.project, task.env].filter(Boolean)
+  const meta = [task.project, task.env, ...task.tags.map((t) => `#${t}`)].filter(Boolean).join(' · ')
   const stamp =
     task.status === 'done' && task.finishedAt ? `Finished ${fmt(task.finishedAt)}`
     : task.status === 'waiting' && task.waitingAt ? `Waiting since ${fmt(task.waitingAt)}`
@@ -43,17 +50,20 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
       {...rest}
       className={cn(
         'rounded-lg border border-border/60 bg-card-raised px-3 py-2.5 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_14px_-6px_rgb(0_0_0/0.16)] transition-[box-shadow,border-color,opacity] hover:border-foreground/20 hover:shadow-[0_2px_4px_rgb(0_0_0/0.08),0_14px_24px_-8px_rgb(0_0_0/0.24)]',
+        lightCard,
         task.status === 'done' && 'text-muted-foreground',
         className,
       )}
     >
-      <div className={cn('font-medium', task.status === 'done' && 'line-through')}>{task.title}</div>
-      <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+      <div className={cn('line-clamp-2 font-medium', task.status === 'done' && 'line-through')}>{task.title}</div>
+      <div className="mt-2 grid grid-cols-[6.5rem_3.25rem_1fr] items-center text-xs text-muted-foreground">
         <StatusChip status={task.status} />
         <DueStamp task={task} />
-        {blocked && <Lock className="size-3.5" aria-label="Blocked by an open dependency" />}
-        {task.links.length > 0 && <Link2 className="size-3.5" aria-label={`${task.links.length} links`} />}
-        <span className="ml-auto truncate">{[...meta, ...task.tags.map((t) => `#${t}`)].join(' · ')}</span>
+        <span className="flex min-w-0 items-center justify-end gap-1.5">
+          {blocked && <Lock className="size-3.5 shrink-0" aria-label="Blocked by an open dependency" />}
+          {task.links.length > 0 && <Link2 className="size-3.5 shrink-0" aria-label={`${task.links.length} links`} />}
+          <span className="truncate">{meta}</span>
+        </span>
       </div>
       {stamp && <div className="mt-1.5 font-mono text-xs text-muted-foreground">{stamp}</div>}
     </div>

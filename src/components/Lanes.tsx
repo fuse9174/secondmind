@@ -81,7 +81,7 @@ const RANGES: { id: Range; label: string }[] = [
 ]
 
 export function Board({ onOpen }: { onOpen: (t: Task) => void }) {
-  const [range, setRange] = useState<Range>('all')
+  const [range, setRange] = useState<Range>('week')
   const setStatus = useStore((s) => s.setStatus)
   const now = today()
   const tasks = useVisible().filter((t) => inRange(t, range, now))

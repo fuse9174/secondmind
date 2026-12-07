@@ -1,14 +1,15 @@
 import dagre from '@dagrejs/dagre'
-import { Background, Controls, Handle, MarkerType, Panel, Position, ReactFlow, type Edge, type Node, type NodeProps } from '@xyflow/react'
+import { Background, Controls, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewport, type Edge, type Node, type NodeProps } from '@xyflow/react'
 import { Link2, Lock } from 'lucide-react'
 import { useMemo } from 'react'
-import { isBlocked, quadrantOf } from '@/lib/tasks'
+import { hideDoneGroups, isBlocked, quadrantOf } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
-import { DueStamp, today } from './TaskCard'
+import { Button } from '@/components/ui/button'
+import { DueStamp, lightCard, TagChip, today } from './TaskCard'
 
-const W = 264, H = 104, GAP = 24
+const W = 264, H = 140, GAP = 24
 
 type Data = { task: Task; blocked: boolean; quadrant: (typeof QUADRANTS)[number] | undefined }
 
@@ -16,7 +17,7 @@ function TaskNode({ data }: NodeProps<Node<Data>>) {
   const { task, blocked, quadrant } = data
   const status = STATUSES.find((s) => s.id === task.status)!
   return (
-    <div className="float flex h-[104px] w-[264px] cursor-pointer overflow-hidden rounded-xl border bg-card-raised text-left transition-colors hover:border-foreground/30">
+    <div className={cn('float flex h-[140px] w-[264px] cursor-pointer overflow-hidden rounded-xl border bg-card-raised text-left transition-colors hover:border-foreground/30', lightCard)}>
       <Handle type="target" position={Position.Left} />
       <span className={cn('w-1.5 shrink-0', status.dot)} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3">
@@ -25,6 +26,12 @@ function TaskNode({ data }: NodeProps<Node<Data>>) {
           <span className="ml-auto"><DueStamp task={task} /></span>
         </div>
         <div className={cn('line-clamp-2 text-sm leading-snug font-medium', task.status === 'done' && 'text-muted-foreground line-through')}>{task.title}</div>
+        {task.tags.length > 0 && (
+          <div className="flex items-center gap-1 overflow-hidden">
+            {task.tags.slice(0, 3).map((x) => <TagChip key={x} tag={x} />)}
+            {task.tags.length > 3 && <span className="text-xs text-muted-foreground">+{task.tags.length - 3}</span>}
+          </div>
+        )}
         <div className="mt-auto flex items-center gap-2 text-xs text-muted-foreground">
           {quadrant && <span className="flex shrink-0 items-center gap-1.5"><span className={cn('size-1.5 rounded-full', quadrant.dot)} />{quadrant.priority === 'high' ? 'High' : 'Low'}{quadrant.urgent ? ' · Urgent' : ''}</span>}
           <span className="min-w-0 flex-1 truncate text-right">{[task.project, task.env].filter(Boolean).join(' · ')}</span>
@@ -41,12 +48,31 @@ function BandLabel({ data }: NodeProps<Node<{ text: string }>>) {
   return <div className="w-72 text-xs text-muted-foreground">{data.text}</div>
 }
 
+const STATUS_HEX: Record<Task['status'], string> = { backlog: '#9b9ba2', inprogress: '#c2410c', waiting: '#a16207', done: '#059669' }
 const nodeTypes = { task: TaskNode, band: BandLabel }
 
-export function DepGraph({ onOpen }: { onOpen: (t: Task) => void }) {
+function Nav() {
+  const { zoomTo, fitView } = useReactFlow()
+  const { zoom } = useViewport()
+  return (
+    <Panel position="top-left" className="float flex items-center gap-1 rounded-xl border bg-card-raised p-1 text-xs">
+      <span className="w-12 text-center font-mono text-muted-foreground" aria-live="polite">{Math.round(zoom * 100)}%</span>
+      <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => zoomTo(1, { duration: 200 })}>100%</Button>
+      <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => fitView({ padding: 0.15, maxZoom: 1, duration: 200 })}>Fit</Button>
+    </Panel>
+  )
+}
+
+export function DepGraph(props: { onOpen: (t: Task) => void }) {
+  return <ReactFlowProvider><Graph {...props} /></ReactFlowProvider>
+}
+
+function Graph({ onOpen }: { onOpen: (t: Task) => void }) {
   const all = useStore((s) => s.tasks)
   const days = useStore((s) => s.settings.urgentDays)
-  const tasks = useVisible()
+  const visible = useVisible()
+  const tasks = useMemo(() => hideDoneGroups(visible), [visible])
+  const hidden = visible.length - tasks.length
   const now = today()
 
   const { nodes, edges, linked, waiting } = useMemo(() => {
@@ -95,7 +121,7 @@ export function DepGraph({ onOpen }: { onOpen: (t: Task) => void }) {
     return { nodes: out, edges, linked, waiting: tasks.filter((t) => isBlocked(t, all)).length }
   }, [tasks, all, days, now])
 
-  if (!nodes.length) return <p className="float rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">No tasks yet.</p>
+  if (!nodes.length) return <p className="float rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">{hidden ? `All ${hidden} tasks are finished and hidden.` : 'No tasks yet.'}</p>
   return (
     <figure className="float overflow-hidden rounded-2xl border bg-card">
       <div className="h-[72vh]" role="img" aria-label={`${tasks.length} tasks, ${linked.length} linked by dependencies, ${waiting} waiting on an open dependency`}>
@@ -104,6 +130,8 @@ export function DepGraph({ onOpen }: { onOpen: (t: Task) => void }) {
           onNodeClick={(_, n) => n.type === 'task' && onOpen((n.data as Data).task)}>
           <Background gap={20} color="var(--border)" />
           <Controls showInteractive={false} />
+          <MiniMap pannable zoomable className="!bg-card-raised !border !rounded-lg" maskColor="rgb(0 0 0 / 0.12)" nodeColor={(n) => (n.type === 'task' ? (STATUS_HEX[(n.data as Data).task.status]) : 'transparent')} />
+          <Nav />
           <Panel position="top-right" className="float flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border bg-card-raised px-3 py-2 text-xs text-muted-foreground">
             {STATUSES.map((s) => <span key={s.id} className="flex items-center gap-1.5"><span className={cn('h-3 w-1.5 rounded-sm', s.dot)} />{s.label}</span>)}
             <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--primary)" strokeWidth="1.5" strokeDasharray="6 4" /></svg>Waiting</span>
@@ -112,7 +140,7 @@ export function DepGraph({ onOpen }: { onOpen: (t: Task) => void }) {
         </ReactFlow>
       </div>
       <figcaption className="border-t px-4 py-2.5 text-xs text-muted-foreground">
-        Arrows run from a task to what it unblocks. {waiting} of {tasks.length} tasks are waiting on an open dependency.
+        Arrows run from a task to what it unblocks. {waiting} of {tasks.length} tasks are waiting on an open dependency.{hidden > 0 && ` ${hidden} finished tasks hidden.`}
       </figcaption>
     </figure>
   )

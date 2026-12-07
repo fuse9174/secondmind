@@ -5,16 +5,17 @@ import { DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { isUrgent } from '@/lib/tasks'
 import { STATUSES, type Task } from '@/lib/types'
+import { cn } from '@/lib/utils'
 import { useStore } from '@/store'
-import { fmt, StatusChip, today } from './TaskCard'
+import { fmt, StatusChip, TagChip, today } from './TaskCard'
 
 const safe = (u: string) => /^https?:\/\//i.test(u)
 
-function Item({ label, children }: { label: string; children: React.ReactNode }) {
+function Item({ label, children, wrap }: { label: string; children: React.ReactNode; wrap?: boolean }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 truncate text-sm">{children || <span className="text-muted-foreground">None</span>}</dd>
+      <dd className={cn('mt-0.5 min-w-0 text-sm', !wrap && 'truncate')}>{children || <span className="text-muted-foreground">None</span>}</dd>
     </div>
   )
 }
@@ -31,7 +32,7 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
         <ul className="grid gap-1">
           {list.map((x) => (
             <li key={x.id} className="flex items-center gap-2 text-sm">
-              <span className="min-w-0 flex-1 truncate">{x.title}</span>
+              <span className="min-w-0 flex-1 truncate">{x.project && <span className="text-muted-foreground">{x.project} · </span>}{x.title}</span>
               <StatusChip status={x.status} />
             </li>
           ))}
@@ -56,8 +57,8 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
           <Item label="Urgent">{urgent ? 'Yes' : 'No'}{t.urgent === null && ` (auto, ${settings.urgentDays}d)`}</Item>
           <Item label="Due">{t.due && format(parseISO(t.due), 'MMM d, yyyy')}</Item>
           <Item label="Project">{t.project}</Item>
-          <Item label="Env">{t.env}</Item>
-          <Item label="Tags">{t.tags.map((x) => `#${x}`).join(' ')}</Item>
+          <Item label="Environment">{t.env}</Item>
+          <Item label="Tags" wrap>{t.tags.length > 0 && <span className="flex flex-wrap gap-1">{t.tags.map((x) => <TagChip key={x} tag={x} />)}</span>}</Item>
           <Item label="Started">{t.startedAt && fmt(t.startedAt)}</Item>
           <Item label="Waiting since">{t.waitingAt && fmt(t.waitingAt)}</Item>
           <Item label="Finished">{t.finishedAt && fmt(t.finishedAt)}</Item>
@@ -76,10 +77,10 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
         {rel('Blocks', blocks)}
         <section>
           <h3 className="mb-2 text-sm font-medium">History</h3>
-          <ol className="grid gap-3 border-l pl-4">
+          <ol className="grid gap-3 border-l-2 border-foreground/25 pl-4">
             {[...t.history].reverse().map((h, i) => (
               <li key={i} className="relative text-sm">
-                <span className="absolute top-1.5 -left-[1.3rem] size-2 rounded-full bg-border" />
+                <span className={cn('absolute top-1.5 -left-[1.4rem] size-2 rounded-full', i === 0 ? 'bg-primary' : 'bg-foreground/60')} />
                 {h.text}
                 <div className="font-mono text-xs text-muted-foreground">{fmt(h.at)}</div>
               </li>

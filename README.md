@@ -1,4 +1,4 @@
-# Second mind
+# Tracker kits
 
 Personal task tracker: Eisenhower matrix + backlog, status board, dependency diagram, calendar.
 Data lives in your browser (localStorage); use the download/upload icons to back up as JSON.

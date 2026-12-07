@@ -1,5 +1,5 @@
-import { CalendarDays, LayoutGrid, ListTodo, Network, Plus } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { CalendarDays, GanttChart, LayoutGrid, ListTodo, Network, Plus, Wrench } from 'lucide-react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,7 @@ import { ReportDialog } from '@/components/ReportDialog'
 import { SettingsPopover } from '@/components/SettingsPopover'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { DepGraph } from '@/components/DepGraph'
+import { Timeline } from '@/components/Timeline'
 import { Board, Matrix } from '@/components/Lanes'
 import { blank, TaskDialog, type Editing } from '@/components/TaskDialog'
 import { normalizeTask } from '@/lib/tasks'
@@ -19,8 +20,9 @@ import type { Task } from '@/lib/types'
 import { useStore, type Filter } from '@/store'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
-const VIEWS = ['Overview', 'Tasks', 'Dependencies'] as const
-const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Dependencies: Network }
+const Tools = lazy(() => import('@/components/Tools'))
+const VIEWS = ['Overview', 'Tasks', 'Timeline', 'Dependencies', 'Tools'] as const
+const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Timeline: GanttChart, Dependencies: Network, Tools: Wrench }
 
 function FilterSelect({ k, label }: { k: keyof Filter; label: string }) {
   const tasks = useStore((s) => s.tasks)
@@ -29,7 +31,7 @@ function FilterSelect({ k, label }: { k: keyof Filter; label: string }) {
   const opts = [...new Set(tasks.flatMap((t) => (k === 'tag' ? t.tags : [t[k]])).filter(Boolean))].sort()
   return (
     <Select value={value || 'all'} onValueChange={(v) => setFilter({ [k]: v === 'all' ? '' : v })}>
-      <SelectTrigger className="float h-9 w-36 rounded-xl bg-card" aria-label={label}><SelectValue /></SelectTrigger>
+      <SelectTrigger className="float h-9 w-44 rounded-xl bg-card" aria-label={label}><SelectValue /></SelectTrigger>
       <SelectContent>
         <SelectItem value="all">All {label}</SelectItem>
         {opts.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
@@ -78,10 +80,10 @@ export default function App() {
     <div className="app-shell min-h-screen lg:grid lg:grid-cols-[256px_1fr]">
       <aside style={{ viewTransitionName: 'sidebar' }} className="flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:p-4">
         <div className="flex items-center gap-2.5 px-3 py-2 lg:mb-4">
-          <span className="grid size-7 place-items-center rounded-lg bg-primary text-sm text-primary-foreground">S</span>
-          <span className="text-lg">Second mind</span>
+          <span className="grid size-7 place-items-center rounded-lg bg-primary text-sm text-primary-foreground">T</span>
+          <span className="text-lg">Tracker kits</span>
         </div>
-        <nav className="flex gap-1 lg:flex-col" aria-label="Views">
+        <nav className="flex w-full gap-1 overflow-x-auto lg:w-auto lg:flex-col lg:overflow-visible" aria-label="Views">
           {VIEWS.map((v) => {
             const Icon = ICONS[v]
             return (
@@ -104,10 +106,14 @@ export default function App() {
         <header className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-3">
           <h1 className="mr-auto text-4xl tracking-tight">{view}</h1>
           <span className="float inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'EEE, MMM d')}</span>
-          <FilterSelect k="project" label="projects" />
-          <FilterSelect k="env" label="envs" />
-          <FilterSelect k="tag" label="tags" />
-          <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => setEditing({ task: blank(tasks, settings.urgentDays), edit: true })}><Plus /> New task</Button>
+          {view !== 'Tools' && (
+            <>
+              <FilterSelect k="project" label="projects" />
+              <FilterSelect k="env" label="environments" />
+              <FilterSelect k="tag" label="tags" />
+              <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => setEditing({ task: blank(tasks, settings.urgentDays), edit: true })}><Plus /> New task</Button>
+            </>
+          )}
         </header>
         {view === 'Overview' && (
           <div className="grid gap-8">
@@ -127,7 +133,9 @@ export default function App() {
             <Board onOpen={open} />
           </div>
         )}
+        {view === 'Timeline' && <Timeline onOpen={open} />}
         {view === 'Dependencies' && <DepGraph onOpen={open} />}
+        {view === 'Tools' && <Suspense fallback={<p className="text-sm text-muted-foreground">Loading</p>}><Tools /></Suspense>}
       </main>
       <TaskDialog editing={editing} onClose={() => setEditing(null)} />
     </div>

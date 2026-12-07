@@ -170,7 +170,7 @@ export function Stats({ go }: { go: (v: 'Tasks' | 'Dependencies') => void }) {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Ranked title="By env" sub="Open and total tasks" groups={s.byEnv} />
+        <Ranked title="By environment" sub="Open and total tasks" groups={s.byEnv} />
         <Ranked title="By tag" sub="Open and total tasks" groups={s.byTag} />
       </div>
     </div>

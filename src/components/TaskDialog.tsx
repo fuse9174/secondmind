@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { today } from './TaskCard'
 import { TaskDetail } from './TaskDetail'
 
-/** New task with the due date, project and env already filled in. */
+/** New task with the due date, project and environment already filled in. */
 export const blank = (tasks: Task[], urgentDays: number): Task => ({
   id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', priority: '', urgent: null, createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [],
   dependsOn: [], links: [], tags: [], ...defaults(tasks, urgentDays, today()),
@@ -119,7 +119,7 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
                   <Input list="projects" value={t.project} onChange={(e) => set({ project: e.target.value })} />
                   <datalist id="projects">{uniq('project').map((p) => <option key={p} value={p} />)}</datalist>
                 </Field>
-                <Field label="Env">
+                <Field label="Environment">
                   <Input list="envs" value={t.env} onChange={(e) => set({ env: e.target.value })} />
                   <datalist id="envs">{uniq('env').map((p) => <option key={p} value={p} />)}</datalist>
                 </Field>
