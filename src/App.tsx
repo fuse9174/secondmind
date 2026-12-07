@@ -1,8 +1,8 @@
-import { CalendarDays, GanttChart, LayoutGrid, Link2, ListTodo, Network, Plus, Rocket, Search, Wrench, X, Zap } from 'lucide-react'
+import { CalendarDays, GanttChart, LayoutGrid, Link2, ListTodo, Network, Plus, Rocket, Wrench, Zap } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { SearchBox } from '@/components/SearchBox'
 import { Bell } from '@/components/Bell'
 import { DailyDialog, dayHeading, yesterday } from '@/components/DailyDialog'
 import { FilterMenu } from '@/components/FilterMenu'
@@ -27,6 +27,7 @@ import { normalizeTask } from '@/lib/tasks'
 import { cn, navRow, transition } from '@/lib/utils'
 import type { Task } from '@/lib/types'
 import { useStore } from '@/store'
+import { useHtmlLang, useT } from '@/lib/i18n'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
 const Tools = lazy(() => import('@/components/Tools'))
@@ -34,6 +35,8 @@ const VIEWS = ['Overview', 'Tasks', 'Timeline', 'Dependencies', 'Releases', 'Lin
 const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Timeline: GanttChart, Dependencies: Network, Releases: Rocket, Links: Link2, Tools: Wrench }
 
 export default function App() {
+  const t = useT()
+  useHtmlLang()
   const [view, setView] = useState<(typeof VIEWS)[number]>('Overview')
   const [editing, setEditing] = useState<Editing>(null)
   const open = (task: Task) => setEditing({ task, edit: false })
@@ -48,7 +51,7 @@ export default function App() {
   const [dailyOpen, setDailyOpen] = useState(false)
   const [quick, setQuick] = useState(false)
   const search = useRef<HTMLInputElement>(null)
-  const { tasks, replaceAll, settings, filter, setFilter, notify } = useStore()
+  const { tasks, replaceAll, settings, notify } = useStore()
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey
@@ -87,15 +90,15 @@ export default function App() {
       <aside style={{ viewTransitionName: 'sidebar' }} className="flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:p-4">
         <div className="flex items-center gap-2.5 px-3 py-2 lg:mb-4">
           <span className="grid size-7 place-items-center rounded-lg bg-primary text-sm text-primary-foreground">T</span>
-          <span className="text-lg">Tracker kits</span>
+          <span className="text-lg">{t('Tracker kits')}</span>
         </div>
-        <nav className="flex w-full gap-1 overflow-x-auto lg:w-auto lg:flex-col lg:overflow-visible" aria-label="Views">
+        <nav className="flex w-full gap-1 overflow-x-auto lg:w-auto lg:flex-col lg:overflow-visible" aria-label={t('Views')}>
           {VIEWS.map((v) => {
             const Icon = ICONS[v]
             return (
               <button key={v} onClick={() => go(v)} aria-current={v === view ? 'page' : undefined}
                 className={cn(navRow, v === view && 'bg-foreground text-background hover:bg-foreground hover:text-background')}>
-                <Icon className="size-4" />{v}
+                <Icon className="size-4" />{t(v)}
               </button>
             )
           })}
@@ -109,21 +112,16 @@ export default function App() {
 
       <main key={view} style={{ viewTransitionName: 'page' }} className={cn('mx-auto w-full max-w-[1400px] min-w-0 p-4 sm:p-6 lg:p-8', !supportsVT && 'animate-in fade-in slide-in-from-bottom-2 duration-300')}>
         <header className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-3">
-          <h1 className="mr-auto text-4xl tracking-tight">{view}</h1>
+          <h1 className="mr-auto text-4xl tracking-tight">{t(view)}</h1>
           <span className="float inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'EEE, MMM d')}<Weather /></span>
           <ThemeToggle />
           <Bell onOpen={(id) => { const t = useStore.getState().tasks.find((x) => x.id === id); if (t) open(t) }} />
           {view !== 'Tools' && (
             <>
-              <div className="relative">
-                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input ref={search} value={filter.q} onChange={(e) => setFilter({ q: e.target.value })} onKeyDown={(e) => e.key === 'Escape' && (setFilter({ q: '' }), e.currentTarget.blur())}
-                  placeholder="Search" aria-label="Search tasks" className="float h-9 w-44 rounded-xl bg-card pr-8 pl-9 sm:w-56" />
-                {filter.q && <button onClick={() => setFilter({ q: '' })} aria-label="Clear search" className="absolute top-1/2 right-2 grid size-5 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-hover"><X className="size-3.5" /></button>}
-              </div>
+              <SearchBox inputRef={search} onOpen={open} />
               <FilterMenu />
-              <Button variant="outline" className="h-9 rounded-xl" onClick={() => setQuick(true)} title="Quick add (Ctrl+K)"><Zap /> Quick add</Button>
-              <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => setEditing({ task: blank(tasks, settings.urgentDays), edit: true })}><Plus /> New task</Button>
+              <Button variant="outline" className="h-9 rounded-xl" onClick={() => setQuick(true)} title={t('Quick add') + ' (Ctrl+K)'}><Zap /> {t('Quick add')}</Button>
+              <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => setEditing({ task: blank(tasks, settings.urgentDays), edit: true })}><Plus /> {t('New task')}</Button>
             </>
           )}
         </header>
@@ -131,8 +129,8 @@ export default function App() {
         {view === 'Tasks' && (
           <div className="grid gap-8">
             <section>
-              <h2 className="mb-3 text-base font-medium">Priority matrix</h2>
-              <Matrix onOpen={open} />
+              <h2 className="mb-3 text-base font-medium">{t('Priority matrix')}</h2>
+              <Matrix onOpen={open} onCreate={(priority, urgent) => setEditing({ task: { ...blank(tasks, settings.urgentDays), priority, urgent }, edit: true })} />
             </section>
             <Board onOpen={open} />
           </div>
@@ -141,7 +139,7 @@ export default function App() {
         {view === 'Dependencies' && <DepGraph onOpen={open} />}
         {view === 'Releases' && <Releases onOpen={open} />}
         {view === 'Links' && <Links onOpen={open} />}
-        {view === 'Tools' && <Suspense fallback={<p className="text-sm text-muted-foreground">Loading</p>}><Tools /></Suspense>}
+        {view === 'Tools' && <Suspense fallback={<p className="text-sm text-muted-foreground">{t('Loading')}</p>}><Tools /></Suspense>}
       </main>
       <TaskDialog editing={editing} onClose={() => setEditing(null)} />
     </div>

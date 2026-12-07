@@ -26,7 +26,13 @@ Stack: Vite, React, TypeScript, Tailwind, shadcn/ui (sources in `src/components/
 - Units are metric (temperature in °C).
 
 ## Overview, diagram, tools
-- **Overview**: four headline numbers, created vs done per week (8 weeks, from each task's created and finished dates), open work by quadrant, next 7 days, breakdown by project, environment or tag, then the calendar.
-- **Dependencies** opens at 100% zoom on the linked tasks; **Fit** shows everything. **Export SVG** saves the graph as currently shown (filters apply) as `dependencies.svg`.
+- **Overview** starts with the calendar and upcoming list, then a dashboard you can change: **Customize** lets you drag widgets, pick a width (1/4 to full), remove them and add them back; **Reset layout** restores the default. The layout is saved in the browser.
+- Every dashboard number, bar and row is a button that opens the list of tasks behind it (search and filters apply); hovering shows one line of help. The chart can show Created, Done, Open and Overdue lines over 4, 8, 12 or 26 weeks.
+- **Search** shows a list of matches while you type and changes nothing until you pick one (Enter opens it) or choose "Show all N matches", which applies it to every page and shows a chip.
+- **Priority matrix**: 2 x 2 with action labels, **+** to add a task straight into a quadrant, **Focus** to enlarge one, a Matrix | List switch, and a tray for unsorted tasks. Drag cards between quadrants.
+- **Dependencies** opens at 100% zoom on the linked tasks; **Fit** shows everything. Toggles: **Critical path** (longest chain of open tasks, counted in tasks because tasks have no estimates), **Ready** (open tasks whose dependencies are done), **Impact**, direction, **Show finished**. Edges turn red when a task is due before what it waits for. "Blocking the most work" lists the top blockers. Drag from a card edge to another card to add a dependency (same project, no loops); click an arrow to remove it. **Export SVG** saves the graph as currently shown (filters apply) as `dependencies.svg`.
 - Light/dark switch sits next to the date.
 - **Tools** (searchable list, two panes per tool): Format, Compare, Text tools, Convert (JSON, YAML, XML, CSV), JSON path, JSON to types, Encode and decode, Hash, URL parser, UUID and ULID, Test data, Regex tester, cURL to fetch, Timestamp, Cron, HTTP status codes. Everything runs in the browser.
+
+## Language
+Settings → Language: English (default) or ไทย. Thai covers the interface (navigation, dashboard, matrix, board, timeline, dependencies, links, releases, reports menu, settings). Not translated: the Tools page, your task text, history and notification lines written when a change happens, the copied daily summary, report dialogs, task forms, and dates (English month names, Gregorian years). Missing Thai text falls back to English.

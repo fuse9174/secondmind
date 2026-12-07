@@ -6,6 +6,7 @@ import { cn, transition } from '@/lib/utils'
 import { useVisible } from '@/store'
 import { Count } from './Count'
 import { LINKS, safe } from './linkKinds'
+import { useT } from '@/lib/i18n'
 
 type Row = { url: string; kind: LinkKind; tasks: Task[] }
 
@@ -13,6 +14,7 @@ const shown = (u: string) => u.replace(/^https?:\/\//i, '').replace(/\/$/, '')
 
 /** Every link from every card, one row per URL, grouped by the app it points to. */
 export function Links({ onOpen }: { onOpen: (t: Task) => void }) {
+  const t = useT()
   const visible = useVisible()
   const [app, setApp] = useState<LinkKind | ''>('')
   const [copied, setCopied] = useState('')
@@ -25,12 +27,12 @@ export function Links({ onOpen }: { onOpen: (t: Task) => void }) {
   const list = rows.filter((r) => !app || r.kind === app)
   const copy = (url: string) => { navigator.clipboard?.writeText(url); setCopied(url); setTimeout(() => setCopied(''), 1200) }
 
-  if (!rows.length) return <p className="text-sm text-muted-foreground">No links to show. Add URLs under Links when you edit a task, or clear the search and filters.</p>
+  if (!rows.length) return <p className="text-sm text-muted-foreground">{t('No links to show. Add URLs under Links when you edit a task, or clear the search and filters.')}</p>
   const chip = 'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
   return (
     <section className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => transition(() => setApp(''))} className={cn(chip, !app && 'bg-foreground text-background hover:bg-foreground')}>All <span className="font-mono text-xs opacity-70">({rows.length})</span></button>
+        <button onClick={() => transition(() => setApp(''))} className={cn(chip, !app && 'bg-foreground text-background hover:bg-foreground')}>{t('All')} <span className="font-mono text-xs opacity-70">({rows.length})</span></button>
         {kinds.map((k) => {
           const { icon: Icon, label } = LINKS[k]
           return (
@@ -59,14 +61,14 @@ export function Links({ onOpen }: { onOpen: (t: Task) => void }) {
                       </button>
                     ))}
                   </div>
-                  <button onClick={() => copy(r.url)} aria-label="Copy link" className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground">{copied === r.url ? <Check className="size-4" /> : <Copy className="size-4" />}</button>
+                  <button onClick={() => copy(r.url)} aria-label={t('Copy link')} className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground">{copied === r.url ? <Check className="size-4" /> : <Copy className="size-4" />}</button>
                 </li>
               ))}
             </ul>
           </div>
         )
       })}
-      {list.length === 0 && <p className="text-sm text-muted-foreground">No links match</p>}
+      {list.length === 0 && <p className="text-sm text-muted-foreground">{t('No links match')}</p>}
     </section>
   )
 }

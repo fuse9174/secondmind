@@ -7,12 +7,14 @@ import { cn, transition } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
 import { Count } from './Count'
 import { DueStamp, today } from './TaskCard'
+import { useT } from '@/lib/i18n'
 
 const ORDER = ['dev', 'staging', 'prod']
 const NONE = '(none)'
 
 /** One column per environment: how far each is, and whether prod can go. */
 export function Releases({ onOpen }: { onOpen: (t: Task) => void }) {
+  const t = useT()
   const visible = useVisible()
   const all = useStore((s) => s.tasks)
   const staleDays = useStore((s) => s.settings.staleDays)
@@ -36,11 +38,11 @@ export function Releases({ onOpen }: { onOpen: (t: Task) => void }) {
     <section className="grid gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <Select value={scope} onValueChange={(v) => transition(() => setScope(v))}>
-          <SelectTrigger className="h-9 w-56" aria-label="Release scope"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-9 w-56" aria-label={t('Release scope')}><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All tasks</SelectItem>
-            {options.projects.map((p) => <SelectItem key={p} value={`p:${p}`}>Project · {p}</SelectItem>)}
-            {options.tags.map((t) => <SelectItem key={t} value={`t:${t}`}>Tag · #{t}</SelectItem>)}
+            <SelectItem value="all">{t('All tasks')}</SelectItem>
+            {options.projects.map((p) => <SelectItem key={p} value={`p:${p}`}>{t('Project')} · {p}</SelectItem>)}
+            {options.tags.map((g) => <SelectItem key={g} value={`t:${g}`}>{t('Tag')} · #{g}</SelectItem>)}
           </SelectContent>
         </Select>
         {prod.length > 0 && (
@@ -49,7 +51,7 @@ export function Releases({ onOpen }: { onOpen: (t: Task) => void }) {
           </p>
         )}
       </div>
-      {envs.length === 0 && <p className="float rounded-2xl border border-section bg-card p-10 text-center text-sm text-muted-foreground">No tasks in this scope.</p>}
+      {envs.length === 0 && <p className="float rounded-2xl border border-section bg-card p-10 text-center text-sm text-muted-foreground">{t('No tasks in this scope.')}</p>}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {envs.map((env) => {
           const list = tasks.filter((t) => (t.env || NONE) === env)
@@ -68,19 +70,19 @@ export function Releases({ onOpen }: { onOpen: (t: Task) => void }) {
                 <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   {STATUSES.map((s) => {
                     const n = list.filter((t) => t.status === s.id).length
-                    return n ? <span key={s.id} className="flex items-center gap-1.5"><span className={cn('size-1.5 rounded-full', s.dot)} />{s.label}<span className="font-mono">({n})</span></span> : null
+                    return n ? <span key={s.id} className="flex items-center gap-1.5"><span className={cn('size-1.5 rounded-full', s.dot)} />{t(s.label)}<span className="font-mono">({n})</span></span> : null
                   })}
                 </div>
               </header>
               <ul className="min-h-0 flex-1 overflow-y-auto">
-                {sorted.map((t) => (
-                  <li key={t.id}>
-                    <button onClick={() => onOpen(t)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover-row">
-                      <span className={cn('size-2 shrink-0 rounded-full', STATUSES.find((s) => s.id === t.status)!.dot)} />
-                      <span className={cn('min-w-0 flex-1 truncate', t.status === 'done' && 'text-muted-foreground line-through')}>{t.title}</span>
-                      {isStale(t, staleDays, now) && <Hourglass className="size-3.5 shrink-0 text-q3-dot" aria-label="Waiting too long" />}
-                      {isBlocked(t, all) && <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label="Blocked" />}
-                      <DueStamp task={t} />
+                {sorted.map((k) => (
+                  <li key={k.id}>
+                    <button onClick={() => onOpen(k)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover-row">
+                      <span className={cn('size-2 shrink-0 rounded-full', STATUSES.find((s) => s.id === k.status)!.dot)} />
+                      <span className={cn('min-w-0 flex-1 truncate', k.status === 'done' && 'text-muted-foreground line-through')}>{k.title}</span>
+                      {isStale(k, staleDays, now) && <Hourglass className="size-3.5 shrink-0 text-q3-dot" aria-label={t('Waiting too long')} />}
+                      {isBlocked(k, all) && <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label={t('Blocked')} />}
+                      <DueStamp task={k} />
                     </button>
                   </li>
                 ))}

@@ -1,10 +1,12 @@
 import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useStore, type Note } from '@/store'
+import { useT } from '@/lib/i18n'
 
 const LIFE = 5000
 
 function Toast({ n, onClose, onOpen }: { n: Note; onClose: () => void; onOpen: () => void }) {
+  const t = useT()
   const [hover, setHover] = useState(false)
   useEffect(() => {
     if (hover) return
@@ -15,7 +17,7 @@ function Toast({ n, onClose, onOpen }: { n: Note; onClose: () => void; onOpen: (
     <div role="status" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       className="pointer-events-auto flex w-80 max-w-[calc(100vw-2rem)] items-start gap-2 rounded-xl border border-section bg-card p-3 text-sm shadow-[var(--shadow-float-lg)] animate-in fade-in slide-in-from-right-4 duration-200">
       <button onClick={onOpen} disabled={!n.taskId} className="min-w-0 flex-1 text-left enabled:hover:underline enabled:underline-offset-4">{n.text}</button>
-      <button onClick={onClose} aria-label="Dismiss" className="grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"><X className="size-4" /></button>
+      <button onClick={onClose} aria-label={t('Dismiss')} className="grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"><X className="size-4" /></button>
     </div>
   )
 }

@@ -10,6 +10,7 @@ import { cn, transition } from '@/lib/utils'
 import { useVisible } from '@/store'
 import { Count } from './Count'
 import { today as getToday } from './TaskCard'
+import { useT } from '@/lib/i18n'
 
 const ZOOMS = { week: 40, month: 16, quarter: 6 } as const
 type Zoom = keyof typeof ZOOMS
@@ -20,6 +21,7 @@ const hatchStyle = { backgroundImage: 'repeating-linear-gradient(45deg, rgb(255 
 type Row = { kind: 'group'; key: string; label: string; depth: number; count: number } | { kind: 'task'; task: Task; start: string; end: string }
 
 export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
+  const t = useT()
   const tasks = useVisible()
   const now = getToday()
   const [byProject, setByProject] = useState(true)
@@ -81,17 +83,17 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
   return (
     <section className="grid gap-3">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <span className="text-sm text-muted-foreground">Group by</span>
-        <Label className="gap-2"><Checkbox checked={byProject} onCheckedChange={(c) => transition(() => setByProject(!!c))} />Project</Label>
-        <Label className="gap-2"><Checkbox checked={byEnv} onCheckedChange={(c) => transition(() => setByEnv(!!c))} />Environment</Label>
+        <span className="text-sm text-muted-foreground">{t('Group by')}</span>
+        <Label className="gap-2"><Checkbox checked={byProject} onCheckedChange={(c) => transition(() => setByProject(!!c))} />{t('Project')}</Label>
+        <Label className="gap-2"><Checkbox checked={byEnv} onCheckedChange={(c) => transition(() => setByEnv(!!c))} />{t('Environment')}</Label>
         <Tabs value={zoom} onValueChange={(v) => transition(() => setZoom(v as Zoom))} className="ml-auto">
-          <TabsList>{(Object.keys(ZOOMS) as Zoom[]).map((z) => <TabsTrigger key={z} value={z} className="capitalize">{z}</TabsTrigger>)}</TabsList>
+          <TabsList>{(Object.keys(ZOOMS) as Zoom[]).map((z) => <TabsTrigger key={z} value={z} className="capitalize">{t(z)}</TabsTrigger>)}</TabsList>
         </Tabs>
       </div>
       <div ref={box} className="float h-[68vh] overflow-auto rounded-2xl border border-section bg-card">
         <div className="relative" style={{ width: LEFT + width }}>
           <div className="sticky top-0 z-20 flex h-9 border-b bg-card">
-            <div className="sticky left-0 z-30 shrink-0 border-r bg-card px-3 py-2 text-xs text-muted-foreground" style={{ width: LEFT }}>{tasks.length} tasks</div>
+            <div className="sticky left-0 z-30 shrink-0 border-r bg-card px-3 py-2 text-xs text-muted-foreground" style={{ width: LEFT }}>{t('{n} tasks', { n: tasks.length })}</div>
             <div className="relative" style={{ width }}>
               {ticks.map((t) => (
                 <span key={t.left} className={cn('absolute top-0 h-full border-l pl-1.5 pt-2 text-xs whitespace-nowrap', t.major ? 'border-foreground/25 text-foreground' : 'border-border font-mono text-muted-foreground')} style={{ left: t.left }}>{t.label}</span>
@@ -104,14 +106,14 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
               <button key={r.key} onClick={() => toggle(r.key)} aria-expanded={!closed.has(r.key)}
                 className="sticky left-0 flex w-full items-center gap-2 border-b bg-secondary/60 text-left text-sm font-medium" style={{ height: ROW, paddingLeft: 12 + r.depth * 16 }}>
                 <ChevronDown className={cn('size-4 text-muted-foreground transition-transform', closed.has(r.key) && '-rotate-90')} />
-                <span className="sticky left-3">{r.label}</span>
+                <span className="sticky left-3">{t(r.label)}</span>
                 <Count n={r.count} />
               </button>
             ) : (
               <TaskRow key={r.task.id} r={r} x={x} px={px} now={now} width={width} onOpen={onOpen} />
             ),
           )}
-          {rows.length === 0 && <p className="p-10 text-center text-sm text-muted-foreground">No tasks yet.</p>}
+          {rows.length === 0 && <p className="p-10 text-center text-sm text-muted-foreground">{t('No tasks yet.')}</p>}
         </div>
       </div>
       <Legend />
@@ -120,21 +122,23 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
 }
 
 function Legend() {
+  const t = useT()
   const item = 'flex items-center gap-2'
   return (
-    <div className="float grid gap-x-6 gap-y-2 rounded-2xl border border-section bg-card px-4 py-3 text-xs text-muted-foreground sm:grid-cols-2 lg:grid-cols-4" aria-label="Legend">
-      {STATUSES.map((s) => <span key={s.id} className={item}><span className={cn('h-3 w-6 rounded-sm', s.dot)} />{s.label}</span>)}
-      <span className={item}><span className="relative h-3 w-6 overflow-hidden rounded-sm bg-[var(--q3-dot)]"><span className="absolute inset-y-0 right-0 left-2" style={hatchStyle} /></span>Hatched end: time spent waiting</span>
-      <span className={item}><span className="h-3 w-6 rounded-sm bg-destructive/40" />Red tint: past the due date, still open</span>
-      <span className={item}><span className="size-2.5 rotate-45 border border-card bg-foreground" />Diamond: due date</span>
-      <span className={item}><span className="h-4 w-px bg-primary" />Vertical line: today</span>
-      <span className="sm:col-span-2 lg:col-span-4">A bar runs from the start date (or creation date if never started) to the finish date, or to the due date for open tasks.</span>
+    <div className="float grid gap-x-6 gap-y-2 rounded-2xl border border-section bg-card px-4 py-3 text-xs text-muted-foreground sm:grid-cols-2 lg:grid-cols-4" aria-label={t('Legend')}>
+      {STATUSES.map((s) => <span key={s.id} className={item}><span className={cn('h-3 w-6 rounded-sm', s.dot)} />{t(s.label)}</span>)}
+      <span className={item}><span className="relative h-3 w-6 overflow-hidden rounded-sm bg-[var(--q3-dot)]"><span className="absolute inset-y-0 right-0 left-2" style={hatchStyle} /></span>{t('Hatched end: time spent waiting')}</span>
+      <span className={item}><span className="h-3 w-6 rounded-sm bg-destructive/40" />{t('Red tint: past the due date, still open')}</span>
+      <span className={item}><span className="size-2.5 rotate-45 border border-card bg-foreground" />{t('Diamond: due date')}</span>
+      <span className={item}><span className="h-4 w-px bg-primary" />{t('Vertical line: today')}</span>
+      <span className="sm:col-span-2 lg:col-span-4">{t('A bar runs from the start date (or creation date if never started) to the finish date, or to the due date for open tasks.')}</span>
     </div>
   )
 }
 
 function TaskRow({ r, x, px, now, width, onOpen }: { r: Extract<Row, { kind: 'task' }>; x: (d: string) => number; px: number; now: string; width: number; onOpen: (t: Task) => void }) {
   const { task: t } = r
+  const tt = useT()
   const dot = STATUSES.find((s) => s.id === t.status)!.dot
   const overdue = t.status !== 'done' && !!t.due && t.due < now
   const barEnd = overdue ? t.due : r.end
@@ -158,7 +162,7 @@ function TaskRow({ r, x, px, now, width, onOpen }: { r: Extract<Row, { kind: 'ta
             {t.due && <span aria-hidden className="pointer-events-none absolute top-[13px] size-2.5 rotate-45 border border-card bg-foreground" style={{ left: x(t.due) + px / 2 - 5 }} />}
           </>
         ) : (
-          <span className="px-3 text-xs leading-9 text-muted-foreground">No dates</span>
+          <span className="px-3 text-xs leading-9 text-muted-foreground">{tt('No dates')}</span>
         )}
       </div>
     </div>

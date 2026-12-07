@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { commit, normalizeTask, pruneCross } from '@/lib/tasks'
 import { TEMPLATES, type Template } from '@/lib/templates'
+import { DEFAULT_DASH, normalizeDash, type Dash } from '@/lib/dashboard'
 import type { LogKind, Status, Task } from '@/lib/types'
 
 export type Filter = { project: string; env: string; tag: string; q: string } // '' = all / no search
@@ -17,7 +18,8 @@ function done(s: { notes: Note[] }, tasks: Task[], notes: Note[]) {
 
 type S = {
   tasks: Task[]
-  settings: { urgentDays: number; staleDays: number }
+  settings: { urgentDays: number; staleDays: number; lang: 'en' | 'th' }
+  dash: Dash
   templates: Template[]
   notes: Note[]
   notesSeenAt: string
@@ -27,6 +29,8 @@ type S = {
   setStatus: (id: string, status: Status) => void
   setUrgentDays: (n: number) => void
   setStaleDays: (n: number) => void
+  setLang: (l: 'en' | 'th') => void
+  setDash: (d: Partial<Dash>) => void
   addLog: (id: string, kind: LogKind, text: string) => void
   toggleResolved: (id: string, index: number) => void
   answerQuestion: (id: string, index: number, text: string) => void
@@ -46,7 +50,8 @@ export const useStore = create<S>()(
   persist(
     (set) => ({
       tasks: [],
-      settings: { urgentDays: 3, staleDays: 7 },
+      settings: { urgentDays: 3, staleDays: 7, lang: 'en' },
+      dash: DEFAULT_DASH,
       templates: TEMPLATES,
       notes: [],
       notesSeenAt: '',
@@ -76,6 +81,8 @@ export const useStore = create<S>()(
         }),
       setUrgentDays: (n) => set((s) => ({ settings: { ...s.settings, urgentDays: Math.min(30, Math.max(1, Math.round(n) || 1)) } })),
       setStaleDays: (n) => set((s) => ({ settings: { ...s.settings, staleDays: Math.min(60, Math.max(1, Math.round(n) || 1)) } })),
+      setLang: (lang) => set((s) => ({ settings: { ...s.settings, lang } })),
+      setDash: (d) => set((s) => ({ dash: { ...s.dash, ...d } })),
       addLog: (id, kind, text) =>
         set((s) => {
           const t = s.tasks.find((x) => x.id === id)
@@ -109,18 +116,18 @@ export const useStore = create<S>()(
       setFilter: (f) => set((s) => ({ filter: { ...s.filter, ...f } })),
       replaceAll: (tasks) => set((s) => done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)])),
       reset: () => {
-        set({ tasks: [], settings: { urgentDays: 3, staleDays: 7 }, templates: TEMPLATES, notes: [], notesSeenAt: '', filter: EMPTY })
+        set({ tasks: [], settings: { urgentDays: 3, staleDays: 7, lang: 'en' }, dash: DEFAULT_DASH, templates: TEMPLATES, notes: [], notesSeenAt: '', filter: EMPTY })
         useStore.persist?.clearStorage() // absent when there is no localStorage (tests, private modes)
       },
     }),
     {
       name: 'secondmind-tasks',
-      version: 5,
-      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, templates: s.templates, notes: s.notes, notesSeenAt: s.notesSeenAt }),
+      version: 6,
+      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, templates: s.templates, notes: s.notes, notesSeenAt: s.notesSeenAt }),
       migrate: (state) => {
         const s = state as { tasks?: Record<string, unknown>[] }
         const st = (s as { settings?: object }).settings
-        return { ...s, notes: (s as { notes?: Note[] }).notes ?? [], notesSeenAt: (s as { notesSeenAt?: string }).notesSeenAt ?? '', templates: (s as { templates?: Template[] }).templates ?? TEMPLATES, settings: { urgentDays: 3, staleDays: 7, ...st }, tasks: (s.tasks ?? []).map(normalizeTask) } as never
+        return { ...s, notes: (s as { notes?: Note[] }).notes ?? [], notesSeenAt: (s as { notesSeenAt?: string }).notesSeenAt ?? '', templates: (s as { templates?: Template[] }).templates ?? TEMPLATES, settings: { urgentDays: 3, staleDays: 7, lang: 'en', ...st }, dash: normalizeDash((s as { dash?: unknown }).dash), tasks: (s.tasks ?? []).map(normalizeTask) } as never
       },
     },
   ),

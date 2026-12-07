@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/noto-sans-thai";
 @import "@xyflow/react/dist/style.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -87,7 +88,7 @@
 .syn-com, .syn-punct { color: var(--muted-foreground); }
 
 @theme inline {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", "Noto Sans Thai Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -126,7 +127,8 @@
 }
 
 .react-flow__attribution { display: none; }
-.react-flow__handle { opacity: 0; }
+.react-flow__handle { opacity: 0; transition: opacity 120ms; }
+.react-flow__node:hover .react-flow__handle { opacity: 1; width: 10px; height: 10px; background: var(--primary); border: 2px solid var(--card); }
 
 /* Tab transition: header stays put, the page crossfades and rises a little */
 ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }

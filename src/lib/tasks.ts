@@ -219,6 +219,16 @@ export function downstream(tasks: Task[], id: string): Task[] {
   return out
 }
 
+/** Tasks that `id` waits on, directly or not. */
+export function upstream(tasks: Task[], id: string): Task[] {
+  const byId = new Map(tasks.map((t) => [t.id, t]))
+  const seen = new Set<string>([id])
+  const out: Task[] = []
+  const stack = [id]
+  while (stack.length) for (const d of byId.get(stack.pop()!)?.dependsOn ?? []) { const t = byId.get(d); if (t && !seen.has(d)) { seen.add(d); out.push(t); stack.push(d) } }
+  return out
+}
+
 export type LinkKind = 'jira' | 'confluence' | 'figma' | 'api' | 'github' | 'google' | 'notion' | 'miro' | 'slack' | 'microsoft' | 'link'
 
 /** Guesses what a link points to from its URL. */
@@ -288,12 +298,63 @@ export function pruneCross(tasks: Task[]): { tasks: Task[]; removed: number } {
   return { tasks: removed ? out : tasks, removed }
 }
 
-/** Tasks created and finished per week (weeks start Monday), oldest first, ending with the week of `today`. */
+const day = (iso: string) => iso.slice(0, 10)
+/** Created by `d` and not finished by `d` (finished tasks without a finish stamp count as finished). */
+const openAt = (t: Task, d: string) => day(t.createdAt) <= d && !(t.status === 'done' && (!t.finishedAt || day(t.finishedAt) <= d))
+
+/** Per week (Monday start), oldest first, ending with the week of `today`: created, done, and open / overdue counted at the week's last day. */
 export function weeklyFlow(tasks: Task[], today: string, weeks = 8) {
   return Array.from({ length: weeks }, (_, k) => {
     const start = startOfWeek(addWeeks(parseISO(today), k - (weeks - 1)), { weekStartsOn: 1 })
     const from = format(start, 'yyyy-MM-dd'), to = format(addDays(start, 6), 'yyyy-MM-dd')
-    const within = (iso: string) => !!iso && iso.slice(0, 10) >= from && iso.slice(0, 10) <= to
-    return { start: from, label: format(start, 'MMM d'), created: tasks.filter((t) => within(t.createdAt)).length, done: tasks.filter((t) => t.status === 'done' && within(t.finishedAt)).length }
+    const within = (iso: string) => !!iso && day(iso) >= from && day(iso) <= to
+    const open = tasks.filter((t) => openAt(t, to))
+    return {
+      start: from, label: format(start, 'MMM d'),
+      created: tasks.filter((t) => within(t.createdAt)).length,
+      done: tasks.filter((t) => t.status === 'done' && within(t.finishedAt)).length,
+      open: open.length,
+      overdue: open.filter((t) => t.due !== '' && t.due < to).length,
+    }
   })
+}
+
+/** Longest chain of open tasks where each waits on the previous one, first to last. Empty when no open task depends on another. */
+export function criticalPath(tasks: Task[]): string[] {
+  const open = new Map(tasks.filter((t) => t.status !== 'done').map((t) => [t.id, t]))
+  const memo = new Map<string, string[]>()
+  const chain = (id: string, seen: Set<string>): string[] => {
+    const hit = memo.get(id)
+    if (hit) return hit
+    if (seen.has(id)) return [id] // a cycle cannot be saved, this only guards hand-edited data
+    seen.add(id)
+    let best: string[] = []
+    for (const d of open.get(id)!.dependsOn) if (open.has(d)) { const c = chain(d, seen); if (c.length > best.length) best = c }
+    seen.delete(id)
+    const out = [...best, id]
+    memo.set(id, out)
+    return out
+  }
+  let best: string[] = []
+  for (const id of open.keys()) { const c = chain(id, new Set()); if (c.length > best.length) best = c }
+  return best.length >= 2 ? best : []
+}
+
+/** Open tasks that have dependencies and all of them done: they can start now. */
+export const isReady = (t: Task, all: Task[]) => t.status !== 'done' && t.dependsOn.length > 0 && !isBlocked(t, all)
+
+/** Edges where the dependent task is due before the task it waits for, and that one is still open. */
+export function scheduleConflicts(tasks: Task[]): { from: string; to: string }[] {
+  const byId = new Map(tasks.map((t) => [t.id, t]))
+  return tasks.flatMap((t) => t.dependsOn.flatMap((d) => {
+    const dep = byId.get(d)
+    return dep && dep.status !== 'done' && dep.due && t.due && t.due < dep.due ? [{ from: d, to: t.id }] : []
+  }))
+}
+
+/** Open tasks ranked by how many open tasks wait on them, directly or not. */
+export function topBlockers(tasks: Task[], n = 5): { task: Task; count: number }[] {
+  return tasks.filter((t) => t.status !== 'done')
+    .map((t) => ({ task: t, count: downstream(tasks, t.id).filter((x) => x.status !== 'done').length }))
+    .filter((x) => x.count > 0).sort((a, b) => b.count - a.count).slice(0, n)
 }

@@ -6,16 +6,18 @@ import { checklistProgress, isBlocked, isStale, waitingDays } from '@/lib/tasks'
 import type { Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/store'
+import { useT } from '@/lib/i18n'
 
 export const today = () => format(new Date(), 'yyyy-MM-dd')
 export const fmt = (iso: string) => format(new Date(iso), 'MMM d HH:mm')
 
 export function StatusChip({ status }: { status: Task['status'] }) {
+  const t = useT()
   const s = STATUSES.find((x) => x.id === status)!
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
       <span className={cn('size-1.5 rounded-full', s.dot)} />
-      {s.label}
+      {t(s.label)}
     </span>
   )
 }
@@ -38,6 +40,7 @@ export function TagChip({ tag }: { tag: string }) {
 export const lightCard = 'dark:bg-[#e9e2d0] dark:text-[#1c1c1e] dark:on-light'
 
 export function CardBody({ task, className, ...rest }: { task: Task } & React.ComponentProps<'div'>) {
+  const t = useT()
   const all = useStore((s) => s.tasks)
   const staleDays = useStore((s) => s.settings.staleDays)
   const { done, total } = checklistProgress(task)
@@ -45,9 +48,9 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
   const blocked = isBlocked(task, all)
   const meta = [task.project, task.env, ...task.tags.map((t) => `#${t}`)].filter(Boolean).join(' · ')
   const stamp =
-    task.status === 'done' && task.finishedAt ? `Finished ${fmt(task.finishedAt)}`
-    : task.status === 'waiting' && task.waitingAt ? `Waiting since ${fmt(task.waitingAt)}`
-    : task.status === 'inprogress' && task.startedAt ? `Started ${fmt(task.startedAt)}` : ''
+    task.status === 'done' && task.finishedAt ? `${t('Finished')} ${fmt(task.finishedAt)}`
+    : task.status === 'waiting' && task.waitingAt ? `${t('Waiting since')} ${fmt(task.waitingAt)}`
+    : task.status === 'inprogress' && task.startedAt ? `${t('Started')} ${fmt(task.startedAt)}` : ''
   return (
     <div
       {...rest}
@@ -63,15 +66,15 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
         <StatusChip status={task.status} />
         <DueStamp task={task} />
         <span className="flex min-w-0 items-center justify-end gap-1.5">
-          {blocked && <Lock className="size-3.5 shrink-0" aria-label="Blocked by an open dependency" />}
-          {task.links.length > 0 && <Link2 className="size-3.5 shrink-0" aria-label={`${task.links.length} links`} />}
+          {blocked && <Lock className="size-3.5 shrink-0" aria-label={t('Blocked by an open dependency')} />}
+          {task.links.length > 0 && <Link2 className="size-3.5 shrink-0" aria-label={t('{n} links', { n: task.links.length })} />}
           <span className="truncate">{meta}</span>
         </span>
       </div>
       {(stamp || total > 0 || stale) && (
         <div className="mt-1.5 flex items-center gap-2 font-mono text-xs text-muted-foreground">
           {stamp && <span className="min-w-0 truncate">{stamp}</span>}
-          {stale && <span className="shrink-0 rounded-md bg-[var(--q3-dot)]/20 px-1.5 py-0.5 text-foreground">Waiting {waitingDays(task, today())}d</span>}
+          {stale && <span className="shrink-0 rounded-md bg-[var(--q3-dot)]/20 px-1.5 py-0.5 text-foreground">{t('Waiting')} {waitingDays(task, today())}{t('d')}</span>}
           {total > 0 && <span className="ml-auto shrink-0">{done}/{total}</span>}
         </div>
       )}

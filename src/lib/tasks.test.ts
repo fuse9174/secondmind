@@ -262,3 +262,37 @@ describe('weeklyFlow', () => {
     expect(weeklyFlow([], '2026-12-09', 2).every((w) => w.created === 0 && w.done === 0)).toBe(true)
   })
 })
+
+import { criticalPath, isReady, scheduleConflicts, topBlockers } from './tasks'
+describe('dependency helpers', () => {
+  const mk = (id: string, dependsOn: string[] = [], o: Partial<Task> = {}): Task => ({ ...normalizeTask({ id, title: id }), dependsOn, ...o })
+  const g = [mk('a'), mk('b', ['a']), mk('c', ['b']), mk('d', ['a']), mk('z', [], { status: 'done' }), mk('e', ['z'])]
+  it('finds the longest open chain', () => { expect(criticalPath(g)).toEqual(['a', 'b', 'c']) })
+  it('ignores finished tasks and returns nothing without a chain', () => {
+    expect(criticalPath([mk('a'), mk('b', [], { status: 'done' })])).toEqual([])
+    expect(criticalPath(g.map((t) => (t.id === 'a' ? { ...t, status: 'done' as const } : t)))).toEqual(['b', 'c'])
+  })
+  it('marks tasks ready when every dependency is done', () => {
+    expect(isReady(g[5], g)).toBe(true) // e waits only on done z
+    expect(isReady(g[1], g)).toBe(false) // b waits on open a
+    expect(isReady(g[0], g)).toBe(false) // no dependencies
+  })
+  it('flags a task due before what it waits for', () => {
+    const c = [mk('a', [], { due: '2026-12-20' }), mk('b', ['a'], { due: '2026-12-10' }), mk('c', ['a'], { due: '2026-12-25' })]
+    expect(scheduleConflicts(c)).toEqual([{ from: 'a', to: 'b' }])
+  })
+  it('ranks blockers by open downstream work', () => {
+    const r = topBlockers(g)
+    expect(r[0].task.id).toBe('a'); expect(r[0].count).toBe(3)
+    expect(r.map((x) => x.task.id)).toEqual(['a', 'b'])
+  })
+})
+
+import { upstream } from './tasks'
+describe('upstream', () => {
+  it('lists what a task waits on, directly or not', () => {
+    const mk = (id: string, dependsOn: string[] = []): Task => ({ ...normalizeTask({ id, title: id }), dependsOn })
+    expect(upstream([mk('a'), mk('b', ['a']), mk('c', ['b'])], 'c').map((t) => t.id).sort()).toEqual(['a', 'b'])
+    expect(upstream([mk('a')], 'a')).toEqual([])
+  })
+})

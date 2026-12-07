@@ -1,9 +1,11 @@
 import dagre from '@dagrejs/dagre'
-import { Background, Controls, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewport, type Edge, type Node, type NodeProps } from '@xyflow/react'
-import { Download, Link2, Lock } from 'lucide-react'
+import { Background, Controls, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewport, type Connection, type Edge, type Node, type NodeProps } from '@xyflow/react'
+import { AlertTriangle, Download, Link2, Lock } from 'lucide-react'
+import { format, parseISO } from 'date-fns'
 import { useEffect, useMemo, useState } from 'react'
 import { diagramSvg, type DiagramBand, type DiagramEdge, type DiagramNode } from '@/lib/diagram'
-import { downstream, hideDoneGroups, isBlocked, quadrantOf } from '@/lib/tasks'
+import { useT } from '@/lib/i18n'
+import { criticalPath, downstream, hideDoneGroups, isBlocked, isReady, quadrantOf, scheduleConflicts, topBlockers, upstream, wouldCycle } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
@@ -12,18 +14,20 @@ import { DueStamp, lightCard, TagChip, today } from './TaskCard'
 
 const W = 264, H = 140, GAP = 24
 
-type Data = { task: Task; blocked: boolean; quadrant: (typeof QUADRANTS)[number] | undefined }
+type Dir = 'LR' | 'TB'
+type Data = { task: Task; blocked: boolean; ready: boolean; dir: Dir; quadrant: (typeof QUADRANTS)[number] | undefined }
 
 function TaskNode({ data }: NodeProps<Node<Data>>) {
-  const { task, blocked, quadrant } = data
+  const t = useT()
+  const { task, blocked, ready, dir, quadrant } = data
   const status = STATUSES.find((s) => s.id === task.status)!
   return (
     <div className={cn('float flex h-[140px] w-[264px] cursor-pointer overflow-hidden rounded-xl border border-section bg-card-raised text-left hover-lift', lightCard)}>
-      <Handle type="target" position={Position.Left} />
+      <Handle type="target" position={dir === 'LR' ? Position.Left : Position.Top} />
       <span className={cn('w-1.5 shrink-0', status.dot)} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span>{status.label}</span>
+          <span>{t(status.label)}</span>{ready && <span className="rounded-md bg-[var(--good)]/20 px-1.5 py-0.5 text-foreground">{t('Ready')}</span>}
           <span className="ml-auto"><DueStamp task={task} /></span>
         </div>
         <div className={cn('line-clamp-2 text-sm leading-snug font-medium', task.status === 'done' && 'text-muted-foreground line-through')}>{task.title}</div>
@@ -34,13 +38,13 @@ function TaskNode({ data }: NodeProps<Node<Data>>) {
           </div>
         )}
         <div className="mt-auto flex items-center gap-2 text-xs text-muted-foreground">
-          {quadrant && <span className="flex shrink-0 items-center gap-1.5"><span className={cn('size-1.5 rounded-full', quadrant.dot)} />{quadrant.priority === 'high' ? 'High' : 'Low'}{quadrant.urgent ? ' · Urgent' : ''}</span>}
+          {quadrant && <span className="flex shrink-0 items-center gap-1.5"><span className={cn('size-1.5 rounded-full', quadrant.dot)} />{quadrant.priority === 'high' ? t('High') : t('Low')}{quadrant.urgent ? ` · ${t('Urgent')}` : ''}</span>}
           <span className="min-w-0 flex-1 truncate text-right">{[task.project, task.env].filter(Boolean).join(' · ')}</span>
-          {task.links.length > 0 && <Link2 className="size-3.5 shrink-0" aria-label={`${task.links.length} links`} />}
-          {blocked && <Lock className="size-3.5 shrink-0 text-primary" aria-label="Blocked by an open dependency" />}
+          {task.links.length > 0 && <Link2 className="size-3.5 shrink-0" aria-label={t('{n} links', { n: task.links.length })} />}
+          {blocked && <Lock className="size-3.5 shrink-0 text-primary" aria-label={t('Blocked by an open dependency')} />}
         </div>
       </div>
-      <Handle type="source" position={Position.Right} />
+      <Handle type="source" position={dir === 'LR' ? Position.Right : Position.Bottom} />
     </div>
   )
 }
@@ -64,20 +68,41 @@ function download(name: string, text: string) {
 
 function themeColors() {
   const v = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim()
-  return { bg: v('--background'), card: v('--card-raised'), line: v('--section'), text: v('--foreground'), muted: v('--muted-foreground'), accent: v('--primary') }
+  return { bg: v('--background'), card: v('--card-raised'), line: v('--section'), text: v('--foreground'), muted: v('--muted-foreground'), accent: v('--primary'), bad: v('--destructive') }
 }
 
-function Nav({ impact, setImpact, summary, onExport }: { impact: boolean; setImpact: (v: boolean) => void; summary: string; onExport: () => void }) {
+type View = { dir: Dir; crit: boolean; ready: boolean; finished: boolean; impact: boolean }
+
+function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return <Button variant={on ? 'default' : 'ghost'} size="sm" className="h-7 rounded-lg px-2" aria-pressed={on} onClick={onClick}>{children}</Button>
+}
+
+function Nav({ v, set, summary, crit, conflicts, onExport }: { v: View; set: (p: Partial<View>) => void; summary: string; crit: string; conflicts: number; onExport: () => void }) {
+  const t = useT()
   const { setViewport, fitView } = useReactFlow()
   const { zoom } = useViewport()
   return (
-    <Panel position="top-left" className="float flex items-center gap-1 rounded-xl border border-section bg-card-raised p-1 text-xs">
-      <span className="w-12 text-center font-mono text-muted-foreground" aria-live="polite">{Math.round(zoom * 100)}%</span>
-      <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => setViewport(HOME, { duration: 200 })}>100%</Button>
-      <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => fitView({ padding: 0.1, minZoom: 0.1, maxZoom: 1, duration: 200 })}>Fit</Button>
-      <Button variant={impact ? 'default' : 'ghost'} size="sm" className="h-7 rounded-lg px-2" aria-pressed={impact} onClick={() => setImpact(!impact)}>Impact</Button>
-      <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={onExport}><Download /> Export SVG</Button>
-      {impact && <span className="px-2 text-muted-foreground">{summary || 'Click a task to see what it blocks'}</span>}
+    <Panel position="top-left" className="float grid max-w-[calc(100%-1.5rem)] gap-0.5 rounded-xl border border-section bg-card-raised p-1 text-xs">
+      <div className="flex flex-wrap items-center gap-1">
+        <span className="w-12 text-center font-mono text-muted-foreground" aria-live="polite">{Math.round(zoom * 100)}%</span>
+        <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => setViewport(HOME, { duration: 200 })}>100%</Button>
+        <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => fitView({ padding: 0.1, minZoom: 0.1, maxZoom: 1, duration: 200 })}>{t('Fit')}</Button>
+        <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={onExport}><Download /> {t('Export SVG')}</Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-1">
+        <Toggle on={v.impact} onClick={() => set({ impact: !v.impact })}>{t('Impact')}</Toggle>
+        <Toggle on={v.crit} onClick={() => set({ crit: !v.crit })}>{t('Critical path')}</Toggle>
+        <Toggle on={v.ready} onClick={() => set({ ready: !v.ready })}>{t('Ready')}</Toggle>
+        <Toggle on={v.dir === 'TB'} onClick={() => set({ dir: v.dir === 'LR' ? 'TB' : 'LR' })}>{v.dir === 'LR' ? t('Left to right') : t('Top to bottom')}</Toggle>
+        <Toggle on={v.finished} onClick={() => set({ finished: !v.finished })}>{t('Show finished')}</Toggle>
+      </div>
+      {(v.impact || v.crit || conflicts > 0) && (
+        <div className="grid gap-0.5 px-2 py-1 text-muted-foreground">
+          {v.impact && <span>{summary || t('Click a task to see what it blocks and waits on')}</span>}
+          {v.crit && <span>{crit}</span>}
+          {conflicts > 0 && <span className="flex items-center gap-1.5 text-destructive"><AlertTriangle className="size-3.5" />{t('{n} due-date conflicts: a task is due before what it waits for', { n: conflicts })}</span>}
+        </div>
+      )}
     </Panel>
   )
 }
@@ -94,101 +119,141 @@ function HomeOnLoad({ sig }: { sig: string }) {
 }
 
 function Graph({ onOpen }: { onOpen: (t: Task) => void }) {
+  const t = useT()
+  const rf = useReactFlow()
   const all = useStore((s) => s.tasks)
   const days = useStore((s) => s.settings.urgentDays)
+  const save = useStore((s) => s.save)
+  const notify = useStore((s) => s.notify)
   const visible = useVisible()
-  const tasks = useMemo(() => hideDoneGroups(visible), [visible])
+  const [v, setV] = useState<View>({ dir: 'LR', crit: false, ready: false, finished: false, impact: false })
+  const set = (p: Partial<View>) => { setV((x) => ({ ...x, ...p })); if ('impact' in p) setSel(null) }
+  const [sel, setSel] = useState<string | null>(null)
+  const tasks = useMemo(() => (v.finished ? visible : hideDoneGroups(visible)), [visible, v.finished])
   const hidden = visible.length - tasks.length
   const now = today()
 
   const { nodes, edges, linked, waiting } = useMemo(() => {
-    const ids = new Set(tasks.map((t) => t.id))
-    const byId = new Map(tasks.map((t) => [t.id, t]))
-    const edges: Edge[] = tasks.flatMap((t) =>
-      t.dependsOn.filter((d) => ids.has(d)).map((d) => {
-        const open = byId.get(d)!.status !== 'done'
-        const color = open ? 'var(--primary)' : 'var(--muted-foreground)'
-        return {
-          id: `${d}>${t.id}`, source: d, target: t.id, type: 'smoothstep',
-          markerEnd: { type: MarkerType.ArrowClosed, color },
-          style: { stroke: color, strokeWidth: 1.5, strokeDasharray: open ? '6 4' : undefined },
-          label: open ? 'blocks' : undefined,
-          labelStyle: { fill: 'var(--primary)', fontSize: 11 },
-          labelBgStyle: { fill: 'var(--card)' }, labelBgPadding: [4, 2] as [number, number],
-        }
-      }),
-    )
+    const ids = new Set(tasks.map((x) => x.id))
+    const edges: Edge[] = tasks.flatMap((x) => x.dependsOn.filter((d) => ids.has(d)).map((d) => ({ id: `${d}>${x.id}`, source: d, target: x.id, type: 'smoothstep' })))
     const linkedIds = new Set(edges.flatMap((e) => [e.source, e.target]))
-    const linked = tasks.filter((t) => linkedIds.has(t.id))
-    const alone = tasks.filter((t) => !linkedIds.has(t.id))
+    const linked = tasks.filter((x) => linkedIds.has(x.id))
+    const alone = tasks.filter((x) => !linkedIds.has(x.id))
 
     const g = new dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}))
-    g.setGraph({ rankdir: 'LR', nodesep: GAP, ranksep: 96 })
-    linked.forEach((t) => g.setNode(t.id, { width: W, height: H }))
+    g.setGraph({ rankdir: v.dir, nodesep: GAP, ranksep: 96 })
+    linked.forEach((x) => g.setNode(x.id, { width: W, height: H }))
     edges.forEach((e) => g.setEdge(e.source, e.target))
     dagre.layout(g)
 
-    const make = (t: Task, x: number, y: number): Node<Data> => ({
-      id: t.id, type: 'task', position: { x, y }, draggable: false,
-      data: { task: t, blocked: isBlocked(t, all), quadrant: QUADRANTS.find((q) => q.id === quadrantOf(t, days, now)) },
+    const make = (x: Task, px: number, py: number): Node<Data> => ({
+      id: x.id, type: 'task', position: { x: px, y: py }, draggable: false,
+      data: { task: x, blocked: isBlocked(x, all), ready: isReady(x, all), dir: v.dir, quadrant: QUADRANTS.find((q) => q.id === quadrantOf(x, days, now)) },
     })
     const out: Node[] = []
     let bottom = 0, width = 0
-    linked.forEach((t) => {
-      const p = g.node(t.id)
-      out.push(make(t, p.x - W / 2, p.y - H / 2))
+    linked.forEach((x) => {
+      const p = g.node(x.id)
+      out.push(make(x, p.x - W / 2, p.y - H / 2))
       bottom = Math.max(bottom, p.y + H / 2); width = Math.max(width, p.x + W / 2)
     })
-    if (linked.length) out.push({ id: 'band-chain', type: 'band', position: { x: 0, y: -32 }, data: { text: 'Linked tasks' }, draggable: false, selectable: false })
+    if (linked.length) out.push({ id: 'band-chain', type: 'band', position: { x: 0, y: -32 }, data: { text: t('Linked tasks') }, draggable: false, selectable: false })
     const cols = Math.max(2, Math.min(5, Math.floor((width + GAP) / (W + GAP)) || 4))
     const top = linked.length ? bottom + 72 : 0
-    if (alone.length) out.push({ id: 'band-alone', type: 'band', position: { x: 0, y: top - 32 }, data: { text: 'No dependencies' }, draggable: false, selectable: false })
-    alone.forEach((t, i) => out.push(make(t, (i % cols) * (W + GAP), top + Math.floor(i / cols) * (H + GAP))))
-    return { nodes: out, edges, linked, waiting: tasks.filter((t) => isBlocked(t, all)).length }
-  }, [tasks, all, days, now])
+    if (alone.length) out.push({ id: 'band-alone', type: 'band', position: { x: 0, y: top - 32 }, data: { text: t('No dependencies') }, draggable: false, selectable: false })
+    alone.forEach((x, i) => out.push(make(x, (i % cols) * (W + GAP), top + Math.floor(i / cols) * (H + GAP))))
+    return { nodes: out, edges, linked, waiting: tasks.filter((x) => isBlocked(x, all)).length }
+  }, [tasks, all, days, now, v.dir, t])
 
-  const [impact, setImpact] = useState(false)
-  const [sel, setSel] = useState<string | null>(null)
-  const chain = useMemo(() => (impact && sel ? downstream(all, sel) : null), [impact, sel, all])
-  const focus = useMemo(() => (chain && sel ? new Set([sel, ...chain.map((t) => t.id)]) : null), [chain, sel])
-  const shownNodes = useMemo(() => (focus ? nodes.map((n) => (n.type === 'task' ? { ...n, style: { opacity: focus.has(n.id) ? 1 : 0.2 }, selected: n.id === sel } : n)) : nodes), [nodes, focus, sel])
-  const shownEdges = useMemo(() => (focus ? edges.map((e) => (focus.has(e.source) && focus.has(e.target) ? e : { ...e, style: { ...e.style, opacity: 0.15 } })) : edges), [edges, focus])
-  const summary = chain ? `Blocks ${chain.length} ${chain.length === 1 ? 'task' : 'tasks'}, ${chain.filter((t) => t.status !== 'done').length} still open` : ''
+  const crit = useMemo(() => criticalPath(tasks), [tasks])
+  const critEdges = useMemo(() => new Set(crit.slice(1).map((id, i) => `${crit[i]}>${id}`)), [crit])
+  const conflicts = useMemo(() => scheduleConflicts(tasks), [tasks])
+  const conflictSet = useMemo(() => new Set(conflicts.map((c) => `${c.from}>${c.to}`)), [conflicts])
+  const ready = useMemo(() => new Set(tasks.filter((x) => isReady(x, all)).map((x) => x.id)), [tasks, all])
+  const blockers = useMemo(() => topBlockers(tasks), [tasks])
 
+  const down = useMemo(() => (v.impact && sel ? downstream(all, sel) : null), [v.impact, sel, all])
+  const up = useMemo(() => (v.impact && sel ? upstream(all, sel) : null), [v.impact, sel, all])
+  const dim = useMemo(() => (sel && down && up ? new Set([sel, ...down.map((x) => x.id), ...up.map((x) => x.id)]) : v.ready ? ready : null), [sel, down, up, v.ready, ready])
+  const shownNodes = useMemo(() => (dim ? nodes.map((n) => (n.type === 'task' ? { ...n, style: { opacity: dim.has(n.id) ? 1 : 0.2 }, selected: n.id === sel } : n)) : nodes), [nodes, dim, sel])
+  const shownEdges = useMemo(() => edges.map((e) => {
+    const open = tasks.find((x) => x.id === e.source)!.status !== 'done'
+    const bad = conflictSet.has(e.id)
+    const isCrit = v.crit && critEdges.has(e.id)
+    const color = bad ? 'var(--destructive)' : open ? 'var(--primary)' : 'var(--muted-foreground)'
+    const faded = dim && !(dim.has(e.source) && dim.has(e.target))
+    return {
+      ...e, markerEnd: { type: MarkerType.ArrowClosed, color },
+      style: { stroke: color, strokeWidth: isCrit ? 3.5 : 1.5, strokeDasharray: open ? '6 4' : undefined, opacity: faded ? 0.15 : 1 },
+      label: bad ? '⚠' : open ? t('blocks') : undefined, labelStyle: { fill: color, fontSize: 11 },
+      labelBgStyle: { fill: 'var(--card)' }, labelBgPadding: [4, 2] as [number, number],
+    }
+  }), [edges, tasks, conflictSet, critEdges, v.crit, dim, t])
+  const summary = down && up ? t('Blocks {n} tasks ({o} open), waits on {u} ({uo} open)', { n: down.length, o: down.filter((x) => x.status !== 'done').length, u: up.length, uo: up.filter((x) => x.status !== 'done').length }) : ''
+  const critEnd = crit.length ? tasks.find((x) => x.id === crit[crit.length - 1])?.due : ''
+  const critText = crit.length ? t('Critical path: {n} tasks (longest chain of open tasks)', { n: crit.length }) + (critEnd ? ` · ${t('ends {d}', { d: format(parseISO(critEnd), 'MMM d') })}` : '') : t('No chain of open tasks')
+
+  const connect = (c: Connection) => {
+    const dep = all.find((x) => x.id === c.source), target = all.find((x) => x.id === c.target)
+    if (!dep || !target || dep.id === target.id || target.dependsOn.includes(dep.id)) return
+    if (dep.project !== target.project) return notify(t('Dependencies must stay inside one project'))
+    if (wouldCycle(all, target.id, dep.id)) return notify(t('That would make a loop'))
+    save({ ...target, dependsOn: [...target.dependsOn, dep.id] })
+  }
+  const removeEdge = (_: unknown, e: Edge) => {
+    const target = all.find((x) => x.id === e.target)
+    if (target && confirm(t('Remove this dependency?'))) save({ ...target, dependsOn: target.dependsOn.filter((d) => d !== e.source) })
+  }
+  const focusBlocker = (id: string) => {
+    const n = nodes.find((x) => x.id === id)
+    setV((x) => ({ ...x, impact: true })); setSel(id)
+    if (n) rf.setCenter(n.position.x + W / 2, n.position.y + H / 2, { zoom: 1, duration: 300 })
+  }
   const exportSvg = () => {
     const dn: DiagramNode[] = nodes.filter((n) => n.type === 'task').map((n) => {
       const { task } = n.data as Data
-      const st = STATUSES.find((s) => s.id === task.status)!
-      return { id: n.id, x: n.position.x, y: n.position.y, title: task.title, meta: [task.project, task.env].filter(Boolean).join(' · '), status: st.label, stripe: STATUS_HEX[task.status], done: task.status === 'done' }
+      const st = STATUSES.find((x) => x.id === task.status)!
+      return { id: n.id, x: n.position.x, y: n.position.y, title: task.title, meta: [task.project, task.env].filter(Boolean).join(' · '), status: t(st.label), stripe: STATUS_HEX[task.status], done: task.status === 'done' }
     })
-    const byId = new Map(tasks.map((t) => [t.id, t]))
-    const de: DiagramEdge[] = edges.map((e) => ({ from: e.source, to: e.target, open: byId.get(e.source)!.status !== 'done' }))
+    const byId = new Map(tasks.map((x) => [x.id, x]))
+    const de: DiagramEdge[] = edges.map((e) => ({ from: e.source, to: e.target, open: byId.get(e.source)!.status !== 'done', critical: v.crit && critEdges.has(e.id), conflict: conflictSet.has(e.id) }))
     const db: DiagramBand[] = nodes.filter((n) => n.type === 'band').map((n) => ({ text: (n.data as { text: string }).text, x: n.position.x, y: n.position.y }))
-    download('dependencies.svg', diagramSvg(dn, de, db, themeColors()))
+    download('dependencies.svg', diagramSvg(dn, de, db, themeColors(), v.dir))
   }
 
-  if (!nodes.length) return <p className="float rounded-2xl border border-section bg-card p-10 text-center text-sm text-muted-foreground">{hidden ? `All ${hidden} tasks are finished and hidden.` : 'No tasks yet.'}</p>
+  if (!nodes.length) return <p className="float rounded-2xl border border-section bg-card p-10 text-center text-sm text-muted-foreground">{hidden ? t('All {n} tasks are finished and hidden.', { n: hidden }) : t('No tasks yet.')}</p>
   return (
     <figure className="float overflow-hidden rounded-2xl border border-section bg-card">
-      <div className="h-[72vh]" role="img" aria-label={`${tasks.length} tasks, ${linked.length} linked by dependencies, ${waiting} waiting on an open dependency`}>
+      <div className="h-[72vh]" role="img" aria-label={t('{n} tasks, {l} linked by dependencies, {w} waiting on an open dependency', { n: tasks.length, l: linked.length, w: waiting })}>
         <ReactFlow defaultViewport={HOME} nodes={shownNodes} edges={shownEdges} nodeTypes={nodeTypes} minZoom={0.1}
-          nodesDraggable={false} nodesConnectable={false} proOptions={{ hideAttribution: true }}
-          onNodeClick={(_, n) => n.type === 'task' && (impact ? setSel(n.id) : onOpen((n.data as Data).task))}
+          nodesDraggable={false} nodesConnectable connectOnClick={false} onConnect={connect} onEdgeClick={removeEdge} proOptions={{ hideAttribution: true }}
+          onNodeClick={(_, n) => n.type === 'task' && (v.impact ? setSel(n.id) : onOpen((n.data as Data).task))}
           onPaneClick={() => setSel(null)}>
-          <HomeOnLoad sig={nodes.map((n) => n.id).join()} />
+          <HomeOnLoad sig={nodes.map((n) => n.id).join() + v.dir} />
           <Background gap={20} color="var(--border)" />
           <Controls showInteractive={false} />
           <MiniMap pannable zoomable className="!bg-card-raised !border !rounded-lg" maskColor="rgb(0 0 0 / 0.12)" nodeColor={(n) => (n.type === 'task' ? (STATUS_HEX[(n.data as Data).task.status]) : 'transparent')} />
-          <Nav impact={impact} setImpact={(v) => { setImpact(v); setSel(null) }} summary={summary} onExport={exportSvg} />
+          <Nav v={v} set={set} summary={summary} crit={critText} conflicts={conflicts.length} onExport={exportSvg} />
           <Panel position="top-right" className="float flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-section bg-card-raised px-3 py-2 text-xs text-muted-foreground">
-            {STATUSES.map((s) => <span key={s.id} className="flex items-center gap-1.5"><span className={cn('h-3 w-1.5 rounded-sm', s.dot)} />{s.label}</span>)}
-            <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--primary)" strokeWidth="1.5" strokeDasharray="6 4" /></svg>Waiting</span>
-            <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--muted-foreground)" strokeWidth="1.5" /></svg>Satisfied</span>
+            {STATUSES.map((x) => <span key={x.id} className="flex items-center gap-1.5"><span className={cn('h-3 w-1.5 rounded-sm', x.dot)} />{t(x.label)}</span>)}
+            <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--primary)" strokeWidth="1.5" strokeDasharray="6 4" /></svg>{t('Waiting')}</span>
+            <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--muted-foreground)" strokeWidth="1.5" /></svg>{t('Satisfied')}</span>
+            <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--destructive)" strokeWidth="1.5" strokeDasharray="6 4" /></svg>{t('Conflict')}</span>
           </Panel>
         </ReactFlow>
       </div>
+      {blockers.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 border-t px-4 py-2.5 text-xs">
+          <span className="text-muted-foreground">{t('Blocking the most work')}</span>
+          {blockers.map((b) => (
+            <button key={b.task.id} onClick={() => focusBlocker(b.task.id)} className="inline-flex h-7 max-w-64 items-center gap-1.5 rounded-lg border px-2.5 hover:bg-hover focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:outline-none">
+              <span className="truncate">{b.task.title}</span><span className="font-mono text-muted-foreground">({b.count})</span>
+            </button>
+          ))}
+        </div>
+      )}
       <figcaption className="border-t px-4 py-2.5 text-xs text-muted-foreground">
-        Arrows run from a task to what it unblocks. {waiting} of {tasks.length} tasks are waiting on an open dependency.{hidden > 0 && ` ${hidden} finished tasks hidden.`}
+        {t('Arrows run from a task to what it unblocks. Drag from a card edge to another card to add a dependency; click an arrow to remove it.')} {t('{w} of {n} tasks are waiting on an open dependency.', { w: waiting, n: tasks.length })}{hidden > 0 && ` ${t('{n} finished tasks hidden.', { n: hidden })}`}
       </figcaption>
     </figure>
   )

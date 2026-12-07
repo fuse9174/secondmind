@@ -6,6 +6,7 @@ import type { Task } from '@/lib/types'
 import { useVisible } from '@/store'
 import { Count } from './Count'
 import { DueStamp, StatusChip, today } from './TaskCard'
+import { useT } from '@/lib/i18n'
 
 function List({ title, tasks, onOpen }: { title: string; tasks: Task[]; onOpen: (t: Task) => void }) {
   if (!tasks.length) return null
@@ -29,6 +30,7 @@ function List({ title, tasks, onOpen }: { title: string; tasks: Task[]; onOpen: 
 }
 
 export function CalendarView({ onOpen }: { onOpen: (t: Task) => void }) {
+  const t = useT()
   const tasks = useVisible()
   const [day, setDay] = useState<Date | undefined>(new Date())
   const b = bucketByDue(tasks, today())
@@ -49,13 +51,13 @@ export function CalendarView({ onOpen }: { onOpen: (t: Task) => void }) {
       {/* agenda height follows the calendar (absolute child), so it never grows or leaves a gap */}
       <div className="float relative h-80 rounded-2xl border border-section bg-card md:h-auto min-w-0">
         <div className="absolute inset-0 grid content-start gap-4 overflow-x-hidden overflow-y-auto p-4">
-          {day && picked !== today() && <List title={`Due ${format(day, 'EEE, MMM d')}`} tasks={onDay} onOpen={onOpen} />}
-          {day && picked !== today() && onDay.length === 0 && <p className="px-1 text-sm text-muted-foreground">Nothing due on {format(day, 'MMM d')}</p>}
-          <List title="Overdue" tasks={b.overdue} onOpen={onOpen} />
-          <List title="Today" tasks={b.today} onOpen={onOpen} />
-          <List title="Upcoming" tasks={b.upcoming} onOpen={onOpen} />
+          {day && picked !== today() && <List title={`${t('Due')} ${format(day, 'EEE, MMM d')}`} tasks={onDay} onOpen={onOpen} />}
+          {day && picked !== today() && onDay.length === 0 && <p className="px-1 text-sm text-muted-foreground">{t('Nothing due on {d}', { d: format(day, 'MMM d') })}</p>}
+          <List title={t('Overdue')} tasks={b.overdue} onOpen={onOpen} />
+          <List title={t('Today')} tasks={b.today} onOpen={onOpen} />
+          <List title={t('Upcoming')} tasks={b.upcoming} onOpen={onOpen} />
           {!b.overdue.length && !b.today.length && !b.upcoming.length && !(day && picked !== today()) && (
-            <p className="m-auto pt-24 text-sm text-muted-foreground">Nothing due</p>
+            <p className="m-auto pt-24 text-sm text-muted-foreground">{t('Nothing due')}</p>
           )}
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { diagramSvg, wrap } from './diagram'
 
-const c = { bg: '#fff', card: '#fafaf9', line: '#ddd', text: '#111', muted: '#777', accent: '#b93a0e' }
+const c = { bg: '#fff', card: '#fafaf9', line: '#ddd', text: '#111', muted: '#777', accent: '#b93a0e', bad: '#b42318' }
 const n = (id: string, x: number, title = 'Task') => ({ id, x, y: 0, title, meta: 'Billing · prod', status: 'Backlog', stripe: '#999', done: false })
 
 describe('diagramSvg', () => {
@@ -11,6 +11,12 @@ describe('diagramSvg', () => {
     expect(svg).toContain('stroke-dasharray="6 4"')
     expect(svg).toContain('Linked tasks')
     expect(svg.match(/<path d="M\d+ \d+C/g)).toHaveLength(1)
+  })
+  it('draws critical edges thicker and conflicts in the warning colour, top-down from the bottom edge', () => {
+    const svg = diagramSvg([n('a', 0), n('b', 400)], [{ from: 'a', to: 'b', open: true, critical: true, conflict: true }], [], c, 'TB')
+    expect(svg).toContain('stroke-width="3"')
+    expect(svg).toContain('stroke="#b42318"')
+    expect(svg).toContain('M132 140C132')
   })
   it('escapes markup in titles', () => {
     const svg = diagramSvg([n('a', 0, 'Fix <script> & "quotes"')], [], [], c)
