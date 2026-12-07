@@ -186,8 +186,13 @@ describe('groupTasks', () => {
   const mk = (id: string, o: Partial<Task> = {}) => t({ id, title: id, ...o })
   const ts = [mk('a', { project: 'Zed', status: 'done', priority: 'high' }), mk('b', { project: 'Alpha', priority: 'low', due: '2026-12-08' }), mk('c', { status: 'waiting' })]
   const keys = (m: Parameters<typeof groupTasks>[1]) => groupTasks(ts, m, '2026-12-07', 3).filter((g) => g.tasks.length).map((g) => `${g.label}:${g.tasks.map((t) => t.id)}`)
-  it('status groups', () => expect(keys('status')).toEqual(['Backlog:b', 'Waiting:c', 'Done:a']))
+  it('status groups', () => expect(keys('status')).toEqual(['Backlog:b', 'Waiting:c']))
   it('project: A-Z, no project last', () => expect(groupTasks(ts, 'project', '2026-12-07', 3).map((g) => g.label)).toEqual(['Alpha', 'Zed', 'No project']))
+  it('release: groups by the project release, no release last', () => {
+    const g = groupTasks(ts, 'release', '2026-12-07', 3, { Alpha: { color: '', description: '', status: 'active', release: 'R1' } })
+    expect(g.map((x) => x.label)).toEqual(['R1', 'No release'])
+    expect(g[1].tasks.length).toBe(2)
+  })
   it('priority keeps unsorted apart and covers every task', () => {
     const g = groupTasks(ts, 'priority', '2026-12-07', 3)
     expect(g.at(-1)!.label).toBe('To sort')

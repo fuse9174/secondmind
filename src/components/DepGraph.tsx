@@ -5,7 +5,7 @@ import { format, parseISO } from 'date-fns'
 import { useEffect, useMemo, useState } from 'react'
 import { diagramSvg, type DiagramBand, type DiagramEdge, type DiagramNode } from '@/lib/diagram'
 import { useT } from '@/lib/i18n'
-import { criticalPath, downstream, hideDoneGroups, isBlocked, isReady, quadrantOf, scheduleConflicts, topBlockers, upstream, wouldCycle } from '@/lib/tasks'
+import { criticalPath, downstream, hideLoneDone, isBlocked, isReady, quadrantOf, scheduleConflicts, topBlockers, upstream, wouldCycle } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
@@ -128,7 +128,7 @@ function Graph({ onOpen }: { onOpen: (t: Task) => void }) {
   const [v, setV] = useState<View>({ dir: 'LR', crit: false, ready: false, finished: false, impact: false })
   const set = (p: Partial<View>) => { setV((x) => ({ ...x, ...p })); if ('impact' in p) setSel(null) }
   const [sel, setSel] = useState<string | null>(null)
-  const tasks = useMemo(() => (v.finished ? visible : hideDoneGroups(visible)), [visible, v.finished])
+  const tasks = useMemo(() => (v.finished ? visible : hideLoneDone(visible)), [visible, v.finished])
   const hidden = visible.length - tasks.length
   const now = today()
 

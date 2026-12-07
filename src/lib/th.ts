@@ -378,4 +378,5 @@ export const TH: Record<string, string> = {
   'Table view with side panel, Projects page, Changelog, floating clock, richer Quick add': 'มุมมองตารางพร้อมแผงด้านข้าง หน้าโปรเจกต์ ประวัติการเปลี่ยนแปลง นาฬิกาลอย เพิ่มด่วนที่ครบขึ้น',
   'Releases tab and grey cards': 'แท็บรุ่นปล่อยและการ์ดสีเทา',
   'Search, customizable dashboard, Thai language': 'ค้นหา แดชบอร์ดที่ปรับแต่งได้ ภาษาไทย',
+  'Done tasks hidden in Tasks views; table groups by release; small layout fixes': 'ซ่อนงานที่เสร็จแล้วในมุมมองของหน้างาน ตารางจัดกลุ่มตามรุ่นปล่อยได้ ปรับรายละเอียดเลย์เอาต์',
 }

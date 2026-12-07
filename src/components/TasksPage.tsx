@@ -11,12 +11,13 @@ import { today } from './TaskCard'
 import type { Task } from '@/lib/types'
 
 const VIEWS = ['Matrix', 'Table', 'Board', 'Dependencies'] as const
-const MODES: [GroupMode, string][] = [['week', 'Due week'], ['priority', 'Priority'], ['status', 'Status'], ['project', 'Project']]
+const MODES: [GroupMode, string][] = [['week', 'Due week'], ['priority', 'Priority'], ['status', 'Status'], ['project', 'Project'], ['release', 'Release']]
 
 function GroupedTable({ onOpen }: { onOpen: (t: Task) => void }) {
   const t = useT()
   const tasks = useVisible()
   const days = useStore((s) => s.settings.urgentDays)
+  const projects = useStore((s) => s.projects)
   const [mode, setMode] = useState<GroupMode>('week')
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
@@ -26,7 +27,7 @@ function GroupedTable({ onOpen }: { onOpen: (t: Task) => void }) {
           <button key={k} role="radio" aria-checked={mode === k} onClick={() => setMode(k)} className={cn('h-8 rounded-lg border px-3', mode === k ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-hover')}>{t(l)}</button>
         ))}
       </div>
-      <TaskTable panel onOpen={onOpen} groups={groupTasks(tasks, mode, today(), days)} />
+      <TaskTable panel onOpen={onOpen} groups={groupTasks(tasks.filter((x) => x.status !== 'done'), mode, today(), days, projects)} />
     </div>
   )
 }

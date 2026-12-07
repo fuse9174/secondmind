@@ -61,3 +61,8 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - The bulk action bar floats at the bottom of the screen while rows are selected.
 - Sidebar: Overview, Tasks, Timeline, Projects, Releases, Links, Tools. Settings, Changelog, Version history and Reports are popups at the bottom.
 - Version notes live in `src/lib/versions.ts`; add a line per release.
+
+## v19
+
+- Tasks page views hide done tasks (Board keeps its Done lane; Dependencies keeps done tasks only when linked).
+- Table can group by release.

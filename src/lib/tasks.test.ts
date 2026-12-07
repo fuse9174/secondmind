@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyStatus, commit, hideDoneGroups, span, waitingDays, isStale, downstream, linkKind, pruneCross, statusTrail, fmtDuration, checklistProgress, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle, weeklyFlow } from './tasks'
+import { applyStatus, commit, hideLoneDone, span, waitingDays, isStale, downstream, linkKind, pruneCross, statusTrail, fmtDuration, checklistProgress, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle, weeklyFlow } from './tasks'
 import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
@@ -143,18 +143,14 @@ it('normalizeTask adds v2 fields and rebuilds history from timestamps', () => {
   expect(normalizeTask({ id: 'b', history: [{ at: 'x', text: 'y' }] }).history).toHaveLength(1)
 })
 
-describe('hideDoneGroups', () => {
+describe('hideLoneDone', () => {
   const ids = (x: Task[]) => x.map((y) => y.id)
-  it('drops lone done tasks and all-done chains', () => {
+  it('drops lone done tasks, keeps linked done ones and open ones', () => {
     const tasks = [t('lone', { status: 'done' }), t('a', { status: 'done' }), t('b', { status: 'done', dependsOn: ['a'] }), t('open')]
-    expect(ids(hideDoneGroups(tasks))).toEqual(['open'])
-  })
-  it('keeps a whole chain while one task is open, including its done parent', () => {
-    const tasks = [t('a', { status: 'done' }), t('b', { status: 'inprogress', dependsOn: ['a'] }), t('c', { dependsOn: ['b'] })]
-    expect(ids(hideDoneGroups(tasks))).toEqual(['a', 'b', 'c'])
+    expect(ids(hideLoneDone(tasks))).toEqual(['a', 'b', 'open'])
   })
   it('ignores links to tasks that are filtered out', () => {
-    expect(ids(hideDoneGroups([t('a', { status: 'done', dependsOn: ['gone'] })]))).toEqual([])
+    expect(ids(hideLoneDone([t('a', { status: 'done', dependsOn: ['gone'] })]))).toEqual([])
   })
 })
 

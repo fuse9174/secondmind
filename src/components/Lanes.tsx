@@ -26,7 +26,7 @@ function LaneBox({ lane, onOpen, className }: { lane: Lane; onOpen: (t: Task) =>
         {lane.hint && <span className="text-muted-foreground">{lane.hint}</span>}
         <Count n={lane.tasks.length} />
       </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1 pr-2">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1 pr-2 pb-3">
         {lane.tasks.map((t) => (
           <TaskCard key={t.id} task={t} onOpen={onOpen} />
         ))}
@@ -81,7 +81,7 @@ function Quad({ q, tasks, focused, onOpen, onAdd, onFocus }: { q: (typeof QUADRA
         <Hint text={t('Add a task here')}><button onClick={onAdd} aria-label={t('Add a task to {label}', { label: t(q.label) })} className="ml-auto grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"><Plus className="size-4" /></button></Hint>
         <Hint text={focused ? t('Show all quadrants') : t('Focus on this quadrant')}><button onClick={onFocus} aria-label={focused ? t('Show all quadrants') : t('Focus on {label}', { label: t(q.label) })} className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-hover hover:text-foreground">{focused ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}</button></Hint>
       </header>
-      <div className={cn('flex min-h-0 flex-1 gap-2 overflow-y-auto p-1 pr-2', focused ? 'grid content-start gap-2 sm:grid-cols-2 lg:grid-cols-3' : 'flex-col')}>
+      <div className={cn('flex min-h-0 flex-1 gap-2 overflow-y-auto p-1 pr-2 pb-3', focused ? 'grid content-start gap-2 sm:grid-cols-2 lg:grid-cols-3' : 'flex-col')}>
         {tasks.map((x) => <MiniCard key={x.id} task={x} onOpen={onOpen} />)}
         {tasks.length === 0 && <p className="m-auto text-xs text-muted-foreground">{t('Drop tasks here')}</p>}
       </div>
@@ -154,7 +154,7 @@ function ToSort({ tasks, onOpen }: { tasks: Task[]; onOpen: (t: Task) => void })
   const { setNodeRef, isOver } = useDroppable({ id: 'none' })
   return (
     <section ref={setNodeRef} aria-label={t('To sort')} className={cn('rounded-2xl border border-dashed border-section p-3 transition-colors', isOver && 'border-foreground/50 bg-hover')}>
-      <h2 className="mb-2 px-1 text-sm font-medium">{t('To sort')}<Count n={tasks.length} /> <span className="font-normal text-muted-foreground">· {t('Drag a task into a quadrant')}</span></h2>
+      <h2 className="mb-2 flex flex-wrap items-baseline gap-x-1 px-1 text-sm font-medium">{t('To sort')}<Count n={tasks.length} /> <span className="font-normal text-muted-foreground">· {t('Drag a task into a quadrant')}</span></h2>
       <div className="grid max-h-48 gap-2 overflow-y-auto p-1 [grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))]">
         {tasks.map((x) => <MiniCard key={x.id} task={x} onOpen={onOpen} />)}
         {tasks.length === 0 && <p className="text-xs text-muted-foreground">{t('Everything is sorted')}</p>}

@@ -169,26 +169,11 @@ export function defaults(tasks: Task[], urgentDays: number, today: string): Pick
   return { due: ymd(addDays(parseISO(today), urgentDays + 1)), project: last('project'), env: last('env') }
 }
 
-/** Drops every group of linked tasks (and every lone task) that is entirely done. */
-export function hideDoneGroups(tasks: Task[]): Task[] {
-  const byId = new Map(tasks.map((t) => [t.id, t]))
-  const adj = new Map<string, string[]>(tasks.map((t) => [t.id, []]))
-  for (const t of tasks) for (const d of t.dependsOn) if (byId.has(d)) { adj.get(t.id)!.push(d); adj.get(d)!.push(t.id) }
-  const seen = new Set<string>()
-  const out: Task[] = []
-  for (const t of tasks) {
-    if (seen.has(t.id)) continue
-    const group: Task[] = []
-    const stack = [t.id]
-    seen.add(t.id)
-    while (stack.length) {
-      const id = stack.pop()!
-      group.push(byId.get(id)!)
-      for (const n of adj.get(id)!) if (!seen.has(n)) { seen.add(n); stack.push(n) }
-    }
-    if (group.some((g) => g.status !== 'done')) out.push(...group)
-  }
-  return tasks.filter((t) => out.includes(t))
+/** Drops done tasks that have no dependency link to another listed task. */
+export function hideLoneDone(tasks: Task[]): Task[] {
+  const ids = new Set(tasks.map((t) => t.id))
+  const linked = new Set(tasks.flatMap((t) => t.dependsOn.filter((d) => ids.has(d)).flatMap((d) => [t.id, d])))
+  return tasks.filter((t) => t.status !== 'done' || linked.has(t.id))
 }
 
 /** Timeline bar as yyyy-MM-dd start/end, or null when the task has no usable date. */

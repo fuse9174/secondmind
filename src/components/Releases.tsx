@@ -89,7 +89,7 @@ function EnvView({ onOpen }: { onOpen: (t: Task) => void }) {
                   })}
                 </div>
               </header>
-              <ul className="min-h-0 flex-1 overflow-y-auto">
+              <ul className="min-h-0 flex-1 overflow-y-auto p-1 [scrollbar-gutter:stable]">
                 {sorted.map((k) => (
                   <li key={k.id}>
                     <button onClick={() => onOpen(k)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover-row">
