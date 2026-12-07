@@ -1,0 +1,3233 @@
+{
+  "tasks": [
+    {
+      "id": "sm-01",
+      "title": "Draft Q1 roadmap",
+      "notes": "",
+      "status": "backlog",
+      "priority": "",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Personal",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-12-05T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-05T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-02",
+      "title": "Plan team offsite",
+      "notes": "",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": null,
+      "due": "2027-01-07",
+      "dependsOn": [],
+      "links": [],
+      "project": "Personal",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-12-06T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-06T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Finn Olsen",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-03",
+      "title": "Fix typo on pricing page",
+      "notes": "",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-10",
+      "dependsOn": [],
+      "links": [],
+      "project": "Website",
+      "env": "prod",
+      "tags": [
+        "copy"
+      ],
+      "createdAt": "2026-12-07T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-07T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-04",
+      "title": "Add dark mode to settings screen",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-22",
+      "dependsOn": [],
+      "links": [],
+      "project": "Mobile app",
+      "env": "dev",
+      "tags": [
+        "ui"
+      ],
+      "createdAt": "2026-11-26T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-26T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Bo Chen",
+      "approver": "Ana Reyes",
+      "checklist": []
+    },
+    {
+      "id": "sm-05",
+      "title": "Renew domain certificates",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-09",
+      "dependsOn": [],
+      "links": [
+        "https://letsencrypt.org/docs/"
+      ],
+      "project": "Infra",
+      "env": "prod",
+      "tags": [
+        "ops",
+        "security"
+      ],
+      "createdAt": "2026-11-29T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-29T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Elif Kaya",
+      "checklist": []
+    },
+    {
+      "id": "sm-06",
+      "title": "Send expense report",
+      "notes": "Overdue and still open: counts as urgent automatically.",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-05",
+      "dependsOn": [],
+      "links": [],
+      "project": "Personal",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-11-24T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-24T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Carla Diaz",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-07",
+      "title": "Audit npm dependencies",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": true,
+      "due": "2027-01-17",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "staging",
+      "tags": [
+        "security",
+        "deps",
+        "audit",
+        "quarterly"
+      ],
+      "createdAt": "2026-11-18T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-18T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-23T12:00:00.000Z",
+          "text": "Urgent Auto → Yes"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Ana Reyes",
+      "checklist": []
+    },
+    {
+      "id": "sm-08",
+      "title": "Update onboarding email copy",
+      "notes": "",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": false,
+      "due": "2026-12-09",
+      "dependsOn": [],
+      "links": [],
+      "project": "Website",
+      "env": "prod",
+      "tags": [
+        "copy"
+      ],
+      "createdAt": "2026-12-04T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-04T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-05T12:00:00.000Z",
+          "text": "Urgent Auto → No"
+        }
+      ],
+      "stakeholder": "Bo Chen",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-09",
+      "title": "Reply to partner survey",
+      "notes": "",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": true,
+      "due": "2026-12-28",
+      "dependsOn": [],
+      "links": [],
+      "project": "Partner Portal",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-12-05T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-05T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Hiro Tanaka",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-10",
+      "title": "Investigate why the nightly export sometimes finishes twice and produces duplicate rows in the analytics warehouse for EU customers only",
+      "notes": "Repro: run the export twice within 5 minutes.\nCheck the scheduler lock first.\nThen the retry policy.\n\nSee the incident doc for the timeline.",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-26",
+      "dependsOn": [],
+      "links": [],
+      "project": "Analytics",
+      "env": "prod",
+      "tags": [
+        "bug",
+        "data",
+        "investigation"
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Dev Patel",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-11",
+      "title": "Explore offline sync for the mobile app",
+      "notes": "",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [
+        "https://github.com/acme/mobile/issues/412",
+        "https://acme.atlassian.net/browse/MOB-88",
+        "https://www.notion.so/acme/Offline-sync-3f2a",
+        "https://www.figma.com/file/abc/Offline",
+        "https://miro.com/app/board/uXjVPlan01=/",
+        "https://docs.google.com/document/d/1abc/edit",
+        "see the wiki page \"Offline\"",
+        "javascript:alert(1)"
+      ],
+      "project": "Mobile app",
+      "env": "dev",
+      "tags": [
+        "research",
+        "sync",
+        "idea"
+      ],
+      "createdAt": "2026-11-08T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-08T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-12",
+      "title": "เตรียมเอกสารสำหรับประชุมไตรมาส",
+      "notes": "รวบรวมตัวเลขจากทีมก่อนวันศุกร์",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-14",
+      "dependsOn": [],
+      "links": [],
+      "project": "Support",
+      "env": "",
+      "tags": [
+        "เอกสาร",
+        "ประชุม"
+      ],
+      "createdAt": "2026-12-06T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-06T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "สมชาย ใจดี",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-13",
+      "title": "Write migration guide",
+      "notes": "",
+      "status": "backlog",
+      "priority": "",
+      "urgent": null,
+      "due": "2026-12-17",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "",
+      "tags": [
+        "docs"
+      ],
+      "createdAt": "2026-12-03T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Carla Diaz",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-14",
+      "title": "Research invoice PDF libraries",
+      "notes": "Compare pdf-lib, pdfmake and a headless browser.\nPrice and bundle size matter most.",
+      "status": "backlog",
+      "priority": "",
+      "urgent": null,
+      "due": "2026-12-28",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "dev",
+      "tags": [
+        "research",
+        "billing"
+      ],
+      "createdAt": "2026-12-02T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-02T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-15",
+      "title": "Plan 2027 hiring",
+      "notes": "",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": null,
+      "due": "2027-04-07",
+      "dependsOn": [],
+      "links": [],
+      "project": "Personal",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-12-07T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-07T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-16",
+      "title": "Update runbook for rollbacks",
+      "notes": "",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-13",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "",
+      "tags": [
+        "docs",
+        "ops"
+      ],
+      "createdAt": "2026-12-04T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-04T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-17",
+      "title": "Backfill March invoices",
+      "notes": "Due after the v2.4 deploy date.",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-01-02",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "prod",
+      "tags": [
+        "billing"
+      ],
+      "createdAt": "2026-11-30T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-30T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-18",
+      "title": "Provision staging cluster",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-11",
+      "dependsOn": [],
+      "links": [],
+      "project": "Infra",
+      "env": "staging",
+      "tags": [
+        "infra",
+        "k8s"
+      ],
+      "createdAt": "2026-10-19T09:00:00.000Z",
+      "startedAt": "2026-10-29T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-10-19T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-10-29T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-19",
+      "title": "Migrate DB to Postgres 16",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-14",
+      "dependsOn": [
+        "sm-18"
+      ],
+      "links": [],
+      "project": "Infra",
+      "env": "staging",
+      "tags": [
+        "database",
+        "migration"
+      ],
+      "createdAt": "2026-11-13T09:00:00.000Z",
+      "startedAt": "2026-12-01T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-13T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Elif Kaya",
+      "checklist": []
+    },
+    {
+      "id": "sm-20",
+      "title": "Run load test on new DB",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-20",
+      "dependsOn": [
+        "sm-19"
+      ],
+      "links": [],
+      "project": "Infra",
+      "env": "staging",
+      "tags": [
+        "database",
+        "perf"
+      ],
+      "createdAt": "2026-11-28T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-28T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-21",
+      "title": "Cut over production traffic",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-28",
+      "dependsOn": [
+        "sm-20"
+      ],
+      "links": [],
+      "project": "Infra",
+      "env": "prod",
+      "tags": [
+        "database"
+      ],
+      "createdAt": "2026-11-29T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-29T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Elif Kaya",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-22",
+      "title": "Design refund data schema",
+      "notes": "Agreed with finance: refunds are append-only.",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-11-18",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "dev",
+      "tags": [
+        "api",
+        "design"
+      ],
+      "createdAt": "2026-10-29T09:00:00.000Z",
+      "startedAt": "2026-11-06T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-11-16T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-10-29T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-06T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-16T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Carla Diaz",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-23",
+      "title": "Add refund permission scope",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "dev",
+      "tags": [
+        "api",
+        "security"
+      ],
+      "createdAt": "2026-11-08T09:00:00.000Z",
+      "startedAt": "2026-11-13T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-11-24T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-11-08T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-13T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-24T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-24",
+      "title": "Implement refund endpoint",
+      "notes": "POST /refunds\n- idempotency key required\n- partial refunds allowed",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-10",
+      "dependsOn": [
+        "sm-22",
+        "sm-23"
+      ],
+      "links": [
+        "https://github.com/acme/billing/pull/231",
+        "https://example.com/spec"
+      ],
+      "project": "Billing API",
+      "env": "dev",
+      "tags": [
+        "api",
+        "payments"
+      ],
+      "createdAt": "2026-11-16T09:00:00.000Z",
+      "startedAt": "2026-12-02T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-16T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-02T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "Carla Diaz",
+      "approver": "Ana Reyes",
+      "checklist": [
+        {
+          "id": "sm-24-c1",
+          "text": "Idempotency key",
+          "done": true
+        },
+        {
+          "id": "sm-24-c2",
+          "text": "Partial refunds",
+          "done": true
+        },
+        {
+          "id": "sm-24-c3",
+          "text": "Audit log entry",
+          "done": false
+        },
+        {
+          "id": "sm-24-c4",
+          "text": "Docs updated",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "sm-25",
+      "title": "Stripe webhook secret rotation",
+      "notes": "",
+      "status": "waiting",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-10",
+      "dependsOn": [
+        "sm-24"
+      ],
+      "links": [],
+      "project": "Billing API",
+      "env": "staging",
+      "tags": [
+        "payments",
+        "security"
+      ],
+      "createdAt": "2026-11-28T09:00:00.000Z",
+      "startedAt": "2026-12-04T09:00:00.000Z",
+      "waitingAt": "2026-12-05T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-28T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-04T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-12-05T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Ana Reyes",
+      "checklist": []
+    },
+    {
+      "id": "sm-26",
+      "title": "Write refund runbook",
+      "notes": "",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-23",
+      "dependsOn": [
+        "sm-23"
+      ],
+      "links": [],
+      "project": "Billing API",
+      "env": "prod",
+      "tags": [
+        "docs"
+      ],
+      "createdAt": "2026-12-03T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-27",
+      "title": "Finalize API contract with partners",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-18",
+      "dependsOn": [],
+      "links": [],
+      "project": "Partner Portal",
+      "env": "dev",
+      "tags": [
+        "api",
+        "partner"
+      ],
+      "createdAt": "2026-11-26T09:00:00.000Z",
+      "startedAt": "2026-12-05T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-26T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-05T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "Hiro Tanaka",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-28",
+      "title": "Publish partner SDK",
+      "notes": "Conflict on purpose: due before the task it waits on.",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-11",
+      "dependsOn": [
+        "sm-27"
+      ],
+      "links": [],
+      "project": "Partner Portal",
+      "env": "prod",
+      "tags": [
+        "sdk"
+      ],
+      "createdAt": "2026-12-02T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-02T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-29",
+      "title": "Collect data requirements",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-10-29",
+      "dependsOn": [],
+      "links": [],
+      "project": "Data Platform",
+      "env": "",
+      "tags": [
+        "data"
+      ],
+      "createdAt": "2026-10-09T09:00:00.000Z",
+      "startedAt": "2026-10-14T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-10-27T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-10-09T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-10-14T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-10-27T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Bo Chen",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-30",
+      "title": "Choose warehouse vendor",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-11-13",
+      "dependsOn": [
+        "sm-29"
+      ],
+      "links": [],
+      "project": "Data Platform",
+      "env": "",
+      "tags": [
+        "data",
+        "decision"
+      ],
+      "createdAt": "2026-10-24T09:00:00.000Z",
+      "startedAt": "2026-10-29T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-11-12T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-10-24T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-10-29T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-12T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-31",
+      "title": "Sign vendor contract",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-11-23",
+      "dependsOn": [
+        "sm-30"
+      ],
+      "links": [],
+      "project": "Data Platform",
+      "env": "",
+      "tags": [
+        "vendor"
+      ],
+      "createdAt": "2026-11-08T09:00:00.000Z",
+      "startedAt": "2026-11-10T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-11-22T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-11-08T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-10T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-22T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Carla Diaz",
+      "checklist": []
+    },
+    {
+      "id": "sm-32",
+      "title": "Draft data model v1",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-30",
+      "dependsOn": [
+        "sm-31"
+      ],
+      "links": [],
+      "project": "Data Platform",
+      "env": "",
+      "tags": [
+        "data",
+        "design"
+      ],
+      "createdAt": "2026-11-30T09:00:00.000Z",
+      "startedAt": "2026-12-06T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-30T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-06T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-33",
+      "title": "Checkout page redesign",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-13",
+      "dependsOn": [],
+      "links": [],
+      "project": "Website",
+      "env": "staging",
+      "tags": [
+        "ui",
+        "conversion"
+      ],
+      "createdAt": "2026-11-20T09:00:00.000Z",
+      "startedAt": "2026-11-29T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-20T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-29T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-30T12:00:00.000Z",
+          "text": "Due none → 2026-12-13"
+        }
+      ],
+      "stakeholder": "Bo Chen",
+      "approver": "",
+      "checklist": [
+        {
+          "id": "sm-33-c1",
+          "text": "Wireframes",
+          "done": true
+        },
+        {
+          "id": "sm-33-c2",
+          "text": "Review with design",
+          "done": true
+        },
+        {
+          "id": "sm-33-c3",
+          "text": "Mobile layout",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "sm-34",
+      "title": "Push notification permission flow",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-08",
+      "dependsOn": [],
+      "links": [],
+      "project": "Mobile app",
+      "env": "prod",
+      "tags": [
+        "ios",
+        "android"
+      ],
+      "createdAt": "2026-11-27T09:00:00.000Z",
+      "startedAt": "2026-12-04T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-27T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-04T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Ana Reyes",
+      "checklist": []
+    },
+    {
+      "id": "sm-35",
+      "title": "Write API rate-limit docs",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-14",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "dev",
+      "tags": [
+        "docs"
+      ],
+      "createdAt": "2026-11-29T09:00:00.000Z",
+      "startedAt": "2026-12-06T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-29T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-06T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-36",
+      "title": "Fix flaky login test",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-06",
+      "dependsOn": [],
+      "links": [],
+      "project": "Mobile app",
+      "env": "dev",
+      "tags": [
+        "tests"
+      ],
+      "createdAt": "2026-11-22T09:00:00.000Z",
+      "startedAt": "2026-11-26T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-22T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-26T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-28T12:00:00.000Z",
+          "text": "Reproduces only on CI, never locally.",
+          "kind": "note"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-37",
+      "title": "Set up error alerting",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-16",
+      "dependsOn": [],
+      "links": [],
+      "project": "Infra",
+      "env": "prod",
+      "tags": [
+        "monitoring"
+      ],
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "startedAt": "2026-12-05T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-25T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-05T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Elif Kaya",
+      "checklist": [
+        {
+          "id": "sm-37-c1",
+          "text": "Pick tool",
+          "done": true
+        },
+        {
+          "id": "sm-37-c2",
+          "text": "Alert rules",
+          "done": false
+        },
+        {
+          "id": "sm-37-c3",
+          "text": "On-call routing",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "sm-38",
+      "title": "Blog post: launch notes",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "low",
+      "urgent": true,
+      "due": "2027-01-02",
+      "dependsOn": [],
+      "links": [],
+      "project": "Website",
+      "env": "",
+      "tags": [
+        "blog",
+        "marketing"
+      ],
+      "createdAt": "2026-11-28T09:00:00.000Z",
+      "startedAt": "2026-12-07T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-28T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-07T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-39",
+      "title": "Quarterly budget review",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Personal",
+      "env": "",
+      "tags": [
+        "finance"
+      ],
+      "createdAt": "2026-11-13T09:00:00.000Z",
+      "startedAt": "2026-12-01T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-13T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "Carla Diaz",
+      "approver": "Carla Diaz",
+      "checklist": []
+    },
+    {
+      "id": "sm-40",
+      "title": "Refactor auth middleware",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-11",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "dev",
+      "tags": [
+        "refactor",
+        "security"
+      ],
+      "createdAt": "2026-11-23T09:00:00.000Z",
+      "startedAt": "2026-12-03T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-23T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-03T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": [
+        {
+          "id": "sm-40-c1",
+          "text": "Extract session store",
+          "done": true
+        },
+        {
+          "id": "sm-40-c2",
+          "text": "Add tests",
+          "done": true
+        },
+        {
+          "id": "sm-40-c3",
+          "text": "Remove legacy path",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "sm-41",
+      "title": "Accessibility pass on forms",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-12",
+      "dependsOn": [],
+      "links": [],
+      "project": "Website",
+      "env": "staging",
+      "tags": [
+        "a11y"
+      ],
+      "createdAt": "2026-11-30T09:00:00.000Z",
+      "startedAt": "2026-12-06T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-30T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-06T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-42",
+      "title": "Prepare demo for investors",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": true,
+      "due": "2026-12-09",
+      "dependsOn": [],
+      "links": [],
+      "project": "Website",
+      "env": "prod",
+      "tags": [
+        "demo"
+      ],
+      "createdAt": "2026-12-03T09:00:00.000Z",
+      "startedAt": "2026-12-07T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-06T12:00:00.000Z",
+          "text": "Priority None → High"
+        },
+        {
+          "at": "2026-12-07T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "Bo Chen",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-43",
+      "title": "Spike: GraphQL gateway",
+      "notes": "Stale on purpose: started 40 days ago.",
+      "status": "inprogress",
+      "priority": "",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "dev",
+      "tags": [
+        "spike"
+      ],
+      "createdAt": "2026-10-19T09:00:00.000Z",
+      "startedAt": "2026-10-29T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-10-19T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-10-29T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-08T12:00:00.000Z",
+          "text": "Which auth scheme should the gateway use?",
+          "kind": "question",
+          "resolved": false
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-44",
+      "title": "Analytics dashboard v2",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-24",
+      "dependsOn": [],
+      "links": [],
+      "project": "Analytics",
+      "env": "staging",
+      "tags": [
+        "dashboard",
+        "data"
+      ],
+      "createdAt": "2026-11-24T09:00:00.000Z",
+      "startedAt": "2026-12-02T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-24T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-02T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "Dev Patel",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-45",
+      "title": "Support macro library",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-19",
+      "dependsOn": [],
+      "links": [],
+      "project": "Support",
+      "env": "",
+      "tags": [
+        "support"
+      ],
+      "createdAt": "2026-11-29T09:00:00.000Z",
+      "startedAt": "2026-12-04T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-29T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-04T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "สมชาย ใจดี",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-46",
+      "title": "Waiting on legal: terms update",
+      "notes": "",
+      "status": "waiting",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-15",
+      "dependsOn": [],
+      "links": [
+        "https://example.com/terms-draft"
+      ],
+      "project": "Website",
+      "env": "prod",
+      "tags": [
+        "legal"
+      ],
+      "createdAt": "2026-11-12T09:00:00.000Z",
+      "startedAt": "2026-11-16T09:00:00.000Z",
+      "waitingAt": "2026-11-22T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-12T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-16T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-22T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        },
+        {
+          "at": "2026-11-23T12:00:00.000Z",
+          "text": "Is the new arbitration clause final?",
+          "kind": "question",
+          "resolved": true,
+          "answer": "Yes, final as of Friday.",
+          "answeredAt": "2026-11-26T12:00:00.000Z"
+        }
+      ],
+      "stakeholder": "Bo Chen",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-47",
+      "title": "Apple review of v2.4",
+      "notes": "",
+      "status": "waiting",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-09",
+      "dependsOn": [],
+      "links": [],
+      "project": "Mobile app",
+      "env": "prod",
+      "tags": [
+        "ios",
+        "release"
+      ],
+      "createdAt": "2026-11-24T09:00:00.000Z",
+      "startedAt": "2026-12-02T09:00:00.000Z",
+      "waitingAt": "2026-12-06T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-24T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-02T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-12-06T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-48",
+      "title": "Vendor quote for CDN",
+      "notes": "",
+      "status": "waiting",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-18",
+      "dependsOn": [],
+      "links": [],
+      "project": "Infra",
+      "env": "",
+      "tags": [
+        "vendor"
+      ],
+      "createdAt": "2026-11-26T09:00:00.000Z",
+      "startedAt": "2026-11-30T09:00:00.000Z",
+      "waitingAt": "2026-12-03T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-26T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-30T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-12-03T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-49",
+      "title": "Security pentest report",
+      "notes": "",
+      "status": "waiting",
+      "priority": "high",
+      "urgent": true,
+      "due": "2026-12-07",
+      "dependsOn": [],
+      "links": [],
+      "project": "Infra",
+      "env": "prod",
+      "tags": [
+        "security",
+        "audit"
+      ],
+      "createdAt": "2026-11-03T09:00:00.000Z",
+      "startedAt": "2026-11-08T09:00:00.000Z",
+      "waitingAt": "2026-11-29T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-03T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-08T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-29T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        },
+        {
+          "at": "2026-11-30T12:00:00.000Z",
+          "text": "Decided to share the report with the board only.",
+          "kind": "decision"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Elif Kaya",
+      "checklist": []
+    },
+    {
+      "id": "sm-50",
+      "title": "Design handoff for onboarding",
+      "notes": "",
+      "status": "waiting",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-11",
+      "dependsOn": [],
+      "links": [],
+      "project": "Mobile app",
+      "env": "",
+      "tags": [
+        "design"
+      ],
+      "createdAt": "2026-11-24T09:00:00.000Z",
+      "startedAt": "2026-11-26T09:00:00.000Z",
+      "waitingAt": "2026-12-07T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-24T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-26T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-30T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        },
+        {
+          "at": "2026-12-02T09:00:00.000Z",
+          "text": "Waiting → In progress"
+        },
+        {
+          "at": "2026-12-07T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-51",
+      "title": "Access to analytics account",
+      "notes": "",
+      "status": "waiting",
+      "priority": "",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Analytics",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-11-14T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "2026-11-18T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-14T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-18T09:00:00.000Z",
+          "text": "Backlog → Waiting"
+        }
+      ],
+      "stakeholder": "Dev Patel",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-52",
+      "title": "Client feedback on landing page",
+      "notes": "",
+      "status": "waiting",
+      "priority": "low",
+      "urgent": false,
+      "due": "2026-12-14",
+      "dependsOn": [],
+      "links": [],
+      "project": "Website",
+      "env": "prod",
+      "tags": [
+        "client"
+      ],
+      "createdAt": "2026-11-29T09:00:00.000Z",
+      "startedAt": "2026-12-02T09:00:00.000Z",
+      "waitingAt": "2026-12-04T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-29T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-02T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-12-04T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-53",
+      "title": "Budget approval for new laptop",
+      "notes": "",
+      "status": "waiting",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-29",
+      "dependsOn": [],
+      "links": [],
+      "project": "Personal",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-12-05T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "2026-12-05T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-05T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-05T09:00:00.000Z",
+          "text": "Backlog → Waiting"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Carla Diaz",
+      "checklist": []
+    },
+    {
+      "id": "sm-54",
+      "title": "Hardware delivery: test devices",
+      "notes": "",
+      "status": "waiting",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-23",
+      "dependsOn": [],
+      "links": [
+        "https://example.com/tracking/1Z999"
+      ],
+      "project": "Mobile app",
+      "env": "dev",
+      "tags": [
+        "hardware"
+      ],
+      "createdAt": "2026-11-19T09:00:00.000Z",
+      "startedAt": "2026-11-23T09:00:00.000Z",
+      "waitingAt": "2026-11-28T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-19T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-23T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-28T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-55",
+      "title": "Partner legal review",
+      "notes": "",
+      "status": "waiting",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-22",
+      "dependsOn": [],
+      "links": [],
+      "project": "Partner Portal",
+      "env": "",
+      "tags": [
+        "legal",
+        "partner"
+      ],
+      "createdAt": "2026-11-23T09:00:00.000Z",
+      "startedAt": "2026-11-29T09:00:00.000Z",
+      "waitingAt": "2026-11-30T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-23T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-29T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-30T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        }
+      ],
+      "stakeholder": "Hiro Tanaka",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-56",
+      "title": "Set up CI pipeline",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2025-01-21",
+      "dependsOn": [],
+      "links": [],
+      "project": "Infra",
+      "env": "dev",
+      "tags": [
+        "ci",
+        "infra"
+      ],
+      "createdAt": "2025-01-03T09:00:00.000Z",
+      "startedAt": "2025-01-07T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2025-01-17T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2025-01-03T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2025-01-07T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2025-01-17T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-57",
+      "title": "Launch beta program",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2025-03-08",
+      "dependsOn": [],
+      "links": [],
+      "project": "Mobile app",
+      "env": "prod",
+      "tags": [
+        "launch",
+        "beta"
+      ],
+      "createdAt": "2025-02-12T09:00:00.000Z",
+      "startedAt": "2025-02-16T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2025-02-26T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2025-02-12T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2025-02-16T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2025-02-26T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-58",
+      "title": "Migrate user table",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2025-04-01",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "prod",
+      "tags": [
+        "database"
+      ],
+      "createdAt": "2025-03-24T09:00:00.000Z",
+      "startedAt": "2025-03-28T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2025-04-07T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2025-03-24T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2025-03-28T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2025-04-07T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-59",
+      "title": "Create invoice template",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2025-05-22",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "dev",
+      "tags": [
+        "billing"
+      ],
+      "createdAt": "2025-05-08T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "2025-05-12T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2025-05-08T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2025-05-12T17:00:00.000Z",
+          "text": "Backlog → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-60",
+      "title": "Quarterly security review",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2025-06-29",
+      "dependsOn": [],
+      "links": [],
+      "project": "Infra",
+      "env": "",
+      "tags": [
+        "security",
+        "audit"
+      ],
+      "createdAt": "2025-06-12T09:00:00.000Z",
+      "startedAt": "2025-06-16T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2025-06-26T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2025-06-12T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2025-06-16T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2025-06-26T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-61",
+      "title": "Annual tax filing 2024",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2025-08-18",
+      "dependsOn": [],
+      "links": [],
+      "project": "Personal",
+      "env": "",
+      "tags": [
+        "finance"
+      ],
+      "createdAt": "2025-08-11T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "2025-08-15T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2025-08-11T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2025-08-15T17:00:00.000Z",
+          "text": "Backlog → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-62",
+      "title": "Rotate production secrets",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2025-10-08",
+      "dependsOn": [],
+      "links": [],
+      "project": "Infra",
+      "env": "prod",
+      "tags": [
+        "security",
+        "ops"
+      ],
+      "createdAt": "2025-09-18T09:00:00.000Z",
+      "startedAt": "2025-09-22T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2025-09-24T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2025-09-18T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2025-09-22T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2025-09-24T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-63",
+      "title": "Add CSV export to reports",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2025-11-21",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "prod",
+      "tags": [
+        "feature"
+      ],
+      "createdAt": "2025-10-25T09:00:00.000Z",
+      "startedAt": "2025-10-29T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2025-11-03T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2025-10-25T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2025-10-29T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2025-11-03T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-64",
+      "title": "Fix payment timeout bug",
+      "notes": "Root cause: 30s gateway timeout vs 10s client timeout.",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2025-12-12",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "prod",
+      "tags": [
+        "bug",
+        "payments"
+      ],
+      "createdAt": "2025-12-03T09:00:00.000Z",
+      "startedAt": "2025-12-07T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2025-12-08T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2025-12-03T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2025-12-07T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2025-12-08T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Carla Diaz",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-65",
+      "title": "Redesign pricing page",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-01-24",
+      "dependsOn": [],
+      "links": [],
+      "project": "Website",
+      "env": "prod",
+      "tags": [
+        "ui",
+        "pricing",
+        "copy"
+      ],
+      "createdAt": "2026-01-04T09:00:00.000Z",
+      "startedAt": "2026-01-08T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-01-12T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-01-04T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-01-08T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-01-12T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-66",
+      "title": "Choose payment provider",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "",
+      "tags": [
+        "payments",
+        "decision"
+      ],
+      "createdAt": "2026-02-04T09:00:00.000Z",
+      "startedAt": "2026-02-08T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-02-11T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-02-04T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-02-08T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-02-11T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-67",
+      "title": "Launch marketing site",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-04-02",
+      "dependsOn": [],
+      "links": [],
+      "project": "Website",
+      "env": "prod",
+      "tags": [
+        "launch"
+      ],
+      "createdAt": "2026-03-07T09:00:00.000Z",
+      "startedAt": "2026-03-11T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-03-13T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-03-07T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-03-11T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-03-13T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-68",
+      "title": "Move images to a CDN",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Infra",
+      "env": "prod",
+      "tags": [
+        "perf"
+      ],
+      "createdAt": "2026-04-05T09:00:00.000Z",
+      "startedAt": "2026-04-09T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-04-12T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-04-05T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-04-09T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-04-12T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-69",
+      "title": "Ship mobile app 2.0",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-05-03",
+      "dependsOn": [],
+      "links": [],
+      "project": "Mobile app",
+      "env": "prod",
+      "tags": [
+        "release",
+        "ios",
+        "android"
+      ],
+      "createdAt": "2026-05-02T09:00:00.000Z",
+      "startedAt": "2026-05-06T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-05-12T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-05-02T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-05-06T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-05-12T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Ana Reyes",
+      "checklist": []
+    },
+    {
+      "id": "sm-70",
+      "title": "Book flights for conference",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-06-12",
+      "dependsOn": [],
+      "links": [],
+      "project": "Personal",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-06-07T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "2026-06-11T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-06-07T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-06-11T17:00:00.000Z",
+          "text": "Backlog → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-71",
+      "title": "Android crash fix 3.1",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-07-17",
+      "dependsOn": [],
+      "links": [],
+      "project": "Mobile app",
+      "env": "prod",
+      "tags": [
+        "android",
+        "bug"
+      ],
+      "createdAt": "2026-07-06T09:00:00.000Z",
+      "startedAt": "2026-07-10T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-07-11T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-07-06T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-07-10T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-07-11T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-72",
+      "title": "Publish changelog v2.2",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-08-12",
+      "dependsOn": [],
+      "links": [],
+      "project": "Website",
+      "env": "prod",
+      "tags": [
+        "docs"
+      ],
+      "createdAt": "2026-08-05T09:00:00.000Z",
+      "startedAt": "2026-08-09T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-08-10T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-08-05T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-08-09T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-08-10T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-73",
+      "title": "Legacy portal sunset plan",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-09-09",
+      "dependsOn": [],
+      "links": [],
+      "project": "Legacy Portal",
+      "env": "prod",
+      "tags": [
+        "migration"
+      ],
+      "createdAt": "2026-08-28T09:00:00.000Z",
+      "startedAt": "2026-09-01T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-09-04T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-08-28T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-09-01T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-09-04T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": [
+        {
+          "id": "sm-73-c1",
+          "text": "Inventory pages",
+          "done": true
+        },
+        {
+          "id": "sm-73-c2",
+          "text": "Redirect map",
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "sm-74",
+      "title": "Archive legacy portal data",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-09-20",
+      "dependsOn": [],
+      "links": [],
+      "project": "Legacy Portal",
+      "env": "prod",
+      "tags": [
+        "data",
+        "migration"
+      ],
+      "createdAt": "2026-09-15T09:00:00.000Z",
+      "startedAt": "2026-09-19T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-09-24T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-09-15T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-09-19T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-09-24T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-75",
+      "title": "Write postmortem for Nov outage",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-10-26",
+      "dependsOn": [],
+      "links": [],
+      "project": "Infra",
+      "env": "prod",
+      "tags": [
+        "incident",
+        "docs"
+      ],
+      "createdAt": "2026-10-13T09:00:00.000Z",
+      "startedAt": "2026-10-17T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-10-19T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-10-13T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-10-17T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-10-19T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-76",
+      "title": "Support runbook v1",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-11-06",
+      "dependsOn": [],
+      "links": [],
+      "project": "Support",
+      "env": "",
+      "tags": [
+        "support",
+        "docs"
+      ],
+      "createdAt": "2026-10-28T09:00:00.000Z",
+      "startedAt": "2026-11-01T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-11-03T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-10-28T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-01T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-03T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-77",
+      "title": "Publish changelog v2.3",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-11-28",
+      "dependsOn": [],
+      "links": [],
+      "project": "Website",
+      "env": "prod",
+      "tags": [
+        "docs"
+      ],
+      "createdAt": "2026-11-21T09:00:00.000Z",
+      "startedAt": "2026-11-25T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-11-26T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-11-21T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-25T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-26T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-78",
+      "title": "Pay hosting invoice",
+      "notes": "",
+      "status": "done",
+      "priority": "",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Personal",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-11-29T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "2026-12-03T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-11-29T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-03T17:00:00.000Z",
+          "text": "Backlog → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-79",
+      "title": "Hotfix: wrong currency symbol",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-08",
+      "dependsOn": [],
+      "links": [],
+      "project": "Billing API",
+      "env": "prod",
+      "tags": [
+        "bug",
+        "hotfix"
+      ],
+      "createdAt": "2026-12-03T09:00:00.000Z",
+      "startedAt": "2026-12-07T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-12-08T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-07T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-12-08T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-80",
+      "title": "Clean up staging data",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-03",
+      "dependsOn": [],
+      "links": [],
+      "project": "Analytics",
+      "env": "staging",
+      "tags": [
+        "data"
+      ],
+      "createdAt": "2026-11-28T09:00:00.000Z",
+      "startedAt": "2026-12-02T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-12-05T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-11-28T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-02T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-12-05T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-81",
+      "title": "Misc admin cleanup",
+      "notes": "Done with no finish stamp and no due date: left out of the yearly report.",
+      "status": "done",
+      "priority": "",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Personal",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-08-30T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-08-30T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-82",
+      "title": "Close out old support queue",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-11-18",
+      "dependsOn": [],
+      "links": [],
+      "project": "Support",
+      "env": "",
+      "tags": [
+        "support"
+      ],
+      "createdAt": "2026-10-09T09:00:00.000Z",
+      "startedAt": "2026-10-19T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-11-16T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-10-09T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-10-19T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-16T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "สมชาย ใจดี",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-83",
+      "title": "Pick up printer toner",
+      "notes": "",
+      "status": "backlog",
+      "priority": "",
+      "urgent": null,
+      "due": "2026-12-12",
+      "dependsOn": [],
+      "links": [],
+      "project": "Ad-hoc",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-12-07T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-07T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": " Dev Patel ",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "sm-84",
+      "title": "Return conference badge",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "low",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Ad-hoc",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-12-02T09:00:00.000Z",
+      "startedAt": "2026-12-06T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-02T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-06T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    }
+  ],
+  "releases": {
+    "v2.4": {
+      "deployDate": "2026-12-17",
+      "phases": [
+        {
+          "id": "ph1",
+          "name": "Code freeze",
+          "start": "2026-12-05",
+          "end": "2026-12-05"
+        },
+        {
+          "id": "ph2",
+          "name": "UAT",
+          "start": "2026-12-06",
+          "end": "2026-12-12"
+        }
+      ],
+      "approvals": [
+        {
+          "id": "a1",
+          "label": "Product owner",
+          "done": true
+        },
+        {
+          "id": "a2",
+          "label": "QA sign-off",
+          "done": false
+        },
+        {
+          "id": "a3",
+          "label": "Security",
+          "done": false
+        }
+      ],
+      "rollback": "Revert the deploy tag, then run the down migration 0042.",
+      "go": "",
+      "closedAt": ""
+    },
+    "v2.5": {
+      "deployDate": "2027-01-07",
+      "phases": [
+        {
+          "id": "ph3",
+          "name": "Code freeze",
+          "start": "2027-01-01",
+          "end": "2027-01-01"
+        },
+        {
+          "id": "ph4",
+          "name": "UAT",
+          "start": "2027-01-02",
+          "end": "2027-01-06"
+        }
+      ],
+      "approvals": [
+        {
+          "id": "a4",
+          "label": "Product owner",
+          "done": true
+        },
+        {
+          "id": "a5",
+          "label": "QA sign-off",
+          "done": true
+        }
+      ],
+      "rollback": "",
+      "go": "go",
+      "closedAt": ""
+    },
+    "v2.3": {
+      "deployDate": "2026-12-02",
+      "phases": [],
+      "approvals": [
+        {
+          "id": "a6",
+          "label": "Partner sign-off",
+          "done": false
+        }
+      ],
+      "rollback": "Pin the SDK to 2.2.",
+      "go": "nogo",
+      "closedAt": ""
+    },
+    "v1.9": {
+      "deployDate": "2026-10-05",
+      "phases": [
+        {
+          "id": "ph5",
+          "name": "UAT",
+          "start": "2026-09-29",
+          "end": "2026-10-04"
+        }
+      ],
+      "approvals": [
+        {
+          "id": "a7",
+          "label": "Product owner",
+          "done": true
+        }
+      ],
+      "rollback": "",
+      "go": "go",
+      "closedAt": "2026-10-07"
+    }
+  },
+  "projects": {
+    "Billing API": {
+      "color": "#2563a8",
+      "description": "Invoices and payments service",
+      "status": "active",
+      "release": "v2.4"
+    },
+    "Website": {
+      "color": "#b4476b",
+      "description": "Marketing site redesign",
+      "status": "active",
+      "release": "v2.4"
+    },
+    "Analytics": {
+      "color": "#0f766e",
+      "description": "Dashboards and the data export",
+      "status": "active",
+      "release": "v2.4"
+    },
+    "Infra": {
+      "color": "#5c7a62",
+      "description": "Cloud migration and monitoring",
+      "status": "active",
+      "release": "v2.5"
+    },
+    "Mobile app": {
+      "color": "#a16207",
+      "description": "iOS and Android app",
+      "status": "active",
+      "release": "v2.5"
+    },
+    "Data Platform": {
+      "color": "#7a4a8c",
+      "description": "New warehouse and pipelines",
+      "status": "planned",
+      "release": "v3.0"
+    },
+    "Partner Portal": {
+      "color": "#4d7c0f",
+      "description": "Partner API and SDK",
+      "status": "active",
+      "release": "v2.3"
+    },
+    "Legacy Portal": {
+      "color": "#8a5a3c",
+      "description": "Sunset of the old portal",
+      "status": "done",
+      "release": "v1.9"
+    },
+    "Support": {
+      "color": "#c2410c",
+      "description": "Helpdesk macros and runbooks",
+      "status": "active",
+      "release": ""
+    },
+    "Personal": {
+      "color": "#64748b",
+      "description": "",
+      "status": "active",
+      "release": ""
+    },
+    "Research Lab": {
+      "color": "#c2410c",
+      "description": "Configured but no tasks yet",
+      "status": "planned",
+      "release": ""
+    }
+  },
+  "contacts": {
+    "Ana Reyes": {
+      "role": "Platform lead",
+      "team": "Platform",
+      "email": "ana.reyes@example.com",
+      "phone": "+66 81 234 5678"
+    },
+    "Dev Patel": {
+      "role": "Backend engineer",
+      "team": "Platform",
+      "email": "dev.patel@example.com",
+      "phone": ""
+    },
+    "Bo Chen": {
+      "role": "Product manager",
+      "team": "Product",
+      "email": "bo.chen@example.com",
+      "phone": "+66 82 345 6789"
+    },
+    "สมชาย ใจดี": {
+      "role": "Support lead",
+      "team": "Product",
+      "email": "",
+      "phone": "+66 83 456 7890"
+    },
+    "Carla Diaz": {
+      "role": "Finance controller",
+      "team": "Finance",
+      "email": "carla.diaz@example.com",
+      "phone": "+66 84 567 8901"
+    },
+    "Elif Kaya": {
+      "role": "Operations manager",
+      "team": "Ops",
+      "email": "elif.kaya@example.com",
+      "phone": ""
+    },
+    "Gwen Park": {
+      "role": "Site reliability engineer",
+      "team": "Ops",
+      "email": "gwen.park@example.com",
+      "phone": "+66 85 678 9012"
+    }
+  }
+}

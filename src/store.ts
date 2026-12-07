@@ -1,0 +1,235 @@
+import { format } from 'date-fns'
+import { newRelease } from '@/lib/releases'
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import { commit, pruneCross } from '@/lib/tasks'
+import { DEFAULT_SETTINGS, migrateState, type Settings } from '@/lib/migrate'
+import { releaseOf } from '@/lib/projects'
+import { TEMPLATES, type Template } from '@/lib/templates'
+import { DEFAULT_DASH, type Dash } from '@/lib/dashboard'
+import type { ChangeEntry, ChangeKind, Contact, LogKind, ProjectConfig, ReleaseConfig, Status, Task } from '@/lib/types'
+
+export type Filter = { project: string; env: string; tag: string; release: string; q: string } // '' = all / no search
+export type Note = { id: string; at: string; text: string; taskId?: string }
+const EMPTY: Filter = { project: '', env: '', tag: '', release: '', q: '' }
+const note = (text: string, taskId?: string): Note => ({ id: crypto.randomUUID(), at: new Date().toISOString(), text, taskId })
+const entry = (kind: ChangeKind, text: string, taskId?: string): ChangeEntry => ({ id: crypto.randomUUID(), at: new Date().toISOString(), kind, text, taskId })
+const CAP = 5000
+/** Keeps the dependency rule (same project only), the notification list and the changelog in one place. */
+function done(s: { notes: Note[]; changelog: ChangeEntry[] }, tasks: Task[], notes: Note[]) {
+  const pr = pruneCross(tasks)
+  const extra = pr.removed ? [note(`Removed ${pr.removed} ${pr.removed === 1 ? 'dependency' : 'dependencies'} on other projects`)] : []
+  const all = [...notes, ...extra]
+  return { tasks: pr.tasks, notes: [...s.notes, ...all].slice(-100), changelog: [...s.changelog, ...all.map((n) => ({ ...entry(n.taskId ? 'task' : 'data', n.text, n.taskId), at: n.at }))].slice(-CAP) }
+}
+
+type Undo = { noteIds: string[]; tasks: Task[]; releases: Record<string, ReleaseConfig>; projects: Record<string, ProjectConfig> }
+/** Adds a one-step undo to the result of `done`: the state before the change, tied to the notes the change produced. */
+function undoable(s: { tasks: Task[]; releases: Record<string, ReleaseConfig>; projects: Record<string, ProjectConfig>; notes: Note[] }, d: ReturnType<typeof done>) {
+  const old = new Set(s.notes.map((n) => n.id))
+  return { ...d, undo: { noteIds: d.notes.filter((n) => !old.has(n.id)).map((n) => n.id), tasks: s.tasks, releases: s.releases, projects: s.projects } as Undo }
+}
+
+type S = {
+  undo: Undo | null // not persisted: undo only lasts while the page is open
+  undoLast: () => void
+  tasks: Task[]
+  settings: Settings
+  dash: Dash
+  releases: Record<string, ReleaseConfig>
+  projects: Record<string, ProjectConfig>
+  contacts: Record<string, Contact>
+  changelog: ChangeEntry[]
+  templates: Template[]
+  notes: Note[]
+  notesSeenAt: string
+  filter: Filter
+  save: (t: Task) => void
+  patch: (id: string, p: Partial<Task>) => void
+  setStatus: (id: string, status: Status) => void
+  setUrgentDays: (n: number) => void
+  setStaleDays: (n: number) => void
+  setLang: (l: 'en' | 'th') => void
+  setDash: (d: Partial<Dash>) => void
+  setMapOpacity: (n: number) => void
+  saveRelease: (name: string, c: ReleaseConfig) => void
+  closeRelease: (name: string, closed: boolean) => void
+  saveProject: (name: string, c: ProjectConfig) => void
+  renameProject: (from: string, to: string) => void
+  removeProject: (name: string) => void
+  saveContact: (name: string, c: Contact) => void
+  renameContact: (from: string, to: string) => void
+  removeContact: (name: string) => void
+  patchMany: (ids: string[], p: Partial<Task> | ((t: Task) => Partial<Task>), label: string) => void
+  deleteMany: (ids: string[]) => void
+  logChange: (kind: ChangeKind, text: string, taskId?: string) => void
+  removeChange: (id: string) => void
+  clearChangelog: () => void
+  logBreak: (seconds: number) => void
+  setClock: (c: Partial<Settings['clock']>) => void
+  setSettings: (p: Partial<Settings>) => void
+  markNotified: (keys: string[]) => void
+  markBackup: () => void
+  removeRelease: (name: string) => void
+  addLog: (id: string, kind: LogKind, text: string) => void
+  toggleResolved: (id: string, index: number) => void
+  answerQuestion: (id: string, index: number, text: string) => void
+  saveTemplate: (t: Template) => void
+  removeTemplate: (id: string) => void
+  notify: (text: string, taskId?: string) => void
+  markSeen: () => void
+  clearNotes: () => void
+  remove: (id: string) => void
+  setFilter: (f: Partial<Filter>) => void
+  replaceAll: (t: Task[], extra?: { releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact> }) => void
+  reset: () => void
+}
+
+export const useStore = create<S>()(
+  persist(
+    (set) => ({
+      undo: null,
+      undoLast: () => set((s) => (s.undo ? { tasks: s.undo.tasks, releases: s.undo.releases, projects: s.undo.projects, undo: null, notes: [...s.notes, note('Undone')].slice(-100), changelog: [...s.changelog, entry('data', 'Undid the last change')].slice(-CAP) } : s)),
+      tasks: [],
+      settings: DEFAULT_SETTINGS,
+      dash: DEFAULT_DASH,
+      releases: {},
+      projects: {},
+      contacts: {},
+      changelog: [],
+      templates: TEMPLATES,
+      notes: [],
+      notesSeenAt: '',
+      filter: EMPTY,
+      save: (t) =>
+        set((s) => {
+          const prev = s.tasks.find((x) => x.id === t.id) ?? null
+          const next = commit(prev, t)
+          const lines = prev ? next.history.slice(prev.history.length).map((h) => h.text) : []
+          const text = !prev ? `Created ${next.title}` : lines.length ? `${next.title}: ${lines.join('; ')}` : `Updated ${next.title}`
+          return done(s, prev ? s.tasks.map((x) => (x.id === t.id ? next : x)) : [...s.tasks, next], [note(text, next.id)])
+        }),
+      patch: (id, p) =>
+        set((s) => {
+          const prev = s.tasks.find((x) => x.id === id)
+          if (!prev) return s
+          const next = commit(prev, { ...prev, ...p })
+          const lines = next.history.slice(prev.history.length).map((h) => h.text)
+          return done(s, s.tasks.map((x) => (x.id === id ? next : x)), [note(lines.length ? `${next.title}: ${lines.join('; ')}` : `Updated ${next.title}`, id)])
+        }),
+      setStatus: (id, status) =>
+        set((s) => {
+          const prev = s.tasks.find((x) => x.id === id)
+          if (!prev || prev.status === status) return s
+          const next = commit(prev, { ...prev, status })
+          return done(s, s.tasks.map((x) => (x.id === id ? next : x)), [note(`${next.title}: ${next.history.slice(prev.history.length).map((h) => h.text).join('; ')}`, id)])
+        }),
+      setUrgentDays: (n) => set((s) => ({ settings: { ...s.settings, urgentDays: Math.min(30, Math.max(1, Math.round(n) || 1)) } })),
+      setStaleDays: (n) => set((s) => ({ settings: { ...s.settings, staleDays: Math.min(60, Math.max(1, Math.round(n) || 1)) } })),
+      setLang: (lang) => set((s) => ({ settings: { ...s.settings, lang } })),
+      setMapOpacity: (n) => set((s) => ({ settings: { ...s.settings, mapOpacity: Math.min(1, Math.max(0.3, Number(n) || 0.8)) } })),
+      saveRelease: (name, c) => set((s) => ({ releases: { ...s.releases, [name]: c } })),
+      closeRelease: (name, closed) => set((s) => {
+        const c = s.releases[name] ?? newRelease() // a release that only exists through its projects has no settings yet
+        return { releases: { ...s.releases, [name]: { ...c, closedAt: closed ? format(new Date(), 'yyyy-MM-dd') : '' } }, changelog: [...s.changelog, entry('release', `Release ${name} ${closed ? 'closed' : 'reopened'}`)].slice(-CAP) }
+      }),
+      saveProject: (name, c) => set((s) => ({ projects: { ...s.projects, [name]: c }, changelog: [...s.changelog, entry('project', `Project ${name}: ${s.projects[name] ? 'updated' : 'created'}`)].slice(-CAP) })),
+      renameProject: (from, to) =>
+        set((s) => {
+          const { [from]: cfg, ...rest } = s.projects
+          return { projects: cfg ? { ...rest, [to]: cfg } : rest, tasks: s.tasks.map((t) => (t.project === from ? { ...t, project: to } : t)), changelog: [...s.changelog, entry('project', `Project renamed: ${from} → ${to}`)].slice(-CAP) }
+        }),
+      removeProject: (name) => set((s) => { const { [name]: _, ...rest } = s.projects; return { projects: rest, changelog: [...s.changelog, entry('project', `Project ${name}: settings removed`)].slice(-CAP) } }),
+      saveContact: (name, c) => set((s) => ({ contacts: { ...s.contacts, [name]: c }, changelog: [...s.changelog, entry('contact', `Contact ${name}: ${s.contacts[name] ? 'updated' : 'created'}`)].slice(-CAP) })),
+      renameContact: (from, to) =>
+        set((s) => {
+          const { [from]: cfg, ...rest } = s.contacts
+          const swap = (v: string) => (v.trim() === from ? to : v)
+          return { contacts: cfg ? { ...rest, [to]: cfg } : rest, tasks: s.tasks.map((t) => ({ ...t, stakeholder: swap(t.stakeholder), approver: swap(t.approver) })), changelog: [...s.changelog, entry('contact', `Contact renamed: ${from} → ${to}`)].slice(-CAP) }
+        }),
+      removeContact: (name) => set((s) => { const { [name]: _, ...rest } = s.contacts; return { contacts: rest, changelog: [...s.changelog, entry('contact', `Contact ${name}: details removed`)].slice(-CAP) } }),
+      patchMany: (ids, p, label) =>
+        set((s) => {
+          const set = new Set(ids)
+          const next = s.tasks.map((t) => (set.has(t.id) ? commit(t, { ...t, ...(typeof p === 'function' ? p(t) : p) }) : t))
+          return undoable(s, done(s, next, [note(`${ids.length} ${ids.length === 1 ? 'task' : 'tasks'}: ${label}`)]))
+        }),
+      deleteMany: (ids) =>
+        set((s) => {
+          const set = new Set(ids)
+          return undoable(s, done(s, s.tasks.filter((t) => !set.has(t.id)).map((t) => ({ ...t, dependsOn: t.dependsOn.filter((d) => !set.has(d)) })), [note(`Deleted ${ids.length} ${ids.length === 1 ? 'task' : 'tasks'}`)]))
+        }),
+      logChange: (kind, text, taskId) => set((s) => ({ changelog: [...s.changelog, entry(kind, text, taskId)].slice(-CAP) })),
+      removeChange: (id) => set((s) => ({ changelog: s.changelog.filter((e) => e.id !== id) })),
+      clearChangelog: () => set({ changelog: [] }),
+      logBreak: (seconds) =>
+        set((s) => {
+          if (seconds < 5) return s
+          const m = Math.floor(seconds / 60), r = seconds % 60
+          const text = `Break ${m ? `${m}m ` : ''}${r}s`
+          return { changelog: [...s.changelog, entry('break', text)].slice(-CAP), notes: [...s.notes, note(text)].slice(-100) }
+        }),
+      setClock: (c) => set((s) => ({ settings: { ...s.settings, clock: { ...s.settings.clock, ...c } } })),
+      setSettings: (p) => set((s) => ({ settings: { ...s.settings, ...p } })),
+      markNotified: (keys) => set((s) => ({ settings: { ...s.settings, notified: [...s.settings.notified, ...keys].slice(-500) } })),
+      markBackup: () => set((s) => ({ settings: { ...s.settings, lastBackup: new Date().toISOString() } })),
+      removeRelease: (name) => set((s) => { const { [name]: _, ...rest } = s.releases; return { releases: rest } }),
+      setDash: (d) => set((s) => ({ dash: { ...s.dash, ...d } })),
+      addLog: (id, kind, text) =>
+        set((s) => {
+          const t = s.tasks.find((x) => x.id === id)
+          if (!t || !text.trim()) return s
+          const entry = { at: new Date().toISOString(), text: text.trim(), kind, ...(kind === 'question' && { resolved: false }) }
+          return done(s, s.tasks.map((x) => (x.id === id ? { ...x, history: [...x.history, entry] } : x)), [note(`${t.title}: added a ${kind}`, id)])
+        }),
+      toggleResolved: (id, index) =>
+        set((s) => {
+          const t = s.tasks.find((x) => x.id === id)
+          if (!t) return s
+          return done(s, s.tasks.map((x) => (x.id === id ? { ...x, history: x.history.map((h, i) => (i === index ? { ...h, resolved: !h.resolved, answer: undefined, answeredAt: undefined } : h)) } : x)), [note(`${t.title}: question ${t.history[index]?.resolved ? 'reopened' : 'resolved'}`, id)])
+        }),
+      answerQuestion: (id, index, text) =>
+        set((s) => {
+          const t = s.tasks.find((x) => x.id === id)
+          if (!t || !text.trim()) return s
+          return done(s, s.tasks.map((x) => (x.id === id ? { ...x, history: x.history.map((h, i) => (i === index ? { ...h, resolved: true, answer: text.trim(), answeredAt: new Date().toISOString() } : h)) } : x)), [note(`${t.title}: question answered`, id)])
+        }),
+      saveTemplate: (t) => set((s) => ({ templates: s.templates.some((x) => x.id === t.id) ? s.templates.map((x) => (x.id === t.id ? t : x)) : [...s.templates, t] })),
+      removeTemplate: (id) => set((s) => ({ templates: s.templates.filter((x) => x.id !== id) })),
+      notify: (text, taskId) => set((s) => ({ notes: [...s.notes, note(text, taskId)].slice(-100) })),
+      markSeen: () => set({ notesSeenAt: new Date().toISOString() }),
+      clearNotes: () => set({ notes: [], notesSeenAt: new Date().toISOString() }),
+      remove: (id) =>
+        set((s) => {
+          const t = s.tasks.find((x) => x.id === id)
+          return undoable(s, done(s, s.tasks.filter((x) => x.id !== id).map((x) => ({ ...x, dependsOn: x.dependsOn.filter((d) => d !== id) })), t ? [note(`Deleted ${t.title}`)] : []))
+        }),
+      setFilter: (f) => set((s) => ({ filter: { ...s.filter, ...f } })),
+      replaceAll: (tasks, extra) => set((s) => { const d = undoable(s, done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)])); return { ...d, ...(extra?.releases && { releases: extra.releases }), ...(extra?.projects && { projects: extra.projects }), ...(extra?.contacts && { contacts: extra.contacts }) } }),
+      reset: () => {
+        set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, contacts: {}, changelog: [], templates: TEMPLATES, notes: [], notesSeenAt: '', filter: EMPTY })
+        useStore.persist?.clearStorage() // absent when there is no localStorage (tests, private modes)
+      },
+    }),
+    {
+      name: 'secondmind-tasks',
+      version: 8,
+      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, changelog: s.changelog, templates: s.templates, notes: s.notes, notesSeenAt: s.notesSeenAt }),
+      migrate: (state) => migrateState(state) as never,
+    },
+  ),
+)
+
+export const matches = (t: Task, f: Filter, projects: Record<string, ProjectConfig> = {}) =>
+  (!f.project || t.project === f.project) && (!f.env || t.env === f.env) && (!f.tag || t.tags.includes(f.tag)) && (!f.release || releaseOf(t, projects) === f.release) &&
+  (!f.q.trim() || [t.title, t.notes, t.project, t.env, releaseOf(t, projects), t.stakeholder, t.approver, ...t.tags, ...t.links].join('\n').toLowerCase().includes(f.q.trim().toLowerCase()))
+
+export const useVisible = () => {
+  const tasks = useStore((s) => s.tasks)
+  const filter = useStore((s) => s.filter)
+  const projects = useStore((s) => s.projects)
+  return tasks.filter((t) => matches(t, filter, projects))
+}
+
+// Another tab of this browser changed the data: take it over, so an idle tab never overwrites newer edits.
+if (typeof window !== 'undefined') addEventListener('storage', (e) => { if (e.key === 'secondmind-tasks') useStore.persist.rehydrate() })

@@ -1,1 +1,94 @@
-# secondmind
+# Tracker kits
+
+Personal task tracker: Eisenhower matrix + backlog, status board, dependency diagram, calendar.
+Data lives in your browser (localStorage); use the download/upload icons to back up as JSON.
+
+```bash
+npm install
+npm run dev     # http://localhost:5173
+npm test
+```
+
+Stack: Vite, React, TypeScript, Tailwind, shadcn/ui (sources in `src/components/ui`), dnd-kit, React Flow, zustand.
+
+## Templates, time in status, answers, links
+- **Templates** are stored in the browser (Settings → Task templates). None are preset: they prefill a new task (title start, priority, tags, notes, criteria). They are not part of the JSON backup.
+- **Time in status** is rebuilt from the status-change lines in a task's history.
+- **Questions** in the history can be answered; the answer and how long it took are shown under the question.
+- **Links** page lists every link from every task, grouped by app (Jira, Confluence, Figma, Notion, Miro, Slack, Google, Microsoft, API docs, repos).
+
+## Search, notifications, reports
+- **Search** (press `/`) and **Filter** (project, environment, tag) apply to every task page.
+- **Notifications**: every task change shows a toast bottom-right for 5 s and is kept in the bell's history (last 100, with a link to the card).
+- **Reports & backup** menu: daily summary, weekly status, project report (with Depends on / Blocks), yearly report, JSON backup and restore.
+- **Ctrl/Cmd+Shift+Y** copies yesterday's summary ("Start working on X", "Finish Y") to the clipboard.
+- Dependencies can only point at tasks of the same project; anything else is removed on save or import.
+- Units are metric (temperature in °C).
+
+## Overview, diagram, tools
+- **Overview** starts with the calendar and upcoming list, then a dashboard you can change: **Customize** lets you drag widgets, pick a width (1/4 to full), remove them and add them back; **Reset layout** restores the default. The layout is saved in the browser.
+- Every dashboard number, bar and row is a button that opens the list of tasks behind it (search and filters apply); hovering shows one line of help. The chart can show Created, Done, Open and Overdue lines over 4, 8, 12 or 26 weeks.
+- **Search** shows a list of matches while you type and changes nothing until you pick one (Enter opens it) or choose "Show all N matches", which applies it to every page and shows a chip.
+- **Priority matrix**: 2 x 2 with action labels, **+** to add a task straight into a quadrant, **Focus** to enlarge one, a Matrix | List switch, and a tray for unsorted tasks. Drag cards between quadrants.
+- **Dependencies** opens at 100% zoom on the linked tasks; **Fit** shows everything. Toggles: **Critical path** (longest chain of open tasks, counted in tasks because tasks have no estimates), **Ready** (open tasks whose dependencies are done), **Impact**, direction, **Show finished**. Edges turn red when a task is due before what it waits for. "Blocking the most work" lists the top blockers. Drag from a card edge to another card to add a dependency (same project, no loops); click an arrow to remove it. **Export SVG** saves the graph as currently shown (filters apply) as `dependencies.svg`.
+- Minimap on the Dependencies page is 80% opaque and floats; change it in Settings → Minimap opacity.
+- **Timeline** group titles stay pinned under the date bar while you scroll that group; click a title (or Collapse all / Expand all) to hide or show its tasks.
+- **Release** belongs to a project (Projects → Configure → Release), so a task's release is task → project → release (shown read-only on the card, filterable, searchable). **Releases** page → By release: pick a release, **Configure** its deployment date and periods (code freeze, UAT, anything you name; "Suggest dates" fills them from the deployment date). Each release shows days to deploy, the current period, a schedule strip, warnings (past due, blocked, depends on work outside the release, not in progress after UAT starts, due after deployment, waiting too long, no environment), progress by environment, sign-offs, a rollback plan, a Go / No-go switch (Go over blocking warnings asks to confirm) and release notes you can copy, made from the finished tasks. By environment keeps the earlier per-environment view. Release settings are stored in the browser and included in the JSON backup (older task-list backups still import).
+- Light/dark switch sits next to the date.
+- **Tools** (searchable list, two panes per tool): Format, Compare, Text tools, Convert (JSON, YAML, XML, CSV), JSON path, JSON to types, Encode and decode, Hash, URL parser, UUID and ULID, Test data, Regex tester, cURL to fetch, Timestamp, Cron, HTTP status codes. Everything runs in the browser.
+
+## Language
+Settings → Language: English (default) or ไทย. Thai covers the interface (navigation, dashboard, matrix, board, timeline, dependencies, links, releases, reports menu, settings). Not translated: the Tools page, your task text, history and notification lines written when a change happens, the copied daily summary, report dialogs, task forms, and dates (English month names, Gregorian years). Missing Thai text falls back to English.
+
+## v15: table, projects, changelog, clock, quick add
+- **Tasks → Table** groups tasks by due week (Overdue, Mon–Sun weeks, No due date). Click a row for a side panel; select rows (checkbox, Shift-click range, group checkbox) for bulk status, priority, due date, project, tag or delete. **List** uses the same table grouped by quadrant.
+- **Projects**: configure colour, status and release. Cards of a project take its colour. A project works like a Jira epic: it summarises its tasks (progress = done ÷ all, first and last task date). Tabs: Overview, Tasks, Links (all links of the project's cards), Timeline.
+- **Changelog**: every change and break, grouped by day. Remove one entry, clear all, or export `changelog.md`.
+- **Clock**: floating, draggable, minimisable; click the date/temperature in the header to show or hide it. **Break** opens a full-screen timer; Esc or the cross saves the break to the changelog.
+- **Quick add** (Ctrl/Cmd+K, Ctrl/Cmd+Enter adds): one task per line: `#tag @Project_name !` `!low` `!!` (high+urgent) `due fri|next mon|in 3d|2026-12-31` `env:dev` `status:progress` `ask:Ann` `ok:Bob` `link:https://…`. A live preview shows what was understood.
+- **Backup** JSON is `{ tasks, releases, projects }`; the changelog stays in the browser and is exported from its own page as `.md` or `.csv`. Old task lists and v14/v15 files still import (a changelog inside them is ignored). **All data lives only in this browser**: a footer reminds you to export regularly.
+
+- v16: dates are shown as `yyyy/MM/dd` (stored as ISO, so old backups still import); date pickers have month and year dropdowns; a release can be **closed** (Released badge, read-only) and reopened; Changelog sits under Settings in the sidebar.
+
+## v17: always-on tab
+- Error screen with **Download backup** instead of a blank page; the tab title shows `(n)` overdue + due today; the page refreshes itself at midnight and when the tab wakes; tabs of the same browser stay in sync; the browser is asked to keep the storage.
+- **Settings**: Desktop reminders (due today, newly overdue, newly waiting too long, a daily plan; only while the tab is open) and Auto-backup to a file (Chromium only; the browser may ask to re-allow access after a restart).
+- **Undo** on the toast after deleting tasks, bulk changes and Restore.
+
+## v18
+
+- Tasks page has four views: Matrix, Table, Board, Dependencies. The Table groups by due week, priority, status or project (radio buttons) and keeps the side panel.
+- The bulk action bar floats at the bottom of the screen while rows are selected.
+- Sidebar: Overview, Tasks, Timeline, Projects, Releases, Links, Tools. Settings, Changelog, Version history and Reports are popups at the bottom.
+- Version notes live in `src/lib/versions.ts`; add a line per release.
+
+## v19
+
+- Tasks page views hide done tasks (Board keeps its Done lane; Dependencies keeps done tasks only when linked).
+- Table can group by release.
+
+## v20
+
+- Tasks page has a Done view (finished tasks by month).
+- Yearly report adds KPIs (on-time rate, cycle time, quarters, high-priority share, releases shipped), highlights, left-unfinished and review notes.
+- Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
+- Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
+
+## v24
+
+Date picker month and year use the shadcn Select. Contacts get a Role; click a name for a details popup with the related tasks (Requested, Approves, Done), or click the "Requested (n)" / "Approves (n)" badges. The project overview no longer repeats the project name. Both sample files now carry roles.
+
+## v23
+
+Health-app scenario: `node examples/make-health-app.cjs` writes `examples/health-app-tasks.json` (99 tasks, 9 projects, 4 releases, 12 contacts). A team starts in March 2026 and ships v1.0 on the App Store on 2027-03-15; the data is as of 2026-12-08 (month 9, closed TestFlight beta running, hardening in progress, submission ahead). Load it with Reports & backup → Restore from JSON, and set the app date to 2026/12/08 to see it exactly.
+
+## v22
+
+Sample data: `node examples/make-sample.cjs [yyyy-MM-dd]` writes `examples/sample-tasks.json` (84 tasks, 11 projects, 4 releases, 7 contacts) covering every case, with dates relative to the given day. Load it with Reports & backup → Restore from JSON.
+
+## v21
+
+- Contacts tab (after Releases): people named as requester or approver appear automatically; add team, email and phone; grouped by team. Included in the JSON backup.
+- Task details: one-click coloured status control; Edit aligned with the panel.
+- Project Overview shows task dates as badges; table select-all is a square box with a partial state, rows are round.
+- Yearly report no longer has review notes.

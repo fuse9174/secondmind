@@ -1,0 +1,36 @@
+import { blankProject, PALETTE } from './projects'
+import { normalizeTask } from './tasks'
+import type { ChangeEntry, Contact, ProjectConfig, ReleaseConfig, Task } from './types'
+import type { Template } from './templates'
+import { normalizeDash } from './dashboard'
+
+export type Settings = { urgentDays: number; staleDays: number; lang: 'en' | 'th'; mapOpacity: number; lastBackup: string; notify: boolean; notified: string[]; autoBackup: boolean; awake?: boolean; clock: { x: number; y: number; min: boolean; hidden: boolean } }
+export const DEFAULT_SETTINGS: Settings = { urgentDays: 3, staleDays: 7, lang: 'en', mapOpacity: 0.8, lastBackup: '', notify: false, notified: [], autoBackup: false, clock: { x: -1, y: -1, min: false, hidden: false } }
+const OLD_TEMPLATES: Record<string, string> = { analysis: 'Feature analysis', uat: 'UAT support', incident: 'Incident review', followup: 'Meeting follow-up' }
+const OLD_APPROVALS = 'Product owner|QA sign-off|Security'
+
+type Raw = Record<string, unknown> & { tasks?: Record<string, unknown>[]; settings?: object; releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact>; templates?: Template[]; changelog?: ChangeEntry[] }
+
+/** Brings stored state (any older version) up to date: release moves from tasks to projects, preset templates and sign-offs go away. */
+export function migrateState(raw: unknown) {
+  const s = (raw ?? {}) as Raw
+  const rawTasks = s.tasks ?? []
+  // owner, start and end are gone: a project's dates come from its tasks
+  const projects: Record<string, ProjectConfig> = Object.fromEntries(Object.entries(s.projects ?? {}).map(([k, { color, description, status, release }]) => [k, { color, description, status, release }]))
+  for (const t of rawTasks) {
+    const rel = t.release, p = t.project
+    if (typeof rel === 'string' && rel && typeof p === 'string' && p && !projects[p]?.release)
+      projects[p] = { ...(projects[p] ?? blankProject(PALETTE[Object.keys(projects).length % PALETTE.length])), release: rel }
+  }
+  const releases = Object.fromEntries(Object.entries(s.releases ?? {}).map(([k, r]) => [k, { ...(r.approvals?.length === 3 && r.approvals.map((a) => a.label).join('|') === OLD_APPROVALS && r.approvals.every((a) => !a.done) ? { ...r, approvals: [] } : r), closedAt: r.closedAt ?? '' }]))
+  return {
+    ...s,
+    tasks: rawTasks.map((t) => normalizeTask(t)),
+    settings: { ...DEFAULT_SETTINGS, ...(s.settings ?? {}), clock: { ...DEFAULT_SETTINGS.clock, ...((s.settings as Partial<Settings> | undefined)?.clock ?? {}) } },
+    dash: normalizeDash(s.dash),
+    releases, projects, contacts: Object.fromEntries(Object.entries(s.contacts ?? {}).map(([n, c]) => [n, { ...c, role: c.role ?? '' }])),
+    templates: (s.templates ?? []).filter((t) => OLD_TEMPLATES[t.id] !== t.label),
+    notes: s.notes ?? [], notesSeenAt: s.notesSeenAt ?? '',
+    changelog: s.changelog ?? [],
+  } as { tasks: Task[]; settings: Settings; dash: ReturnType<typeof normalizeDash>; releases: Record<string, ReleaseConfig>; projects: Record<string, ProjectConfig>; contacts: Record<string, Contact>; templates: Template[]; notes: unknown[]; notesSeenAt: string; changelog: ChangeEntry[] }
+}

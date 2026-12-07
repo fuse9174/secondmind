@@ -1,0 +1,268 @@
+import { format, parseISO } from 'date-fns'
+import { CalendarDays, Flag, Folder, Plus, Server, X, type LucideIcon } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { defaults, wouldCycle } from '@/lib/tasks'
+import { GWT } from '@/lib/templates'
+import type { Task } from '@/lib/types'
+import { cn, fd } from '@/lib/utils'
+import { useStore } from '@/store'
+import { Button } from '@/components/ui/button'
+import { Calendar } from '@/components/ui/calendar'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Section } from '@/components/ui/section'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { today } from './TaskCard'
+import { TaskDetail } from './TaskDetail'
+
+/** New task with the due date, project and environment already filled in. */
+export const blank = (tasks: Task[], urgentDays: number): Task => ({
+  id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', priority: '', urgent: null, createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
+  dependsOn: [], links: [], tags: [], ...defaults(tasks, urgentDays, today()),
+})
+
+const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean)
+
+function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn('grid min-w-0 gap-1.5', className)}>
+      <Label>{label}</Label>
+      {children}
+    </div>
+  )
+}
+
+export type Editing = { task: Task; edit: boolean } | null
+
+export function TaskDialog({ editing, onClose }: { editing: Editing; onClose: () => void }) {
+  return (
+    <Dialog open={!!editing} onOpenChange={(o) => !o && onClose()}>
+      {editing && <Body key={editing.task.id} task={editing.task} edit={editing.edit} onClose={onClose} />}
+    </Dialog>
+  )
+}
+
+function Body({ task, edit, onClose }: { task: Task; edit: boolean; onClose: () => void }) {
+  const [editMode, setEditMode] = useState(edit)
+  const live = useStore((s) => s.tasks.find((x) => x.id === task.id))
+  if (!editMode && live) return <TaskDetail task={live} onEdit={() => setEditMode(true)} />
+  return <Form task={live ?? task} onClose={onClose} onSaved={() => (live ? setEditMode(false) : onClose())} />
+}
+
+const SECTIONS = ['criteria', 'links', 'tags', 'people', 'depends'] as const
+type Section = (typeof SECTIONS)[number]
+const SECTION_LABEL: Record<Section, string> = { criteria: 'Acceptance criteria', links: 'Links', tags: 'Tags', people: 'People', depends: 'Depends on' }
+
+const chipCls = 'inline-flex h-8 max-w-48 items-center gap-1.5 rounded-lg border px-2.5 text-sm transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
+
+/** A property button that opens a small popover. Muted while empty. */
+function Chip({ icon: Icon, label, value, children }: { icon: LucideIcon; label: string; value: string; children: React.ReactNode }) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button type="button" aria-label={label} className={cn(chipCls, !value && 'text-muted-foreground')}>
+          <Icon className="size-4 shrink-0" /><span className="truncate">{value || label}</span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-auto p-2">{children}</PopoverContent>
+    </Popover>
+  )
+}
+
+/** Free text with the values already used as one-click suggestions. */
+function Suggest({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
+  return (
+    <div className="grid w-52 gap-1">
+      <Input autoFocus className="h-8" value={value} onChange={(e) => onChange(e.target.value)} />
+      {options.filter((o) => o !== value && o.toLowerCase().includes(value.toLowerCase())).slice(0, 6).map((o) => (
+        <button key={o} type="button" onClick={() => onChange(o)} className="truncate rounded-md px-2 py-1 text-left text-sm hover:bg-hover">{o}</button>
+      ))}
+    </div>
+  )
+}
+
+function Group({ title, onRemove, children }: { title: string; onRemove: () => void; children: React.ReactNode }) {
+  return (
+    <Section title={title} action={<Button type="button" variant="ghost" size="icon" className="size-6" aria-label={`Hide ${title}`} onClick={onRemove}><X /></Button>}>
+      {children}
+    </Section>
+  )
+}
+
+function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onSaved: () => void }) {
+  const { tasks, save, remove, settings, templates } = useStore()
+  const [t, setT] = useState(task)
+  const exists = tasks.some((x) => x.id === t.id) // t.id changes after Create more, so the form goes back to a new task
+  const [tags, setTags] = useState(task.tags.join(', '))
+  const [links, setLinks] = useState(task.links.join('\n'))
+  const [shown, setShown] = useState<Section[]>(() => SECTIONS.filter((k) => ({
+    criteria: task.checklist.length > 0, links: task.links.length > 0, tags: task.tags.length > 0,
+    people: !!(task.stakeholder || task.approver), depends: task.dependsOn.length > 0,
+  })[k]))
+  const [more, setMore] = useState(false) // "Create more"
+  const title = useRef<HTMLInputElement>(null)
+  const set = (p: Partial<Task>) => setT((x) => ({ ...x, ...p }))
+  const show = (k: Section) => setShown((x) => (x.includes(k) ? x : [...x, k]))
+  const hide = (k: Section) => setShown((x) => x.filter((y) => y !== k))
+  const others = tasks.filter((x) => x.id !== t.id && x.project === t.project) // dependencies stay inside one project
+  const [dep, setDep] = useState('')
+  const pickable = others
+    .filter((o) => `${o.project} ${o.title}`.toLowerCase().includes(dep.toLowerCase()) || t.dependsOn.includes(o.id))
+    .sort((x, y) => x.project.localeCompare(y.project) || x.title.localeCompare(y.title))
+  const people = [...new Set(tasks.flatMap((x) => [x.stakeholder, x.approver]).filter(Boolean))].sort()
+  const projectCfg = useStore((s) => s.projects)
+  const uniq = (k: 'project' | 'env') => [...new Set([...(k === 'project' ? Object.keys(projectCfg) : []), ...tasks.map((x) => x[k])].filter(Boolean))].sort()
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!t.title.trim()) return
+    const tagList = tags.split(',').map((s) => s.trim().replace(/^#/, '')).filter(Boolean)
+    save({ ...t, title: t.title.trim(), checklist: t.checklist.filter((c) => c.text.trim()), tags: tagList, links: lines(links) })
+    if (exists) return onSaved()
+    if (!more) return onClose()
+    // Create more: keep where the next task belongs, clear what is specific to this one
+    setT({ ...blank(useStore.getState().tasks, settings.urgentDays), project: t.project, env: t.env, priority: t.priority, due: t.due })
+    setLinks(''); setShown((x) => x.filter((k) => k === 'tags')); setDep('')
+    title.current?.focus()
+  }
+  const tpl = templates.length > 0 && !exists
+  const apply = (id: string) => {
+    const tp = templates.find((x) => x.id === id)
+    if (!tp) return
+    set({ title: t.title || tp.title, notes: tp.notes, priority: tp.priority, checklist: tp.checklist.map((text) => ({ id: crypto.randomUUID(), text, done: false })) })
+    setTags(tp.tags.join(', '))
+    setShown((x) => [...new Set<Section>([...x, ...(tp.checklist.length ? ['criteria' as const] : []), ...(tp.tags.length ? ['tags' as const] : [])])])
+  }
+  const urgentLabel = t.urgent === null ? `Auto (${settings.urgentDays}d)` : t.urgent ? 'Urgent' : 'Not urgent'
+
+  return (
+    <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+      <DialogHeader className="flex-row items-center gap-3 px-6 pt-5 pb-1 pr-12">
+        <DialogTitle className="text-sm font-medium text-muted-foreground">{exists ? 'Edit task' : 'New task'}</DialogTitle>
+        {tpl && (
+          <Select value="" onValueChange={apply}>
+            <SelectTrigger size="sm" className="h-7 gap-1.5 rounded-md border-0 bg-transparent px-2 text-xs text-muted-foreground shadow-none hover:bg-hover" aria-label="Template"><SelectValue placeholder="Template" /></SelectTrigger>
+            <SelectContent>{templates.map((x) => <SelectItem key={x.id} value={x.id}>{x.label}</SelectItem>)}</SelectContent>
+          </Select>
+        )}
+      </DialogHeader>
+      <form onSubmit={submit} onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.currentTarget.requestSubmit() } }} className="flex min-h-0 flex-1 flex-col">
+        <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-6 py-2">
+          <Section className="gap-0 p-3">
+          <Input ref={title} autoFocus aria-label="Title" placeholder="Task title" value={t.title} onChange={(e) => set({ title: e.target.value })} required
+            className="h-auto rounded-none border-0 bg-transparent px-0 py-1 text-xl shadow-none focus-visible:ring-0 md:text-xl" />
+          <Textarea aria-label="Notes" placeholder="Add notes" rows={2} value={t.notes} onChange={(e) => set({ notes: e.target.value })}
+            className="min-h-0 resize-none rounded-none border-0 bg-transparent px-0 py-1 shadow-none focus-visible:ring-0" />
+          </Section>
+
+          <Section title="Details" className="gap-2.5"><div className="flex flex-wrap gap-2">
+            <Chip icon={Flag} label="Priority" value={t.priority === 'high' ? 'High' : t.priority === 'low' ? 'Low' : ''}>
+              <div className="grid w-36 gap-1">
+                {([['high', 'High'], ['low', 'Low'], ['', 'None (Backlog)']] as const).map(([v, l]) => (
+                  <button key={l} type="button" onClick={() => set({ priority: v })} className={cn('rounded-md px-2 py-1 text-left text-sm hover:bg-hover', t.priority === v && 'bg-secondary')}>{l}</button>
+                ))}
+              </div>
+            </Chip>
+            <Chip icon={CalendarDays} label="Due date" value={fd(t.due)}>
+              <Calendar mode="single" selected={t.due ? parseISO(t.due) : undefined} defaultMonth={t.due ? parseISO(t.due) : undefined} onSelect={(d) => set({ due: d ? format(d, 'yyyy-MM-dd') : '' })} />
+              <div className="mt-1 flex items-center gap-2 border-t pt-2">
+                <Select value={t.urgent === null ? 'auto' : t.urgent ? 'yes' : 'no'} onValueChange={(v) => set({ urgent: v === 'auto' ? null : v === 'yes' })}>
+                  <SelectTrigger size="sm" className="h-8 flex-1" aria-label="Urgent"><SelectValue>{urgentLabel}</SelectValue></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="auto">Auto ({settings.urgentDays}d)</SelectItem>
+                    <SelectItem value="yes">Urgent</SelectItem>
+                    <SelectItem value="no">Not urgent</SelectItem>
+                  </SelectContent>
+                </Select>
+                {t.due && <Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => set({ due: '' })}>Clear</Button>}
+              </div>
+            </Chip>
+            <Chip icon={Folder} label="Project" value={t.project}><Suggest value={t.project} options={uniq('project')} onChange={(v) => set({ project: v, dependsOn: t.dependsOn.filter((id) => (tasks.find((x) => x.id === id)?.project ?? v) === v) })} /></Chip>
+            <Chip icon={Server} label="Environment" value={t.env}><Suggest value={t.env} options={uniq('env')} onChange={(v) => set({ env: v })} /></Chip>
+          </div></Section>
+
+          {shown.includes('criteria') && (
+            <Group title="Acceptance criteria" onRemove={() => hide('criteria')}>
+              <div className="grid gap-1.5">
+                {t.checklist.map((c) => (
+                  <div key={c.id} className="flex items-center gap-2">
+                    <Checkbox checked={c.done} onCheckedChange={(v) => set({ checklist: t.checklist.map((x) => (x.id === c.id ? { ...x, done: !!v } : x)) })} aria-label="Done" />
+                    <Input className="h-9" value={c.text} onChange={(e) => set({ checklist: t.checklist.map((x) => (x.id === c.id ? { ...x, text: e.target.value } : x)) })} />
+                    <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0" aria-label="Remove item" onClick={() => set({ checklist: t.checklist.filter((x) => x.id !== c.id) })}><X /></Button>
+                  </div>
+                ))}
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="outline" size="sm" className="h-8 rounded-lg" onClick={() => set({ checklist: [...t.checklist, { id: crypto.randomUUID(), text: '', done: false }] })}><Plus /> Add item</Button>
+                  <Button type="button" variant="outline" size="sm" className="h-8 rounded-lg" onClick={() => set({ checklist: [...t.checklist, ...GWT.map((text) => ({ id: crypto.randomUUID(), text, done: false }))] })}>Given / When / Then</Button>
+                </div>
+              </div>
+            </Group>
+          )}
+          {shown.includes('links') && (
+            <Group title="Links" onRemove={() => hide('links')}>
+              <Textarea aria-label="Links" rows={2} value={links} onChange={(e) => setLinks(e.target.value)} placeholder="One URL per line" />
+            </Group>
+          )}
+          {shown.includes('tags') && (
+            <Group title="Tags" onRemove={() => hide('tags')}>
+              <Input aria-label="Tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Comma separated" />
+            </Group>
+          )}
+          {shown.includes('people') && (
+            <Group title="People" onRemove={() => hide('people')}>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field label="Requested by"><Input list="people" value={t.stakeholder} onChange={(e) => set({ stakeholder: e.target.value })} /></Field>
+                <Field label="Approver"><Input list="people" value={t.approver} onChange={(e) => set({ approver: e.target.value })} /></Field>
+                <datalist id="people">{people.map((p) => <option key={p} value={p} />)}</datalist>
+              </div>
+            </Group>
+          )}
+          {shown.includes('depends') && (
+            <Group title="Depends on" onRemove={() => hide('depends')}>
+              <div className="max-h-40 overflow-y-auto text-sm">
+                {others.length === 0 && <p className="px-2 py-1.5 text-muted-foreground">No other tasks in {t.project ? `project ${t.project}` : 'this project'} yet. Dependencies stay inside one project.</p>}
+                {others.length > 6 && <Input value={dep} onChange={(e) => setDep(e.target.value)} placeholder="Filter" aria-label="Filter tasks" className="mb-1 h-8" />}
+                {pickable.map((o) => {
+                  const checked = t.dependsOn.includes(o.id)
+                  const loop = !checked && wouldCycle(tasks, t.id, o.id)
+                  return (
+                    <label key={o.id} className={cn('flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-hover', loop && 'opacity-50')}>
+                      <Checkbox checked={checked} disabled={loop}
+                        onCheckedChange={(c) => set({ dependsOn: c ? [...t.dependsOn, o.id] : t.dependsOn.filter((d) => d !== o.id) })} />
+                      <span className="min-w-0 flex-1 truncate">{o.project && <span className="text-muted-foreground">{o.project} · </span>}{o.title}</span>
+                      {loop && <span className="text-xs text-muted-foreground">Would loop</span>}
+                    </label>
+                  )
+                })}
+              </div>
+            </Group>
+          )}
+
+          {SECTIONS.some((k) => !shown.includes(k)) && (
+            <div className="flex flex-wrap items-center gap-x-1 gap-y-1 pb-1">
+              <span className="mr-1 text-xs text-muted-foreground">Add</span>
+              {SECTIONS.filter((k) => !shown.includes(k)).map((k) => (
+                <Button key={k} type="button" variant="ghost" size="sm" className="h-7 rounded-md px-2 text-xs text-muted-foreground" onClick={() => show(k)}><Plus />{SECTION_LABEL[k]}</Button>
+              ))}
+            </div>
+          )}
+        </div>
+        <DialogFooter className="items-center border-t px-6 py-3 sm:justify-between">
+          {exists ? (
+            <Button type="button" variant="ghost" className="text-destructive" onClick={() => { remove(t.id); onClose() }}>Delete</Button>
+          ) : (
+            <label className="flex items-center gap-2 text-sm text-muted-foreground"><Checkbox checked={more} onCheckedChange={(v) => setMore(!!v)} />Create more</label>
+          )}
+          <div className="flex gap-2">
+            <Button type="button" variant="ghost" className="rounded-xl" onClick={exists ? onSaved : onClose}>Cancel</Button>
+            <Button type="submit" className="rounded-xl bg-foreground text-background hover:bg-foreground/90">{exists ? 'Save' : 'Create'}</Button>
+          </div>
+        </DialogFooter>
+      </form>
+    </DialogContent>
+  )
+}
