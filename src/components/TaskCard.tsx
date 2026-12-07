@@ -37,7 +37,7 @@ export function TagChip({ tag }: { tag: string }) {
 }
 
 /** Dark mode cards are near-white; .on-light re-scopes the text and border tokens for them. */
-export const lightCard = 'dark:bg-[#e9e2d0] dark:text-[#1c1c1e] dark:on-light'
+export const lightCard = 'dark:bg-[#d8d8d5] dark:text-[#1c1c1e] dark:on-light'
 
 export function CardBody({ task, className, ...rest }: { task: Task } & React.ComponentProps<'div'>) {
   const t = useT()
@@ -46,7 +46,7 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
   const { done, total } = checklistProgress(task)
   const stale = isStale(task, staleDays, today())
   const blocked = isBlocked(task, all)
-  const meta = [task.project, task.env, ...task.tags.map((t) => `#${t}`)].filter(Boolean).join(' · ')
+  const meta = [task.project, task.env, task.release, ...task.tags.map((t) => `#${t}`)].filter(Boolean).join(' · ')
   const stamp =
     task.status === 'done' && task.finishedAt ? `${t('Finished')} ${fmt(task.finishedAt)}`
     : task.status === 'waiting' && task.waitingAt ? `${t('Waiting since')} ${fmt(task.waitingAt)}`

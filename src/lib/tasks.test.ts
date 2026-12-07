@@ -4,7 +4,7 @@ import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
   id, title: id, notes: '', status: 'backlog', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
-  dependsOn: [], links: [], project: '', env: '', tags: [], ...o,
+  dependsOn: [], links: [], project: '', env: '', release: '', tags: [], ...o,
 })
 
 describe('wouldCycle', () => {

@@ -1,5 +1,5 @@
 import { format, parseISO } from 'date-fns'
-import { CalendarDays, Flag, Folder, Plus, Server, X, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Flag, Folder, Plus, Rocket, Server, X, type LucideIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { defaults, wouldCycle } from '@/lib/tasks'
 import { GWT } from '@/lib/templates'
@@ -22,7 +22,7 @@ import { TaskDetail } from './TaskDetail'
 /** New task with the due date, project and environment already filled in. */
 export const blank = (tasks: Task[], urgentDays: number): Task => ({
   id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', priority: '', urgent: null, createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
-  dependsOn: [], links: [], tags: [], ...defaults(tasks, urgentDays, today()),
+  dependsOn: [], links: [], release: '', tags: [], ...defaults(tasks, urgentDays, today()),
 })
 
 const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean)
@@ -114,7 +114,7 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
     .filter((o) => `${o.project} ${o.title}`.toLowerCase().includes(dep.toLowerCase()) || t.dependsOn.includes(o.id))
     .sort((x, y) => x.project.localeCompare(y.project) || x.title.localeCompare(y.title))
   const people = [...new Set(tasks.flatMap((x) => [x.stakeholder, x.approver]).filter(Boolean))].sort()
-  const uniq = (k: 'project' | 'env') => [...new Set(tasks.map((x) => x[k]).filter(Boolean))]
+  const uniq = (k: 'project' | 'env' | 'release') => [...new Set(tasks.map((x) => x[k]).filter(Boolean))]
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -182,6 +182,7 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
             </Chip>
             <Chip icon={Folder} label="Project" value={t.project}><Suggest value={t.project} options={uniq('project')} onChange={(v) => set({ project: v, dependsOn: t.dependsOn.filter((id) => (tasks.find((x) => x.id === id)?.project ?? v) === v) })} /></Chip>
             <Chip icon={Server} label="Environment" value={t.env}><Suggest value={t.env} options={uniq('env')} onChange={(v) => set({ env: v })} /></Chip>
+            <Chip icon={Rocket} label="Release" value={t.release}><Suggest value={t.release} options={uniq('release')} onChange={(v) => set({ release: v })} /></Chip>
           </div></Section>
 
           {shown.includes('criteria') && (

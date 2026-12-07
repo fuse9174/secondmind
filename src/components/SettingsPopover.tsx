@@ -16,6 +16,8 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
   const setDays = useStore((s) => s.setUrgentDays)
   const staleDays = useStore((s) => s.settings.staleDays)
   const setStale = useStore((s) => s.setStaleDays)
+  const mapOpacity = useStore((s) => s.settings.mapOpacity)
+  const setMapOpacity = useStore((s) => s.setMapOpacity)
   const lang = useStore((s) => s.settings.lang)
   const setLang = useStore((s) => s.setLang)
   const t = useT()
@@ -51,6 +53,15 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0"><h3 className="text-sm font-medium">{t('Flag Waiting after')}</h3><p className="text-xs text-muted-foreground">{t('days without an update.')}</p></div>
               <Stepper label={t('Flag Waiting after (days)')} min={1} max={60} value={staleDays} onChange={setStale} />
+            </div>
+          </Section>
+          <Section>
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0"><h3 className="text-sm font-medium">{t('Minimap opacity')}</h3><p className="text-xs text-muted-foreground">{t('Dependencies diagram')}</p></div>
+              <div className="flex items-center gap-2">
+                <input type="range" min={30} max={100} step={5} value={Math.round(mapOpacity * 100)} onChange={(e) => setMapOpacity(+e.target.value / 100)} aria-label={t('Minimap opacity')} className="h-1.5 w-24 accent-foreground" />
+                <span className="w-9 text-right font-mono text-xs text-muted-foreground">{Math.round(mapOpacity * 100)}%</span>
+              </div>
             </div>
           </Section>
           <Section className="gap-0.5">

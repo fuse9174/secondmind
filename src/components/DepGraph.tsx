@@ -1,6 +1,6 @@
 import dagre from '@dagrejs/dagre'
 import { Background, Controls, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewport, type Connection, type Edge, type Node, type NodeProps } from '@xyflow/react'
-import { AlertTriangle, Download, Link2, Lock } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowRight, CircleCheck, Download, Eye, GitFork, Link2, Lock, Maximize2, Route } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { useEffect, useMemo, useState } from 'react'
 import { diagramSvg, type DiagramBand, type DiagramEdge, type DiagramNode } from '@/lib/diagram'
@@ -9,7 +9,7 @@ import { criticalPath, downstream, hideDoneGroups, isBlocked, isReady, quadrantO
 import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
-import { Button } from '@/components/ui/button'
+import { Hint } from '@/components/ui/tooltip'
 import { DueStamp, lightCard, TagChip, today } from './TaskCard'
 
 const W = 264, H = 140, GAP = 24
@@ -73,36 +73,33 @@ function themeColors() {
 
 type View = { dir: Dir; crit: boolean; ready: boolean; finished: boolean; impact: boolean }
 
-function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <Button variant={on ? 'default' : 'ghost'} size="sm" className="h-7 rounded-lg px-2" aria-pressed={on} onClick={onClick}>{children}</Button>
+const bar = 'inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:outline-none'
+
+function Tool({ label, on, onClick, children }: { label: string; on?: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <Hint text={label}>
+      <button onClick={onClick} aria-label={label} aria-pressed={on} className={cn(bar, on && 'bg-foreground text-background hover:bg-foreground hover:text-background')}>{children}</button>
+    </Hint>
+  )
 }
 
-function Nav({ v, set, summary, crit, conflicts, onExport }: { v: View; set: (p: Partial<View>) => void; summary: string; crit: string; conflicts: number; onExport: () => void }) {
+/** One compact bar: view actions, then the analysis toggles. Labels hide on narrow screens (tooltip stays). */
+function Nav({ v, set, onExport }: { v: View; set: (p: Partial<View>) => void; onExport: () => void }) {
   const t = useT()
   const { setViewport, fitView } = useReactFlow()
   const { zoom } = useViewport()
+  const text = (s: string) => <span className="max-md:hidden">{s}</span>
   return (
-    <Panel position="top-left" className="float grid max-w-[calc(100%-1.5rem)] gap-0.5 rounded-xl border border-section bg-card-raised p-1 text-xs">
-      <div className="flex flex-wrap items-center gap-1">
-        <span className="w-12 text-center font-mono text-muted-foreground" aria-live="polite">{Math.round(zoom * 100)}%</span>
-        <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => setViewport(HOME, { duration: 200 })}>100%</Button>
-        <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => fitView({ padding: 0.1, minZoom: 0.1, maxZoom: 1, duration: 200 })}>{t('Fit')}</Button>
-        <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={onExport}><Download /> {t('Export SVG')}</Button>
-      </div>
-      <div className="flex flex-wrap items-center gap-1">
-        <Toggle on={v.impact} onClick={() => set({ impact: !v.impact })}>{t('Impact')}</Toggle>
-        <Toggle on={v.crit} onClick={() => set({ crit: !v.crit })}>{t('Critical path')}</Toggle>
-        <Toggle on={v.ready} onClick={() => set({ ready: !v.ready })}>{t('Ready')}</Toggle>
-        <Toggle on={v.dir === 'TB'} onClick={() => set({ dir: v.dir === 'LR' ? 'TB' : 'LR' })}>{v.dir === 'LR' ? t('Left to right') : t('Top to bottom')}</Toggle>
-        <Toggle on={v.finished} onClick={() => set({ finished: !v.finished })}>{t('Show finished')}</Toggle>
-      </div>
-      {(v.impact || v.crit || conflicts > 0) && (
-        <div className="grid gap-0.5 px-2 py-1 text-muted-foreground">
-          {v.impact && <span>{summary || t('Click a task to see what it blocks and waits on')}</span>}
-          {v.crit && <span>{crit}</span>}
-          {conflicts > 0 && <span className="flex items-center gap-1.5 text-destructive"><AlertTriangle className="size-3.5" />{t('{n} due-date conflicts: a task is due before what it waits for', { n: conflicts })}</span>}
-        </div>
-      )}
+    <Panel position="top-left" className="float flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-0.5 rounded-xl border border-section bg-card-raised p-1">
+      <Hint text={t('Reset to 100%')}><button onClick={() => setViewport(HOME, { duration: 200 })} className={cn(bar, 'w-12 justify-center font-mono')} aria-live="polite">{Math.round(zoom * 100)}%</button></Hint>
+      <Tool label={t('Fit')} onClick={() => fitView({ padding: 0.1, minZoom: 0.1, maxZoom: 1, duration: 200 })}><Maximize2 className="size-4" />{text(t('Fit'))}</Tool>
+      <Tool label={t('Export SVG')} onClick={onExport}><Download className="size-4" />{text(t('Export SVG'))}</Tool>
+      <span aria-hidden className="mx-1 h-4 w-px bg-border" />
+      <Tool label={t('Impact')} on={v.impact} onClick={() => set({ impact: !v.impact })}><GitFork className="size-4" />{text(t('Impact'))}</Tool>
+      <Tool label={t('Critical path')} on={v.crit} onClick={() => set({ crit: !v.crit })}><Route className="size-4" />{text(t('Critical path'))}</Tool>
+      <Tool label={t('Ready')} on={v.ready} onClick={() => set({ ready: !v.ready })}><CircleCheck className="size-4" />{text(t('Ready'))}</Tool>
+      <Tool label={t('Show finished')} on={v.finished} onClick={() => set({ finished: !v.finished })}><Eye className="size-4" />{text(t('Show finished'))}</Tool>
+      <Tool label={v.dir === 'LR' ? t('Left to right') : t('Top to bottom')} onClick={() => set({ dir: v.dir === 'LR' ? 'TB' : 'LR' })}>{v.dir === 'LR' ? <ArrowRight className="size-4" /> : <ArrowDown className="size-4" />}{text(v.dir === 'LR' ? t('Left to right') : t('Top to bottom'))}</Tool>
     </Panel>
   )
 }
@@ -120,6 +117,7 @@ function HomeOnLoad({ sig }: { sig: string }) {
 
 function Graph({ onOpen }: { onOpen: (t: Task) => void }) {
   const t = useT()
+  const mapOpacity = useStore((s) => s.settings.mapOpacity)
   const rf = useReactFlow()
   const all = useStore((s) => s.tasks)
   const days = useStore((s) => s.settings.urgentDays)
@@ -232,16 +230,23 @@ function Graph({ onOpen }: { onOpen: (t: Task) => void }) {
           <HomeOnLoad sig={nodes.map((n) => n.id).join() + v.dir} />
           <Background gap={20} color="var(--border)" />
           <Controls showInteractive={false} />
-          <MiniMap pannable zoomable className="!bg-card-raised !border !rounded-lg" maskColor="rgb(0 0 0 / 0.12)" nodeColor={(n) => (n.type === 'task' ? (STATUS_HEX[(n.data as Data).task.status]) : 'transparent')} />
-          <Nav v={v} set={set} summary={summary} crit={critText} conflicts={conflicts.length} onExport={exportSvg} />
-          <Panel position="top-right" className="float flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-section bg-card-raised px-3 py-2 text-xs text-muted-foreground">
+          <MiniMap pannable zoomable style={{ opacity: mapOpacity }} className="!m-3 !rounded-xl !border !bg-card-raised !shadow-lg transition-opacity hover:!opacity-100" maskColor="rgb(0 0 0 / 0.12)" nodeColor={(n) => (n.type === 'task' ? (STATUS_HEX[(n.data as Data).task.status]) : 'transparent')} />
+          <Nav v={v} set={set} onExport={exportSvg} />
+        </ReactFlow>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-4 py-2 text-[11px] text-muted-foreground" aria-label={t('Legend')}>
             {STATUSES.map((x) => <span key={x.id} className="flex items-center gap-1.5"><span className={cn('h-3 w-1.5 rounded-sm', x.dot)} />{t(x.label)}</span>)}
             <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--primary)" strokeWidth="1.5" strokeDasharray="6 4" /></svg>{t('Waiting')}</span>
             <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--muted-foreground)" strokeWidth="1.5" /></svg>{t('Satisfied')}</span>
             <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--destructive)" strokeWidth="1.5" strokeDasharray="6 4" /></svg>{t('Conflict')}</span>
-          </Panel>
-        </ReactFlow>
       </div>
+      {(v.impact || v.crit || conflicts.length > 0) && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t px-4 py-2.5 text-xs text-muted-foreground">
+          {v.impact && <span>{summary || t('Click a task to see what it blocks and waits on')}</span>}
+          {v.crit && <span>{critText}</span>}
+          {conflicts.length > 0 && <span className="flex items-center gap-1.5 text-destructive"><AlertTriangle className="size-3.5" />{t('{n} due-date conflicts: a task is due before what it waits for', { n: conflicts.length })}</span>}
+        </div>
+      )}
       {blockers.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 border-t px-4 py-2.5 text-xs">
           <span className="text-muted-foreground">{t('Blocking the most work')}</span>

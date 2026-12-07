@@ -126,6 +126,7 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
           <Item label="Due">{t.due && format(parseISO(t.due), 'MMM d, yyyy')}</Item>
           <Item label="Project">{t.project}</Item>
           <Item label="Environment">{t.env}</Item>
+          <Item label="Release">{t.release}</Item>
           <Item label="Tags" wrap>{t.tags.length > 0 && <span className="flex flex-wrap gap-1">{t.tags.map((x) => <TagChip key={x} tag={x} />)}</span>}</Item>
           <Item label="Requested by">{t.stakeholder}</Item>
           <Item label="Approver">{t.approver}</Item>

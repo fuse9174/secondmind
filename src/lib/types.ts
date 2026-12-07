@@ -18,12 +18,16 @@ export type Task = {
   links: string[]
   project: string
   env: string
+  release: string // release / version name, '' = none
   tags: string[]
   stakeholder: string // who asked for it
   approver: string
   checklist: ChecklistItem[]
   history: LogEntry[]
 }
+
+export type Phase = { id: string; name: string; start: string; end: string } // yyyy-MM-dd
+export type ReleaseConfig = { deployDate: string; phases: Phase[]; approvals: { id: string; label: string; done: boolean }[]; rollback: string; go: '' | 'go' | 'nogo' }
 
 export type ChecklistItem = { id: string; text: string; done: boolean }
 export type LogKind = 'decision' | 'question' | 'note'

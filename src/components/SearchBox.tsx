@@ -18,7 +18,7 @@ export function SearchBox({ onOpen, inputRef }: { onOpen: (t: Task) => void; inp
   const [show, setShow] = useState(false)
   const [at, setAt] = useState(-1) // highlighted row; the last row is "Show all"
   const box = useRef<HTMLDivElement>(null)
-  const found = useMemo(() => (draft.trim() ? tasks.filter((x) => matches(x, { project: '', env: '', tag: '', q: draft })) : []), [tasks, draft])
+  const found = useMemo(() => (draft.trim() ? tasks.filter((x) => matches(x, { project: '', env: '', tag: '', release: '', q: draft })) : []), [tasks, draft])
   const rows = found.slice(0, MAX)
   const last = rows.length // index of the "Show all" row
   useEffect(() => {

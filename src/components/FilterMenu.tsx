@@ -6,7 +6,7 @@ import { transition } from '@/lib/utils'
 import { useStore, type Filter } from '@/store'
 import { useT } from '@/lib/i18n'
 
-const FIELDS: { k: 'project' | 'env' | 'tag'; label: string }[] = [{ k: 'project', label: 'Project' }, { k: 'env', label: 'Environment' }, { k: 'tag', label: 'Tag' }]
+const FIELDS: { k: 'project' | 'env' | 'release' | 'tag'; label: string }[] = [{ k: 'project', label: 'Project' }, { k: 'env', label: 'Environment' }, { k: 'release', label: 'Release' }, { k: 'tag', label: 'Tag' }]
 
 /** Project, environment and tag filters behind one button. */
 export function FilterMenu() {
@@ -16,7 +16,7 @@ export function FilterMenu() {
   const setStoreFilter = useStore((s) => s.setFilter)
   const setFilter = (p: Partial<Filter>) => transition(() => setStoreFilter(p))
   const active = FIELDS.filter((f) => filter[f.k]).length
-  const options = (k: keyof Filter) => [...new Set(tasks.flatMap((t) => (k === 'tag' ? t.tags : [t[k as 'project' | 'env']])).filter(Boolean))].sort()
+  const options = (k: keyof Filter) => [...new Set(tasks.flatMap((t) => (k === 'tag' ? t.tags : [t[k as 'project' | 'env' | 'release']])).filter(Boolean))].sort()
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -37,7 +37,7 @@ export function FilterMenu() {
             </Select>
           </label>
         ))}
-        <Button variant="ghost" className="justify-self-start rounded-lg" disabled={!active} onClick={() => setFilter({ project: '', env: '', tag: '' })}>{t('Clear filters')}</Button>
+        <Button variant="ghost" className="justify-self-start rounded-lg" disabled={!active} onClick={() => setFilter({ project: '', env: '', release: '', tag: '' })}>{t('Clear filters')}</Button>
       </PopoverContent>
     </Popover>
   )

@@ -54,7 +54,8 @@
     ],
     "stakeholder": "Bo Chen",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-03",
@@ -117,7 +118,8 @@
     ],
     "stakeholder": "",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-05",
@@ -209,7 +211,8 @@
     ],
     "stakeholder": "",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.4"
   },
   {
     "id": "sm-08",
@@ -298,7 +301,8 @@
     ],
     "stakeholder": "",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.4"
   },
   {
     "id": "sm-11",
@@ -329,7 +333,8 @@
     ],
     "stakeholder": "Elif Kaya",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-12",
@@ -428,7 +433,8 @@
     ],
     "stakeholder": "Bo Chen",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-15",
@@ -493,7 +499,8 @@
         "text": "Downtime window agreed",
         "done": false
       }
-    ]
+    ],
+    "release": "v2.5"
   },
   {
     "id": "sm-16",
@@ -525,7 +532,8 @@
     ],
     "stakeholder": "",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-17",
@@ -557,7 +565,8 @@
     ],
     "stakeholder": "Elif Kaya",
     "approver": "Ana Reyes",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-18",
@@ -606,7 +615,8 @@
         "text": "Append-only rule agreed",
         "done": true
       }
-    ]
+    ],
+    "release": "v2.5"
   },
   {
     "id": "sm-19",
@@ -644,7 +654,8 @@
     ],
     "stakeholder": "",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.4"
   },
   {
     "id": "sm-20",
@@ -732,7 +743,8 @@
         "text": "Contract tests pass",
         "done": false
       }
-    ]
+    ],
+    "release": "v2.4"
   },
   {
     "id": "sm-21",
@@ -873,7 +885,8 @@
     ],
     "stakeholder": "Elif Kaya",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-24",
@@ -939,7 +952,8 @@
     ],
     "stakeholder": "",
     "approver": "Carla Diaz",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-26",
@@ -1051,7 +1065,8 @@
         "text": "Load test",
         "done": false
       }
-    ]
+    ],
+    "release": "v2.4"
   },
   {
     "id": "sm-29",
@@ -1186,7 +1201,8 @@
     ],
     "stakeholder": "",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.4"
   },
   {
     "id": "sm-32",
@@ -1325,7 +1341,8 @@
     ],
     "stakeholder": "",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-35",
@@ -1374,7 +1391,8 @@
         "text": "Findings triaged",
         "done": false
       }
-    ]
+    ],
+    "release": "v2.5"
   },
   {
     "id": "sm-36",
@@ -1496,7 +1514,8 @@
     ],
     "stakeholder": "Bo Chen",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-39",
@@ -1642,7 +1661,8 @@
     ],
     "stakeholder": "Finn Olsen",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-43",
@@ -1717,7 +1737,8 @@
     ],
     "stakeholder": "Bo Chen",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.4"
   },
   {
     "id": "sm-45",
@@ -1750,7 +1771,8 @@
     ],
     "stakeholder": "Carla Diaz",
     "approver": "Elif Kaya",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.4"
   },
   {
     "id": "sm-46",
@@ -1860,7 +1882,8 @@
     ],
     "stakeholder": "Finn Olsen",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-49",
@@ -1897,7 +1920,8 @@
     ],
     "stakeholder": "",
     "approver": "Carla Diaz",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-50",
@@ -1935,7 +1959,8 @@
     ],
     "stakeholder": "Bo Chen",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.4"
   },
   {
     "id": "sm-51",
@@ -2011,7 +2036,8 @@
     ],
     "stakeholder": "",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-53",
@@ -2118,7 +2144,8 @@
     ],
     "stakeholder": "",
     "approver": "",
-    "checklist": []
+    "checklist": [],
+    "release": "v2.5"
   },
   {
     "id": "sm-56",
@@ -2235,6 +2262,7 @@
         "text": "Verified in prod",
         "done": true
       }
-    ]
+    ],
+    "release": "v2.4"
   }
 ]

@@ -1,6 +1,7 @@
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -18,7 +19,7 @@ const LEFT = 224 // px, sticky title column
 const ROW = 36
 const hatchStyle = { backgroundImage: 'repeating-linear-gradient(45deg, rgb(255 255 255 / 0.55) 0 3px, transparent 3px 6px)' }
 
-type Row = { kind: 'group'; key: string; label: string; depth: number; count: number } | { kind: 'task'; task: Task; start: string; end: string }
+type Row = { kind: 'group'; key: string; label: string; depth: number; count: number; kids: Row[] } | { kind: 'task'; task: Task; start: string; end: string }
 
 export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
   const t = useT()
@@ -38,25 +39,26 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
     const days = differenceInCalendarDays(parseISO(spans.at(-1)!), parseISO(min)) + 15
     const keys = [byProject && ((t: Task) => t.project || 'No project'), byEnv && ((t: Task) => t.env || 'No environment')].filter(Boolean) as ((t: Task) => string)[]
     const rows: Row[] = []
-    const walk = (items: typeof dated, depth: number, path: string) => {
+    const walk = (items: typeof dated, depth: number, path: string, out: Row[]) => {
       const key = keys[depth]
       if (!key) {
-        items.sort((a, b) => a.s!.start.localeCompare(b.s!.start)).forEach((d) => rows.push({ kind: 'task', task: d.t, ...d.s! }))
+        items.sort((a, b) => a.s!.start.localeCompare(b.s!.start)).forEach((d) => out.push({ kind: 'task', task: d.t, ...d.s! }))
         return
       }
       const groups = new Map<string, typeof dated>()
       items.forEach((d) => groups.set(key(d.t), [...(groups.get(key(d.t)) ?? []), d]))
       ;[...groups].sort(([a], [b]) => a.localeCompare(b)).forEach(([label, list]) => {
         const k = `${path}/${label}`
-        rows.push({ kind: 'group', key: k, label, depth, count: list.length })
-        if (!closed.has(k)) walk(list, depth + 1, k)
+        const g: Row = { kind: 'group', key: k, label, depth, count: list.length, kids: [] }
+        out.push(g)
+        if (!closed.has(k)) walk(list, depth + 1, k, g.kids)
       })
     }
-    walk(dated.filter((d) => d.s), 0, '')
+    walk(dated.filter((d) => d.s), 0, '', rows)
     const none = dated.filter((d) => !d.s)
     if (none.length) {
-      rows.push({ kind: 'group', key: '/unscheduled', label: 'Unscheduled', depth: 0, count: none.length })
-      if (!closed.has('/unscheduled')) none.forEach((d) => rows.push({ kind: 'task', task: d.t, start: '', end: '' }))
+      const kids: Row[] = closed.has('/unscheduled') ? [] : none.map((d) => ({ kind: 'task', task: d.t, start: '', end: '' }) as Row)
+      rows.push({ kind: 'group', key: '/unscheduled', label: 'Unscheduled', depth: 0, count: none.length, kids })
     }
     return { rows, min, days }
   }, [tasks, now, byProject, byEnv, closed])
@@ -79,6 +81,22 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
 
   const toggle = (k: string) => transition(() => setClosed((c) => { const n = new Set(c); n.has(k) ? n.delete(k) : n.add(k); return n }))
   const width = days * px
+  // A group is one block: its title sticks under the date bar until the block ends, then the next title takes over.
+  const show = (r: Row): React.ReactNode =>
+    r.kind === 'group' ? (
+      <div key={r.key}>
+        <button onClick={() => toggle(r.key)} aria-expanded={!closed.has(r.key)} aria-label={`${closed.has(r.key) ? t('Expand') : t('Collapse')} ${t(r.label)}`}
+          className="sticky left-0 flex w-full items-center gap-2 border-b bg-secondary text-left text-sm font-medium" style={{ height: ROW, paddingLeft: 12 + r.depth * 16, top: ROW * (r.depth + 1), zIndex: 15 + r.depth }}>
+          <ChevronDown className={cn('size-4 text-muted-foreground transition-transform', closed.has(r.key) && '-rotate-90')} />
+          <span className="sticky left-3">{t(r.label)}</span>
+          <Count n={r.count} />
+        </button>
+        {r.kids.map(show)}
+      </div>
+    ) : (
+      <TaskRow key={r.task.id} r={r} x={x} px={px} now={now} width={width} onOpen={onOpen} />
+    )
+  const groupKeys = (list: Row[]): string[] => list.flatMap((r) => (r.kind === 'group' ? [r.key, ...groupKeys(r.kids)] : []))
 
   return (
     <section className="grid gap-3">
@@ -86,6 +104,8 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
         <span className="text-sm text-muted-foreground">{t('Group by')}</span>
         <Label className="gap-2"><Checkbox checked={byProject} onCheckedChange={(c) => transition(() => setByProject(!!c))} />{t('Project')}</Label>
         <Label className="gap-2"><Checkbox checked={byEnv} onCheckedChange={(c) => transition(() => setByEnv(!!c))} />{t('Environment')}</Label>
+        <Button variant="ghost" size="sm" className="h-8 rounded-lg" onClick={() => transition(() => setClosed(new Set(groupKeys(rows))))}><ChevronsDownUp />{t('Collapse all')}</Button>
+        <Button variant="ghost" size="sm" className="h-8 rounded-lg" onClick={() => transition(() => setClosed(new Set()))}><ChevronsUpDown />{t('Expand all')}</Button>
         <Tabs value={zoom} onValueChange={(v) => transition(() => setZoom(v as Zoom))} className="ml-auto">
           <TabsList>{(Object.keys(ZOOMS) as Zoom[]).map((z) => <TabsTrigger key={z} value={z} className="capitalize">{t(z)}</TabsTrigger>)}</TabsList>
         </Tabs>
@@ -101,18 +121,7 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
             </div>
           </div>
           <div aria-hidden className="pointer-events-none absolute z-10 w-px bg-primary" style={{ left: LEFT + x(now) + px / 2, top: 36, bottom: 0 }} />
-          {rows.map((r) =>
-            r.kind === 'group' ? (
-              <button key={r.key} onClick={() => toggle(r.key)} aria-expanded={!closed.has(r.key)}
-                className="sticky left-0 flex w-full items-center gap-2 border-b bg-secondary/60 text-left text-sm font-medium" style={{ height: ROW, paddingLeft: 12 + r.depth * 16 }}>
-                <ChevronDown className={cn('size-4 text-muted-foreground transition-transform', closed.has(r.key) && '-rotate-90')} />
-                <span className="sticky left-3">{t(r.label)}</span>
-                <Count n={r.count} />
-              </button>
-            ) : (
-              <TaskRow key={r.task.id} r={r} x={x} px={px} now={now} width={width} onOpen={onOpen} />
-            ),
-          )}
+          {rows.map(show)}
           {rows.length === 0 && <p className="p-10 text-center text-sm text-muted-foreground">{t('No tasks yet.')}</p>}
         </div>
       </div>

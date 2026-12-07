@@ -69,16 +69,17 @@ export default function App() {
 
   const exportJson = () => {
     const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' }))
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ tasks, releases: useStore.getState().releases }, null, 2)], { type: 'application/json' }))
     a.download = 'tasks.json'
     a.click()
   }
   const importJson = async (f?: File) => {
     if (!f) return
     try {
-      const data = JSON.parse(await f.text())
+      const raw = JSON.parse(await f.text())
+      const data = Array.isArray(raw) ? raw : raw?.tasks // older backups are a bare task list
       if (!Array.isArray(data) || !data.every((t) => t && typeof t.id === 'string' && typeof t.title === 'string')) throw 0
-      if (confirm(`Replace ${tasks.length} current tasks with ${data.length} imported?`)) replaceAll(data.map(normalizeTask))
+      if (confirm(`Replace ${tasks.length} current tasks with ${data.length} imported?`)) replaceAll(data.map(normalizeTask), Array.isArray(raw) ? undefined : raw.releases && typeof raw.releases === 'object' ? raw.releases : {})
     } catch {
       alert('Not a valid tasks.json')
     }

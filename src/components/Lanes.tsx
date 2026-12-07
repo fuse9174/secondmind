@@ -73,7 +73,7 @@ function Quad({ q, tasks, focused, onOpen, onAdd, onFocus }: { q: (typeof QUADRA
   const t = useT()
   const { setNodeRef, isOver } = useDroppable({ id: q.id })
   return (
-    <section ref={setNodeRef} aria-label={t(q.label)} className={cn('flex min-w-0 flex-col rounded-2xl border border-section p-3 transition-colors', focused ? 'h-[30rem]' : 'h-72', isOver && 'border-foreground/50 bg-hover')}>
+    <section ref={setNodeRef} aria-label={t(q.label)} className={cn('flex min-w-0 flex-col rounded-2xl border border-section p-3 transition-colors', q.bg, focused ? 'h-[30rem]' : 'h-72', isOver && 'border-foreground/50 bg-hover')}>
       <header className="mb-2 flex shrink-0 items-center gap-2 px-1 text-sm">
         <span className={cn('size-2.5 rounded-full', q.dot)} />
         <h2 className="font-medium">{t(q.hint)}</h2><Count n={tasks.length} />

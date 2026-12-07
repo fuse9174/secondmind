@@ -147,7 +147,7 @@ export function normalizeTask(raw: Record<string, unknown>): Task {
   const legacy = q ? { priority: q === 'q1' || q === 'q2' ? 'high' : 'low', urgent: q === 'q1' || q === 'q3' } : {}
   const t = {
     id: '', title: '', notes: '', status: 'backlog', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
-    dependsOn: [], links: [], project: '', env: '', tags: [],
+    dependsOn: [], links: [], project: '', env: '', release: '', tags: [],
     ...legacy,
     ...raw,
   } as Task

@@ -47,7 +47,7 @@ describe('reset', () => {
     ;(globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }
   })
   it('empties tasks, settings and filter', () => {
-    useStore.setState({ tasks: [{ id: 'a' } as never], settings: { urgentDays: 9, staleDays: 7, lang: 'en' as const }, filter: { project: 'P', env: '', tag: '', q: '' } })
+    useStore.setState({ tasks: [{ id: 'a' } as never], settings: { urgentDays: 9, staleDays: 7, lang: 'en' as const, mapOpacity: 0.8 }, filter: { project: 'P', env: '', tag: '', release: '', q: '' } })
     useStore.getState().reset()
     const s = useStore.getState()
     expect(s.tasks).toEqual([])
@@ -80,8 +80,20 @@ describe('notifications and dependency rule', () => {
     expect(useStore.getState().notes.at(-1)!.text).toBe('Removed 1 dependency on other projects')
   })
   it('search matches title, notes, tags and links', () => {
-    const f = { project: '', env: '', tag: '', q: 'figma' }
+    const f = { project: '', env: '', tag: '', release: '', q: 'figma' }
     expect(matches({ ...t('a', ''), links: ['https://figma.com/x'] }, f)).toBe(true)
     expect(matches({ ...t('a', '') }, f)).toBe(false)
+  })
+  it('filters by release, keeps release configs, and clamps minimap opacity', () => {
+    const f = { project: '', env: '', tag: '', release: 'v2', q: '' }
+    expect(matches({ ...t('a', ''), release: 'v2' } as Task, f)).toBe(true)
+    expect(matches({ ...t('a', ''), release: 'v1' } as Task, f)).toBe(false)
+    const st = useStore.getState()
+    st.saveRelease('v2', { deployDate: '2026-12-20', phases: [], approvals: [], rollback: '', go: '' })
+    expect(useStore.getState().releases.v2.deployDate).toBe('2026-12-20')
+    st.removeRelease('v2')
+    expect(useStore.getState().releases.v2).toBeUndefined()
+    st.setMapOpacity(5); expect(useStore.getState().settings.mapOpacity).toBe(1)
+    st.setMapOpacity(0.1); expect(useStore.getState().settings.mapOpacity).toBe(0.3)
   })
 })

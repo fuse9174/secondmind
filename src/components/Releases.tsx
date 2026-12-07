@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Hourglass, Lock } from 'lucide-react'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { isBlocked, isStale } from '@/lib/tasks'
 import { STATUSES, type Task } from '@/lib/types'
 import { cn, transition } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
 import { Count } from './Count'
+import { ReleasePanel } from './ReleasePanel'
 import { DueStamp, today } from './TaskCard'
 import { useT } from '@/lib/i18n'
 
@@ -14,6 +16,19 @@ const NONE = '(none)'
 
 /** One column per environment: how far each is, and whether prod can go. */
 export function Releases({ onOpen }: { onOpen: (t: Task) => void }) {
+  const t = useT()
+  const [mode, setMode] = useState<'release' | 'env'>('release')
+  return (
+    <section className="grid gap-4">
+      <Tabs value={mode} onValueChange={(v) => transition(() => setMode(v as 'release' | 'env'))} className="justify-self-start">
+        <TabsList><TabsTrigger value="release">{t('By release')}</TabsTrigger><TabsTrigger value="env">{t('By environment')}</TabsTrigger></TabsList>
+      </Tabs>
+      {mode === 'release' ? <ReleasePanel onOpen={onOpen} /> : <EnvView onOpen={onOpen} />}
+    </section>
+  )
+}
+
+function EnvView({ onOpen }: { onOpen: (t: Task) => void }) {
   const t = useT()
   const visible = useVisible()
   const all = useStore((s) => s.tasks)
