@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { diffRows, formatAs, formatCss, formatJson, formatMarkup } from './tools'
+import { detect, diffRows, formatAs, formatCss, formatJson, formatMarkup, highlight } from './tools'
 
 describe('formatJson', () => {
   it('pretty prints, minifies and sorts keys', () => {
@@ -53,4 +53,43 @@ describe('diffRows', () => {
     expect(diffRows('a\nb', 'a\nb')).toMatchObject({ added: 0, removed: 0 })
     expect(diffRows('a  b', 'a b', true)).toMatchObject({ added: 0, removed: 0 })
   })
+})
+
+describe('detect', () => {
+  it.each([
+    ['{"a":1}', 'json'], ['[1,2,3]', 'json'], ['{"a": 1,', 'json'],
+    ['<?xml version="1.0"?><a/>', 'xml'], ['<order><id>1</id></order>', 'xml'],
+    ['<!DOCTYPE html><html></html>', 'html'], ['<div class="x">hi</div>', 'html'],
+    ['select * from t', 'sql'], ['WITH x AS (select 1) select * from x', 'sql'],
+    ['a { color: red; }', 'css'], ['.a, .b { margin: 0 }', 'css'],
+  ])('%s -> %s', (text, lang) => expect(detect(text)).toBe(lang))
+  it('returns null for plain text and blanks', () => {
+    expect(detect('just some words')).toBeNull()
+    expect(detect('   ')).toBeNull()
+    expect(detect('1 < 2 and 3 > 2')).toBeNull()
+  })
+})
+
+describe('highlight', () => {
+  const samples: [Parameters<typeof highlight>[1], string][] = [
+    ['json', '{"a": [1, true, null, "x"], "b": -2.5e3}'],
+    ['xml', '<?xml v="1"?>\n<a id="1"><!-- c --><b>t</b></a>'],
+    ['html', '<div class="x" hidden>hi &amp; bye</div>'],
+    ['sql', "SELECT a, 'it''s' FROM t -- note\nWHERE x = 10"],
+    ['css', 'a:hover { color: #fff; margin: 0 4px; /* c */ }\n@media (x) { b { c: "d" } }'],
+  ]
+  it.each(samples)('%s tokens join back to the input', (lang, text) => expect(highlight(text, lang).map((t) => t.text).join('')).toBe(text))
+  it('classifies json keys, strings, numbers and keywords', () => {
+    const cls = (t: string, c: string) => highlight('{"a": ["x", 1, true]}', 'json').find((x) => x.text === t)?.cls === c
+    expect(cls('"a"', 'key') && cls('"x"', 'str') && cls('1', 'num') && cls('true', 'kw')).toBe(true)
+  })
+  it('classifies sql keywords and strings, css selectors and properties, tag attributes', () => {
+    const f = (l: Parameters<typeof highlight>[1], src: string, t: string) => highlight(src, l).find((x) => x.text === t)?.cls
+    expect(f('sql', "select 'a'", 'select')).toBe('kw')
+    expect(f('sql', "select 'a'", "'a'")).toBe('str')
+    expect(f('css', 'a { color: red }', 'a')).toBe('tag')
+    expect(f('css', 'a { color: red }', 'color')).toBe('key')
+    expect(f('html', '<a href="x">', 'href')).toBe('attr')
+  })
+  it('leaves plain text alone', () => expect(highlight('hello', null)).toEqual([{ text: 'hello', cls: '' }]))
 })

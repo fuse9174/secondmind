@@ -113,10 +113,22 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
           {rows.length === 0 && <p className="p-10 text-center text-sm text-muted-foreground">No tasks yet.</p>}
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Bars run from start (or creation) to finish or due date. Hatched is waiting, red is overdue, the diamond is the due date, the vertical line is today.
-      </p>
+      <Legend />
     </section>
+  )
+}
+
+function Legend() {
+  const item = 'flex items-center gap-2'
+  return (
+    <div className="float grid gap-x-6 gap-y-2 rounded-2xl border bg-card px-4 py-3 text-xs text-muted-foreground sm:grid-cols-2 lg:grid-cols-4" aria-label="Legend">
+      {STATUSES.map((s) => <span key={s.id} className={item}><span className={cn('h-3 w-6 rounded-sm', s.dot)} />{s.label}</span>)}
+      <span className={item}><span className="relative h-3 w-6 overflow-hidden rounded-sm bg-[var(--q3-dot)]"><span className="absolute inset-y-0 right-0 left-2" style={hatchStyle} /></span>Hatched end: time spent waiting</span>
+      <span className={item}><span className="h-3 w-6 rounded-sm bg-destructive/40" />Red tint: past the due date, still open</span>
+      <span className={item}><span className="size-2.5 rotate-45 border border-card bg-foreground" />Diamond: due date</span>
+      <span className={item}><span className="h-4 w-px bg-primary" />Vertical line: today</span>
+      <span className="sm:col-span-2 lg:col-span-4">A bar runs from the start date (or creation date if never started) to the finish date, or to the due date for open tasks.</span>
+    </div>
   )
 }
 

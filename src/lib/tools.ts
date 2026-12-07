@@ -2,6 +2,79 @@ import { diffLines, diffWordsWithSpace } from 'diff'
 
 export type Lang = 'json' | 'xml' | 'html' | 'css' | 'sql'
 
+const HTML_TAGS = /<(!doctype html|html|head|body|div|span|p|a|ul|ol|li|table|tr|td|th|h[1-6]|script|style|section|nav|form|input|img|br|button|label|select|option|header|footer|main)[\s>/]/i
+
+/** Best guess of what the text is; null when it looks like plain text. */
+export function detect(text: string): Lang | null {
+  const t = text.trim()
+  if (!t) return null
+  if (/^[{[]/.test(t)) {
+    try { JSON.parse(t); return 'json' } catch { if (/^\{\s*"|^\[\s*[{["\d]/.test(t)) return 'json' }
+  }
+  if (/^<\?xml/i.test(t)) return 'xml'
+  if (/^<!doctype html|^<html/i.test(t) || (t.startsWith('<') && HTML_TAGS.test(t))) return 'html'
+  if (/^<[\w:.-]+[\s\S]*<\/[\w:.-]+>\s*$|^<[\w:.-]+[^>]*\/>\s*$/.test(t)) return 'xml'
+  if (/^(select|insert|update|delete|with|create|alter|drop|merge|truncate)\b/i.test(t)) return 'sql'
+  if (/(^|[}\s])[^{};]+\{\s*[\w-]+\s*:[^{}]*\}/.test(t)) return 'css'
+  return null
+}
+
+export type Token = { text: string; cls: string }
+
+const SQL_KW = new Set(('select from where and or not in is null as join left right inner outer full cross on group by order having limit offset union all distinct insert into values update set delete create table alter drop index view with case when then else end like between exists asc desc primary key foreign references default unique count sum avg min max over partition merge using top returning').split(' '))
+
+/** Splits text into coloured tokens; the token texts always join back to the input. */
+export function highlight(text: string, lang: Lang | null): Token[] {
+  if (!lang) return [{ text, cls: '' }]
+  const out: Token[] = []
+  const push = (t: string, cls: string) => t && (out.at(-1)?.cls === cls ? (out.at(-1)!.text += t) : out.push({ text: t, cls }))
+  const scan = (re: RegExp, on: (m: RegExpExecArray) => string) => {
+    let last = 0, m: RegExpExecArray | null
+    re.lastIndex = 0
+    while ((m = re.exec(text))) {
+      push(text.slice(last, m.index), '')
+      push(m[0], on(m))
+      last = m.index + m[0].length
+      if (m[0] === '') re.lastIndex++
+    }
+    push(text.slice(last), '')
+  }
+  if (lang === 'json') {
+    scan(/("(?:\\.|[^"\\])*")(\s*:)?|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|null)\b|[{}[\],:]/g, (m) =>
+      m[1] ? (m[2] ? 'key' : 'str') : /^[{}[\],:]$/.test(m[0]) ? 'punct' : /^[tfn]/.test(m[0]) ? 'kw' : 'num')
+    // a key token swallows the colon; split it back so the colon stays neutral
+    return out.flatMap((t) => (t.cls === 'key' && /:$/.test(t.text) ? [{ text: t.text.replace(/\s*:$/, ''), cls: 'key' }, { text: t.text.match(/\s*:$/)![0], cls: 'punct' }] : [t]))
+  }
+  if (lang === 'xml' || lang === 'html') {
+    scan(/<!--[\s\S]*?-->|<[^>]*>/g, (m) => (m[0].startsWith('<!--') ? 'com' : 'tag'))
+    // inside tag tokens: attribute names and values
+    return out.flatMap((t) =>
+      t.cls !== 'tag' ? [t]
+      : [...t.text.matchAll(/("[^"]*"|'[^']*')|([\w:.-]+)(?==)|(<\/?[\w:.-]*|\/?>)|([\s\S])/g)].map((m) => ({ text: m[0], cls: m[1] ? 'str' : m[2] ? 'attr' : m[3] ? 'tag' : 'punct' })),
+    )
+  }
+  if (lang === 'sql') {
+    scan(/--[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|[^'])*'|\b\d+(?:\.\d+)?\b|[A-Za-z_]+/g, (m) =>
+      m[0].startsWith('--') || m[0].startsWith('/*') ? 'com' : m[0][0] === "'" ? 'str' : /^\d/.test(m[0]) ? 'num' : SQL_KW.has(m[0].toLowerCase()) ? 'kw' : '')
+    return out
+  }
+  // css: selector before `{`, property before `:`, everything else is a value
+  let depth = 0, inValue = false
+  scan(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[{};:]|#[0-9a-fA-F]{3,8}\b|-?\d*\.?\d+(?:px|em|rem|%|vh|vw|s|ms|deg)?\b|[^{};:\s"'/]+/g, (m) => {
+    const x = m[0]
+    if (x.startsWith('/*')) return 'com'
+    if (x === '{') { depth++; inValue = false; return 'punct' }
+    if (x === '}') { depth = Math.max(0, depth - 1); inValue = false; return 'punct' }
+    if (x === ';') { inValue = false; return 'punct' }
+    if (x === ':') { if (depth > 0) inValue = true; return 'punct' }
+    if (x[0] === '"' || x[0] === "'") return 'str'
+    if (depth === 0) return 'tag' // selector
+    if (!inValue) return 'key' // property
+    return /^[#\d.-]/.test(x) && /\d/.test(x) ? 'num' : ''
+  })
+  return out
+}
+
 /** JSON.parse errors mention an offset; turn it into line and column. */
 function jsonError(text: string, e: unknown): Error {
   const msg = e instanceof Error ? e.message : String(e)

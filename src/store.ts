@@ -16,6 +16,7 @@ type S = {
   remove: (id: string) => void
   setFilter: (f: Partial<Filter>) => void
   replaceAll: (t: Task[]) => void
+  reset: () => void
 }
 
 export const useStore = create<S>()(
@@ -39,6 +40,10 @@ export const useStore = create<S>()(
         })),
       setFilter: (f) => set((s) => ({ filter: { ...s.filter, ...f } })),
       replaceAll: (tasks) => set({ tasks }),
+      reset: () => {
+        set({ tasks: [], settings: { urgentDays: 3 }, filter: { project: '', env: '', tag: '' } })
+        useStore.persist?.clearStorage() // absent when there is no localStorage (tests, private modes)
+      },
     }),
     {
       name: 'secondmind-tasks',

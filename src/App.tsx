@@ -12,6 +12,7 @@ import { SettingsPopover } from '@/components/SettingsPopover'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { DepGraph } from '@/components/DepGraph'
 import { Timeline } from '@/components/Timeline'
+import { Weather } from '@/components/Weather'
 import { Board, Matrix } from '@/components/Lanes'
 import { blank, TaskDialog, type Editing } from '@/components/TaskDialog'
 import { normalizeTask } from '@/lib/tasks'
@@ -95,7 +96,7 @@ export default function App() {
           })}
         </nav>
         <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:flex-col">
-          <SettingsPopover />
+          <SettingsPopover onBackup={exportJson} />
           <ThemeToggle />
           <ExportMenu onBackup={exportJson} onImport={() => file.current?.click()} onReport={() => setReportOpen(true)} />
           <input ref={file} type="file" accept="application/json" hidden onChange={(e) => { importJson(e.target.files?.[0]); e.target.value = '' }} />
@@ -106,6 +107,7 @@ export default function App() {
         <header className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-3">
           <h1 className="mr-auto text-4xl tracking-tight">{view}</h1>
           <span className="float inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'EEE, MMM d')}</span>
+          <Weather />
           {view !== 'Tools' && (
             <>
               <FilterSelect k="project" label="projects" />

@@ -57,6 +57,10 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
   const [more, setMore] = useState(exists && !!(task.notes || task.links.length || task.tags.length || task.dependsOn.length || task.project || task.env || task.urgent !== null))
   const set = (p: Partial<Task>) => setT((x) => ({ ...x, ...p }))
   const others = tasks.filter((x) => x.id !== t.id)
+  const [dep, setDep] = useState('')
+  const pickable = others
+    .filter((o) => `${o.project} ${o.title}`.toLowerCase().includes(dep.toLowerCase()) || t.dependsOn.includes(o.id))
+    .sort((x, y) => x.project.localeCompare(y.project) || x.title.localeCompare(y.title))
   const uniq = (k: 'project' | 'env') => [...new Set(tasks.map((x) => x[k]).filter(Boolean))]
   const urgentLabel = t.urgent === null ? `Auto (${settings.urgentDays}d)` : t.urgent ? 'Urgent' : 'Not urgent'
 
@@ -130,14 +134,15 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
               <Field label="Depends on">
                 <div className="max-h-40 overflow-y-auto rounded-xl border bg-card-raised p-1.5 text-sm shadow-xs">
                   {others.length === 0 && <p className="px-2 py-1.5 text-muted-foreground">No other tasks yet</p>}
-                  {others.map((o) => {
+                  {others.length > 6 && <Input value={dep} onChange={(e) => setDep(e.target.value)} placeholder="Filter" aria-label="Filter tasks" className="mb-1 h-8 rounded-lg" />}
+                  {pickable.map((o) => {
                     const checked = t.dependsOn.includes(o.id)
                     const loop = !checked && wouldCycle(tasks, t.id, o.id)
                     return (
                       <label key={o.id} className={cn('flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-secondary', loop && 'opacity-50')}>
                         <Checkbox checked={checked} disabled={loop}
                           onCheckedChange={(c) => set({ dependsOn: c ? [...t.dependsOn, o.id] : t.dependsOn.filter((d) => d !== o.id) })} />
-                        <span className="min-w-0 flex-1 truncate">{o.title}</span>
+                        <span className="min-w-0 flex-1 truncate">{o.project && <span className="text-muted-foreground">{o.project} · </span>}{o.title}</span>
                         {loop && <span className="text-xs text-muted-foreground">Would loop</span>}
                       </label>
                     )

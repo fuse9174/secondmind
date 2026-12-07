@@ -35,7 +35,7 @@ export function TagChip({ tag }: { tag: string }) {
 }
 
 /** Dark mode cards are near-white; .on-light re-scopes the text and border tokens for them. */
-export const lightCard = 'dark:bg-[#f1f1ee] dark:text-[#1c1c1e] dark:on-light'
+export const lightCard = 'dark:bg-[#e9e2d0] dark:text-[#1c1c1e] dark:on-light'
 
 export function CardBody({ task, className, ...rest }: { task: Task } & React.ComponentProps<'div'>) {
   const all = useStore((s) => s.tasks)
