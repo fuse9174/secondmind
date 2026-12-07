@@ -13,4 +13,4 @@ export function groupByDay(entries: ChangeEntry[]): Day[] {
 }
 
 export const changelogMarkdown = (entries: ChangeEntry[]) =>
-  ['# Changelog', '', ...groupByDay(entries).flatMap(({ day, entries: list }) => [`## ${format(parseISO(day), 'yyyy-MM-dd (EEE)')}`, '', ...list.map((e) => `- ${format(new Date(e.at), 'HH:mm')} ${e.text}`), ''])].join('\n')
+  ['# Changelog', '', ...groupByDay(entries).flatMap(({ day, entries: list }) => [`## ${format(parseISO(day), 'yyyy/MM/dd (EEE)')}`, '', ...list.map((e) => `- ${format(new Date(e.at), 'HH:mm')} ${e.text}`), ''])].join('\n')

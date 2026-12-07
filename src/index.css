@@ -130,12 +130,13 @@
 .react-flow__handle { opacity: 0; transition: opacity 120ms; }
 .react-flow__node:hover .react-flow__handle { opacity: 1; width: 10px; height: 10px; background: var(--primary); border: 2px solid var(--card); }
 
-/* Tab transition: header stays put, the page crossfades and rises a little */
+/* Page change: a plain crossfade. No size morph and no movement, so nothing shakes. */
+html { scrollbar-gutter: stable; }
 ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-::view-transition-group(page) { animation-duration: 280ms; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
-::view-transition-old(page) { animation: vt-out 200ms cubic-bezier(0.4, 0, 1, 1) both; }
-::view-transition-new(page) { animation: vt-in 320ms cubic-bezier(0.2, 0, 0, 1) both; }
-@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+::view-transition-group(page) { animation: none; }
+::view-transition-old(page) { animation: vt-out 120ms ease-out both; }
+::view-transition-new(page) { animation: vt-in 180ms ease-out both; }
+@keyframes vt-in { from { opacity: 0; } }
 @keyframes vt-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(page), ::view-transition-old(page), ::view-transition-new(page) { animation: none; }
@@ -188,11 +189,11 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 ::selection { background: color-mix(in oklab, var(--foreground) 18%, transparent); }
 
 /* Dashboard motion: cards rise in with a stagger, bars grow, lines draw. Off for reduced motion. */
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes grow-y { from { transform: scaleY(0); } }
 @keyframes draw { from { stroke-dashoffset: 1; } }
-.rise { animation: rise 420ms cubic-bezier(0.2, 0, 0, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.rise { animation: rise 280ms ease-out both; animation-delay: calc(var(--i, 0) * 30ms); }
 .grow-x { transform-origin: left; animation: grow-x 700ms cubic-bezier(0.2, 0, 0, 1) both; animation-delay: calc(var(--i, 0) * 60ms + 150ms); }
 .grow-y { transform-origin: bottom; animation: grow-y 700ms cubic-bezier(0.2, 0, 0, 1) both; animation-delay: calc(var(--i, 0) * 60ms + 150ms); }
 .draw { stroke-dasharray: 1; animation: draw 1000ms ease-out both; }

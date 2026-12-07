@@ -46,7 +46,7 @@ describe('reset', () => {
     ;(globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }
   })
   it('empties tasks, settings and filter', () => {
-    useStore.setState({ tasks: [{ id: 'a' } as never], settings: { urgentDays: 9, staleDays: 7, lang: 'en' as const, mapOpacity: 0.8, lastBackup: '', clock: { x: -1, y: -1, min: false } }, filter: { project: 'P', env: '', tag: '', release: '', q: '' } })
+    useStore.setState({ tasks: [{ id: 'a' } as never], settings: { urgentDays: 9, staleDays: 7, lang: 'en' as const, mapOpacity: 0.8, lastBackup: '', clock: { x: -1, y: -1, min: false, hidden: false } }, filter: { project: 'P', env: '', tag: '', release: '', q: '' } })
     useStore.getState().reset()
     const s = useStore.getState()
     expect(s.tasks).toEqual([])
@@ -89,7 +89,7 @@ describe('notifications and dependency rule', () => {
     expect(matches(t('a', 'P'), f, pr)).toBe(true) // task -> project -> release
     expect(matches(t('a', 'Q'), f, pr)).toBe(false)
     const st = useStore.getState()
-    st.saveRelease('v2', { deployDate: '2026-12-20', phases: [], approvals: [], rollback: '', go: '' })
+    st.saveRelease('v2', { deployDate: '2026-12-20', phases: [], approvals: [], rollback: '', go: '', closedAt: '' })
     expect(useStore.getState().releases.v2.deployDate).toBe('2026-12-20')
     st.removeRelease('v2')
     expect(useStore.getState().releases.v2).toBeUndefined()

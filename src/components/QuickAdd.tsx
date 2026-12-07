@@ -21,13 +21,13 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
     found.forEach((c) => save({
       ...blank(tasks, settings.urgentDays), title: c.title, tags: c.tags, priority: c.priority, links: c.links,
       ...(c.urgent !== null && { urgent: c.urgent }), ...(c.project && { project: c.project }), ...(c.due && { due: c.due }), ...(c.env && { env: c.env }),
-      ...(c.epic && { epic: c.epic }), ...(c.status && { status: c.status }), ...(c.stakeholder && { stakeholder: c.stakeholder }), ...(c.approver && { approver: c.approver }),
+      ...(c.status && { status: c.status }), ...(c.stakeholder && { stakeholder: c.stakeholder }), ...(c.approver && { approver: c.approver }),
     }))
     setText(''); onClose()
   }
   const chips = (c: (typeof found)[number]) => [
     c.priority && (c.urgent ? t('High') + ' · ' + t('Urgent') : c.priority === 'high' ? t('High') : t('Low')), c.due && t('Due') + ' ' + c.due,
-    c.status && t(STATUSES.find((x) => x.id === c.status)!.label), c.project && '@' + c.project, c.epic && t('Epic') + ' ' + c.epic, c.env && c.env,
+    c.status && t(STATUSES.find((x) => x.id === c.status)!.label), c.project && '@' + c.project, c.env && c.env,
     c.stakeholder && t('Stakeholder') + ' ' + c.stakeholder, c.approver && t('Approver') + ' ' + c.approver, ...c.tags.map((g) => '#' + g), ...c.links.map(() => t('Link')),
   ].filter(Boolean) as string[]
   return (
@@ -37,7 +37,7 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
           <DialogTitle>{t('Quick add')}</DialogTitle>
           <DialogDescription>{t('One task per line. Press Ctrl+Enter to add.')}</DialogDescription>
         </DialogHeader>
-        <Section><Textarea autoFocus rows={6} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); add() } }} aria-label={t('Tasks')} placeholder={'- Send meeting notes due tomorrow\n- Review API spec #docs @Billing_API !high epic:Checkout env:dev'} /></Section>
+        <Section><Textarea autoFocus rows={6} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); add() } }} aria-label={t('Tasks')} placeholder={'- Send meeting notes due tomorrow\n- Review API spec #docs @Billing_API !high env:dev'} /></Section>
         <details className="rounded-xl border border-section px-3 py-2 text-sm">
           <summary className="cursor-pointer text-muted-foreground">{t('Syntax')}</summary>
           <dl className="mt-2 grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 text-xs">
@@ -67,5 +67,5 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
 
 const SYNTAX: [string, string][] = [
   ['#tag', 'Tag'], ['@Project_name', 'Project'], ['!  !high  !low  !!', 'Priority (!! is high and urgent)'], ['due fri', 'Due: today, tomorrow, fri, next mon, in 3d or 2026-12-31'],
-  ['epic:Checkout', 'Epic'], ['env:dev', 'Environment'], ['status:progress', 'Status: backlog, progress, waiting, done'], ['ask:Ann  ok:Bob', 'Stakeholder and approver'], ['link:https://…', 'Link (repeat for more)'],
+  ['env:dev', 'Environment'], ['status:progress', 'Status: backlog, progress, waiting, done'], ['ask:Ann  ok:Bob', 'Stakeholder and approver'], ['link:https://…', 'Link (repeat for more)'],
 ]

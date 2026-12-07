@@ -16,7 +16,7 @@ export function defaultPhases(deployDate: string): Phase[] {
 }
 
 export const newRelease = (deployDate = ''): ReleaseConfig => ({
-  deployDate, phases: defaultPhases(deployDate), rollback: '', go: '',
+  deployDate, phases: defaultPhases(deployDate), rollback: '', go: '', closedAt: '',
   approvals: [],
 })
 

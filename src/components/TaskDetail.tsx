@@ -1,4 +1,3 @@
-import { format, parseISO } from 'date-fns'
 import { Hourglass, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -10,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { releaseOf } from '@/lib/projects'
 import { checklistProgress, fmtDuration, isStale, isUrgent, linkKind, statusTrail, waitingDays } from '@/lib/tasks'
 import { STATUSES, type LogKind, type Task } from '@/lib/types'
-import { cn } from '@/lib/utils'
+import { cn, fd } from '@/lib/utils'
 import { useStore } from '@/store'
 import { LINKS, safe } from './linkKinds'
 import { fmt, StatusChip, TagChip, today } from './TaskCard'
@@ -125,10 +124,9 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
         <Section title="Details"><dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
           <Item label="Priority">{t.priority === 'high' ? 'High' : t.priority === 'low' ? 'Low' : ''}</Item>
           <Item label="Urgent">{urgent ? 'Yes' : 'No'}{t.urgent === null && ` (auto, ${settings.urgentDays}d)`}</Item>
-          <Item label="Due">{t.due && format(parseISO(t.due), 'MMM d, yyyy')}</Item>
+          <Item label="Due">{t.due && fd(t.due)}</Item>
           <Item label="Project">{t.project}</Item>
           <Item label="Environment">{t.env}</Item>
-          <Item label="Epic">{t.epic}</Item>
           <Item label="Release">{release}</Item>
           <Item label="Tags" wrap>{t.tags.length > 0 && <span className="flex flex-wrap gap-1">{t.tags.map((x) => <TagChip key={x} tag={x} />)}</span>}</Item>
           <Item label="Requested by">{t.stakeholder}</Item>

@@ -10,14 +10,14 @@ import { useStore } from '@/store'
 import { Count } from './Count'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const d = (iso: string) => (iso ? format(new Date(iso), 'MMM d, yyyy') : '')
+const d = (iso: string) => (iso ? format(new Date(iso), 'yyyy/MM/dd') : '')
 
 async function downloadExcel(r: Report) {
   const bold = (value: string) => ({ value, fontWeight: 'bold' as const })
   const dateCell = (iso: string, fmt: string) => (iso ? { type: Date, value: new Date(iso), format: fmt } : null)
   const summary = [
     [bold(`Completed tasks ${r.year}`)],
-    ['Generated', format(new Date(), 'yyyy-MM-dd')],
+    ['Generated', format(new Date(), 'yyyy/MM/dd')],
     ['Total completed', r.total],
     [],
     [bold('Month'), bold('Completed')],
@@ -47,7 +47,7 @@ function Summary({ r }: { r: Report }) {
     <div className="grid gap-5 text-sm">
       <div>
         <p className="text-2xl tracking-tight">{r.total} tasks completed in {r.year}</p>
-        <p className="text-xs text-muted-foreground">Generated {format(new Date(), 'MMM d, yyyy')}{r.skipped > 0 && ` · ${r.skipped} done without any date left out`}</p>
+        <p className="text-xs text-muted-foreground">Generated {format(new Date(), 'yyyy/MM/dd')}{r.skipped > 0 && ` · ${r.skipped} done without any date left out`}</p>
       </div>
       <table className="w-full border-collapse text-xs">
         <thead><tr>{MONTHS.map((m) => <th key={m} className="border-b px-1 py-1 text-left font-normal text-muted-foreground">{m}</th>)}</tr></thead>

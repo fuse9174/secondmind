@@ -3,7 +3,7 @@ import type { Priority, Status } from './types'
 
 export type Captured = {
   title: string; tags: string[]; priority: Priority; urgent: boolean | null; project: string; due: string
-  env: string; epic: string; status: Status | ''; stakeholder: string; approver: string; links: string[]
+  env: string; status: Status | ''; stakeholder: string; approver: string; links: string[]
 }
 
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
@@ -27,8 +27,8 @@ export function dueFrom(phrase: string, today: string): string {
 }
 
 /**
- * One task per line: `- Fix login #auth @Billing_API !high due fri env:dev epic:Checkout status:progress ask:Ann ok:Bob link:https://x.y`.
- * `!` or `!high` high priority, `!low` low, `!!` high and urgent. Underscores in @project, epic and names become spaces.
+ * One task per line: `- Fix login #auth @Billing_API !high due fri env:dev status:progress ask:Ann ok:Bob link:https://x.y`.
+ * `!` or `!high` high priority, `!low` low, `!!` high and urgent. Underscores in @project and names become spaces.
  * Bullets and numbering are ignored.
  */
 export function parseCapture(text: string, today: string): Captured[] {
@@ -36,14 +36,13 @@ export function parseCapture(text: string, today: string): Captured[] {
   return text.split('\n').flatMap((raw) => {
     let line = raw.trim()
     while (/^([-*•]|\d+[.)]|\[[ xX]?\])\s+/.test(line)) line = line.replace(/^([-*•]|\d+[.)]|\[[ xX]?\])\s+/, '')
-    const c: Captured = { title: '', tags: [], priority: '', urgent: null, project: '', due: '', env: '', epic: '', status: '', stakeholder: '', approver: '', links: [] }
+    const c: Captured = { title: '', tags: [], priority: '', urgent: null, project: '', due: '', env: '', status: '', stakeholder: '', approver: '', links: [] }
     const word = (re: RegExp, set: (v: string) => boolean | void) => { line = line.replace(re, (m, lead, v) => (set(v) === false ? m : lead)) }
     word(/(^|\s)due\s+((?:next\s+|in\s+)?\S+)/i, (v) => { c.due = dueFrom(v, today); return !!c.due })
     line = line.replace(/(^|\s)#(\S+)/g, (_, lead, t) => (c.tags.push(t), lead))
     line = line.replace(/(^|\s)link:(\S+)/gi, (_, lead, u) => (c.links.push(u), lead))
     word(/(^|\s)@(\S+)/, (v) => { c.project = sp(v) })
     word(/(^|\s)env:(\S+)/i, (v) => { c.env = v })
-    word(/(^|\s)epic:(\S+)/i, (v) => { c.epic = sp(v) })
     word(/(^|\s)status:(\S+)/i, (v) => { const s = STATUS[v.toLowerCase()]; if (!s) return false; c.status = s })
     word(/(^|\s)ask:(\S+)/i, (v) => { c.stakeholder = sp(v) })
     word(/(^|\s)ok:(\S+)/i, (v) => { c.approver = sp(v) })

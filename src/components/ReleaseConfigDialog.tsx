@@ -1,3 +1,4 @@
+import { DateField } from './DateField'
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -23,8 +24,7 @@ export function ReleaseConfigDialog({ name, value, exists, onSave, onDelete, onC
         </DialogHeader>
         <Section title={t('Deployment')}>
           <label className="flex items-center justify-between gap-3 text-sm">{t('Deployment date')}
-            <Input type="date" className="h-9 w-44" value={c.deployDate} aria-label={t('Deployment date')}
-              onChange={(e) => setC((x) => ({ ...x, deployDate: e.target.value }))} />
+            <DateField className="w-44" value={c.deployDate} label={t('Deployment date')} onChange={(v) => setC((x) => ({ ...x, deployDate: v }))} />
           </label>
           {c.deployDate && <Button type="button" variant="ghost" size="sm" className="justify-self-start rounded-lg" onClick={() => setC((x) => ({ ...x, phases: defaultPhases(x.deployDate) }))}>{t('Suggest dates from deployment')}</Button>}
         </Section>
@@ -33,8 +33,8 @@ export function ReleaseConfigDialog({ name, value, exists, onSave, onDelete, onC
             {c.phases.map((p) => (
               <li key={p.id} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 max-sm:grid-cols-[1fr_auto]">
                 <Input className="h-9" value={p.name} placeholder={t('Name, e.g. UAT')} aria-label={t('Period name')} onChange={(e) => setPhase(p.id, { name: e.target.value })} />
-                <Input type="date" className="h-9 w-36" value={p.start} aria-label={t('Start')} onChange={(e) => setPhase(p.id, { start: e.target.value, end: p.end && p.end < e.target.value ? e.target.value : p.end })} />
-                <Input type="date" className="h-9 w-36" value={p.end} min={p.start} aria-label={t('End')} onChange={(e) => setPhase(p.id, { end: e.target.value })} />
+                <DateField className="w-36" value={p.start} label={t('Start')} onChange={(v) => setPhase(p.id, { start: v, end: p.end && p.end < v ? v : p.end })} />
+                <DateField className="w-36" value={p.end} min={p.start} label={t('End')} onChange={(v) => setPhase(p.id, { end: v })} />
                 <Button type="button" variant="ghost" size="icon" className="size-9" aria-label={t('Remove period')} onClick={() => setC((x) => ({ ...x, phases: x.phases.filter((y) => y.id !== p.id) }))}><Trash2 className="size-4" /></Button>
               </li>
             ))}

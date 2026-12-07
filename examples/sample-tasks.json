@@ -25,8 +25,7 @@
       ],
       "stakeholder": "",
       "approver": "Carla Diaz",
-      "checklist": [],
-      "epic": ""
+      "checklist": []
     },
     {
       "id": "sm-02",
@@ -56,8 +55,7 @@
       ],
       "stakeholder": "Bo Chen",
       "approver": "",
-      "checklist": [],
-      "epic": "Invoicing"
+      "checklist": []
     },
     {
       "id": "sm-03",
@@ -86,8 +84,7 @@
       ],
       "stakeholder": "Carla Diaz",
       "approver": "",
-      "checklist": [],
-      "epic": "Redesign"
+      "checklist": []
     },
     {
       "id": "sm-04",
@@ -121,8 +118,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "checklist": [],
-      "epic": "Migration"
+      "checklist": []
     },
     {
       "id": "sm-05",
@@ -149,8 +145,7 @@
       ],
       "stakeholder": "Elif Kaya",
       "approver": "Ana Reyes",
-      "checklist": [],
-      "epic": ""
+      "checklist": []
     },
     {
       "id": "sm-06",
@@ -179,8 +174,7 @@
       ],
       "stakeholder": "Finn Olsen",
       "approver": "",
-      "checklist": [],
-      "epic": "Onboarding"
+      "checklist": []
     },
     {
       "id": "sm-07",
@@ -216,8 +210,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "checklist": [],
-      "epic": "Payments"
+      "checklist": []
     },
     {
       "id": "sm-08",
@@ -250,8 +243,7 @@
       ],
       "stakeholder": "Bo Chen",
       "approver": "",
-      "checklist": [],
-      "epic": "Content"
+      "checklist": []
     },
     {
       "id": "sm-09",
@@ -278,8 +270,7 @@
       ],
       "stakeholder": "Carla Diaz",
       "approver": "Elif Kaya",
-      "checklist": [],
-      "epic": ""
+      "checklist": []
     },
     {
       "id": "sm-10",
@@ -308,8 +299,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "checklist": [],
-      "epic": "Invoicing"
+      "checklist": []
     },
     {
       "id": "sm-11",
@@ -340,8 +330,7 @@
       ],
       "stakeholder": "Elif Kaya",
       "approver": "",
-      "checklist": [],
-      "epic": "Migration"
+      "checklist": []
     },
     {
       "id": "sm-12",
@@ -378,8 +367,7 @@
       ],
       "stakeholder": "Finn Olsen",
       "approver": "",
-      "checklist": [],
-      "epic": "Offline mode"
+      "checklist": []
     },
     {
       "id": "sm-13",
@@ -403,8 +391,7 @@
       "history": [],
       "stakeholder": "",
       "approver": "Carla Diaz",
-      "checklist": [],
-      "epic": ""
+      "checklist": []
     },
     {
       "id": "sm-14",
@@ -442,8 +429,7 @@
       ],
       "stakeholder": "Bo Chen",
       "approver": "",
-      "checklist": [],
-      "epic": "Migration"
+      "checklist": []
     },
     {
       "id": "sm-15",
@@ -508,8 +494,7 @@
           "text": "Downtime window agreed",
           "done": false
         }
-      ],
-      "epic": "Migration"
+      ]
     },
     {
       "id": "sm-16",
@@ -541,8 +526,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "checklist": [],
-      "epic": "Migration"
+      "checklist": []
     },
     {
       "id": "sm-17",
@@ -574,8 +558,7 @@
       ],
       "stakeholder": "Elif Kaya",
       "approver": "Ana Reyes",
-      "checklist": [],
-      "epic": "Migration"
+      "checklist": []
     },
     {
       "id": "sm-18",
@@ -624,8 +607,7 @@
           "text": "Append-only rule agreed",
           "done": true
         }
-      ],
-      "epic": "Payments"
+      ]
     },
     {
       "id": "sm-19",
@@ -663,8 +645,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "checklist": [],
-      "epic": "Invoicing"
+      "checklist": []
     },
     {
       "id": "sm-20",
@@ -752,8 +733,7 @@
           "text": "Contract tests pass",
           "done": false
         }
-      ],
-      "epic": "Payments"
+      ]
     },
     {
       "id": "sm-21",
@@ -816,8 +796,7 @@
           "text": "Then a confirmation page shows",
           "done": false
         }
-      ],
-      "epic": "Redesign"
+      ]
     },
     {
       "id": "sm-22",
@@ -862,8 +841,7 @@
           "text": "Android prompt timing",
           "done": false
         }
-      ],
-      "epic": "Onboarding"
+      ]
     },
     {
       "id": "sm-23",
@@ -896,8 +874,7 @@
       ],
       "stakeholder": "Elif Kaya",
       "approver": "",
-      "checklist": [],
-      "epic": "Invoicing"
+      "checklist": []
     },
     {
       "id": "sm-24",
@@ -930,8 +907,7 @@
       ],
       "stakeholder": "Finn Olsen",
       "approver": "",
-      "checklist": [],
-      "epic": "Offline mode"
+      "checklist": []
     },
     {
       "id": "sm-25",
@@ -964,8 +940,7 @@
       ],
       "stakeholder": "",
       "approver": "Carla Diaz",
-      "checklist": [],
-      "epic": "Migration"
+      "checklist": []
     },
     {
       "id": "sm-26",
@@ -999,8 +974,7 @@
       ],
       "stakeholder": "Bo Chen",
       "approver": "",
-      "checklist": [],
-      "epic": "Content"
+      "checklist": []
     },
     {
       "id": "sm-27",
@@ -1033,8 +1007,7 @@
       ],
       "stakeholder": "Carla Diaz",
       "approver": "",
-      "checklist": [],
-      "epic": ""
+      "checklist": []
     },
     {
       "id": "sm-28",
@@ -1079,8 +1052,7 @@
           "text": "Load test",
           "done": false
         }
-      ],
-      "epic": "Payments"
+      ]
     },
     {
       "id": "sm-29",
@@ -1129,8 +1101,7 @@
           "text": "Contrast check",
           "done": false
         }
-      ],
-      "epic": "Redesign"
+      ]
     },
     {
       "id": "sm-30",
@@ -1183,8 +1154,7 @@
           "text": "Backup plan ready",
           "done": true
         }
-      ],
-      "epic": "Content"
+      ]
     },
     {
       "id": "sm-31",
@@ -1217,8 +1187,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "checklist": [],
-      "epic": "Invoicing"
+      "checklist": []
     },
     {
       "id": "sm-32",
@@ -1268,8 +1237,7 @@
       ],
       "stakeholder": "Bo Chen",
       "approver": "",
-      "checklist": [],
-      "epic": "Redesign"
+      "checklist": []
     },
     {
       "id": "sm-33",
@@ -1321,8 +1289,7 @@
       ],
       "stakeholder": "Carla Diaz",
       "approver": "Elif Kaya",
-      "checklist": [],
-      "epic": "Onboarding"
+      "checklist": []
     },
     {
       "id": "sm-34",
@@ -1359,8 +1326,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "checklist": [],
-      "epic": "Migration"
+      "checklist": []
     },
     {
       "id": "sm-35",
@@ -1409,8 +1375,7 @@
           "text": "Findings triaged",
           "done": false
         }
-      ],
-      "epic": "Migration"
+      ]
     },
     {
       "id": "sm-36",
@@ -1455,8 +1420,7 @@
       ],
       "stakeholder": "Finn Olsen",
       "approver": "",
-      "checklist": [],
-      "epic": "Offline mode"
+      "checklist": []
     },
     {
       "id": "sm-37",
@@ -1487,8 +1451,7 @@
       ],
       "stakeholder": "",
       "approver": "Carla Diaz",
-      "checklist": [],
-      "epic": "Content"
+      "checklist": []
     },
     {
       "id": "sm-38",
@@ -1534,8 +1497,7 @@
       ],
       "stakeholder": "Bo Chen",
       "approver": "",
-      "checklist": [],
-      "epic": "Payments"
+      "checklist": []
     },
     {
       "id": "sm-39",
@@ -1572,8 +1534,7 @@
       ],
       "stakeholder": "Carla Diaz",
       "approver": "",
-      "checklist": [],
-      "epic": "Redesign"
+      "checklist": []
     },
     {
       "id": "sm-40",
@@ -1604,8 +1565,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "checklist": [],
-      "epic": ""
+      "checklist": []
     },
     {
       "id": "sm-41",
@@ -1645,8 +1605,7 @@
       ],
       "stakeholder": "Elif Kaya",
       "approver": "Ana Reyes",
-      "checklist": [],
-      "epic": "Onboarding"
+      "checklist": []
     },
     {
       "id": "sm-42",
@@ -1684,8 +1643,7 @@
       ],
       "stakeholder": "Finn Olsen",
       "approver": "",
-      "checklist": [],
-      "epic": "Migration"
+      "checklist": []
     },
     {
       "id": "sm-43",
@@ -1722,8 +1680,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "checklist": [],
-      "epic": "Content"
+      "checklist": []
     },
     {
       "id": "sm-44",
@@ -1761,8 +1718,7 @@
       ],
       "stakeholder": "Bo Chen",
       "approver": "",
-      "checklist": [],
-      "epic": "Invoicing"
+      "checklist": []
     },
     {
       "id": "sm-45",
@@ -1795,8 +1751,7 @@
       ],
       "stakeholder": "Carla Diaz",
       "approver": "Elif Kaya",
-      "checklist": [],
-      "epic": "Payments"
+      "checklist": []
     },
     {
       "id": "sm-46",
@@ -1835,8 +1790,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "checklist": [],
-      "epic": "Offline mode"
+      "checklist": []
     },
     {
       "id": "sm-47",
@@ -1869,8 +1823,7 @@
       ],
       "stakeholder": "Elif Kaya",
       "approver": "",
-      "checklist": [],
-      "epic": ""
+      "checklist": []
     },
     {
       "id": "sm-48",
@@ -1908,8 +1861,7 @@
       ],
       "stakeholder": "Finn Olsen",
       "approver": "",
-      "checklist": [],
-      "epic": "Migration"
+      "checklist": []
     },
     {
       "id": "sm-49",
@@ -1946,8 +1898,7 @@
       ],
       "stakeholder": "",
       "approver": "Carla Diaz",
-      "checklist": [],
-      "epic": "Invoicing"
+      "checklist": []
     },
     {
       "id": "sm-50",
@@ -1985,8 +1936,7 @@
       ],
       "stakeholder": "Bo Chen",
       "approver": "",
-      "checklist": [],
-      "epic": "Payments"
+      "checklist": []
     },
     {
       "id": "sm-51",
@@ -2025,8 +1975,7 @@
       ],
       "stakeholder": "Carla Diaz",
       "approver": "",
-      "checklist": [],
-      "epic": "Redesign"
+      "checklist": []
     },
     {
       "id": "sm-52",
@@ -2063,8 +2012,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "checklist": [],
-      "epic": "Migration"
+      "checklist": []
     },
     {
       "id": "sm-53",
@@ -2095,8 +2043,7 @@
       ],
       "stakeholder": "Elif Kaya",
       "approver": "Ana Reyes",
-      "checklist": [],
-      "epic": ""
+      "checklist": []
     },
     {
       "id": "sm-54",
@@ -2134,8 +2081,7 @@
       ],
       "stakeholder": "Finn Olsen",
       "approver": "",
-      "checklist": [],
-      "epic": "Onboarding"
+      "checklist": []
     },
     {
       "id": "sm-55",
@@ -2173,8 +2119,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "checklist": [],
-      "epic": "Migration"
+      "checklist": []
     },
     {
       "id": "sm-56",
@@ -2211,8 +2156,7 @@
       ],
       "stakeholder": "Bo Chen",
       "approver": "",
-      "checklist": [],
-      "epic": "Content"
+      "checklist": []
     },
     {
       "id": "sm-57",
@@ -2243,8 +2187,7 @@
       ],
       "stakeholder": "Carla Diaz",
       "approver": "Elif Kaya",
-      "checklist": [],
-      "epic": ""
+      "checklist": []
     },
     {
       "id": "sm-58",
@@ -2293,8 +2236,7 @@
           "text": "Verified in prod",
           "done": true
         }
-      ],
-      "epic": "Invoicing"
+      ]
     }
   ],
   "releases": {},
@@ -2302,46 +2244,31 @@
     "Billing API": {
       "color": "#2563a8",
       "description": "Invoices and payments service",
-      "owner": "Ann",
       "status": "active",
-      "start": "",
-      "end": "",
       "release": "v2.4"
     },
     "Infra": {
       "color": "#5c7a62",
       "description": "Cloud migration and monitoring",
-      "owner": "Bob",
       "status": "active",
-      "start": "",
-      "end": "",
       "release": "v2.5"
     },
     "Website": {
       "color": "#be185d",
       "description": "Marketing site redesign",
-      "owner": "",
       "status": "active",
-      "start": "",
-      "end": "",
       "release": ""
     },
     "Mobile app": {
       "color": "#a16207",
       "description": "iOS and Android app",
-      "owner": "",
       "status": "active",
-      "start": "",
-      "end": "",
       "release": ""
     },
     "Personal": {
       "color": "#64748b",
       "description": "",
-      "owner": "",
       "status": "active",
-      "start": "",
-      "end": "",
       "release": ""
     }
   },

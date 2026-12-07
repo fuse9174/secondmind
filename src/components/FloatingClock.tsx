@@ -1,3 +1,4 @@
+import { format } from 'date-fns'
 import { Coffee, GripHorizontal, Maximize2, Minus, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -44,6 +45,7 @@ export function FloatingClock() {
   const [onBreak, setBreak] = useState(false)
   const drag = useRef<{ dx: number; dy: number } | null>(null)
   const [pos, setPos] = useState({ x: clock.x, y: clock.y })
+  const hidden = clock.hidden
   const w = clock.min ? 150 : W, h = clock.min ? 40 : H
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(i) }, [])
   useEffect(() => setPos({ x: clock.x, y: clock.y }), [clock.x, clock.y])
@@ -66,7 +68,7 @@ export function FloatingClock() {
   const btn = 'size-7 shrink-0'
   return (
     <>
-      <div role="group" aria-label={t('Clock')} style={{ left: shown.x, top: shown.y, width: w }} className="float fixed z-50 touch-none rounded-2xl border border-section bg-card-raised shadow-lg print:hidden">
+      {!hidden && <div role="group" aria-label={t('Clock')} style={{ left: shown.x, top: shown.y, width: w }} className="float fixed z-50 touch-none rounded-2xl border border-section bg-card-raised shadow-lg print:hidden">
         {clock.min ? (
           <div className="flex h-10 items-center gap-1 pl-3" onPointerDown={down} onPointerMove={move} onPointerUp={up} tabIndex={0} onKeyDown={key} aria-label={t('Drag to move')}>
             <span className="flex-1 cursor-grab font-mono text-sm tabular-nums">{time.slice(0, 5)}</span>
@@ -82,13 +84,13 @@ export function FloatingClock() {
             <div className="px-3 pb-3">
               <p className="font-mono text-2xl tabular-nums">{time}</p>
               <div className="mt-1 flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">{now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                <span className="text-xs text-muted-foreground">{format(now, 'yyyy/MM/dd')}</span>
                 <Button variant="outline" size="sm" className="h-7 rounded-lg px-2" onClick={() => setBreak(true)}><Coffee />{t('Break')}</Button>
               </div>
             </div>
           </>
         )}
-      </div>
+      </div>}
       {onBreak && <Break onEnd={(s) => { setBreak(false); logBreak(s) }} />}
     </>
   )

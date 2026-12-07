@@ -27,7 +27,7 @@ export function Changelog({ onOpen }: { onOpen: (t: Task) => void }) {
       {days.length === 0 && <p className="rounded-2xl border border-section p-8 text-center text-sm text-muted-foreground">{t('Changes to tasks, projects and releases, and your breaks, are recorded here.')}</p>}
       {days.map(({ day, entries }) => (
         <section key={day} aria-label={day}>
-          <h3 className="mb-1 px-1 text-sm font-medium">{format(parseISO(day), 'EEE, MMM d yyyy')}<Count n={entries.length} /></h3>
+          <h3 className="mb-1 px-1 text-sm font-medium">{format(parseISO(day), 'yyyy/MM/dd (EEE)')}<Count n={entries.length} /></h3>
           <ul className="rounded-2xl border border-section bg-card">
             {entries.map((e) => {
               const Icon = ICON[e.kind] ?? ListTodo

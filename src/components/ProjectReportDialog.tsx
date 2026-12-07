@@ -17,7 +17,7 @@ export function ProjectReportDialog({ open, onClose }: { open: boolean; onClose:
   const [project, setProject] = useState('')
   const projects = useMemo(() => [...new Set(tasks.map((t) => t.project).filter(Boolean))].sort(), [tasks])
   const r = useMemo(() => projectReport(tasks, project), [tasks, project])
-  const title = `${project || 'All projects'} report, ${format(new Date(), 'yyyy-MM-dd')}`
+  const title = `${project || 'All projects'} report, ${format(new Date(), 'yyyy/MM/dd')}`
 
   const excel = async () => {
     const bold = (value: string) => ({ value, fontWeight: 'bold' as const })

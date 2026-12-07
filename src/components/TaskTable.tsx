@@ -8,9 +8,10 @@ import { useT } from '@/lib/i18n'
 import { releaseOf } from '@/lib/projects'
 import { checklistProgress, quadrantOf } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Status, type Task } from '@/lib/types'
-import { cn, transition } from '@/lib/utils'
+import { cn, fd, transition } from '@/lib/utils'
 import { useStore } from '@/store'
 import { Count } from './Count'
+import { DateField } from './DateField'
 import { safe } from './linkKinds'
 import { DueStamp, fmt, StatusChip, TagChip, today } from './TaskCard'
 
@@ -45,9 +46,8 @@ function Panel({ id, onClose, onOpen }: { id: string; onClose: () => void; onOpe
             <SelectContent><SelectItem value="high">{t('High')}</SelectItem><SelectItem value="low">{t('Low')}</SelectItem><SelectItem value="none">{t('None')}</SelectItem></SelectContent>
           </Select>
         ))}
-        {row(t('Due'), <Input type="date" className="h-8" aria-label={t('Due')} value={task.due} onChange={(e) => patch(task.id, { due: e.target.value })} />)}
+        {row(t('Due'), <DateField className="h-8" label={t('Due')} value={task.due} onChange={(v) => patch(task.id, { due: v })} />)}
         {row(t('Project'), task.project)}
-        {row(t('Epic'), task.epic)}
         {row(t('Release'), releaseOf(task, projects))}
         {row(t('Environment'), task.env)}
         {row(t('Stakeholder'), task.stakeholder)}
@@ -85,7 +85,7 @@ function BulkBar({ ids, clear }: { ids: string[]; clear: () => void }) {
         <SelectTrigger className={sel} aria-label={t('Set priority')}><SelectValue placeholder={t('Set priority')} /></SelectTrigger>
         <SelectContent><SelectItem value="high">{t('High')}</SelectItem><SelectItem value="low">{t('Low')}</SelectItem><SelectItem value="none">{t('None')}</SelectItem></SelectContent>
       </Select>
-      <Input type="date" className="h-8 w-36" aria-label={t('Set due date')} onChange={(e) => e.target.value && patchMany(ids, { due: e.target.value }, `${t('Due')} → ${e.target.value}`)} />
+      <DateField className="h-8 w-36" label={t('Set due date')} placeholder={t('Set due date')} value="" onChange={(v) => v && patchMany(ids, { due: v }, `${t('Due')} → ${fd(v)}`)} />
       <Select value="" onValueChange={(v) => patchMany(ids, (x) => ({ project: v === '-' ? '' : v, dependsOn: x.dependsOn }), `${t('Project')} → ${v === '-' ? t('None') : v}`)}>
         <SelectTrigger className={sel} aria-label={t('Set project')}><SelectValue placeholder={t('Set project')} /></SelectTrigger>
         <SelectContent><SelectItem value="-">{t('None')}</SelectItem>{names.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
@@ -170,7 +170,7 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
                         onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter') open(x); if (e.key === ' ') { e.preventDefault(); toggle(x.id, e.shiftKey) } }}
                         className={cn('cursor-pointer border-b last:border-0 hover-row focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring', sel.has(x.id) && 'bg-secondary/50', active === x.id && 'bg-secondary')}>
                         <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}><Checkbox aria-label={`${t('Select')} ${x.title}`} checked={sel.has(x.id)} onClick={(e) => { e.stopPropagation(); toggle(x.id, e.shiftKey) }} /></td>
-                        <td className="max-w-0 px-3 py-2"><span className={cn('block truncate', x.status === 'done' && 'text-muted-foreground line-through')}>{x.title}</span>{x.epic && <span className="block truncate text-xs text-muted-foreground">{x.epic}</span>}</td>
+                        <td className="max-w-0 px-3 py-2"><span className={cn('block truncate', x.status === 'done' && 'text-muted-foreground line-through')}>{x.title}</span></td>
                         <td className="px-3 py-2"><StatusChip status={x.status} /></td>
                         <td className="px-3 py-2 max-md:hidden">{q ? <span className="flex items-center gap-1.5 text-xs"><span className={cn('size-2 rounded-full', q.dot)} />{t(q.hint)}</span> : <span className="text-xs text-muted-foreground">{t('To sort')}</span>}</td>
                         <td className="px-3 py-2"><DueStamp task={x} /></td>

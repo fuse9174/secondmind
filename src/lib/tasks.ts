@@ -99,7 +99,7 @@ export function applyStatus(t: Task, status: Status, now = new Date().toISOStrin
 const label = (s: Status) => STATUSES.find((x) => x.id === s)!.label
 const pri = (p: Task['priority']) => (p ? p[0].toUpperCase() + p.slice(1) : 'None')
 const urg = (u: boolean | null) => (u === null ? 'Auto' : u ? 'Yes' : 'No')
-const dd = (d: string) => (d ? format(parseISO(d), 'MMM d') : 'none')
+const dd = (d: string) => (d ? format(parseISO(d), 'yyyy/MM/dd') : 'none')
 
 /**
  * The single write path: stamps status timestamps and appends one history line per tracked change.
@@ -118,7 +118,6 @@ export function commit(prev: Task | null, next: Task, now = new Date().toISOStri
   if (next.due !== prev.due) lines.push(`Due ${dd(prev.due)} → ${dd(next.due)}`)
   if (next.project !== prev.project) lines.push(`Project ${prev.project || 'none'} → ${next.project || 'none'}`)
   if (next.env !== prev.env) lines.push(`Environment ${prev.env || 'none'} → ${next.env || 'none'}`)
-  if (next.epic !== prev.epic) lines.push(`Epic ${prev.epic || 'none'} → ${next.epic || 'none'}`)
   if (next.stakeholder !== prev.stakeholder) lines.push(`Stakeholder ${prev.stakeholder || 'none'} → ${next.stakeholder || 'none'}`)
   if (next.approver !== prev.approver) lines.push(`Approver ${prev.approver || 'none'} → ${next.approver || 'none'}`)
   return { ...t, history: [...prev.history, ...lines.map((text) => ({ at: now, text }))] }
@@ -148,11 +147,12 @@ export function normalizeTask(raw: Record<string, unknown>): Task {
   const legacy = q ? { priority: q === 'q1' || q === 'q2' ? 'high' : 'low', urgent: q === 'q1' || q === 'q3' } : {}
   const t = {
     id: '', title: '', notes: '', status: 'backlog', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
-    dependsOn: [], links: [], project: '', env: '', epic: '', tags: [],
+    dependsOn: [], links: [], project: '', env: '', tags: [],
     ...legacy,
     ...raw,
   } as Task
-  delete (t as { release?: string }).release // release lives on the project now
+  delete (t as { release?: string; epic?: string }).release // release lives on the project now
+  delete (t as { epic?: string }).epic // the project plays the epic role
   if (!Array.isArray(raw.history)) {
     // old cards: rebuild what the timestamps already say
     t.history = [
@@ -312,7 +312,7 @@ export function weeklyFlow(tasks: Task[], today: string, weeks = 8) {
     const within = (iso: string) => !!iso && day(iso) >= from && day(iso) <= to
     const open = tasks.filter((t) => openAt(t, to))
     return {
-      start: from, label: format(start, 'MMM d'),
+      start: from, label: format(start, 'MM/dd'),
       created: tasks.filter((t) => within(t.createdAt)).length,
       done: tasks.filter((t) => t.status === 'done' && within(t.finishedAt)).length,
       open: open.length,

@@ -19,7 +19,9 @@ function Calendar({
   className,
   classNames,
   showOutsideDays = true,
-  captionLayout = "label",
+  captionLayout = "dropdown", // month and year pickers for quick jumps
+  startMonth = new Date(new Date().getFullYear() - 5, 0),
+  endMonth = new Date(new Date().getFullYear() + 10, 11),
   buttonVariant = "ghost",
   formatters,
   components,
@@ -39,6 +41,8 @@ function Calendar({
         className
       )}
       captionLayout={captionLayout}
+      startMonth={startMonth}
+      endMonth={endMonth}
       formatters={{
         formatMonthDropdown: (date) =>
           date.toLocaleString("default", { month: "short" }),

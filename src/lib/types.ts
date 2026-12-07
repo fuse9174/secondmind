@@ -18,7 +18,6 @@ export type Task = {
   links: string[]
   project: string
   env: string
-  epic: string // optional group inside the project, '' = none
   tags: string[]
   stakeholder: string // who asked for it
   approver: string
@@ -27,9 +26,9 @@ export type Task = {
 }
 
 export type Phase = { id: string; name: string; start: string; end: string } // yyyy-MM-dd
-export type ReleaseConfig = { deployDate: string; phases: Phase[]; approvals: { id: string; label: string; done: boolean }[]; rollback: string; go: '' | 'go' | 'nogo' }
+export type ReleaseConfig = { deployDate: string; phases: Phase[]; approvals: { id: string; label: string; done: boolean }[]; rollback: string; go: '' | 'go' | 'nogo'; closedAt: string }
 
-export type ProjectConfig = { color: string; description: string; owner: string; status: 'planned' | 'active' | 'done'; start: string; end: string; release: string }
+export type ProjectConfig = { color: string; description: string; status: 'planned' | 'active' | 'done'; release: string }
 export type ChangeKind = 'task' | 'project' | 'release' | 'break' | 'data'
 export type ChangeEntry = { id: string; at: string; kind: ChangeKind; text: string; taskId?: string }
 

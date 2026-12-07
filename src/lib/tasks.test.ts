@@ -4,7 +4,7 @@ import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
   id, title: id, notes: '', status: 'backlog', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
-  dependsOn: [], links: [], project: '', env: '', epic: '', tags: [], ...o,
+  dependsOn: [], links: [], project: '', env: '', tags: [], ...o,
 })
 
 describe('wouldCycle', () => {
@@ -132,7 +132,7 @@ describe('commit', () => {
     const p = t('a')
     expect(commit(p, { ...p }, now).history).toHaveLength(0)
     const n = commit(p, { ...p, priority: 'high', urgent: true, due: '2026-12-10', project: 'P', env: 'prod' }, now)
-    expect(n.history.map((h) => h.text)).toEqual(['Priority None → High', 'Urgent Auto → Yes', 'Due none → Dec 10', 'Project none → P', 'Environment none → prod'])
+    expect(n.history.map((h) => h.text)).toEqual(['Priority None → High', 'Urgent Auto → Yes', 'Due none → 2026/12/10', 'Project none → P', 'Environment none → prod'])
   })
 })
 

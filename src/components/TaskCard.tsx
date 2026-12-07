@@ -1,16 +1,16 @@
 import { useDraggable } from '@dnd-kit/core'
-import { format, parseISO } from 'date-fns'
+import { format } from 'date-fns'
 import { Link2, Lock } from 'lucide-react'
 import { STATUSES } from '@/lib/types'
 import { checklistProgress, isBlocked, isStale, waitingDays } from '@/lib/tasks'
 import type { Task } from '@/lib/types'
-import { cn } from '@/lib/utils'
+import { cn, fd } from '@/lib/utils'
 import { useStore } from '@/store'
 import { useT } from '@/lib/i18n'
 import { tagColor } from '@/lib/tags'
 
 export const today = () => format(new Date(), 'yyyy-MM-dd')
-export const fmt = (iso: string) => format(new Date(iso), 'MMM d HH:mm')
+export const fmt = (iso: string) => format(new Date(iso), 'yyyy/MM/dd HH:mm')
 
 export function StatusChip({ status }: { status: Task['status'] }) {
   const t = useT()
@@ -28,7 +28,7 @@ export function DueStamp({ task }: { task: Task }) {
   const overdue = task.status !== 'done' && task.due < today()
   return (
     <span className={cn('whitespace-nowrap font-mono text-xs', overdue ? 'text-destructive' : 'text-muted-foreground')}>
-      {format(parseISO(task.due), 'MMM d')}
+      {fd(task.due)}
     </span>
   )
 }
@@ -55,7 +55,7 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
   const { done, total } = checklistProgress(task)
   const stale = isStale(task, staleDays, today())
   const blocked = isBlocked(task, all)
-  const meta = [task.project, task.env, task.epic, ...task.tags.map((t) => `#${t}`)].filter(Boolean).join(' · ')
+  const meta = [task.project, task.env, ...task.tags.map((t) => `#${t}`)].filter(Boolean).join(' · ')
   const stamp =
     task.status === 'done' && task.finishedAt ? `${t('Finished')} ${fmt(task.finishedAt)}`
     : task.status === 'waiting' && task.waitingAt ? `${t('Waiting since')} ${fmt(task.waitingAt)}`

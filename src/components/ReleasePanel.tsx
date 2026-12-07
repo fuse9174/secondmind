@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { Copy, Plus, Settings2, X } from 'lucide-react'
+import { Check, Copy, Plus, RotateCcw, Settings2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -21,7 +21,7 @@ const WARN: Record<Warning['kind'], string> = {
   late: 'Past its due date', blocked: 'Waiting on an open dependency', outside: 'Depends on work outside this release',
   uat: 'Not in progress after UAT started', after: 'Due after the deployment date', stale: 'Waiting too long', noenv: 'No environment set',
 }
-const day = (d: string) => format(parseISO(d), 'MMM d')
+const day = (d: string) => format(parseISO(d), 'yyyy/MM/dd')
 
 /** Dates of one release on a single scale: one row per period, a diamond for deployment, a line for today. */
 function Strip({ c, now }: { c: ReleaseConfig; now: string }) {
@@ -62,12 +62,14 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
   const releases = useStore((s) => s.releases)
   const projects = useStore((s) => s.projects)
   const saveRelease = useStore((s) => s.saveRelease)
+  const closeRelease = useStore((s) => s.closeRelease)
   const removeRelease = useStore((s) => s.removeRelease)
   const notify = useStore((s) => s.notify)
   const staleDays = useStore((s) => s.settings.staleDays)
   const now = today()
   const relOf = useMemo(() => (x: Task) => releaseOf(x, projects), [projects])
-  const names = useMemo(() => releaseNames(Object.values(projects).map((p) => p.release), releases), [projects, releases])
+  // open releases first, closed ones after
+  const names = useMemo(() => releaseNames(Object.values(projects).map((p) => p.release), releases).sort((a, b) => Number(!!releases[a]?.closedAt) - Number(!!releases[b]?.closedAt)), [projects, releases])
   const hasNone = tasks.some((x) => !relOf(x))
   const [pick, setPick] = useState<string | null>(null)
   const sel = pick !== null && (pick === '' ? hasNone : names.includes(pick)) ? pick : names[0] ?? (hasNone ? '' : null)
@@ -80,6 +82,9 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
   const c = sel ? releases[sel] : undefined
   const warnings = useMemo(() => (sel ? releaseWarnings(mine, sel, c, all, now, staleDays, relOf) : []), [mine, sel, c, all, now, staleDays, relOf])
   const ok = canGo(warnings)
+  const closed = !!c?.closedAt
+  const openN = mine.filter((x) => x.status !== 'done').length
+  const close = () => { if (!sel) return; if (openN > 0 && !confirm(t('{n} tasks are still open. Close anyway?', { n: openN }))) return; setPick(sel); closeRelease(sel, true) }
   const doneN = mine.filter((x) => x.status === 'done').length
   const left = daysToDeploy(c ?? { deployDate: '' }, now)
   const phase = c ? phaseAt(c, now) : null
@@ -103,8 +108,8 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
           return (
             <button key={n} role="tab" aria-selected={sel === n} onClick={() => setPick(n)}
               className={cn('flex h-9 items-center gap-2 rounded-xl border px-3 text-sm hover:bg-hover', sel === n && 'bg-foreground text-background hover:bg-foreground')}>
-              {n}<span className="font-mono text-xs opacity-70">({k})</span>
-              {d !== null && <span className="text-xs opacity-70">{d < 0 ? t('deployed') : d === 0 ? t('today') : t('in {n}d', { n: d })}</span>}
+              {releases[n]?.closedAt && <Check className="size-4" aria-hidden />}{n}<span className="font-mono text-xs opacity-70">({k})</span>
+              {releases[n]?.closedAt ? <span className="text-xs opacity-70">{t('Released')}</span> : d !== null && <span className="text-xs opacity-70">{d < 0 ? t('deployed') : d === 0 ? t('today') : t('in {n}d', { n: d })}</span>}
             </button>
           )
         })}
@@ -122,12 +127,13 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
 
       {sel !== null && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <Section className="lg:col-span-2" title={sel || t('No release')} count={mine.length} action={sel ? <Button variant="outline" size="sm" className="h-8 rounded-lg" onClick={() => setCfg(true)}><Settings2 />{t('Configure')}</Button> : undefined}>
+          <Section className="lg:col-span-2" title={sel || t('No release')} count={mine.length} action={sel ? <span className="flex gap-2">{(closed ? <Button variant="outline" size="sm" className="h-8 rounded-lg" onClick={() => { setPick(sel); closeRelease(sel, false) }}><RotateCcw />{t('Reopen')}</Button> : <Button variant="outline" size="sm" className="h-8 rounded-lg" onClick={close}><Check />{t('Close release')}</Button>)}<Button variant="outline" size="sm" className="h-8 rounded-lg" disabled={closed} onClick={() => setCfg(true)}><Settings2 />{t('Configure')}</Button></span> : undefined}>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               <span>{c?.deployDate ? `${t('Deployment')} ${day(c.deployDate)}` : t('No deployment date')}</span>
-              {left !== null && <span className={cn('font-mono text-xs', left < 0 ? 'text-muted-foreground' : left <= 3 && 'text-destructive')}>{left < 0 ? t('deployed {n} days ago', { n: -left }) : left === 0 ? t('deploys today') : t('deploys in {n} days', { n: left })}</span>}
+              {closed && <span className="inline-flex items-center gap-1 rounded-md bg-emerald-700 px-2 py-0.5 text-xs text-white"><Check className="size-3.5" aria-hidden />{t('Released')} {day(c!.closedAt)}</span>}
+              {!closed && left !== null && <span className={cn('font-mono text-xs', left < 0 ? 'text-muted-foreground' : left <= 3 && 'text-destructive')}>{left < 0 ? t('deployed {n} days ago', { n: -left }) : left === 0 ? t('deploys today') : t('deploys in {n} days', { n: left })}</span>}
               {Object.entries(projects).some(([, pr]) => pr.release === sel) && <span className="text-xs text-muted-foreground">{t('Projects')}: {Object.entries(projects).filter(([, pr]) => pr.release === sel).map(([n]) => n).join(', ')}</span>}
-              {phase && <span className="rounded-md bg-secondary px-2 py-0.5 text-xs">{t('Now')}: {phase.name}</span>}
+              {!closed && phase && <span className="rounded-md bg-secondary px-2 py-0.5 text-xs">{t('Now')}: {phase.name}</span>}
               <span className="ml-auto font-mono text-xs text-muted-foreground">{t('{d} of {n} done ({p}%)', { d: doneN, n: mine.length, p: mine.length ? Math.round((doneN / mine.length) * 100) : 0 })}</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={doneN} aria-valuemax={mine.length}><div className="h-full bg-emerald-600" style={{ width: `${mine.length ? (doneN / mine.length) * 100 : 0}%` }} /></div>
@@ -166,6 +172,7 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
           {c && sel && (
             <>
               <Section title={t('Ready to deploy')}>
+                <fieldset disabled={closed} className="contents">
                 <ul className="grid gap-1.5">
                   {c.approvals.map((a) => (
                     <li key={a.id} className="flex items-center gap-2 text-sm">
@@ -193,6 +200,7 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
                   <span className="text-xs text-muted-foreground">{c.go === 'go' && !ok ? t('Go, overridden: blocking warnings remain') : ok ? t('No blocking warnings') : t('Blocking warnings remain')}</span>
                 </div>
                 {(!c.rollback.trim() || c.approvals.some((a) => !a.done)) && <p className="text-xs text-muted-foreground">{[!c.rollback.trim() && t('No rollback plan yet'), c.approvals.some((a) => !a.done) && t('{n} sign-offs open', { n: c.approvals.filter((a) => !a.done).length })].filter(Boolean).join(' · ')}</p>}
+                </fieldset>
               </Section>
 
               <Section title={t('Release notes')} action={<Button variant="ghost" size="sm" className="h-7 rounded-lg" onClick={copy}><Copy />{t('Copy')}</Button>}>

@@ -42,8 +42,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 
 ## v15: table, projects, changelog, clock, quick add
 - **Tasks → Table** groups tasks by due week (Overdue, Mon–Sun weeks, No due date). Click a row for a side panel; select rows (checkbox, Shift-click range, group checkbox) for bulk status, priority, due date, project, tag or delete. **List** uses the same table grouped by quadrant.
-- **Projects**: configure colour, owner, status, dates and release. Cards of a project take its colour. Tabs: Overview, Tasks, Epics (text field on a task; progress = done ÷ all), Links (all links of the project's cards), Timeline (can group by epic).
+- **Projects**: configure colour, status and release. Cards of a project take its colour. A project works like a Jira epic: it summarises its tasks (progress = done ÷ all, first and last task date). Tabs: Overview, Tasks, Links (all links of the project's cards), Timeline.
 - **Changelog**: every change and break, grouped by day. Remove one entry, clear all, or export `changelog.md`.
-- **Clock**: floating, draggable, minimisable. **Break** opens a full-screen timer; Esc or the cross saves the break to the changelog.
-- **Quick add** (Ctrl/Cmd+K, Ctrl/Cmd+Enter adds): one task per line: `#tag @Project_name !` `!low` `!!` (high+urgent) `due fri|next mon|in 3d|2026-12-31` `env:dev` `epic:Checkout` `status:progress` `ask:Ann` `ok:Bob` `link:https://…`. A live preview shows what was understood.
+- **Clock**: floating, draggable, minimisable; click the date/temperature in the header to show or hide it. **Break** opens a full-screen timer; Esc or the cross saves the break to the changelog.
+- **Quick add** (Ctrl/Cmd+K, Ctrl/Cmd+Enter adds): one task per line: `#tag @Project_name !` `!low` `!!` (high+urgent) `due fri|next mon|in 3d|2026-12-31` `env:dev` `status:progress` `ask:Ann` `ok:Bob` `link:https://…`. A live preview shows what was understood.
 - **Backup** JSON is `{ tasks, releases, projects, changelog }`; old task lists and v14 files still import. **All data lives only in this browser**: a footer reminds you to export regularly.
+
+- v16: dates are shown as `yyyy/MM/dd` (stored as ISO, so old backups still import); date pickers have month and year dropdowns; a release can be **closed** (Released badge, read-only) and reopened; Changelog sits under Settings in the sidebar.

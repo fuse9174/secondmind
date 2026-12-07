@@ -45,7 +45,7 @@ export default function App() {
   const open = (task: Task) => setEditing({ task, edit: false })
   const go = (v: (typeof VIEWS)[number]) => {
     if (v === view) return
-    transition(() => { setView(v); window.scrollTo(0, 0) })
+    transition(() => { setView(v); window.scrollTo(0, 0) }, true)
   }
   const file = useRef<HTMLInputElement>(null)
   const [reportOpen, setReportOpen] = useState(false)
@@ -54,7 +54,7 @@ export default function App() {
   const [dailyOpen, setDailyOpen] = useState(false)
   const [quick, setQuick] = useState(false)
   const search = useRef<HTMLInputElement>(null)
-  const { tasks, replaceAll, settings, notify, markBackup } = useStore()
+  const { tasks, replaceAll, settings, notify, markBackup, setClock } = useStore()
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey
@@ -87,7 +87,7 @@ export default function App() {
       alert('Not a valid tasks.json')
     }
   }
-  const lastBackup = settings.lastBackup ? format(new Date(settings.lastBackup), 'MMM d, HH:mm') : t('never')
+  const lastBackup = settings.lastBackup ? format(new Date(settings.lastBackup), 'yyyy/MM/dd HH:mm') : t('never')
 
   return (
     <>
@@ -98,7 +98,7 @@ export default function App() {
           <span className="text-lg">{t('Tracker kits')}</span>
         </div>
         <nav className="flex w-full gap-1 overflow-x-auto lg:w-auto lg:flex-col lg:overflow-visible" aria-label={t('Views')}>
-          {VIEWS.map((v) => {
+          {VIEWS.filter((v) => v !== 'Changelog').map((v) => {
             const Icon = ICONS[v]
             return (
               <button key={v} onClick={() => go(v)} aria-current={v === view ? 'page' : undefined}
@@ -110,15 +110,18 @@ export default function App() {
         </nav>
         <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:flex-col">
           <SettingsPopover onBackup={exportJson} />
+          <button onClick={() => go('Changelog')} aria-current={view === 'Changelog' ? 'page' : undefined} aria-label={t('Changelog')}
+            className={cn(navRow, view === 'Changelog' && 'bg-foreground text-background hover:bg-foreground hover:text-background')}><History className="size-4" /><span className="max-lg:hidden">{t('Changelog')}</span></button>
           <ExportMenu onBackup={exportJson} onImport={() => file.current?.click()} onReport={() => setReportOpen(true)} onWeekly={() => setWeeklyOpen(true)} onProject={() => setProjectOpen(true)} onDaily={() => setDailyOpen(true)} />
           <input ref={file} type="file" accept="application/json" hidden onChange={(e) => { importJson(e.target.files?.[0]); e.target.value = '' }} />
         </div>
       </aside>
 
-      <main key={view} style={{ viewTransitionName: 'page' }} className={cn('mx-auto w-full max-w-[1400px] min-w-0 p-4 sm:p-6 lg:p-8', !supportsVT && 'animate-in fade-in slide-in-from-bottom-2 duration-300')}>
+      <main key={view} style={{ viewTransitionName: 'page' }} className={cn('mx-auto w-full max-w-[1400px] min-w-0 p-4 sm:p-6 lg:p-8', !supportsVT && 'animate-in fade-in duration-200')}>
         <header className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-3">
           <h1 className="mr-auto text-4xl tracking-tight">{t(view)}</h1>
-          <span className="float inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'EEE, MMM d')}<Weather /></span>
+          <button onClick={() => setClock({ hidden: !settings.clock.hidden })} aria-pressed={!settings.clock.hidden} title={settings.clock.hidden ? t('Show clock') : t('Hide clock')} aria-label={settings.clock.hidden ? t('Show clock') : t('Hide clock')}
+            className="float inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'yyyy/MM/dd')}<Weather /></button>
           <ThemeToggle />
           <Bell onOpen={(id) => { const t = useStore.getState().tasks.find((x) => x.id === id); if (t) open(t) }} />
           {view !== 'Tools' && view !== 'Changelog' && (

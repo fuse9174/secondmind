@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { changelogMarkdown, groupByDay } from './changelog'
 import { migrateState } from './migrate'
-import { blankProject, epicGroups, projectStats, releaseOf } from './projects'
+import { blankProject, projectSpan, releaseOf } from './projects'
 import { tagColor } from './tags'
 import { normalizeTask } from './tasks'
 import type { Task } from './types'
+import { newRelease } from './releases'
 import { groupByWeek } from './weeks'
 import { useStore as _s } from '../store'
 
@@ -15,11 +16,11 @@ describe('groupByWeek', () => {
   it('puts open past-due tasks first, weeks Monday to Sunday, undated last', () => {
     const g = groupByWeek([t({ id: 'a', due: '2026-12-06' }), t({ id: 'b', due: '2026-12-06', status: 'done' }), t({ id: 'c', due: '2026-12-07' }), t({ id: 'd', due: '2026-12-13' }), t({ id: 'e', due: '2026-12-14' }), t({ id: 'f' })], today)
     expect(g.map((x) => [x.kind, x.tasks.map((y) => y.id)])).toEqual([['overdue', ['a']], ['week', ['b']], ['week', ['c', 'd']], ['week', ['e']], ['none', ['f']]])
-    expect(g[2]).toMatchObject({ label: 'Dec 7 – Dec 13', current: true })
+    expect(g[2]).toMatchObject({ label: '2026/12/07 – 2026/12/13', current: true })
   })
   it('handles a week that crosses the year', () => {
     const g = groupByWeek([t({ due: '2027-01-01' })], '2026-12-30')
-    expect(g[0].label).toBe('Dec 28 – Jan 3')
+    expect(g[0].label).toBe('2026/12/28 – 2027/01/03')
   })
 })
 
@@ -29,10 +30,9 @@ describe('projects', () => {
     expect(releaseOf({ project: 'A' }, p)).toBe('v2')
     expect(releaseOf({ project: 'B' }, p)).toBe('')
   })
-  it('groups epics with progress and date span, no-epic last', () => {
-    const g = epicGroups([t({ epic: 'B', status: 'done', due: '2026-12-02' }), t({ epic: 'B', due: '2026-12-09' }), t({ epic: '' }), t({ epic: 'A' })])
-    expect(g.map((x) => [x.epic, x.done, x.tasks.length, x.start, x.end])).toEqual([['A', 0, 1, '', ''], ['B', 1, 2, '2026-12-02', '2026-12-09'], ['', 0, 1, '', '']])
-    expect(projectStats([t({ status: 'done' }), t({})])).toEqual({ total: 2, done: 1, open: 1, pct: 50 })
+  it('spans a project from its first to its last task date', () => {
+    expect(projectSpan([])).toEqual({ start: '', end: '' })
+    expect(projectSpan([t({ due: '2026-12-09' }), t({ createdAt: '2026-12-01T08:00:00.000Z', due: '' }), t({ status: 'done', due: '2026-12-02', finishedAt: '2026-12-12T10:00:00' })])).toEqual({ start: '2026-12-01', end: '2026-12-12' })
   })
 })
 
@@ -55,7 +55,7 @@ describe('changelog', () => {
     const list = [e('1', '2026-12-06T09:00:00', 'A'), e('2', '2026-12-07T08:00:00', 'B'), e('3', '2026-12-07T10:30:00', 'C')]
     const g = groupByDay(list)
     expect(g.map((d) => [d.day, d.entries.map((x) => x.id)])).toEqual([['2026-12-07', ['3', '2']], ['2026-12-06', ['1']]])
-    expect(changelogMarkdown(list)).toBe('# Changelog\n\n## 2026-12-07 (Mon)\n\n- 10:30 C\n- 08:00 B\n\n## 2026-12-06 (Sun)\n\n- 09:00 A\n')
+    expect(changelogMarkdown(list)).toBe('# Changelog\n\n## 2026/12/07 (Mon)\n\n- 10:30 C\n- 08:00 B\n\n## 2026/12/06 (Sun)\n\n- 09:00 A\n')
   })
 })
 
@@ -74,7 +74,7 @@ describe('migrateState', () => {
     expect(s.releases.v2.approvals).toEqual([])
     expect(s.releases.v4.approvals).toHaveLength(1)
     expect(s.changelog).toEqual([])
-    expect(s.settings.clock).toEqual({ x: -1, y: -1, min: false })
+    expect(s.settings.clock).toEqual({ x: -1, y: -1, min: false, hidden: false })
   })
 })
 
@@ -99,5 +99,30 @@ describe('store v15', () => {
     expect(_s.getState().tasks[0].project).toBe('New')
     expect(_s.getState().projects.New).toBeDefined()
     expect(_s.getState().projects.Old).toBeUndefined()
+  })
+})
+
+describe('migrateState v16', () => {
+  it('drops epic, owner, start and end; fills closedAt', () => {
+    const s = migrateState({
+      tasks: [{ id: 'a', title: 'A', project: 'P', epic: 'E' }],
+      projects: { P: { color: '#111111', description: '', owner: 'Ann', status: 'active', start: '2026-01-01', end: '2026-02-01', release: 'v1' } },
+      releases: { v1: { deployDate: '', phases: [], approvals: [], rollback: '', go: '' } },
+    })
+    expect('epic' in s.tasks[0]).toBe(false)
+    expect(s.projects.P).toEqual({ color: '#111111', description: '', status: 'active', release: 'v1' })
+    expect(s.releases.v1.closedAt).toBe('')
+  })
+})
+
+describe('closeRelease', () => {
+  it('closes and reopens with one changelog line each', () => {
+    _s.getState().replaceAll([], { releases: { v1: { ...newRelease(), deployDate: '2026-12-20' } } })
+    const n = _s.getState().changelog.length
+    _s.getState().closeRelease('v1', true)
+    expect(_s.getState().releases.v1.closedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    _s.getState().closeRelease('v1', false)
+    expect(_s.getState().releases.v1.closedAt).toBe('')
+    expect(_s.getState().changelog.length).toBe(n + 2)
   })
 })

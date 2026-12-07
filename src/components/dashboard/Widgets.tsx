@@ -8,7 +8,7 @@ import { SERIES, WEEKS, type Dash, type Series, type WidgetId } from '@/lib/dash
 import { useT } from '@/lib/i18n'
 import { computeStats, weeklyFlow, type Group } from '@/lib/tasks'
 import { QUADRANTS } from '@/lib/types'
-import { cn } from '@/lib/utils'
+import { cn, fd } from '@/lib/utils'
 import { Count } from '../Count'
 
 export type Ctx = {
@@ -205,7 +205,7 @@ export function Widget({ id, c }: { id: WidgetId; c: Ctx }) {
           <>
             <Hint text={t('Open tasks due soon or marked urgent. Click to list them.')}><button onClick={() => c.show(t('Urgent and open'), [{ key: 'urgent' }])} className="mt-4 flex w-fit items-baseline gap-2 text-left"><span className="text-6xl tracking-tighter">{s.urgent.length}</span><span className="text-xs text-white/80">{t('urgent and open')}</span></button></Hint>
             <h3 className="mt-3 text-xl leading-snug">{t('Next up: {title}', { title: top.title })}</h3>
-            <p className="mt-2 text-sm text-white/80">{top.due ? t('Due {d}.', { d: format(parseISO(top.due), 'MMM d') }) + ' ' : ''}{t('Urgent means due within {n} days or marked urgent.', { n: days })}</p>
+            <p className="mt-2 text-sm text-white/80">{top.due ? t('Due {d}.', { d: fd(top.due) }) + ' ' : ''}{t('Urgent means due within {n} days or marked urgent.', { n: days })}</p>
           </>
         ) : s.overdue > 0 ? (
           <>
@@ -223,7 +223,7 @@ export function Widget({ id, c }: { id: WidgetId; c: Ctx }) {
     )
   }
   if (id === 'needs') return (
-    <Panel title={t('Needs you')} sub={t('Today is {d}', { d: format(parseISO(today), 'EEE, MMM d') })}>
+    <Panel title={t('Needs you')} sub={t('Today is {d}', { d: format(parseISO(today), 'yyyy/MM/dd (EEE)') })}>
       <Need icon={AlertTriangle} tint="bg-destructive/15 text-destructive" title={t('Overdue')} sub={t('Open tasks past their due date')} count={s.overdue} hint={t('Click to list them.')} onClick={() => c.show(t('Overdue'), [{ key: 'overdue' }])} />
       <Need icon={Clock} tint="bg-q3-dot/15 text-q3-dot" title={t('Due today')} sub={t('Finish before midnight')} count={s.today} hint={t('Click to list them.')} onClick={() => c.show(t('Due today'), [{ key: 'today' }])} />
       <Need icon={Lock} tint="bg-q2-dot/15 text-q2-dot" title={t('Blocked')} sub={t('Waiting on a dependency')} count={s.blocked} hint={t('Click to list them.')} onClick={() => c.show(t('Blocked'), [{ key: 'blocked' }])} />

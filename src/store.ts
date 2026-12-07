@@ -1,3 +1,5 @@
+import { format } from 'date-fns'
+import { newRelease } from '@/lib/releases'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { commit, pruneCross } from '@/lib/tasks'
@@ -41,6 +43,7 @@ type S = {
   setDash: (d: Partial<Dash>) => void
   setMapOpacity: (n: number) => void
   saveRelease: (name: string, c: ReleaseConfig) => void
+  closeRelease: (name: string, closed: boolean) => void
   saveProject: (name: string, c: ProjectConfig) => void
   renameProject: (from: string, to: string) => void
   removeProject: (name: string) => void
@@ -108,6 +111,10 @@ export const useStore = create<S>()(
       setLang: (lang) => set((s) => ({ settings: { ...s.settings, lang } })),
       setMapOpacity: (n) => set((s) => ({ settings: { ...s.settings, mapOpacity: Math.min(1, Math.max(0.3, Number(n) || 0.8)) } })),
       saveRelease: (name, c) => set((s) => ({ releases: { ...s.releases, [name]: c } })),
+      closeRelease: (name, closed) => set((s) => {
+        const c = s.releases[name] ?? newRelease() // a release that only exists through its projects has no settings yet
+        return { releases: { ...s.releases, [name]: { ...c, closedAt: closed ? format(new Date(), 'yyyy-MM-dd') : '' } }, changelog: [...s.changelog, entry('release', `Release ${name} ${closed ? 'closed' : 'reopened'}`)].slice(-CAP) }
+      }),
       saveProject: (name, c) => set((s) => ({ projects: { ...s.projects, [name]: c }, changelog: [...s.changelog, entry('project', `Project ${name}: ${s.projects[name] ? 'updated' : 'created'}`)].slice(-CAP) })),
       renameProject: (from, to) =>
         set((s) => {
@@ -187,7 +194,7 @@ export const useStore = create<S>()(
 
 export const matches = (t: Task, f: Filter, projects: Record<string, ProjectConfig> = {}) =>
   (!f.project || t.project === f.project) && (!f.env || t.env === f.env) && (!f.tag || t.tags.includes(f.tag)) && (!f.release || releaseOf(t, projects) === f.release) &&
-  (!f.q.trim() || [t.title, t.notes, t.project, t.env, releaseOf(t, projects), t.epic, t.stakeholder, t.approver, ...t.tags, ...t.links].join('\n').toLowerCase().includes(f.q.trim().toLowerCase()))
+  (!f.q.trim() || [t.title, t.notes, t.project, t.env, releaseOf(t, projects), t.stakeholder, t.approver, ...t.tags, ...t.links].join('\n').toLowerCase().includes(f.q.trim().toLowerCase()))
 
 export const useVisible = () => {
   const tasks = useStore((s) => s.tasks)

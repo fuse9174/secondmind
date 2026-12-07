@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, parseISO } from 'date-fns'
-import { ChevronDown, Plus, Settings2 } from 'lucide-react'
+import { Plus, Settings2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -9,19 +9,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/lib/i18n'
-import { blankProject, epicGroups, PALETTE, projectStats } from '@/lib/projects'
+import { blankProject, PALETTE, projectSpan, projectStats } from '@/lib/projects'
 import { newRelease } from '@/lib/releases'
 import { STATUSES, type ProjectConfig, type Task } from '@/lib/types'
-import { cn, transition } from '@/lib/utils'
+import { cn, fd, transition } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
-import { Count } from './Count'
 import { Links } from './Links'
 import { TaskTable } from './TaskTable'
 import { today } from './TaskCard'
 import { Timeline } from './Timeline'
 import { groupByWeek } from '@/lib/weeks'
 
-type Tab = 'overview' | 'tasks' | 'epics' | 'links' | 'timeline'
+type Tab = 'overview' | 'tasks' | 'links' | 'timeline'
 
 function ConfigDialog({ name, onClose, onSaved }: { name: string | null; onClose: () => void; onSaved: (n: string) => void }) {
   const t = useT()
@@ -57,7 +56,6 @@ function ConfigDialog({ name, onClose, onSaved }: { name: string | null; onClose
           </div>
           <div className={field}><Label htmlFor="pj-desc">{t('Description')}</Label><Textarea id="pj-desc" rows={2} value={c.description} onChange={(e) => set('description', e.target.value)} /></div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className={field}><Label htmlFor="pj-owner">{t('Owner')}</Label><Input id="pj-owner" value={c.owner} onChange={(e) => set('owner', e.target.value)} /></div>
             <div className={field}>
               <Label>{t('Status')}</Label>
               <Select value={c.status} onValueChange={(v) => set('status', v as ProjectConfig['status'])}>
@@ -65,8 +63,6 @@ function ConfigDialog({ name, onClose, onSaved }: { name: string | null; onClose
                 <SelectContent><SelectItem value="planned">{t('Planned')}</SelectItem><SelectItem value="active">{t('Active')}</SelectItem><SelectItem value="done">{t('Done')}</SelectItem></SelectContent>
               </Select>
             </div>
-            <div className={field}><Label htmlFor="pj-start">{t('Start')}</Label><Input id="pj-start" type="date" value={c.start} onChange={(e) => set('start', e.target.value)} /></div>
-            <div className={field}><Label htmlFor="pj-end">{t('End')}</Label><Input id="pj-end" type="date" value={c.end} onChange={(e) => set('end', e.target.value)} /></div>
           </div>
           <div className={field}>
             <Label htmlFor="pj-rel">{t('Release')}</Label>
@@ -80,37 +76,11 @@ function ConfigDialog({ name, onClose, onSaved }: { name: string | null; onClose
   )
 }
 
-function Epics({ tasks, onOpen }: { tasks: Task[]; onOpen: (t: Task) => void }) {
-  const t = useT()
-  const [open, setOpen] = useState<Set<string>>(new Set())
-  const groups = epicGroups(tasks)
-  if (!groups.length) return <p className="text-sm text-muted-foreground">{t('No tasks in this project yet')}</p>
-  return (
-    <ul className="grid gap-2">
-      {groups.map((g) => {
-        const pct = Math.round((g.done / g.tasks.length) * 100)
-        const isOpen = open.has(g.epic)
-        const counts = STATUSES.map((s) => [s, g.tasks.filter((x) => x.status === s.id).length] as const).filter(([, n]) => n)
-        return (
-          <li key={g.epic || '-'} className="rounded-2xl border border-section bg-card">
-            <button className="grid w-full gap-2 p-3 text-left" aria-expanded={isOpen} onClick={() => transition(() => setOpen((o) => { const n = new Set(o); n.has(g.epic) ? n.delete(g.epic) : n.add(g.epic); return n }))}>
-              <span className="flex items-center gap-2 text-sm font-medium"><ChevronDown className={cn('size-4 text-muted-foreground transition-transform', !isOpen && '-rotate-90')} />{g.epic || t('No epic')}<Count n={g.tasks.length} />
-                <span className="ml-auto font-mono text-xs font-normal text-muted-foreground">{g.done}/{g.tasks.length} · {pct}%</span></span>
-              <span className="h-1.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={g.epic || t('No epic')}><span className="block h-full rounded-full bg-foreground/70" style={{ width: `${pct}%` }} /></span>
-              <span className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">{g.start && <span>{g.start}{g.end !== g.start && ` → ${g.end}`}</span>}{counts.map(([s, n]) => <span key={s.id}>{t(s.label)} {n}</span>)}</span>
-            </button>
-            {isOpen && <ul className="border-t">{g.tasks.map((x) => <li key={x.id}><button className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm hover-row" onClick={() => onOpen(x)}><span className={cn('min-w-0 flex-1 truncate', x.status === 'done' && 'text-muted-foreground line-through')}>{x.title}</span><span className="shrink-0 text-xs text-muted-foreground">{x.due}</span></button></li>)}</ul>}
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
 function Overview({ name, tasks, cfg }: { name: string; tasks: Task[]; cfg?: ProjectConfig }) {
   const t = useT()
   const releases = useStore((s) => s.releases)
   const st = projectStats(tasks)
+  const span = projectSpan(tasks)
   const now = today()
   const rel = cfg?.release ? releases[cfg.release] : undefined
   const left = rel?.deployDate ? differenceInCalendarDays(parseISO(rel.deployDate), parseISO(now)) : null
@@ -122,10 +92,10 @@ function Overview({ name, tasks, cfg }: { name: string; tasks: Task[]; cfg?: Pro
         <h3 className="text-base font-medium">{name}</h3>
         {cfg?.description && <p className="mt-1 text-sm text-muted-foreground">{cfg.description}</p>}
         <dl className="mt-3 grid gap-2">
-          {row(t('Owner'), cfg?.owner)}{row(t('Status'), cfg && t(cfg.status === 'planned' ? 'Planned' : cfg.status === 'active' ? 'Active' : 'Done'))}
-          {row(t('Dates'), cfg && (cfg.start || cfg.end) ? `${cfg.start || '…'} → ${cfg.end || '…'}` : '')}
-          {row(t('Release'), cfg?.release && <>{cfg.release}{left !== null && <span className="text-muted-foreground"> · {left >= 0 ? t('in {n} days', { n: left }) : t('{n} days ago', { n: -left })}</span>}</>)}
-          {row(t('Due next'), next && `${next.due} · ${next.title}`)}
+          {row(t('Status'), cfg && t(cfg.status === 'planned' ? 'Planned' : cfg.status === 'active' ? 'Active' : 'Done'))}
+          {row(t('First to last task date'), span.start && `${fd(span.start)} → ${fd(span.end)}`)}
+          {row(t('Release'), cfg?.release && <>{cfg.release}{rel?.closedAt ? <span className="text-muted-foreground"> · {t('Released')} {fd(rel.closedAt)}</span> : left !== null && <span className="text-muted-foreground"> · {left >= 0 ? t('in {n} days', { n: left }) : t('{n} days ago', { n: -left })}</span>}</>)}
+          {row(t('Due next'), next && `${fd(next.due)} · ${next.title}`)}
         </dl>
       </section>
       <section className="rounded-2xl border border-section bg-card p-4">
@@ -138,7 +108,7 @@ function Overview({ name, tasks, cfg }: { name: string; tasks: Task[]; cfg?: Pro
   )
 }
 
-/** Projects: configure each one (colour, dates, release), then see its tasks, epics, links and timeline. */
+/** Projects: configure each one (colour, release), then see its tasks, links and timeline. Like a Jira epic, it summarises its tasks: progress and first/last date.. */
 export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCreate: (project: string) => void }) {
   const t = useT()
   const { projects } = useStore()
@@ -172,7 +142,7 @@ export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCr
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="flex items-center gap-2 text-lg font-medium"><span className="size-3 rounded-full" style={{ background: projects[cur]?.color ?? 'var(--muted-foreground)' }} />{cur}</h2>
             <Tabs value={tab} onValueChange={(v) => transition(() => setTab(v as Tab))}>
-              <TabsList>{(['overview', 'tasks', 'epics', 'links', 'timeline'] as Tab[]).map((k) => <TabsTrigger key={k} value={k} className="capitalize">{t(k[0].toUpperCase() + k.slice(1))}</TabsTrigger>)}</TabsList>
+              <TabsList>{(['overview', 'tasks', 'links', 'timeline'] as Tab[]).map((k) => <TabsTrigger key={k} value={k} className="capitalize">{t(k[0].toUpperCase() + k.slice(1))}</TabsTrigger>)}</TabsList>
             </Tabs>
             <Button variant="outline" size="sm" className="ml-auto rounded-xl" onClick={() => setCfg(cur)}><Settings2 />{t('Configure')}</Button>
           </div>
@@ -183,7 +153,6 @@ export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCr
               <TaskTable panel onOpen={onOpen} groups={groupByWeek(mine, now)} empty={t('No tasks in this project yet')} />
             </div>
           )}
-          {tab === 'epics' && <Epics tasks={mine} onOpen={onOpen} />}
           {tab === 'links' && <Links onOpen={onOpen} project={cur} />}
           {tab === 'timeline' && <Timeline onOpen={onOpen} project={cur} />}
         </div>

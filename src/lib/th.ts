@@ -351,4 +351,11 @@ export const TH: Record<string, string> = {
   'Status: backlog, progress, waiting, done': 'สถานะ: backlog, progress, waiting, done',
   'Stakeholder and approver': 'ผู้เกี่ยวข้องและผู้อนุมัติ',
   'Link (repeat for more)': 'ลิงก์ (ใส่ซ้ำได้)',
+  'Show clock': 'แสดงนาฬิกา',
+  'Hide clock': 'ซ่อนนาฬิกา',
+  'First to last task date': 'วันที่งานแรกถึงงานสุดท้าย',
+  'Released': 'ปล่อยแล้ว',
+  'Reopen': 'เปิดใหม่',
+  'Close release': 'ปิดรุ่นปล่อย',
+  '{n} tasks are still open. Close anyway?': 'ยังมี {n} งานที่ยังไม่เสร็จ ปิดรุ่นปล่อยต่อไปหรือไม่?',
 }
