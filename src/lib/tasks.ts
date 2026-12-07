@@ -287,3 +287,13 @@ export function pruneCross(tasks: Task[]): { tasks: Task[]; removed: number } {
   })
   return { tasks: removed ? out : tasks, removed }
 }
+
+/** Tasks created and finished per week (weeks start Monday), oldest first, ending with the week of `today`. */
+export function weeklyFlow(tasks: Task[], today: string, weeks = 8) {
+  return Array.from({ length: weeks }, (_, k) => {
+    const start = startOfWeek(addWeeks(parseISO(today), k - (weeks - 1)), { weekStartsOn: 1 })
+    const from = format(start, 'yyyy-MM-dd'), to = format(addDays(start, 6), 'yyyy-MM-dd')
+    const within = (iso: string) => !!iso && iso.slice(0, 10) >= from && iso.slice(0, 10) <= to
+    return { start: from, label: format(start, 'MMM d'), created: tasks.filter((t) => within(t.createdAt)).length, done: tasks.filter((t) => t.status === 'done' && within(t.finishedAt)).length }
+  })
+}

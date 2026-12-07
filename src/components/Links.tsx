@@ -2,7 +2,7 @@ import { Check, Copy } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { linkKind, type LinkKind } from '@/lib/tasks'
 import type { Task } from '@/lib/types'
-import { cn } from '@/lib/utils'
+import { cn, transition } from '@/lib/utils'
 import { useVisible } from '@/store'
 import { Count } from './Count'
 import { LINKS, safe } from './linkKinds'
@@ -30,11 +30,11 @@ export function Links({ onOpen }: { onOpen: (t: Task) => void }) {
   return (
     <section className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => setApp('')} className={cn(chip, !app && 'bg-foreground text-background hover:bg-foreground')}>All <span className="font-mono text-xs opacity-70">({rows.length})</span></button>
+        <button onClick={() => transition(() => setApp(''))} className={cn(chip, !app && 'bg-foreground text-background hover:bg-foreground')}>All <span className="font-mono text-xs opacity-70">({rows.length})</span></button>
         {kinds.map((k) => {
           const { icon: Icon, label } = LINKS[k]
           return (
-            <button key={k} onClick={() => setApp(app === k ? '' : k)} aria-pressed={app === k} className={cn(chip, app === k && 'bg-foreground text-background hover:bg-foreground')}>
+            <button key={k} onClick={() => transition(() => setApp(app === k ? '' : k))} aria-pressed={app === k} className={cn(chip, app === k && 'bg-foreground text-background hover:bg-foreground')}>
               <Icon className="size-4" />{label} <span className="font-mono text-xs opacity-70">({rows.filter((r) => r.kind === k).length})</span>
             </button>
           )

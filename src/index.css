@@ -25,13 +25,14 @@
   --destructive: #b42318;
   --border: rgb(28 28 30 / 0.07);
   --input: rgb(28 28 30 / 0.14);
-  --ring: #b93a0e;
+  --ring: rgb(28 28 30 / 0.55);
   --hover: rgb(28 28 30 / 0.09);
   --section: rgb(28 28 30 / 0.16);
   --radius: 0.75rem;
   --shadow-float: 0 0 0 1px rgb(0 0 0 / 0.03), 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 28px -12px rgb(0 0 0 / 0.16);
   --shadow-float-lg: 0 0 0 1px rgb(0 0 0 / 0.04), 0 4px 10px rgb(0 0 0 / 0.06), 0 28px 64px -16px rgb(0 0 0 / 0.28);
-  --hatch-blue: #2f6fdb; --hatch-pink: #e0368a; --hatch-gray: #b3b3b6; --hatch-green: #34a853;
+  --good: #34a853;
+  color-scheme: light;
   --card-raised: #ffffff;
   --syn-key: #1d4ed8; --syn-str: #15803d; --syn-num: #b45309; --syn-kw: #be185d; --syn-attr: #7c3aed;
   --q1: #fbf1ed; --q1-dot: #c2410c;
@@ -58,14 +59,15 @@
   --destructive: #f26b5b;
   --border: rgb(236 236 234 / 0.1);
   --input: rgb(236 236 234 / 0.16);
-  --ring: #e8673a;
+  --ring: rgb(236 236 234 / 0.55);
   --hover: rgb(236 236 234 / 0.14);
   --section: rgb(236 236 234 / 0.22);
   --card-raised: #2c2c31;
   --syn-key: #7db4f0; --syn-str: #7fd49a; --syn-num: #e0b05c; --syn-kw: #f28bb8; --syn-attr: #b9a2f0;
   --shadow-float: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.5), 0 14px 30px -12px rgb(0 0 0 / 0.65);
   --shadow-float-lg: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 4px 12px rgb(0 0 0 / 0.5), 0 32px 70px -16px rgb(0 0 0 / 0.8);
-  --hatch-blue: #6aa5e8; --hatch-pink: #f06aa8; --hatch-gray: #5a5a60; --hatch-green: #5cc47a;
+  --good: #5cc47a;
+  color-scheme: dark;
   --q1: #2a1d19; --q1-dot: #e8673a;
   --q2: #1a2330; --q2-dot: #6aa5e8;
   --q3: #292317; --q3-dot: #d9a441;
@@ -141,12 +143,6 @@
 .react-flow__controls-button svg { fill: currentColor; }
 .react-flow__controls-button:hover { background: var(--accent); }
 
-/* Hatched = a series, solid = the current item */
-.tone-blue { --c: var(--hatch-blue); } .tone-pink { --c: var(--hatch-pink); }
-.tone-gray { --c: var(--hatch-gray); } .tone-green { --c: var(--hatch-green); }
-.hatch { background-image: repeating-linear-gradient(135deg, var(--c) 0 2px, transparent 2px 5px); }
-.solid { background: var(--c); }
-
 .float { box-shadow: var(--shadow-float); }
 
 /* Hover that can be seen: tinted row with an accent stripe, and a lift for cards */
@@ -162,10 +158,11 @@
 .heat-4 { background: color-mix(in oklab, var(--primary) 85%, transparent); color: #fff; }
 .heat-3 button, .heat-4 button { color: #fff; }
 
-/* Themed scrollbars */
-::-webkit-scrollbar { width: 12px; height: 12px; }
+/* Themed scrollbars: thin, no white corner */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-corner { background: transparent; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--input); border: 3px solid transparent; background-clip: content-box; border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: var(--input); border: 2px solid transparent; background-clip: content-box; border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); background-clip: content-box; }
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--input) transparent; } }
 
@@ -178,3 +175,19 @@
 
 .react-flow__node { cursor: pointer; }
 .react-flow__edge-textbg { fill: var(--card); }
+
+/* Number fields use the Stepper; hide native spinners, and keep selection neutral */
+input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+::selection { background: color-mix(in oklab, var(--foreground) 18%, transparent); }
+
+/* Dashboard motion: cards rise in with a stagger, bars grow, lines draw. Off for reduced motion. */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+.rise { animation: rise 420ms cubic-bezier(0.2, 0, 0, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.grow-x { transform-origin: left; animation: grow-x 700ms cubic-bezier(0.2, 0, 0, 1) both; animation-delay: calc(var(--i, 0) * 60ms + 150ms); }
+.grow-y { transform-origin: bottom; animation: grow-y 700ms cubic-bezier(0.2, 0, 0, 1) both; animation-delay: calc(var(--i, 0) * 60ms + 150ms); }
+.draw { stroke-dasharray: 1; animation: draw 1000ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .rise, .grow-x, .grow-y, .draw { animation: none; } }

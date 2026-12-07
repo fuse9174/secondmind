@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyStatus, commit, hideDoneGroups, span, waitingDays, isStale, downstream, linkKind, pruneCross, statusTrail, fmtDuration, checklistProgress, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
+import { applyStatus, commit, hideDoneGroups, span, waitingDays, isStale, downstream, linkKind, pruneCross, statusTrail, fmtDuration, checklistProgress, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle, weeklyFlow } from './tasks'
 import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
@@ -247,4 +247,18 @@ describe('pruneCross', () => {
     expect(r.tasks.find((x) => x.id === 'd')!.dependsOn).toEqual(['e'])
   })
   it('returns the same array when nothing changes', () => { const l = [t('a', 'P'), t('b', 'P', ['a'])]; expect(pruneCross(l).tasks).toBe(l) })
+})
+
+describe('weeklyFlow', () => {
+  const t = (createdAt: string, finishedAt = '', status: 'done' | 'backlog' = 'backlog') => ({ ...normalizeTask({ id: createdAt + finishedAt, title: 'x' }), createdAt, finishedAt, status })
+  it('buckets created and done per Monday-start week, oldest first', () => {
+    // 2026-12-07 is a Monday
+    const f = weeklyFlow([t('2026-12-07T09:00:00Z'), t('2026-12-01T09:00:00Z', '2026-12-08T10:00:00Z', 'done'), t('2026-10-01T00:00:00Z')], '2026-12-09', 3)
+    expect(f.map((w) => w.start)).toEqual(['2026-11-23', '2026-11-30', '2026-12-07'])
+    expect(f.map((w) => w.created)).toEqual([0, 1, 1])
+    expect(f.map((w) => w.done)).toEqual([0, 0, 1])
+  })
+  it('returns zeros for empty weeks', () => {
+    expect(weeklyFlow([], '2026-12-09', 2).every((w) => w.created === 0 && w.done === 0)).toBe(true)
+  })
 })

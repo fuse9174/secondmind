@@ -1,7 +1,8 @@
 import dagre from '@dagrejs/dagre'
-import { Background, Controls, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow, useViewport, type Edge, type Node, type NodeProps } from '@xyflow/react'
-import { Link2, Lock } from 'lucide-react'
+import { Background, Controls, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewport, type Edge, type Node, type NodeProps } from '@xyflow/react'
+import { Download, Link2, Lock } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { diagramSvg, type DiagramBand, type DiagramEdge, type DiagramNode } from '@/lib/diagram'
 import { downstream, hideDoneGroups, isBlocked, quadrantOf } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -50,16 +51,32 @@ function BandLabel({ data }: NodeProps<Node<{ text: string }>>) {
 
 const STATUS_HEX: Record<Task['status'], string> = { backlog: '#9b9ba2', inprogress: '#c2410c', waiting: '#a16207', done: '#059669' }
 const nodeTypes = { task: TaskNode, band: BandLabel }
+/** Opening view: 100% zoom with the top-left of the first group in view. */
+const HOME = { x: 32, y: 56, zoom: 1 }
 
-function Nav({ impact, setImpact, summary }: { impact: boolean; setImpact: (v: boolean) => void; summary: string }) {
-  const { zoomTo, fitView } = useReactFlow()
+function download(name: string, text: string) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }))
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
+
+function themeColors() {
+  const v = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim()
+  return { bg: v('--background'), card: v('--card-raised'), line: v('--section'), text: v('--foreground'), muted: v('--muted-foreground'), accent: v('--primary') }
+}
+
+function Nav({ impact, setImpact, summary, onExport }: { impact: boolean; setImpact: (v: boolean) => void; summary: string; onExport: () => void }) {
+  const { setViewport, fitView } = useReactFlow()
   const { zoom } = useViewport()
   return (
     <Panel position="top-left" className="float flex items-center gap-1 rounded-xl border border-section bg-card-raised p-1 text-xs">
       <span className="w-12 text-center font-mono text-muted-foreground" aria-live="polite">{Math.round(zoom * 100)}%</span>
-      <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => zoomTo(1, { duration: 200 })}>100%</Button>
+      <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => setViewport(HOME, { duration: 200 })}>100%</Button>
       <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => fitView({ padding: 0.1, minZoom: 0.1, maxZoom: 1, duration: 200 })}>Fit</Button>
       <Button variant={impact ? 'default' : 'ghost'} size="sm" className="h-7 rounded-lg px-2" aria-pressed={impact} onClick={() => setImpact(!impact)}>Impact</Button>
+      <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={onExport}><Download /> Export SVG</Button>
       {impact && <span className="px-2 text-muted-foreground">{summary || 'Click a task to see what it blocks'}</span>}
     </Panel>
   )
@@ -69,16 +86,10 @@ export function DepGraph(props: { onOpen: (t: Task) => void }) {
   return <ReactFlowProvider><Graph {...props} /></ReactFlowProvider>
 }
 
-/** Fits the whole graph once its nodes are measured, and again when the layout changes (not when impact mode only dims nodes). */
-function FitOnLoad({ layout }: { layout: unknown }) {
-  const { fitView } = useReactFlow()
-  const ready = useNodesInitialized()
-  useEffect(() => {
-    // twice: the first pass can run before every node has been measured
-    const fit = () => fitView({ padding: 0.1, minZoom: 0.1, maxZoom: 1 })
-    const ids = [setTimeout(fit, 80), setTimeout(fit, 400)]
-    return () => ids.forEach(clearTimeout)
-  }, [ready, layout, fitView])
+/** Goes to the opening view when the set of shown tasks changes (not when impact mode only dims nodes). */
+function HomeOnLoad({ sig }: { sig: string }) {
+  const { setViewport } = useReactFlow()
+  useEffect(() => { setViewport(HOME) }, [sig, setViewport])
   return null
 }
 
@@ -144,19 +155,31 @@ function Graph({ onOpen }: { onOpen: (t: Task) => void }) {
   const shownEdges = useMemo(() => (focus ? edges.map((e) => (focus.has(e.source) && focus.has(e.target) ? e : { ...e, style: { ...e.style, opacity: 0.15 } })) : edges), [edges, focus])
   const summary = chain ? `Blocks ${chain.length} ${chain.length === 1 ? 'task' : 'tasks'}, ${chain.filter((t) => t.status !== 'done').length} still open` : ''
 
+  const exportSvg = () => {
+    const dn: DiagramNode[] = nodes.filter((n) => n.type === 'task').map((n) => {
+      const { task } = n.data as Data
+      const st = STATUSES.find((s) => s.id === task.status)!
+      return { id: n.id, x: n.position.x, y: n.position.y, title: task.title, meta: [task.project, task.env].filter(Boolean).join(' · '), status: st.label, stripe: STATUS_HEX[task.status], done: task.status === 'done' }
+    })
+    const byId = new Map(tasks.map((t) => [t.id, t]))
+    const de: DiagramEdge[] = edges.map((e) => ({ from: e.source, to: e.target, open: byId.get(e.source)!.status !== 'done' }))
+    const db: DiagramBand[] = nodes.filter((n) => n.type === 'band').map((n) => ({ text: (n.data as { text: string }).text, x: n.position.x, y: n.position.y }))
+    download('dependencies.svg', diagramSvg(dn, de, db, themeColors()))
+  }
+
   if (!nodes.length) return <p className="float rounded-2xl border border-section bg-card p-10 text-center text-sm text-muted-foreground">{hidden ? `All ${hidden} tasks are finished and hidden.` : 'No tasks yet.'}</p>
   return (
     <figure className="float overflow-hidden rounded-2xl border border-section bg-card">
       <div className="h-[72vh]" role="img" aria-label={`${tasks.length} tasks, ${linked.length} linked by dependencies, ${waiting} waiting on an open dependency`}>
-        <ReactFlow nodes={shownNodes} edges={shownEdges} nodeTypes={nodeTypes} minZoom={0.1}
+        <ReactFlow defaultViewport={HOME} nodes={shownNodes} edges={shownEdges} nodeTypes={nodeTypes} minZoom={0.1}
           nodesDraggable={false} nodesConnectable={false} proOptions={{ hideAttribution: true }}
           onNodeClick={(_, n) => n.type === 'task' && (impact ? setSel(n.id) : onOpen((n.data as Data).task))}
           onPaneClick={() => setSel(null)}>
-          <FitOnLoad layout={nodes} />
+          <HomeOnLoad sig={nodes.map((n) => n.id).join()} />
           <Background gap={20} color="var(--border)" />
           <Controls showInteractive={false} />
           <MiniMap pannable zoomable className="!bg-card-raised !border !rounded-lg" maskColor="rgb(0 0 0 / 0.12)" nodeColor={(n) => (n.type === 'task' ? (STATUS_HEX[(n.data as Data).task.status]) : 'transparent')} />
-          <Nav impact={impact} setImpact={(v) => { setImpact(v); setSel(null) }} summary={summary} />
+          <Nav impact={impact} setImpact={(v) => { setImpact(v); setSel(null) }} summary={summary} onExport={exportSvg} />
           <Panel position="top-right" className="float flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-section bg-card-raised px-3 py-2 text-xs text-muted-foreground">
             {STATUSES.map((s) => <span key={s.id} className="flex items-center gap-1.5"><span className={cn('h-3 w-1.5 rounded-sm', s.dot)} />{s.label}</span>)}
             <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--primary)" strokeWidth="1.5" strokeDasharray="6 4" /></svg>Waiting</span>

@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { span } from '@/lib/tasks'
 import { STATUSES, type Task } from '@/lib/types'
-import { cn } from '@/lib/utils'
+import { cn, transition } from '@/lib/utils'
 import { useVisible } from '@/store'
 import { Count } from './Count'
 import { today as getToday } from './TaskCard'
@@ -75,16 +75,16 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
     return out
   }, [days, min, px, zoom])
 
-  const toggle = (k: string) => setClosed((c) => { const n = new Set(c); n.has(k) ? n.delete(k) : n.add(k); return n })
+  const toggle = (k: string) => transition(() => setClosed((c) => { const n = new Set(c); n.has(k) ? n.delete(k) : n.add(k); return n }))
   const width = days * px
 
   return (
     <section className="grid gap-3">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <span className="text-sm text-muted-foreground">Group by</span>
-        <Label className="gap-2"><Checkbox checked={byProject} onCheckedChange={(c) => setByProject(!!c)} />Project</Label>
-        <Label className="gap-2"><Checkbox checked={byEnv} onCheckedChange={(c) => setByEnv(!!c)} />Environment</Label>
-        <Tabs value={zoom} onValueChange={(v) => setZoom(v as Zoom)} className="ml-auto">
+        <Label className="gap-2"><Checkbox checked={byProject} onCheckedChange={(c) => transition(() => setByProject(!!c))} />Project</Label>
+        <Label className="gap-2"><Checkbox checked={byEnv} onCheckedChange={(c) => transition(() => setByEnv(!!c))} />Environment</Label>
+        <Tabs value={zoom} onValueChange={(v) => transition(() => setZoom(v as Zoom))} className="ml-auto">
           <TabsList>{(Object.keys(ZOOMS) as Zoom[]).map((z) => <TabsTrigger key={z} value={z} className="capitalize">{z}</TabsTrigger>)}</TabsList>
         </Tabs>
       </div>

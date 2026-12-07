@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
 import { decodeJwt, fromBase64, JWT_RE, toBase64 } from '@/lib/devtools'
-import { area, Code, ErrorBox, outClass, useDebounced } from './shared'
+import { ErrorBox, useDebounced } from './shared'
+import { Controls, InPane, OutPane, Split } from './Pane'
 
 const MODES = { 'b64-enc': 'Base64 encode', 'b64-dec': 'Base64 decode', 'url-enc': 'URL encode', 'url-dec': 'URL decode', jwt: 'JWT decode' } as const
 type Mode = keyof typeof MODES
@@ -16,7 +15,7 @@ function guess(t: string): Mode {
   return 'b64-enc'
 }
 
-export function Encode() {
+export default function Encode() {
   const [input, setInput] = useState('')
   const [pick, setPick] = useState<'auto' | Mode>('auto')
   const text = useDebounced(input)
@@ -36,21 +35,17 @@ export function Encode() {
   }, [text, mode])
   return (
     <div className="grid gap-3">
-      <Select value={pick} onValueChange={(v) => setPick(v as 'auto' | Mode)}>
-        <SelectTrigger className="h-9 w-52" aria-label="Operation"><SelectValue>{pick === 'auto' ? `Auto · ${MODES[mode]}` : MODES[pick]}</SelectValue></SelectTrigger>
-        <SelectContent><SelectItem value="auto">Auto</SelectItem>{(Object.keys(MODES) as Mode[]).map((m) => <SelectItem key={m} value={m}>{MODES[m]}</SelectItem>)}</SelectContent>
-      </Select>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor="en-in">Input</Label>
-          <Textarea id="en-in" className={area} spellCheck={false} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Text, Base64, URL-encoded text or a JWT" />
-        </div>
-        <div className="grid gap-1.5">
-          <Label>Output</Label>
-          <pre aria-label="Encoded output" className={outClass}><Code text={r.text} lang={r.lang} /></pre>
-        </div>
-      </div>
-      {r.note && <p className="whitespace-pre-line rounded-xl border bg-card px-3 py-2 font-mono text-xs text-muted-foreground">{r.note}</p>}
+      <Controls>
+        <Select value={pick} onValueChange={(v) => setPick(v as 'auto' | Mode)}>
+          <SelectTrigger className="h-9 w-52" aria-label="Operation"><SelectValue>{pick === 'auto' ? `Auto · ${MODES[mode]}` : MODES[pick]}</SelectValue></SelectTrigger>
+          <SelectContent><SelectItem value="auto">Auto</SelectItem>{(Object.keys(MODES) as Mode[]).map((m) => <SelectItem key={m} value={m}>{MODES[m]}</SelectItem>)}</SelectContent>
+        </Select>
+      </Controls>
+      <Split>
+        <InPane label="Input" value={input} onChange={setInput} example="Billing report: Q4 & Q1" placeholder="Text, Base64, URL-encoded text or a JWT" />
+        <OutPane label="Encoded output" text={r.text} lang={r.lang} />
+      </Split>
+      {r.note && <p className="whitespace-pre-line rounded-xl border px-3 py-2 font-mono text-xs text-muted-foreground">{r.note}</p>}
       <ErrorBox text={r.error} />
     </div>
   )

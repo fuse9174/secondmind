@@ -3,7 +3,7 @@ import { Hourglass, Lock } from 'lucide-react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { isBlocked, isStale } from '@/lib/tasks'
 import { STATUSES, type Task } from '@/lib/types'
-import { cn } from '@/lib/utils'
+import { cn, transition } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
 import { Count } from './Count'
 import { DueStamp, today } from './TaskCard'
@@ -35,7 +35,7 @@ export function Releases({ onOpen }: { onOpen: (t: Task) => void }) {
   return (
     <section className="grid gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <Select value={scope} onValueChange={setScope}>
+        <Select value={scope} onValueChange={(v) => transition(() => setScope(v))}>
           <SelectTrigger className="h-9 w-56" aria-label="Release scope"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All tasks</SelectItem>

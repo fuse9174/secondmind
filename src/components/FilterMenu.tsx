@@ -2,6 +2,7 @@ import { ListFilter } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { transition } from '@/lib/utils'
 import { useStore, type Filter } from '@/store'
 
 const FIELDS: { k: 'project' | 'env' | 'tag'; label: string }[] = [{ k: 'project', label: 'Project' }, { k: 'env', label: 'Environment' }, { k: 'tag', label: 'Tag' }]
@@ -10,7 +11,8 @@ const FIELDS: { k: 'project' | 'env' | 'tag'; label: string }[] = [{ k: 'project
 export function FilterMenu() {
   const tasks = useStore((s) => s.tasks)
   const filter = useStore((s) => s.filter)
-  const setFilter = useStore((s) => s.setFilter)
+  const setStoreFilter = useStore((s) => s.setFilter)
+  const setFilter = (p: Partial<Filter>) => transition(() => setStoreFilter(p))
   const active = FIELDS.filter((f) => filter[f.k]).length
   const options = (k: keyof Filter) => [...new Set(tasks.flatMap((t) => (k === 'tag' ? t.tags : [t[k as 'project' | 'env']])).filter(Boolean))].sort()
   return (

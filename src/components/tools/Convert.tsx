@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Copy } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
+import { ArrowRight } from 'lucide-react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
 import { convert, detectFormat, type Fmt } from '@/lib/convert'
-import { area, Code, ErrorBox, outClass, useDebounced } from './shared'
+import { ErrorBox, useDebounced } from './shared'
+import { Controls, InPane, OutPane, Split } from './Pane'
 
-const FMTS: Fmt[] = ['json', 'yaml', 'xml']
-const NAME = { json: 'JSON', yaml: 'YAML', xml: 'XML' }
-const OPPOSITE: Record<Fmt, Fmt> = { json: 'yaml', yaml: 'json', xml: 'json' }
+const FMTS: Fmt[] = ['json', 'yaml', 'xml', 'csv']
+const NAME = { json: 'JSON', yaml: 'YAML', xml: 'XML', csv: 'CSV' }
+const OPPOSITE: Record<Fmt, Fmt> = { json: 'yaml', yaml: 'json', xml: 'json', csv: 'json' }
+const EXAMPLE = 'name,role,team\nAna,analyst,core\n"Bo, Jr",developer,platform'
 
-export function Convert() {
+export default function Convert() {
   const [input, setInput] = useState('')
   const [from, setFrom] = useState<'auto' | Fmt>('auto')
   const [to, setTo] = useState<'auto' | Fmt>('auto')
@@ -39,24 +38,15 @@ export function Convert() {
   )
   return (
     <div className="grid gap-3">
-      <div className="flex flex-wrap items-center gap-3">
+      <Controls>
         {pick('From', from, setFrom, src ? NAME[src] : 'unknown')}
-        <span className="text-sm text-muted-foreground">to</span>
+        <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
         {pick('To', to, setTo, dst ? NAME[dst] : 'unknown')}
-      </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor="cv-in" className="h-7">Input</Label>
-          <Textarea id="cv-in" className={area} spellCheck={false} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Paste JSON, YAML or XML" />
-        </div>
-        <div className="grid gap-1.5">
-          <div className="flex h-7 items-center justify-between">
-            <Label>Output</Label>
-            <Button variant="ghost" size="sm" className="h-7 rounded-lg" disabled={!out.text} onClick={() => navigator.clipboard.writeText(out.text)}><Copy /> Copy</Button>
-          </div>
-          <pre aria-label="Converted output" className={outClass}><Code text={out.text} lang={dst} /></pre>
-        </div>
-      </div>
+      </Controls>
+      <Split>
+        <InPane label="Input" value={input} onChange={(v) => { setInput(v); if (v === EXAMPLE) setFrom('csv') }} example={EXAMPLE} placeholder="Paste JSON, YAML, XML or CSV" />
+        <OutPane label="Converted output" text={out.text} lang={dst === 'csv' ? null : dst} />
+      </Split>
       <ErrorBox text={out.error} />
     </div>
   )

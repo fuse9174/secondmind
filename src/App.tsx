@@ -1,6 +1,5 @@
 import { CalendarDays, GanttChart, LayoutGrid, Link2, ListTodo, Network, Plus, Rocket, Search, Wrench, X, Zap } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,8 +9,7 @@ import { FilterMenu } from '@/components/FilterMenu'
 import { ProjectReportDialog } from '@/components/ProjectReportDialog'
 import { Toaster } from '@/components/Toaster'
 import { dailySummary, dailyText } from '@/lib/daily'
-import { CalendarView } from '@/components/CalendarView'
-import { Stats } from '@/components/Stats'
+import { Overview } from '@/components/Overview'
 import { ExportMenu } from '@/components/ExportMenu'
 import { ReportDialog } from '@/components/ReportDialog'
 import { SettingsPopover } from '@/components/SettingsPopover'
@@ -26,7 +24,7 @@ import { QuickAdd } from '@/components/QuickAdd'
 import { Board, Matrix } from '@/components/Lanes'
 import { blank, TaskDialog, type Editing } from '@/components/TaskDialog'
 import { normalizeTask } from '@/lib/tasks'
-import { cn, navRow } from '@/lib/utils'
+import { cn, navRow, transition } from '@/lib/utils'
 import type { Task } from '@/lib/types'
 import { useStore } from '@/store'
 
@@ -41,13 +39,7 @@ export default function App() {
   const open = (task: Task) => setEditing({ task, edit: false })
   const go = (v: (typeof VIEWS)[number]) => {
     if (v === view) return
-    if (!document.startViewTransition) return setView(v)
-    const t = document.startViewTransition(() => {
-      flushSync(() => setView(v))
-      window.scrollTo(0, 0)
-    })
-    // a newer click skips the previous transition; ignore the resulting rejections
-    t.ready.catch(() => {}); t.finished.catch(() => {}); t.updateCallbackDone.catch(() => {})
+    transition(() => { setView(v); window.scrollTo(0, 0) })
   }
   const file = useRef<HTMLInputElement>(null)
   const [reportOpen, setReportOpen] = useState(false)
@@ -110,7 +102,6 @@ export default function App() {
         </nav>
         <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:flex-col">
           <SettingsPopover onBackup={exportJson} />
-          <ThemeToggle />
           <ExportMenu onBackup={exportJson} onImport={() => file.current?.click()} onReport={() => setReportOpen(true)} onWeekly={() => setWeeklyOpen(true)} onProject={() => setProjectOpen(true)} onDaily={() => setDailyOpen(true)} />
           <input ref={file} type="file" accept="application/json" hidden onChange={(e) => { importJson(e.target.files?.[0]); e.target.value = '' }} />
         </div>
@@ -120,6 +111,7 @@ export default function App() {
         <header className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-3">
           <h1 className="mr-auto text-4xl tracking-tight">{view}</h1>
           <span className="float inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'EEE, MMM d')}<Weather /></span>
+          <ThemeToggle />
           <Bell onOpen={(id) => { const t = useStore.getState().tasks.find((x) => x.id === id); if (t) open(t) }} />
           {view !== 'Tools' && (
             <>
@@ -135,15 +127,7 @@ export default function App() {
             </>
           )}
         </header>
-        {view === 'Overview' && (
-          <div className="grid gap-8">
-            <section id="calendar" className="scroll-mt-6">
-              <h2 className="mb-3 text-base font-medium">Calendar and upcoming</h2>
-              <CalendarView onOpen={open} />
-            </section>
-            <Stats go={go} />
-          </div>
-        )}
+        {view === 'Overview' && <Overview go={go} onOpen={open} />}
         {view === 'Tasks' && (
           <div className="grid gap-8">
             <section>

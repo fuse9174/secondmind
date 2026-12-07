@@ -24,3 +24,9 @@ Stack: Vite, React, TypeScript, Tailwind, shadcn/ui (sources in `src/components/
 - **Ctrl/Cmd+Shift+Y** copies yesterday's summary ("Start working on X", "Finish Y") to the clipboard.
 - Dependencies can only point at tasks of the same project; anything else is removed on save or import.
 - Units are metric (temperature in °C).
+
+## Overview, diagram, tools
+- **Overview**: four headline numbers, created vs done per week (8 weeks, from each task's created and finished dates), open work by quadrant, next 7 days, breakdown by project, environment or tag, then the calendar.
+- **Dependencies** opens at 100% zoom on the linked tasks; **Fit** shows everything. **Export SVG** saves the graph as currently shown (filters apply) as `dependencies.svg`.
+- Light/dark switch sits next to the date.
+- **Tools** (searchable list, two panes per tool): Format, Compare, Text tools, Convert (JSON, YAML, XML, CSV), JSON path, JSON to types, Encode and decode, Hash, URL parser, UUID and ULID, Test data, Regex tester, cURL to fetch, Timestamp, Cron, HTTP status codes. Everything runs in the browser.

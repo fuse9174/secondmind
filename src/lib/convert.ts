@@ -1,4 +1,6 @@
-export type Fmt = 'json' | 'yaml' | 'xml'
+import { csvToJson, jsonToCsv } from './devtools'
+
+export type Fmt = 'json' | 'yaml' | 'xml' | 'csv'
 
 const ENT: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'" }
 const unescapeXml = (s: string) => s.replace(/&(amp|lt|gt|quot|apos);/g, (m) => ENT[m])
@@ -13,6 +15,7 @@ export function detectFormat(text: string): Fmt | null {
   if (/^[{[]/.test(t)) return 'json'
   if (/^<[?!\w]/.test(t)) return 'xml'
   if (/^(---\s*$|[\w"'-][^\n:]*:(\s|$)|-\s)/m.test(t)) return 'yaml'
+  if (/^[^\n:]*,[^\n]*\n/.test(t)) return 'csv'
   return null
 }
 
@@ -77,13 +80,15 @@ export function jsonToXml(v: unknown): string {
     : emit('root', v, '')
 }
 
-/** Converts between JSON, YAML and XML through a JSON value. */
+/** Converts between JSON, YAML, XML and CSV through a JSON value. */
 export async function convert(text: string, from: Fmt, to: Fmt): Promise<string> {
   let value: unknown
   if (from === 'json') value = JSON.parse(text)
   else if (from === 'xml') value = xmlToJson(text)
+  else if (from === 'csv') value = csvToJson(text)
   else value = (await import('yaml')).parse(text)
   if (to === 'json') return JSON.stringify(value, null, 2)
+  if (to === 'csv') return jsonToCsv(value)
   if (to === 'yaml') return (await import('yaml')).stringify(value, { indent: 2 }).trimEnd()
   return jsonToXml(value)
 }

@@ -45,10 +45,6 @@ export function CalendarView({ onOpen }: { onOpen: (t: Task) => void }) {
         modifiersClassNames={{ h1: 'heat heat-1', h2: 'heat heat-2', h3: 'heat heat-3', h4: 'heat heat-4' }}
         className="h-fit float rounded-2xl border border-section bg-card [--cell-size:--spacing(10)]"
       />
-      <p className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
-        Tasks due
-        {['heat-1', 'heat-2', 'heat-3', 'heat-4'].map((c, i) => <span key={c} className={`heat ${c} grid size-5 place-items-center font-mono text-[11px] text-foreground ${i > 1 ? '!text-white' : ''}`}>{i < 3 ? i + 1 : '4+'}</span>)}
-      </p>
       </div>
       {/* agenda height follows the calendar (absolute child), so it never grows or leaves a gap */}
       <div className="float relative h-80 rounded-2xl border border-section bg-card md:h-auto min-w-0">

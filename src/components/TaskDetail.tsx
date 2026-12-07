@@ -15,7 +15,7 @@ import { LINKS, safe } from './linkKinds'
 import { fmt, StatusChip, TagChip, today } from './TaskCard'
 
 const KINDS: { id: LogKind; label: string }[] = [{ id: 'decision', label: 'Decision' }, { id: 'question', label: 'Question' }, { id: 'note', label: 'Note' }]
-const kindTone: Record<LogKind, string> = { decision: 'bg-[var(--hatch-green)]/20', question: 'bg-[var(--q3-dot)]/20', note: 'bg-secondary' }
+const kindTone: Record<LogKind, string> = { decision: 'bg-[var(--good)]/20', question: 'bg-[var(--q3-dot)]/20', note: 'bg-secondary' }
 
 function Item({ label, children, wrap }: { label: string; children: React.ReactNode; wrap?: boolean }) {
   return (
@@ -53,7 +53,7 @@ function Answer({ id, index }: { id: string; index: number }) {
   if (!open) return <button onClick={() => setOpen(true)} className="ml-2 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">Answer</button>
   const send = (e: React.FormEvent) => { e.preventDefault(); answer(id, index, text); setOpen(false) }
   return (
-    <form onSubmit={send} className="mt-1.5 flex gap-2">
+    <form onSubmit={send} className="mt-1.5 flex animate-in gap-2 duration-200 fade-in slide-in-from-top-1">
       <Input autoFocus className="h-8" value={text} onChange={(e) => setText(e.target.value)} placeholder="Your answer" aria-label="Answer" />
       <Button type="submit" variant="outline" className="h-8 rounded-lg" disabled={!text.trim()}>Save</Button>
     </form>

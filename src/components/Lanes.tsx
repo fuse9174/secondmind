@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { inRange, quadrantOf, type Range } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
-import { cn } from '@/lib/utils'
+import { cn, transition } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
 import { Count } from './Count'
 import { CardBody, TaskCard, today } from './TaskCard'
@@ -90,7 +90,7 @@ export function Board({ onOpen }: { onOpen: (t: Task) => void }) {
     <section>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-medium">Status board</h2>
-        <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
+        <Tabs value={range} onValueChange={(v) => transition(() => setRange(v as Range))}>
           <TabsList>{RANGES.map((r) => <TabsTrigger key={r.id} value={r.id}>{r.label}</TabsTrigger>)}</TabsList>
         </Tabs>
       </div>

@@ -2,7 +2,7 @@ import { Download, LayoutTemplate, Settings, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
+import { Stepper } from '@/components/Stepper'
 import { Section } from '@/components/ui/section'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { clearWeather } from '@/lib/weather'
@@ -28,11 +28,11 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
         </PopoverTrigger>
         <PopoverContent side="right" align="end" className="grid w-72 gap-2 p-2">
           <Section title="Urgent when due within (days)">
-            <Input id="urgent-days" aria-label="Urgent when due within (days)" type="number" min={1} max={30} value={days} onChange={(e) => setDays(e.target.valueAsNumber)} />
+            <Stepper label="Urgent when due within (days)" min={1} max={30} value={days} onChange={setDays} />
             <p className="text-xs text-muted-foreground">Applies to tasks with Urgent set to Auto. Overdue tasks count as urgent.</p>
           </Section>
           <Section title="Flag Waiting after (days)">
-            <Input id="stale-days" aria-label="Flag Waiting after (days)" type="number" min={1} max={60} value={staleDays} onChange={(e) => setStale(e.target.valueAsNumber)} />
+            <Stepper label="Flag Waiting after (days)" min={1} max={60} value={staleDays} onChange={setStale} />
           </Section>
           <Section>
             <Button variant="ghost" className="w-full justify-start rounded-xl" onClick={() => { setPop(false); setTpl(true) }}>
