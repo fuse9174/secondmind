@@ -1,0 +1,49 @@
+import { useDraggable } from '@dnd-kit/core'
+import { format, parseISO } from 'date-fns'
+import { Link2, Lock } from 'lucide-react'
+import { isBlocked } from '@/lib/tasks'
+import type { Task } from '@/lib/types'
+import { cn } from '@/lib/utils'
+import { useStore } from '@/store'
+
+export const today = () => format(new Date(), 'yyyy-MM-dd')
+
+export function DueStamp({ task }: { task: Task }) {
+  if (!task.due) return null
+  const overdue = task.status !== 'done' && task.due < today()
+  return (
+    <span className={cn('font-mono text-xs', overdue ? 'text-destructive' : 'text-muted-foreground')}>
+      {format(parseISO(task.due), 'MMM d')}
+    </span>
+  )
+}
+
+export function TaskCard({ task, onOpen }: { task: Task; onOpen: (t: Task) => void }) {
+  const all = useStore((s) => s.tasks)
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: task.id })
+  const blocked = isBlocked(task, all)
+  const meta = [task.project, task.env].filter(Boolean)
+  return (
+    <div
+      ref={setNodeRef}
+      {...listeners}
+      {...attributes}
+      onClick={() => onOpen(task)}
+      style={transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : undefined}
+      className={cn(
+        'cursor-grab touch-none rounded-lg border bg-card px-3 py-2.5 text-sm transition-colors hover:border-foreground/25',
+        'focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+        isDragging && 'relative z-50 cursor-grabbing shadow-md',
+        task.status === 'done' && 'text-muted-foreground',
+      )}
+    >
+      <div className={cn('font-medium', task.status === 'done' && 'line-through')}>{task.title}</div>
+      <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+        <DueStamp task={task} />
+        {blocked && <Lock className="size-3.5" aria-label="Blocked by an open dependency" />}
+        {task.links.length > 0 && <Link2 className="size-3.5" aria-label={`${task.links.length} links`} />}
+        <span className="ml-auto truncate">{[...meta, ...task.tags.map((t) => `#${t}`)].join(' · ')}</span>
+      </div>
+    </div>
+  )
+}
