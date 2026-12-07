@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { describe, expect, it } from 'vitest'
 import { changelogMarkdown, groupByDay } from './changelog'
 import { migrateState } from './migrate'
@@ -243,5 +244,120 @@ describe('contacts', () => {
   it('keeps saved contacts that no task names, and groups by team with no team last', () => {
     const p = peopleOf(ts, { Cy: { team: 'Ops', email: '', phone: '' }, Ann: { team: 'Zed', email: '', phone: '' } })
     expect(groupByTeam(p).map((g) => [g.team, g.people.map((x) => x.name)])).toEqual([['Ops', ['Cy']], ['Zed', ['Ann']], ['', ['Bob']]])
+  })
+})
+
+import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
+import { criticalPath, isBlocked, isReady, isStale, isUrgent, quadrantOf, scheduleConflicts, hideLoneDone as hideLone } from './tasks'
+import { releaseWarnings } from './releases'
+import { groupTasks as gt, type GroupMode } from './groups'
+import { buildKpis as kpis, buildReport as report } from './report'
+import { peopleOf as people, groupByTeam as byTeam } from './contacts'
+import { PALETTE } from './projects'
+
+describe('sample data (examples/make-sample.cjs)', () => {
+  const { build } = createRequire(import.meta.url)('../../examples/make-sample.cjs') as { build: (d: string) => Record<string, any> }
+  const TODAY = '2026-12-08'
+  const raw = build(TODAY)
+  const m = migrateState(raw)
+  const tasks = m.tasks as Task[]
+  const by = (f: (x: Task) => boolean) => tasks.filter(f)
+
+  it('is exactly the committed file for its date', () => {
+    expect(JSON.parse(readFileSync('examples/sample-tasks.json', 'utf8'))).toEqual(JSON.parse(JSON.stringify(build(TODAY))))
+  })
+  it('has unique ids and keeps dependencies inside one project', () => {
+    expect(new Set(tasks.map((x) => x.id)).size).toBe(tasks.length)
+    for (const x of tasks) for (const d of x.dependsOn) expect(tasks.find((y) => y.id === d)!.project).toBe(x.project)
+  })
+  it('covers statuses, priorities, urgency and all quadrants', () => {
+    for (const s of ['backlog', 'inprogress', 'waiting', 'done']) expect(by((x) => x.status === s).length).toBeGreaterThan(5)
+    expect(new Set(tasks.map((x) => x.priority))).toEqual(new Set(['high', 'low', '']))
+    expect(new Set(tasks.map((x) => x.urgent))).toEqual(new Set([true, false, null]))
+    const q = new Set(by((x) => x.status !== 'done').map((x) => quadrantOf(x, 3, TODAY)))
+    expect(q).toEqual(new Set(['q1', 'q2', 'q3', 'q4', null]))
+    expect(by((x) => !!x.due && x.due < TODAY && x.status !== 'done').length).toBeGreaterThan(0)
+    expect(by((x) => x.due === TODAY).length).toBeGreaterThan(0)
+    expect(by((x) => !x.due && x.status !== 'done').length).toBeGreaterThan(0)
+    expect(by((x) => x.status !== 'done' && isUrgent(x, 3, TODAY) && x.urgent === null).length).toBeGreaterThan(0)
+  })
+  it('covers stale and fresh waiting, dependencies, conflicts and chains', () => {
+    const waiting = by((x) => x.status === 'waiting')
+    expect(waiting.some((x) => isStale(x, 7, TODAY))).toBe(true)
+    expect(waiting.some((x) => !isStale(x, 7, TODAY))).toBe(true)
+    expect(by((x) => isBlocked(x, tasks)).length).toBeGreaterThan(1)
+    expect(by((x) => isReady(x, tasks)).length).toBeGreaterThan(1)
+    expect(scheduleConflicts(tasks).length).toBeGreaterThan(0)
+    expect(criticalPath(tasks).length).toBeGreaterThanOrEqual(4)
+    const shown = hideLone(tasks)
+    expect(shown.some((x) => x.status === 'done' && x.dependsOn.length > 0)).toBe(true) // linked done stays
+    expect(by((x) => x.status === 'done').length - shown.filter((x) => x.status === 'done').length).toBeGreaterThan(10) // lone done hidden
+  })
+  it('covers details: tags, links, checklists, history kinds, environments, Thai, long titles', () => {
+    expect(by((x) => x.tags.length === 0).length).toBeGreaterThan(0)
+    expect(by((x) => x.tags.length >= 4).length).toBeGreaterThan(0)
+    expect(by((x) => x.links.some((l) => l.startsWith('javascript:'))).length).toBe(1)
+    expect(by((x) => x.links.some((l) => !/^(https?:|javascript:)/.test(l))).length).toBeGreaterThan(0)
+    const cl = by((x) => x.checklist.length > 0)
+    expect(cl.some((x) => x.checklist.every((c) => c.done))).toBe(true)
+    expect(cl.some((x) => x.checklist.some((c) => c.done) && x.checklist.some((c) => !c.done))).toBe(true)
+    const kinds = new Set(tasks.flatMap((x) => x.history.map((h) => h.kind ?? 'status')))
+    expect(kinds).toEqual(new Set(['status', 'decision', 'question', 'note']))
+    expect(tasks.some((x) => x.history.some((h) => h.kind === 'question' && h.resolved === false))).toBe(true)
+    expect(tasks.some((x) => x.history.some((h) => h.kind === 'question' && h.resolved && h.answer))).toBe(true)
+    expect(new Set(tasks.map((x) => x.env))).toEqual(new Set(['', 'dev', 'staging', 'prod']))
+    expect(tasks.some((x) => /[฀-๿]/.test(x.title))).toBe(true)
+    expect(tasks.some((x) => x.title.length > 100)).toBe(true)
+  })
+  it('covers every grouping and the Done view', () => {
+    const open = tasks.filter((x) => x.status !== 'done')
+    for (const mode of ['week', 'priority', 'status', 'project', 'release'] as GroupMode[]) {
+      const g = gt(open, mode, TODAY, 3, m.projects)
+      expect(g.flatMap((x) => x.tasks).length).toBe(open.length)
+      expect(g.filter((x) => x.tasks.length).length).toBeGreaterThan(2)
+    }
+    expect(groupDone(tasks.filter((x) => x.status === 'done')).length).toBeGreaterThan(12)
+  })
+  it('covers projects, releases and the yearly report across two years', () => {
+    const ps = Object.values(m.projects)
+    expect(new Set(ps.map((p) => p.status))).toEqual(new Set(['planned', 'active', 'done']))
+    expect(PALETTE.every((c) => ps.some((p) => p.color === c))).toBe(true)
+    expect(Object.keys(m.projects).filter((n) => !tasks.some((x) => x.project === n)).length).toBeGreaterThan(0) // empty project
+    expect(new Set(tasks.map((x) => x.project)).size).toBeGreaterThan(Object.keys(m.projects).length - 2)
+    expect(tasks.some((x) => x.project && !m.projects[x.project])).toBe(true) // not configured
+    const rel = Object.values(m.releases)
+    expect(new Set(rel.map((r) => r.go))).toEqual(new Set(['', 'go', 'nogo']))
+    expect(rel.some((r) => r.closedAt)).toBe(true)
+    expect(rel.some((r) => r.deployDate < TODAY && !r.closedAt)).toBe(true)
+    expect(Object.values(m.projects).some((p) => p.release && !m.releases[p.release])).toBe(true) // release only via a project
+    const relOf = (x: Task) => m.projects[x.project]?.release ?? ''
+    const kinds = new Set(Object.keys(m.releases).flatMap((n) => releaseWarnings(tasks.filter((x) => relOf(x) === n), n, m.releases[n], tasks, TODAY, 7, relOf).map((w) => w.kind)))
+    for (const k of ['late', 'blocked', 'uat', 'after', 'stale', 'noenv']) expect(kinds.has(k as never)).toBe(true)
+    const r25 = report(tasks, 2025), r26 = report(tasks, 2026)
+    expect(r25.total).toBeGreaterThan(5)
+    expect(r26.total).toBeGreaterThan(10)
+    expect(r26.skipped).toBeGreaterThan(0)
+    expect(r26.byMonth.filter((n) => n > 0).length).toBeGreaterThan(5)
+    const k = kpis(tasks, r26, m.releases, m.projects, new Date(TODAY + 'T12:00:00'))
+    expect(k.onTimeRate).toBeGreaterThan(0)
+    expect(k.onTimeRate).toBeLessThan(1)
+    expect(k.shipped.length).toBe(1)
+    expect(k.unfinished.length).toBeGreaterThan(0)
+  })
+  it('covers contacts: requester only, approver only, both, Thai, trimmed, unconfigured, saved-only', () => {
+    const p = people(tasks, m.contacts)
+    const names = p.map((x) => x.name)
+    expect(names).toContain('Dev Patel') // trimmed from ' Dev Patel '
+    expect(names.some((n) => /[฀-๿]/.test(n))).toBe(true)
+    expect(p.some((x) => x.requested > 0 && x.approves === 0)).toBe(true)
+    expect(p.some((x) => x.approves > 0 && x.requested === 0)).toBe(true)
+    expect(p.some((x) => x.requested > 0 && x.approves > 0)).toBe(true)
+    expect(tasks.some((x) => x.stakeholder && x.stakeholder === x.approver)).toBe(true)
+    expect(p.some((x) => !x.cfg)).toBe(true)
+    expect(p.find((x) => x.name === 'Gwen Park')!.requested + p.find((x) => x.name === 'Gwen Park')!.approves).toBe(0)
+    const g = byTeam(p)
+    expect(g.map((x) => x.team)).toEqual(['Finance', 'Ops', 'Platform', 'Product', ''])
+    expect(g.filter((x) => x.people.length > 1).length).toBeGreaterThan(2)
   })
 })

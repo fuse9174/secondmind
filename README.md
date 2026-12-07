@@ -74,6 +74,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v22
+
+Sample data: `node examples/make-sample.cjs [yyyy-MM-dd]` writes `examples/sample-tasks.json` (84 tasks, 11 projects, 4 releases, 7 contacts) covering every case, with dates relative to the given day. Load it with Reports & backup → Restore from JSON.
+
 ## v21
 
 - Contacts tab (after Releases): people named as requester or approver appear automatically; add team, email and phone; grouped by team. Included in the JSON backup.

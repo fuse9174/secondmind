@@ -44,7 +44,7 @@ export function TasksPage({ onOpen, onCreate }: { onOpen: (t: Task) => void; onC
   const t = useT()
   const [view, setView] = useState<(typeof VIEWS)[number]>('Matrix')
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 overflow-x-clip">
       <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
         <TabsList>{VIEWS.map((v) => <TabsTrigger key={v} value={v}>{t(v)}</TabsTrigger>)}</TabsList>
       </Tabs>

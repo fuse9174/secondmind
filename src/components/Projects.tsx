@@ -173,7 +173,7 @@ export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCr
         {names.length === 0 && <p className="px-3 text-sm text-muted-foreground">{t('No projects yet. Create one, or add @Project to a task.')}</p>}
       </aside>
       {cur && (
-        <div className="grid min-w-0 content-start gap-3">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="flex items-center gap-2 text-lg font-medium"><span className="size-3 rounded-full" style={{ background: projects[cur]?.color ?? 'var(--muted-foreground)' }} />{cur}</h2>
             <Tabs value={tab} onValueChange={(v) => transition(() => setTab(v as Tab))}>
@@ -183,7 +183,7 @@ export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCr
           </div>
           {tab === 'overview' && <Overview name={cur} tasks={mine} cfg={projects[cur]} />}
           {tab === 'tasks' && (
-            <div className="grid gap-3">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
               <div><Button size="sm" className="rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => onCreate(cur)}><Plus />{t('Add task')}</Button></div>
               <TaskTable panel onOpen={onOpen} groups={groupByWeek(mine, now)} empty={t('No tasks in this project yet')} />
             </div>

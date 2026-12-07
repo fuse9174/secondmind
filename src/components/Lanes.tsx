@@ -61,12 +61,12 @@ function MiniCard({ task, onOpen }: { task: Task; onOpen: (t: Task) => void }) {
     <div ref={setNodeRef} {...listeners} {...attributes} onClick={() => onOpen(task)} style={pc.style}
       className={cn('shrink-0 cursor-grab touch-none rounded-lg border border-border/60 bg-card-raised px-3 py-2 text-sm hover-lift focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:outline-none', lightCard, pc.className, isDragging && 'opacity-40')}>
       <div className="line-clamp-2 font-medium">{task.title}</div>
-      <div className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
         <StatusChip status={task.status} />
         <DueStamp task={task} />
         {isBlocked(task, all) && <Lock className="size-3.5 shrink-0" aria-label="Blocked by an open dependency" />}
-        <span className="ml-auto min-w-0 truncate">{[task.project, task.env].filter(Boolean).join(' · ')}</span>
       </div>
+      {(task.project || task.env) && <div className="mt-1 truncate text-xs text-muted-foreground">{[task.project, task.env].filter(Boolean).join(' · ')}</div>}
       {task.tags.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1">{task.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}{task.tags.length > 3 && <span className="text-xs text-muted-foreground">+{task.tags.length - 3}</span>}</div>}
     </div>
   )

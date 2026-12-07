@@ -404,4 +404,5 @@ export const TH: Record<string, string> = {
   '{n} days': '{n} วัน',
   'Contacts': 'ผู้ติดต่อ',
   'Contacts tab, status control in task details, task dates badges, round and square select boxes, yearly report without notes': 'แท็บผู้ติดต่อ ตัวเลือกสถานะในรายละเอียดงาน ป้ายวันที่ของงาน ช่องเลือกแบบกลมและสี่เหลี่ยม รายงานประจำปีไม่มีบันทึกรีวิว',
+  'Sample data covering every case, with a generator script': 'ข้อมูลตัวอย่างครอบคลุมทุกกรณี พร้อมสคริปต์สร้างข้อมูล',
 }
