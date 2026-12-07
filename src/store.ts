@@ -7,7 +7,7 @@ import { DEFAULT_SETTINGS, migrateState, type Settings } from '@/lib/migrate'
 import { releaseOf } from '@/lib/projects'
 import { TEMPLATES, type Template } from '@/lib/templates'
 import { DEFAULT_DASH, type Dash } from '@/lib/dashboard'
-import type { ChangeEntry, ChangeKind, LogKind, ProjectConfig, ReleaseConfig, Status, Task } from '@/lib/types'
+import type { ChangeEntry, ChangeKind, Contact, LogKind, ProjectConfig, ReleaseConfig, Status, Task } from '@/lib/types'
 
 export type Filter = { project: string; env: string; tag: string; release: string; q: string } // '' = all / no search
 export type Note = { id: string; at: string; text: string; taskId?: string }
@@ -38,6 +38,7 @@ type S = {
   dash: Dash
   releases: Record<string, ReleaseConfig>
   projects: Record<string, ProjectConfig>
+  contacts: Record<string, Contact>
   changelog: ChangeEntry[]
   templates: Template[]
   notes: Note[]
@@ -56,6 +57,9 @@ type S = {
   saveProject: (name: string, c: ProjectConfig) => void
   renameProject: (from: string, to: string) => void
   removeProject: (name: string) => void
+  saveContact: (name: string, c: Contact) => void
+  renameContact: (from: string, to: string) => void
+  removeContact: (name: string) => void
   patchMany: (ids: string[], p: Partial<Task> | ((t: Task) => Partial<Task>), label: string) => void
   deleteMany: (ids: string[]) => void
   logChange: (kind: ChangeKind, text: string, taskId?: string) => void
@@ -77,7 +81,7 @@ type S = {
   clearNotes: () => void
   remove: (id: string) => void
   setFilter: (f: Partial<Filter>) => void
-  replaceAll: (t: Task[], extra?: { releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig> }) => void
+  replaceAll: (t: Task[], extra?: { releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact> }) => void
   reset: () => void
 }
 
@@ -91,6 +95,7 @@ export const useStore = create<S>()(
       dash: DEFAULT_DASH,
       releases: {},
       projects: {},
+      contacts: {},
       changelog: [],
       templates: TEMPLATES,
       notes: [],
@@ -135,6 +140,14 @@ export const useStore = create<S>()(
           return { projects: cfg ? { ...rest, [to]: cfg } : rest, tasks: s.tasks.map((t) => (t.project === from ? { ...t, project: to } : t)), changelog: [...s.changelog, entry('project', `Project renamed: ${from} → ${to}`)].slice(-CAP) }
         }),
       removeProject: (name) => set((s) => { const { [name]: _, ...rest } = s.projects; return { projects: rest, changelog: [...s.changelog, entry('project', `Project ${name}: settings removed`)].slice(-CAP) } }),
+      saveContact: (name, c) => set((s) => ({ contacts: { ...s.contacts, [name]: c }, changelog: [...s.changelog, entry('contact', `Contact ${name}: ${s.contacts[name] ? 'updated' : 'created'}`)].slice(-CAP) })),
+      renameContact: (from, to) =>
+        set((s) => {
+          const { [from]: cfg, ...rest } = s.contacts
+          const swap = (v: string) => (v.trim() === from ? to : v)
+          return { contacts: cfg ? { ...rest, [to]: cfg } : rest, tasks: s.tasks.map((t) => ({ ...t, stakeholder: swap(t.stakeholder), approver: swap(t.approver) })), changelog: [...s.changelog, entry('contact', `Contact renamed: ${from} → ${to}`)].slice(-CAP) }
+        }),
+      removeContact: (name) => set((s) => { const { [name]: _, ...rest } = s.contacts; return { contacts: rest, changelog: [...s.changelog, entry('contact', `Contact ${name}: details removed`)].slice(-CAP) } }),
       patchMany: (ids, p, label) =>
         set((s) => {
           const set = new Set(ids)
@@ -192,16 +205,16 @@ export const useStore = create<S>()(
           return undoable(s, done(s, s.tasks.filter((x) => x.id !== id).map((x) => ({ ...x, dependsOn: x.dependsOn.filter((d) => d !== id) })), t ? [note(`Deleted ${t.title}`)] : []))
         }),
       setFilter: (f) => set((s) => ({ filter: { ...s.filter, ...f } })),
-      replaceAll: (tasks, extra) => set((s) => { const d = undoable(s, done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)])); return { ...d, ...(extra?.releases && { releases: extra.releases }), ...(extra?.projects && { projects: extra.projects }) } }),
+      replaceAll: (tasks, extra) => set((s) => { const d = undoable(s, done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)])); return { ...d, ...(extra?.releases && { releases: extra.releases }), ...(extra?.projects && { projects: extra.projects }), ...(extra?.contacts && { contacts: extra.contacts }) } }),
       reset: () => {
-        set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, changelog: [], templates: TEMPLATES, notes: [], notesSeenAt: '', filter: EMPTY })
+        set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, contacts: {}, changelog: [], templates: TEMPLATES, notes: [], notesSeenAt: '', filter: EMPTY })
         useStore.persist?.clearStorage() // absent when there is no localStorage (tests, private modes)
       },
     }),
     {
       name: 'secondmind-tasks',
       version: 8,
-      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, changelog: s.changelog, templates: s.templates, notes: s.notes, notesSeenAt: s.notesSeenAt }),
+      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, changelog: s.changelog, templates: s.templates, notes: s.notes, notesSeenAt: s.notesSeenAt }),
       migrate: (state) => migrateState(state) as never,
     },
   ),

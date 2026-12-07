@@ -12,7 +12,7 @@ import { STATUSES, type LogKind, type Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
 import { useStore } from '@/store'
 import { LINKS, safe } from './linkKinds'
-import { fmt, StatusChip, TagChip, today } from './TaskCard'
+import { fmt, StatusChip, StatusSeg, TagChip, today } from './TaskCard'
 
 const KINDS: { id: LogKind; label: string }[] = [{ id: 'decision', label: 'Decision' }, { id: 'question', label: 'Question' }, { id: 'note', label: 'Note' }]
 const kindTone: Record<LogKind, string> = { decision: 'bg-[var(--good)]/20', question: 'bg-[var(--q3-dot)]/20', note: 'bg-secondary' }
@@ -108,13 +108,10 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
     )
   return (
     <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
-      <DialogHeader className="px-6 pt-6 pb-3 pr-12">
-        <DialogTitle className="text-lg leading-snug">{t.title}</DialogTitle>
+      <DialogHeader className="px-6 pt-6 pb-3">
+        <DialogTitle className="pr-8 text-lg leading-snug">{t.title}</DialogTitle>
         <div className="flex flex-wrap items-center gap-2 pt-2">
-          <Select value={t.status} onValueChange={(v) => setStatus(t.id, v as Task['status'])}>
-            <SelectTrigger className="h-9 w-40" aria-label="Status"><SelectValue /></SelectTrigger>
-            <SelectContent>{STATUSES.map((s) => <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>)}</SelectContent>
-          </Select>
+          <StatusSeg status={t.status} onChange={(v) => setStatus(t.id, v)} />
           {stale && <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--q3-dot)]/20 px-2 py-1 text-xs"><Hourglass className="size-3.5" />Waiting {waitingDays(t, now)}d</span>}
           {openQ > 0 && <span className="rounded-md bg-[var(--q3-dot)]/20 px-2 py-1 text-xs">{openQ} open {openQ === 1 ? 'question' : 'questions'}</span>}
           <Button variant="outline" className="ml-auto h-9 rounded-xl" onClick={onEdit}><Pencil /> Edit</Button>

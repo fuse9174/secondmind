@@ -1,4 +1,4 @@
-import { CalendarDays, FolderKanban, GanttChart, LayoutGrid, Link2, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
+import { CalendarDays, Contact, FolderKanban, GanttChart, LayoutGrid, Link2, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
@@ -16,6 +16,7 @@ import { SettingsPopover } from '@/components/SettingsPopover'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Timeline } from '@/components/Timeline'
 import { Releases } from '@/components/Releases'
+import { Contacts } from '@/components/Contacts'
 import { Links } from '@/components/Links'
 import { Projects } from '@/components/Projects'
 import { Changelog } from '@/components/Changelog'
@@ -39,8 +40,8 @@ import { useHtmlLang, useT } from '@/lib/i18n'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
 const Tools = lazy(() => import('@/components/Tools'))
-const VIEWS = ['Overview', 'Tasks', 'Timeline', 'Projects', 'Releases', 'Links', 'Tools'] as const
-const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Projects: FolderKanban, Timeline: GanttChart, Releases: Rocket, Links: Link2, Tools: Wrench }
+const VIEWS = ['Overview', 'Tasks', 'Timeline', 'Projects', 'Releases', 'Contacts', 'Links', 'Tools'] as const
+const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Projects: FolderKanban, Timeline: GanttChart, Releases: Rocket, Contacts: Contact, Links: Link2, Tools: Wrench }
 
 export default function App() {
   const t = useT()
@@ -91,8 +92,8 @@ export default function App() {
       const raw = JSON.parse(await f.text())
       const data = Array.isArray(raw) ? raw : raw?.tasks // older backups are a bare task list
       if (!Array.isArray(data) || !data.every((t) => t && typeof t.id === 'string' && typeof t.title === 'string')) throw 0
-      const m = migrateState({ tasks: data, ...(Array.isArray(raw) ? {} : { releases: raw.releases, projects: raw.projects }) })
-      if (confirm(`Replace ${tasks.length} current tasks with ${data.length} imported?`)) replaceAll(m.tasks, { releases: m.releases, projects: m.projects })
+      const m = migrateState({ tasks: data, ...(Array.isArray(raw) ? {} : { releases: raw.releases, projects: raw.projects, contacts: raw.contacts }) })
+      if (confirm(`Replace ${tasks.length} current tasks with ${data.length} imported?`)) replaceAll(m.tasks, { releases: m.releases, projects: m.projects, contacts: m.contacts })
     } catch {
       alert('Not a valid tasks.json')
     }
@@ -151,6 +152,7 @@ export default function App() {
         {view === 'Projects' && <Projects onOpen={open} onCreate={(project) => setEditing({ task: { ...blank(tasks, settings.urgentDays), project }, edit: true })} />}
         {view === 'Timeline' && <Timeline onOpen={open} />}
         {view === 'Releases' && <Releases onOpen={open} />}
+        {view === 'Contacts' && <Contacts />}
         {view === 'Links' && <Links onOpen={open} />}
         {view === 'Tools' && <Suspense fallback={<p className="text-sm text-muted-foreground">{t('Loading')}</p>}><Tools /></Suspense>}
         <footer role="note" className="mt-12 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-amber-600/40 pt-3 text-xs text-muted-foreground">

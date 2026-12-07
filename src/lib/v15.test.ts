@@ -136,7 +136,7 @@ describe('changelog csv and backup', () => {
     expect(changelogCsv([])).toBe('﻿date,time,kind,text,task\r\n')
   })
   it('backup json has no changelog', () => {
-    expect(Object.keys(JSON.parse(backupJson({ tasks: [], releases: {}, projects: {}, changelog: [1] } as never)))).toEqual(['tasks', 'releases', 'projects'])
+    expect(Object.keys(JSON.parse(backupJson({ tasks: [], releases: {}, projects: {}, changelog: [1] } as never)))).toEqual(['tasks', 'releases', 'projects', 'contacts'])
   })
   it('import keeps the current changelog', () => {
     _s.getState().logChange('data', 'keep me')
@@ -230,5 +230,18 @@ describe('v20', () => {
   it('KPIs: empty year has no division by zero', () => {
     const k = buildKpis([], buildReport([], 2026), {}, {}, new Date('2026-12-07T12:00:00'))
     expect([k.onTimeRate, k.medianHours, k.highShare]).toEqual([null, null, null])
+  })
+})
+
+import { groupByTeam, peopleOf } from './contacts'
+describe('contacts', () => {
+  const ts = [t({ id: '1', stakeholder: ' Ann ', approver: 'Bob' }), t({ id: '2', stakeholder: 'Ann', status: 'done' }), t({ id: '3', stakeholder: '' })]
+  it('derives people from tasks, trimmed and deduped, with open counts', () => {
+    const p = peopleOf(ts, {})
+    expect(p.map((x) => [x.name, x.requested, x.approves])).toEqual([['Ann', 1, 0], ['Bob', 0, 1]])
+  })
+  it('keeps saved contacts that no task names, and groups by team with no team last', () => {
+    const p = peopleOf(ts, { Cy: { team: 'Ops', email: '', phone: '' }, Ann: { team: 'Zed', email: '', phone: '' } })
+    expect(groupByTeam(p).map((g) => [g.team, g.people.map((x) => x.name)])).toEqual([['Ops', ['Cy']], ['Zed', ['Ann']], ['', ['Bob']]])
   })
 })

@@ -12,6 +12,24 @@ import { tagColor } from '@/lib/tags'
 export const today = () => format(new Date(), 'yyyy-MM-dd')
 export const fmt = (iso: string) => format(new Date(iso), 'yyyy/MM/dd HH:mm')
 
+/** All four statuses as one-click options; the current one is a tinted pill. */
+export function StatusSeg({ status, onChange }: { status: Task['status']; onChange: (s: Task['status']) => void }) {
+  const t = useT()
+  return (
+    <div role="radiogroup" aria-label={t('Status')} className="inline-flex flex-wrap gap-0.5 rounded-xl border p-0.5">
+      {STATUSES.map((s) => {
+        const on = s.id === status
+        return (
+          <button key={s.id} type="button" role="radio" aria-checked={on} onClick={() => !on && onChange(s.id)} style={{ '--c': s.hex } as React.CSSProperties}
+            className={cn('inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-sm', on ? 'st-chip font-medium' : 'border-transparent text-muted-foreground hover:bg-hover')}>
+            <span className="size-2 rounded-full" style={{ background: s.hex }} />{t(s.label)}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export function StatusChip({ status }: { status: Task['status'] }) {
   const t = useT()
   const s = STATUSES.find((x) => x.id === status)!

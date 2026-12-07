@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v21', date: '2026/12/10', note: 'Contacts tab, status control in task details, task dates badges, round and square select boxes, yearly report without notes' },
   { v: 'v20', date: '2026/12/09', note: 'Done view, KPI yearly report, coloured statuses, project dialog and status control, keep screen awake' },
   { v: 'v19', date: '2026/12/08', note: 'Done tasks hidden in Tasks views; table groups by release; small layout fixes' },
   { v: 'v18', date: '2026/12/07', note: 'Tasks page with Matrix, Table, Board and Dependencies views; floating bulk bar; Changelog and Version history popups' },

@@ -73,3 +73,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Yearly report adds KPIs (on-time rate, cycle time, quarters, high-priority share, releases shipped), highlights, left-unfinished and review notes.
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
+
+## v21
+
+- Contacts tab (after Releases): people named as requester or approver appear automatically; add team, email and phone; grouped by team. Included in the JSON backup.
+- Task details: one-click coloured status control; Edit aligned with the panel.
+- Project Overview shows task dates as badges; table select-all is a square box with a partial state, rows are round.
+- Yearly report no longer has review notes.

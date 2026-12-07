@@ -144,17 +144,18 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
           <table className="w-full min-w-[40rem] border-collapse text-sm">
             <thead className="sticky top-0 z-10 bg-card">
               <tr className="border-b">
-                <th className="w-10 px-3 py-2"><Checkbox aria-label={t('Select all')} checked={allSel} onCheckedChange={() => setSel(allSel ? new Set() : new Set(order))} /></th>
+                <th className="w-10 px-3 py-2"><Checkbox className="rounded-[4px] border-2 border-foreground/50" aria-label={t('Select all')} checked={allSel ? true : ids.length > 0 ? 'indeterminate' : false} onCheckedChange={() => setSel(allSel ? new Set() : new Set(order))} /></th>
                 <th className={cn(th, 'w-[38%] min-w-[12rem]')}>{t('Title')}</th><th className={cn(th, 'w-28')}>{t('Status')}</th><th className={cn(th, 'w-36 max-md:hidden')}>{t('Priority')}</th>
                 <th className={cn(th, 'w-20')}>{t('Due')}</th><th className={cn(th, 'w-36 max-lg:hidden')}>{t('Project')}</th><th className={cn(th, 'max-xl:hidden')}>{t('Tags')}</th>
               </tr>
             </thead>
             {groups.map((g) => {
               const all = g.tasks.length > 0 && g.tasks.every((x) => sel.has(x.id))
+              const some = !all && g.tasks.some((x) => sel.has(x.id))
               return (
                 <tbody key={g.key}>
                   <tr className="border-b bg-secondary/60">
-                    <td className="px-3 py-1.5"><Checkbox aria-label={`${t('Select all')} ${t(g.label)}`} checked={all} onCheckedChange={() => toggleGroup(g)} /></td>
+                    <td className="px-3 py-1.5"><Checkbox className="rounded-[4px] border-2 border-foreground/50" aria-label={`${t('Select all')} ${t(g.label)}`} checked={all ? true : some ? 'indeterminate' : false} onCheckedChange={() => toggleGroup(g)} /></td>
                     <td colSpan={6} className="py-1.5">
                       <button onClick={() => transition(() => setClosed((c) => { const n = new Set(c); n.has(g.key) ? n.delete(g.key) : n.add(g.key); return n }))} aria-expanded={!closed.has(g.key)} className="flex items-center gap-2 font-medium">
                         <ChevronDown className={cn('size-4 text-muted-foreground transition-transform', closed.has(g.key) && '-rotate-90')} />
@@ -169,7 +170,7 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
                       <tr key={x.id} tabIndex={0} aria-selected={sel.has(x.id)} data-active={active === x.id} onClick={() => open(x)}
                         onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter') open(x); if (e.key === ' ') { e.preventDefault(); toggle(x.id, e.shiftKey) } }}
                         className={cn('cursor-pointer border-b last:border-0 hover-row focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring', sel.has(x.id) && 'bg-secondary/50', active === x.id && 'bg-secondary')}>
-                        <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}><Checkbox aria-label={`${t('Select')} ${x.title}`} checked={sel.has(x.id)} onClick={(e) => { e.stopPropagation(); toggle(x.id, e.shiftKey) }} /></td>
+                        <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}><Checkbox className="rounded-full" aria-label={`${t('Select')} ${x.title}`} checked={sel.has(x.id)} onClick={(e) => { e.stopPropagation(); toggle(x.id, e.shiftKey) }} /></td>
                         <td className="max-w-0 px-3 py-2"><span className={cn('block truncate', x.status === 'done' && 'text-muted-foreground line-through')}>{x.title}</span></td>
                         <td className="px-3 py-2"><StatusChip status={x.status} /></td>
                         <td className="px-3 py-2 max-md:hidden">{q ? <span className="flex items-center gap-1.5 text-xs"><span className={cn('size-2 rounded-full', q.dot)} />{t(q.hint)}</span> : <span className="text-xs text-muted-foreground">{t('To sort')}</span>}</td>

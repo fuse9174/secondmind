@@ -1,5 +1,5 @@
 import { format, parseISO } from 'date-fns'
-import { Coffee, FolderKanban, History, ListTodo, Rocket, Trash2, X, Database } from 'lucide-react'
+import { Coffee, Contact, FolderKanban, History, ListTodo, Rocket, Trash2, X, Database } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -10,7 +10,7 @@ import { download, navRow } from '@/lib/utils'
 import { useStore } from '@/store'
 import { Count } from './Count'
 
-const ICON: Record<ChangeKind, typeof ListTodo> = { task: ListTodo, project: FolderKanban, release: Rocket, break: Coffee, data: Database }
+const ICON: Record<ChangeKind, typeof ListTodo> = { contact: Contact, task: ListTodo, project: FolderKanban, release: Rocket, break: Coffee, data: Database }
 
 /** Every change, day by day, in a popup under Settings. Entries can be removed, cleared, or exported as Markdown / CSV. */
 export function Changelog({ onOpen }: { onOpen: (t: Task) => void }) {

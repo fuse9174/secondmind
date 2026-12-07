@@ -1,6 +1,7 @@
 import { differenceInCalendarDays, parseISO } from 'date-fns'
-import { Plus, Settings2 } from 'lucide-react'
+import { ArrowRight, CalendarDays, Plus, Settings2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -126,7 +127,7 @@ function Overview({ name, tasks, cfg }: { name: string; tasks: Task[]; cfg?: Pro
         {cfg?.description && <p className="mt-1 text-sm text-muted-foreground">{cfg.description}</p>}
         <dl className="mt-3 grid gap-2">
           {row(t('Status'), <StatusSeg value={cfg?.status ?? 'active'} onChange={(v) => saveProject(name, { ...(cfg ?? blankProject()), status: v })} />)}
-          {row(t('First to last task date'), span.start && `${fd(span.start)} → ${fd(span.end)}`)}
+          {row(t('Task dates'), span.start && <span className="flex flex-wrap items-center gap-1.5"><Badge variant="outline" className="font-mono"><CalendarDays />{fd(span.start)}</Badge><ArrowRight className="size-3.5 text-muted-foreground" aria-hidden /><Badge variant="outline" className="font-mono"><CalendarDays />{fd(span.end)}</Badge><span className="text-xs text-muted-foreground">{t('{n} days', { n: differenceInCalendarDays(parseISO(span.end), parseISO(span.start)) + 1 })}</span></span>)}
           {row(t('Release'), cfg?.release && <>{cfg.release}{rel?.closedAt ? <span className="text-muted-foreground"> · {t('Released')} {fd(rel.closedAt)}</span> : left !== null && <span className="text-muted-foreground"> · {left >= 0 ? t('in {n} days', { n: left }) : t('{n} days ago', { n: -left })}</span>}</>)}
           {row(t('Due next'), next && `${fd(next.due)} · ${next.title}`)}
         </dl>
