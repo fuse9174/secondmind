@@ -26,6 +26,8 @@
   --border: rgb(28 28 30 / 0.07);
   --input: rgb(28 28 30 / 0.14);
   --ring: #b93a0e;
+  --hover: rgb(28 28 30 / 0.09);
+  --section: rgb(28 28 30 / 0.16);
   --radius: 0.75rem;
   --shadow-float: 0 0 0 1px rgb(0 0 0 / 0.03), 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 28px -12px rgb(0 0 0 / 0.16);
   --shadow-float-lg: 0 0 0 1px rgb(0 0 0 / 0.04), 0 4px 10px rgb(0 0 0 / 0.06), 0 28px 64px -16px rgb(0 0 0 / 0.28);
@@ -57,6 +59,8 @@
   --border: rgb(236 236 234 / 0.1);
   --input: rgb(236 236 234 / 0.16);
   --ring: #e8673a;
+  --hover: rgb(236 236 234 / 0.14);
+  --section: rgb(236 236 234 / 0.22);
   --card-raised: #2c2c31;
   --syn-key: #7db4f0; --syn-str: #7fd49a; --syn-num: #e0b05c; --syn-kw: #f28bb8; --syn-attr: #b9a2f0;
   --shadow-float: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.5), 0 14px 30px -12px rgb(0 0 0 / 0.65);
@@ -102,6 +106,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-hover: var(--hover);
+  --color-section: var(--section);
   --color-q1: var(--q1); --color-q1-dot: var(--q1-dot);
   --color-q2: var(--q2); --color-q2-dot: var(--q2-dot);
   --color-q3: var(--q3); --color-q3-dot: var(--q3-dot);
@@ -142,6 +148,19 @@
 .solid { background: var(--c); }
 
 .float { box-shadow: var(--shadow-float); }
+
+/* Hover that can be seen: tinted row with an accent stripe, and a lift for cards */
+@utility hover-row { transition: background-color 150ms, box-shadow 150ms; &:hover { background-color: var(--hover); box-shadow: inset 3px 0 0 var(--primary); } }
+@utility hover-lift { transition: transform 150ms, box-shadow 150ms, border-color 150ms; &:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--foreground) 40%, transparent); box-shadow: 0 2px 4px rgb(0 0 0 / 0.1), 0 16px 28px -8px rgb(0 0 0 / 0.32); } }
+@media (prefers-reduced-motion: reduce) { .hover-lift:hover { transform: none; } }
+
+/* Calendar: busier days are a deeper accent, so the load reads at a glance */
+.heat { border-radius: 0.5rem; }
+.heat-1 { background: color-mix(in oklab, var(--primary) 18%, transparent); }
+.heat-2 { background: color-mix(in oklab, var(--primary) 36%, transparent); }
+.heat-3 { background: color-mix(in oklab, var(--primary) 58%, transparent); color: #fff; }
+.heat-4 { background: color-mix(in oklab, var(--primary) 85%, transparent); color: #fff; }
+.heat-3 button, .heat-4 button { color: #fff; }
 
 /* Themed scrollbars */
 ::-webkit-scrollbar { width: 12px; height: 12px; }

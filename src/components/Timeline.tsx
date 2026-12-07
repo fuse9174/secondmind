@@ -8,6 +8,7 @@ import { span } from '@/lib/tasks'
 import { STATUSES, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useVisible } from '@/store'
+import { Count } from './Count'
 import { today as getToday } from './TaskCard'
 
 const ZOOMS = { week: 40, month: 16, quarter: 6 } as const
@@ -87,7 +88,7 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
           <TabsList>{(Object.keys(ZOOMS) as Zoom[]).map((z) => <TabsTrigger key={z} value={z} className="capitalize">{z}</TabsTrigger>)}</TabsList>
         </Tabs>
       </div>
-      <div ref={box} className="float h-[68vh] overflow-auto rounded-2xl border bg-card">
+      <div ref={box} className="float h-[68vh] overflow-auto rounded-2xl border border-section bg-card">
         <div className="relative" style={{ width: LEFT + width }}>
           <div className="sticky top-0 z-20 flex h-9 border-b bg-card">
             <div className="sticky left-0 z-30 shrink-0 border-r bg-card px-3 py-2 text-xs text-muted-foreground" style={{ width: LEFT }}>{tasks.length} tasks</div>
@@ -104,7 +105,7 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
                 className="sticky left-0 flex w-full items-center gap-2 border-b bg-secondary/60 text-left text-sm font-medium" style={{ height: ROW, paddingLeft: 12 + r.depth * 16 }}>
                 <ChevronDown className={cn('size-4 text-muted-foreground transition-transform', closed.has(r.key) && '-rotate-90')} />
                 <span className="sticky left-3">{r.label}</span>
-                <span className="font-mono text-xs text-muted-foreground">{r.count}</span>
+                <Count n={r.count} />
               </button>
             ) : (
               <TaskRow key={r.task.id} r={r} x={x} px={px} now={now} width={width} onOpen={onOpen} />
@@ -121,7 +122,7 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
 function Legend() {
   const item = 'flex items-center gap-2'
   return (
-    <div className="float grid gap-x-6 gap-y-2 rounded-2xl border bg-card px-4 py-3 text-xs text-muted-foreground sm:grid-cols-2 lg:grid-cols-4" aria-label="Legend">
+    <div className="float grid gap-x-6 gap-y-2 rounded-2xl border border-section bg-card px-4 py-3 text-xs text-muted-foreground sm:grid-cols-2 lg:grid-cols-4" aria-label="Legend">
       {STATUSES.map((s) => <span key={s.id} className={item}><span className={cn('h-3 w-6 rounded-sm', s.dot)} />{s.label}</span>)}
       <span className={item}><span className="relative h-3 w-6 overflow-hidden rounded-sm bg-[var(--q3-dot)]"><span className="absolute inset-y-0 right-0 left-2" style={hatchStyle} /></span>Hatched end: time spent waiting</span>
       <span className={item}><span className="h-3 w-6 rounded-sm bg-destructive/40" />Red tint: past the due date, still open</span>
@@ -141,7 +142,7 @@ function TaskRow({ r, x, px, now, width, onOpen }: { r: Extract<Row, { kind: 'ta
   const w = r.start ? Math.max(px, x(barEnd) - left + px) : 0
   const waitX = t.status === 'waiting' && t.waitingAt ? Math.max(left, x(t.waitingAt.slice(0, 10))) - left : -1
   return (
-    <div className="flex border-b hover:bg-secondary/40" style={{ height: ROW }}>
+    <div className="flex border-b hover-row" style={{ height: ROW }}>
       <button onClick={() => onOpen(t)} className="sticky left-0 z-10 flex shrink-0 items-center gap-2 border-r bg-card px-3 text-left text-sm" style={{ width: LEFT }}>
         <span className={cn('size-2 shrink-0 rounded-full', dot)} />
         <span className={cn('truncate', t.status === 'done' && 'text-muted-foreground line-through')}>{t.title}</span>

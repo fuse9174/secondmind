@@ -5,6 +5,7 @@ import { computeStats, type Group } from '@/lib/tasks'
 import { QUADRANTS } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
+import { Count } from './Count'
 import { today as getToday } from './TaskCard'
 
 type Tone = 'blue' | 'pink' | 'gray' | 'green'
@@ -12,7 +13,7 @@ const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 
 function Panel({ title, sub, children, className }: { title: string; sub?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn('float rounded-2xl border bg-card p-5', className)}>
+    <section className={cn('float rounded-2xl border border-section bg-card p-5', className)}>
       <h3 className="text-base font-medium">{title}</h3>
       {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
       <div className="mt-4">{children}</div>
@@ -48,7 +49,7 @@ function Ranked({ title, sub, groups }: { title: string; sub: string; groups: Gr
       {groups.length === 0 && <p className="text-xs text-muted-foreground">None yet</p>}
       <ul>
         {groups.slice(0, 5).map((g) => (
-          <Row key={g.name} name={g.name} sub={`${pct(g.done, g.total)}% done`} value={`${g.total - g.done} open · ${g.total}`} bar={<Bar value={g.total} max={max} />} />
+          <Row key={g.name} name={<>{g.name}<Count n={g.total} /></>} sub={`${pct(g.done, g.total)}% done`} value={`${g.total - g.done} open`} bar={<Bar value={g.total} max={max} />} />
         ))}
       </ul>
     </Panel>
@@ -60,15 +61,14 @@ function NeedRow({ icon: Icon, tint, title, sub, count, onClick }: { icon: typeo
     <>
       <span className={cn('grid size-10 shrink-0 place-items-center rounded-full', tint)}><Icon className="size-4" /></span>
       <span className="min-w-0 flex-1 text-left">
-        <span className="block truncate text-sm">{title}</span>
+        <span className="block truncate text-sm">{title}<Count n={count} /></span>
         <span className="block truncate text-xs text-muted-foreground">{sub}</span>
       </span>
-      <span className="font-mono text-sm">{count}</span>
       {count > 0 ? <ChevronRight className="size-4 text-muted-foreground" /> : <span className="size-4" />}
     </>
   )
   return count > 0 ? (
-    <button onClick={onClick} className="flex w-full items-center gap-3 border-b py-3 transition-colors last:border-0 hover:bg-secondary/60">{inner}</button>
+    <button onClick={onClick} className="flex w-full items-center gap-3 border-b py-3 last:border-0 hover-row">{inner}</button>
   ) : (
     <div className="flex items-center gap-3 border-b py-3 text-muted-foreground last:border-0">{inner}</div>
   )

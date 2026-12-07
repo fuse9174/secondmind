@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { useStore } from './store'
+import { matches, useStore } from './store'
+import type { Task } from './lib/types'
 
 describe('log actions', () => {
   it('adds a decision and toggles a question', () => {
-    useStore.setState({ tasks: [{ id: 'a', history: [] } as never] })
+    useStore.setState({ tasks: [{ id: 'a', title: 'a', dependsOn: [], history: [] } as never] })
     useStore.getState().addLog('a', 'question', ' why? ')
     useStore.getState().addLog('a', 'note', '   ')
     let h = useStore.getState().tasks[0].history
@@ -17,7 +18,7 @@ describe('log actions', () => {
 
 describe('answers and templates', () => {
   it('answering resolves with a date, reopening clears it', () => {
-    useStore.setState({ tasks: [{ id: 'a', history: [{ at: 'x', text: 'why', kind: 'question', resolved: false }] } as never] })
+    useStore.setState({ tasks: [{ id: 'a', title: 'a', dependsOn: [], history: [{ at: 'x', text: 'why', kind: 'question', resolved: false }] } as never] })
     useStore.getState().answerQuestion('a', 0, '  because  ')
     let h = useStore.getState().tasks[0].history[0]
     expect(h).toMatchObject({ resolved: true, answer: 'because' })
@@ -46,11 +47,41 @@ describe('reset', () => {
     ;(globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }
   })
   it('empties tasks, settings and filter', () => {
-    useStore.setState({ tasks: [{ id: 'a' } as never], settings: { urgentDays: 9, staleDays: 7 }, filter: { project: 'P', env: '', tag: '' } })
+    useStore.setState({ tasks: [{ id: 'a' } as never], settings: { urgentDays: 9, staleDays: 7 }, filter: { project: 'P', env: '', tag: '', q: '' } })
     useStore.getState().reset()
     const s = useStore.getState()
     expect(s.tasks).toEqual([])
     expect(s.settings.urgentDays).toBe(3)
     expect(s.filter.project).toBe('')
+  })
+})
+
+describe('notifications and dependency rule', () => {
+  const t = (id: string, project: string, dependsOn: string[] = []) => ({ id, title: id, project, dependsOn, status: 'backlog', history: [], checklist: [], tags: [], links: [] }) as unknown as Task
+  beforeEach(() => useStore.setState({ tasks: [], notes: [] }))
+  it('notes a created task and a status change with a link to the card', () => {
+    useStore.getState().save({ ...t('a', 'P'), title: 'Alpha' })
+    useStore.getState().setStatus('a', 'inprogress')
+    const n = useStore.getState().notes
+    expect(n.map((x) => x.text)).toEqual(['Created Alpha', 'Alpha: Backlog → In progress'])
+    expect(n.every((x) => x.taskId === 'a')).toBe(true)
+  })
+  it('keeps only the last 100 and clears', () => {
+    for (let i = 0; i < 105; i++) useStore.getState().notify(`n${i}`)
+    expect(useStore.getState().notes).toHaveLength(100)
+    expect(useStore.getState().notes[0].text).toBe('n5')
+    useStore.getState().clearNotes()
+    expect(useStore.getState().notes).toEqual([])
+  })
+  it('removes cross-project dependencies on save, also when the other task moves project', () => {
+    useStore.setState({ tasks: [t('a', 'P'), t('b', 'P', ['a'])] })
+    useStore.getState().save({ ...t('a', 'Q') })
+    expect(useStore.getState().tasks.find((x) => x.id === 'b')!.dependsOn).toEqual([])
+    expect(useStore.getState().notes.at(-1)!.text).toBe('Removed 1 dependency on other projects')
+  })
+  it('search matches title, notes, tags and links', () => {
+    const f = { project: '', env: '', tag: '', q: 'figma' }
+    expect(matches({ ...t('a', ''), links: ['https://figma.com/x'] }, f)).toBe(true)
+    expect(matches({ ...t('a', '') }, f)).toBe(false)
   })
 })

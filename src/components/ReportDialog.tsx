@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { buildReport, fmtHours, reportYears, type Report } from '@/lib/report'
 import { useStore } from '@/store'
+import { Count } from './Count'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const d = (iso: string) => (iso ? format(new Date(iso), 'MMM d, yyyy') : '')
@@ -55,7 +56,7 @@ function Summary({ r }: { r: Report }) {
       {r.groups.length === 0 && <p className="text-muted-foreground">No completed tasks in {r.year}.</p>}
       {r.groups.map((g) => (
         <section key={g.project} className="break-inside-avoid">
-          <h3 className="mb-1 font-medium">{g.project} <span className="font-mono text-xs text-muted-foreground">{g.rows.length}</span></h3>
+          <h3 className="mb-1 font-medium">{g.project}<Count n={g.rows.length} /></h3>
           <table className="w-full table-fixed border-collapse text-xs">
             <colgroup>{['26%', '8%', '8%', '11%', '11%', '11%', '7%', '18%'].map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
             <thead>

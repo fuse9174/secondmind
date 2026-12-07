@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Copy, Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import writeExcelFile from 'write-excel-file/browser'
 import { Button } from '@/components/ui/button'
+import { Section } from '@/components/ui/section'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { toMarkdown, weekly, weekStartOf } from '@/lib/weekly'
 import { useStore } from '@/store'
@@ -29,17 +30,16 @@ export function WeeklyDialog({ open, onClose }: { open: boolean; onClose: () => 
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="flex max-h-[88vh] flex-col gap-3 sm:max-w-2xl">
         <DialogHeader><DialogTitle>Weekly status</DialogTitle></DialogHeader>
-        <div className="flex items-center gap-2">
+        <Section><div className="flex items-center gap-2">
           <Button variant="outline" size="icon" className="size-9 rounded-xl" aria-label="Previous week" onClick={() => step(-1)}><ChevronLeft /></Button>
           <span className="w-44 text-center text-sm" aria-live="polite">{range}</span>
           <Button variant="outline" size="icon" className="size-9 rounded-xl" aria-label="Next week" onClick={() => step(1)}><ChevronRight /></Button>
           <Button variant="outline" className="ml-auto h-9 rounded-xl" onClick={() => navigator.clipboard.writeText(toMarkdown(w))}><Copy /> Copy Markdown</Button>
           <Button variant="outline" className="h-9 rounded-xl" onClick={excel}><Download /> Excel</Button>
-        </div>
-        <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto pr-2 text-sm" data-testid="weekly">
+        </div></Section>
+        <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto pr-2 text-sm" data-testid="weekly">
           {(Object.keys(TITLES) as (keyof typeof TITLES)[]).map((k) => (
-            <section key={k}>
-              <h3 className="mb-1 font-medium">{TITLES[k]} <span className="font-mono text-xs text-muted-foreground">{w[k].length}</span></h3>
+            <Section key={k} title={TITLES[k]} count={w[k].length}>
               {w[k].length === 0 ? <p className="text-muted-foreground">None</p> : (
                 <ul className="grid gap-1">
                   {w[k].map((r) => (
@@ -50,7 +50,7 @@ export function WeeklyDialog({ open, onClose }: { open: boolean; onClose: () => 
                   ))}
                 </ul>
               )}
-            </section>
+            </Section>
           ))}
         </div>
       </DialogContent>

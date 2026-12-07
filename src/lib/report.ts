@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import type { Task } from './types'
+import { STATUSES, type Status, type Task } from './types'
 
 export type ReportRow = {
   title: string; project: string; env: string; priority: string
@@ -36,3 +36,36 @@ export function buildReport(tasks: Task[], year: number) {
 }
 
 export type Report = ReturnType<typeof buildReport>
+
+export type ProjectRow = { title: string; status: string; env: string; priority: string; due: string; stakeholder: string; approver: string; dependsOn: { title: string; done: boolean }[]; blocks: string[] }
+export type ProjectGroup = { project: string; counts: Record<Status, number>; rows: ProjectRow[] }
+
+/** All tasks of one project (or every project when `project` is '') with who depends on whom. Dependencies never cross projects. */
+export function projectReport(tasks: Task[], project: string): { total: number; groups: ProjectGroup[] } {
+  const label = (s: Status) => STATUSES.find((x) => x.id === s)!.label
+  const byId = new Map(tasks.map((t) => [t.id, t]))
+  const names = [...new Set(tasks.filter((t) => !project || t.project === project).map((t) => t.project || NONE))].sort()
+  const groups = names.map((name) => {
+    const list = tasks.filter((t) => (t.project || NONE) === name).sort((a, b) => a.title.localeCompare(b.title))
+    const counts = { backlog: 0, inprogress: 0, waiting: 0, done: 0 } as Record<Status, number>
+    list.forEach((t) => counts[t.status]++)
+    const rows = list.map((t): ProjectRow => ({
+      title: t.title, status: label(t.status), env: t.env, priority: t.priority, due: t.due, stakeholder: t.stakeholder, approver: t.approver,
+      dependsOn: t.dependsOn.flatMap((d) => (byId.has(d) ? [{ title: byId.get(d)!.title, done: byId.get(d)!.status === 'done' }] : [])),
+      blocks: tasks.filter((x) => x.dependsOn.includes(t.id)).map((x) => x.title).sort(),
+    }))
+    return { project: name, counts, rows }
+  })
+  return { total: groups.reduce((n, g) => n + g.rows.length, 0), groups }
+}
+
+export function projectMarkdown(r: ReturnType<typeof projectReport>, title: string): string {
+  const out = [`# ${title}`, `${r.total} tasks`]
+  for (const g of r.groups) {
+    out.push('', `## ${g.project} (${g.rows.length})`, STATUSES.map((s) => `${s.label} (${g.counts[s.id]})`).join(' · '), '')
+    g.rows.forEach((x) => out.push(`- ${x.title} — ${x.status}${x.due ? `, due ${x.due}` : ''}${x.env ? `, ${x.env}` : ''}${x.stakeholder ? `, requested by ${x.stakeholder}` : ''}`))
+    const edges = g.rows.flatMap((x) => x.dependsOn.map((d) => `- ${x.title} depends on ${d.title} (${d.done ? 'done' : 'open'})`))
+    out.push('', '**Dependencies**', ...(edges.length ? edges : ['- None']))
+  }
+  return out.join('\n')
+}

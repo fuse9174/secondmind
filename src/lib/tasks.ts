@@ -274,3 +274,16 @@ export function fmtDuration(ms: number): string {
   if (h < 24) return m % 60 ? `${h}h ${m % 60}m` : `${h}h`
   return h % 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : `${Math.floor(h / 24)}d`
 }
+
+/** Dependencies may only point at tasks of the same project; drops the rest and counts them. */
+export function pruneCross(tasks: Task[]): { tasks: Task[]; removed: number } {
+  const project = new Map(tasks.map((t) => [t.id, t.project]))
+  let removed = 0
+  const out = tasks.map((t) => {
+    const keep = t.dependsOn.filter((d) => !project.has(d) || project.get(d) === t.project)
+    if (keep.length === t.dependsOn.length) return t
+    removed += t.dependsOn.length - keep.length
+    return { ...t, dependsOn: keep }
+  })
+  return { tasks: removed ? out : tasks, removed }
+}

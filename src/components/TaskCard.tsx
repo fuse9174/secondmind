@@ -52,7 +52,7 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
     <div
       {...rest}
       className={cn(
-        'rounded-lg border border-border/60 bg-card-raised px-3 py-2.5 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_14px_-6px_rgb(0_0_0/0.16)] transition-[box-shadow,border-color,opacity] hover:border-foreground/20 hover:shadow-[0_2px_4px_rgb(0_0_0/0.08),0_14px_24px_-8px_rgb(0_0_0/0.24)]',
+        'rounded-lg border border-border/60 bg-card-raised px-3 py-2.5 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_14px_-6px_rgb(0_0_0/0.16)] hover-lift',
         lightCard,
         task.status === 'done' && 'text-muted-foreground',
         className,

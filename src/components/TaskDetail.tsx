@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Section } from '@/components/ui/section'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { checklistProgress, fmtDuration, isStale, isUrgent, linkKind, statusTrail, waitingDays } from '@/lib/tasks'
 import { STATUSES, type LogKind, type Task } from '@/lib/types'
@@ -30,23 +31,18 @@ function Checklist({ t }: { t: Task }) {
   const { done, total } = checklistProgress(t)
   if (!total) return null
   return (
-    <section>
-      <div className="mb-2 flex items-center gap-3">
-        <h3 className="text-sm font-medium">Acceptance criteria</h3>
-        <span className="font-mono text-xs text-muted-foreground">{done}/{total}</span>
-        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary"><span className="block h-full bg-emerald-600" style={{ width: `${(done / total) * 100}%` }} /></span>
-      </div>
+    <Section title="Acceptance criteria" action={<span className="flex w-40 items-center gap-2"><span className="font-mono text-xs text-muted-foreground">{done}/{total}</span><span className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary"><span className="block h-full bg-emerald-600" style={{ width: `${(done / total) * 100}%` }} /></span></span>}>
       <ul className="grid gap-1">
         {t.checklist.map((c) => (
           <li key={c.id}>
-            <label className="flex items-start gap-3 rounded-lg px-1 py-1 text-sm hover:bg-secondary">
+            <label className="flex items-start gap-3 rounded-lg px-1 py-1 text-sm hover:bg-hover">
               <Checkbox className="mt-0.5" checked={c.done} onCheckedChange={(v) => patch(t.id, { checklist: t.checklist.map((x) => (x.id === c.id ? { ...x, done: !!v } : x)) })} />
               <span className={cn(c.done && 'text-muted-foreground line-through')}>{c.text}</span>
             </label>
           </li>
         ))}
       </ul>
-    </section>
+    </Section>
   )
 }
 
@@ -98,8 +94,7 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
   const blocks = tasks.filter((x) => x.dependsOn.includes(t.id))
   const rel = (label: string, list: Task[]) =>
     list.length > 0 && (
-      <div>
-        <h3 className="mb-1.5 text-xs text-muted-foreground">{label}</h3>
+      <Section title={label} count={list.length}>
         <ul className="grid gap-1">
           {list.map((x) => (
             <li key={x.id} className="flex items-center gap-2 text-sm">
@@ -108,7 +103,7 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
             </li>
           ))}
         </ul>
-      </div>
+      </Section>
     )
   return (
     <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
@@ -124,8 +119,8 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
           <Button variant="outline" className="ml-auto h-9 rounded-xl" onClick={onEdit}><Pencil /> Edit</Button>
         </div>
       </DialogHeader>
-      <div className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto px-6 pt-2 pb-6">
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+      <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-6 pt-2 pb-6">
+        <Section title="Details"><dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
           <Item label="Priority">{t.priority === 'high' ? 'High' : t.priority === 'low' ? 'Low' : ''}</Item>
           <Item label="Urgent">{urgent ? 'Yes' : 'No'}{t.urgent === null && ` (auto, ${settings.urgentDays}d)`}</Item>
           <Item label="Due">{t.due && format(parseISO(t.due), 'MMM d, yyyy')}</Item>
@@ -137,11 +132,11 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
           <Item label="Started">{t.startedAt && fmt(t.startedAt)}</Item>
           <Item label="Waiting since">{t.waitingAt && fmt(t.waitingAt)}</Item>
           <Item label="Finished">{t.finishedAt && fmt(t.finishedAt)}</Item>
-        </dl>
-        {t.notes && <p className="text-sm whitespace-pre-wrap">{t.notes}</p>}
+        </dl></Section>
+        {t.notes && <Section title="Notes"><p className="text-sm whitespace-pre-wrap">{t.notes}</p></Section>}
         <Checklist t={t} />
         {t.links.length > 0 && (
-          <ul className="grid gap-1.5 text-sm">
+          <Section title="Links" count={t.links.length}><ul className="grid gap-1.5 text-sm">
             {t.links.map((l) => {
               const { icon: Icon, label } = LINKS[linkKind(l)]
               return (
@@ -151,12 +146,11 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
                 </li>
               )
             })}
-          </ul>
+          </ul></Section>
         )}
         {rel('Depends on', deps)}
         {rel('Blocks', blocks)}
-        <section>
-          <h3 className="mb-2 text-sm font-medium">History</h3>
+        <Section title="History" count={t.history.length}>
           <dl className="mb-3 grid grid-cols-4 gap-2" aria-label="Time in status">
             {STATUSES.map((st) => (
               <div key={st.id} className={cn('rounded-lg border px-2.5 py-1.5', st.id === t.status && 'border-foreground/40')}>
@@ -186,7 +180,7 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
             ))}
             {t.history.length === 0 && <li className="text-sm text-muted-foreground">No history yet</li>}
           </ol>
-        </section>
+        </Section>
       </div>
     </DialogContent>
   )

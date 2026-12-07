@@ -13,8 +13,8 @@ describe('weather', () => {
     expect(wmo(95).icon).toBe('CloudLightning')
   })
   it('formats temperature in C or F', () => {
-    expect(fmtTemp(23.6, false)).toBe('24°C')
-    expect(fmtTemp(0, true)).toBe('32°F')
-    expect(fmtTemp(-3.4, false)).toBe('-3°C')
+    expect(fmtTemp(23.6)).toBe('24°C')
+    expect(fmtTemp(0)).toBe('0°C')
+    expect(fmtTemp(-3.4)).toBe('-3°C')
   })
 })

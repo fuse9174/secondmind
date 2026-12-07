@@ -5,6 +5,7 @@ import { isBlocked, isStale } from '@/lib/tasks'
 import { STATUSES, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
+import { Count } from './Count'
 import { DueStamp, today } from './TaskCard'
 
 const ORDER = ['dev', 'staging', 'prod']
@@ -48,18 +49,18 @@ export function Releases({ onOpen }: { onOpen: (t: Task) => void }) {
           </p>
         )}
       </div>
-      {envs.length === 0 && <p className="float rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">No tasks in this scope.</p>}
+      {envs.length === 0 && <p className="float rounded-2xl border border-section bg-card p-10 text-center text-sm text-muted-foreground">No tasks in this scope.</p>}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {envs.map((env) => {
           const list = tasks.filter((t) => (t.env || NONE) === env)
           const done = list.filter((t) => t.status === 'done').length
           const sorted = [...list].sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done') || (a.due || '9').localeCompare(b.due || '9'))
           return (
-            <section key={env} className="float flex h-[26rem] flex-col rounded-2xl border bg-card p-4" aria-label={env}>
+            <section key={env} className="float flex h-[26rem] flex-col rounded-2xl border border-section bg-card p-4" aria-label={env}>
               <header className="mb-3">
                 <div className="flex items-baseline gap-2">
-                  <h2 className="font-medium">{env === NONE ? 'No environment' : env}</h2>
-                  <span className="ml-auto font-mono text-xs text-muted-foreground">{done}/{list.length} done</span>
+                  <h2 className="font-medium">{env === NONE ? 'No environment' : env}<Count n={list.length} /></h2>
+                  <span className="ml-auto font-mono text-xs text-muted-foreground">{done} done</span>
                 </div>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={done} aria-valuemax={list.length}>
                   <div className="h-full bg-emerald-600" style={{ width: `${list.length ? (done / list.length) * 100 : 0}%` }} />
@@ -67,14 +68,14 @@ export function Releases({ onOpen }: { onOpen: (t: Task) => void }) {
                 <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   {STATUSES.map((s) => {
                     const n = list.filter((t) => t.status === s.id).length
-                    return n ? <span key={s.id} className="flex items-center gap-1.5"><span className={cn('size-1.5 rounded-full', s.dot)} />{n} {s.label}</span> : null
+                    return n ? <span key={s.id} className="flex items-center gap-1.5"><span className={cn('size-1.5 rounded-full', s.dot)} />{s.label}<span className="font-mono">({n})</span></span> : null
                   })}
                 </div>
               </header>
               <ul className="min-h-0 flex-1 overflow-y-auto">
                 {sorted.map((t) => (
                   <li key={t.id}>
-                    <button onClick={() => onOpen(t)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-secondary">
+                    <button onClick={() => onOpen(t)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover-row">
                       <span className={cn('size-2 shrink-0 rounded-full', STATUSES.find((s) => s.id === t.status)!.dot)} />
                       <span className={cn('min-w-0 flex-1 truncate', t.status === 'done' && 'text-muted-foreground line-through')}>{t.title}</span>
                       {isStale(t, staleDays, now) && <Hourglass className="size-3.5 shrink-0 text-q3-dot" aria-label="Waiting too long" />}

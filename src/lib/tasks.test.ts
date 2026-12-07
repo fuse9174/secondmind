@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyStatus, commit, hideDoneGroups, span, waitingDays, isStale, downstream, linkKind, statusTrail, fmtDuration, checklistProgress, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
+import { applyStatus, commit, hideDoneGroups, span, waitingDays, isStale, downstream, linkKind, pruneCross, statusTrail, fmtDuration, checklistProgress, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
 import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
@@ -235,4 +235,16 @@ describe('statusTrail / fmtDuration', () => {
   })
   it.each([[0, '<1m'], [45 * 6e4, '45m'], [190 * 6e4, '3h 10m'], [3 * 36e5, '3h'], [100 * 36e5, '4d 4h'], [48 * 36e5, '2d']])('%s -> %s', (ms, out) => expect(fmtDuration(ms)).toBe(out))
   it.each([['https://www.notion.so/x', 'notion'], ['https://miro.com/app/board/1', 'miro'], ['https://docs.google.com/d/1', 'google'], ['https://acme.slack.com/archives/C1', 'slack'], ['https://acme.sharepoint.com/s', 'microsoft']])('%s -> %s', (u, k) => expect(linkKind(u)).toBe(k))
+})
+
+describe('pruneCross', () => {
+  const t = (id: string, project: string, dependsOn: string[] = []) => ({ ...normalizeTask({ id, title: id, project }), dependsOn })
+  it('keeps same-project and empty-project links, drops cross-project ones', () => {
+    const r = pruneCross([t('a', 'P'), t('b', 'P', ['a']), t('c', 'Q', ['a', 'b']), t('d', '', ['e']), t('e', '')])
+    expect(r.removed).toBe(2)
+    expect(r.tasks.find((x) => x.id === 'c')!.dependsOn).toEqual([])
+    expect(r.tasks.find((x) => x.id === 'b')!.dependsOn).toEqual(['a'])
+    expect(r.tasks.find((x) => x.id === 'd')!.dependsOn).toEqual(['e'])
+  })
+  it('returns the same array when nothing changes', () => { const l = [t('a', 'P'), t('b', 'P', ['a'])]; expect(pruneCross(l).tasks).toBe(l) })
 })

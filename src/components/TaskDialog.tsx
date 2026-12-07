@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Section } from '@/components/ui/section'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { today } from './TaskCard'
@@ -56,7 +57,7 @@ const SECTIONS = ['criteria', 'links', 'tags', 'people', 'depends'] as const
 type Section = (typeof SECTIONS)[number]
 const SECTION_LABEL: Record<Section, string> = { criteria: 'Acceptance criteria', links: 'Links', tags: 'Tags', people: 'People', depends: 'Depends on' }
 
-const chipCls = 'inline-flex h-8 max-w-48 items-center gap-1.5 rounded-lg border px-2.5 text-sm transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
+const chipCls = 'inline-flex h-8 max-w-48 items-center gap-1.5 rounded-lg border px-2.5 text-sm transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
 
 /** A property button that opens a small popover. Muted while empty. */
 function Chip({ icon: Icon, label, value, children }: { icon: LucideIcon; label: string; value: string; children: React.ReactNode }) {
@@ -78,7 +79,7 @@ function Suggest({ value, options, onChange }: { value: string; options: string[
     <div className="grid w-52 gap-1">
       <Input autoFocus className="h-8" value={value} onChange={(e) => onChange(e.target.value)} />
       {options.filter((o) => o !== value && o.toLowerCase().includes(value.toLowerCase())).slice(0, 6).map((o) => (
-        <button key={o} type="button" onClick={() => onChange(o)} className="truncate rounded-md px-2 py-1 text-left text-sm hover:bg-secondary">{o}</button>
+        <button key={o} type="button" onClick={() => onChange(o)} className="truncate rounded-md px-2 py-1 text-left text-sm hover:bg-hover">{o}</button>
       ))}
     </div>
   )
@@ -86,13 +87,9 @@ function Suggest({ value, options, onChange }: { value: string; options: string[
 
 function Group({ title, onRemove, children }: { title: string; onRemove: () => void; children: React.ReactNode }) {
   return (
-    <section className="grid gap-2">
-      <div className="flex items-center justify-between">
-        <Label className="text-muted-foreground">{title}</Label>
-        <Button type="button" variant="ghost" size="icon" className="size-6" aria-label={`Hide ${title}`} onClick={onRemove}><X /></Button>
-      </div>
+    <Section title={title} action={<Button type="button" variant="ghost" size="icon" className="size-6" aria-label={`Hide ${title}`} onClick={onRemove}><X /></Button>}>
       {children}
-    </section>
+    </Section>
   )
 }
 
@@ -111,7 +108,7 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
   const set = (p: Partial<Task>) => setT((x) => ({ ...x, ...p }))
   const show = (k: Section) => setShown((x) => (x.includes(k) ? x : [...x, k]))
   const hide = (k: Section) => setShown((x) => x.filter((y) => y !== k))
-  const others = tasks.filter((x) => x.id !== t.id)
+  const others = tasks.filter((x) => x.id !== t.id && x.project === t.project) // dependencies stay inside one project
   const [dep, setDep] = useState('')
   const pickable = others
     .filter((o) => `${o.project} ${o.title}`.toLowerCase().includes(dep.toLowerCase()) || t.dependsOn.includes(o.id))
@@ -147,23 +144,25 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
         <DialogTitle className="text-sm font-medium text-muted-foreground">{exists ? 'Edit task' : 'New task'}</DialogTitle>
         {tpl && (
           <Select value="" onValueChange={apply}>
-            <SelectTrigger size="sm" className="h-7 gap-1.5 rounded-md border-0 bg-transparent px-2 text-xs text-muted-foreground shadow-none hover:bg-secondary" aria-label="Template"><SelectValue placeholder="Template" /></SelectTrigger>
+            <SelectTrigger size="sm" className="h-7 gap-1.5 rounded-md border-0 bg-transparent px-2 text-xs text-muted-foreground shadow-none hover:bg-hover" aria-label="Template"><SelectValue placeholder="Template" /></SelectTrigger>
             <SelectContent>{templates.map((x) => <SelectItem key={x.id} value={x.id}>{x.label}</SelectItem>)}</SelectContent>
           </Select>
         )}
       </DialogHeader>
       <form onSubmit={submit} onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.currentTarget.requestSubmit() } }} className="flex min-h-0 flex-1 flex-col">
         <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-6 py-2">
+          <Section className="gap-0 p-3">
           <Input ref={title} autoFocus aria-label="Title" placeholder="Task title" value={t.title} onChange={(e) => set({ title: e.target.value })} required
             className="h-auto rounded-none border-0 bg-transparent px-0 py-1 text-xl shadow-none focus-visible:ring-0 md:text-xl" />
           <Textarea aria-label="Notes" placeholder="Add notes" rows={2} value={t.notes} onChange={(e) => set({ notes: e.target.value })}
             className="min-h-0 resize-none rounded-none border-0 bg-transparent px-0 py-1 shadow-none focus-visible:ring-0" />
+          </Section>
 
-          <div className="flex flex-wrap gap-2">
+          <Section title="Details" className="gap-2.5"><div className="flex flex-wrap gap-2">
             <Chip icon={Flag} label="Priority" value={t.priority === 'high' ? 'High' : t.priority === 'low' ? 'Low' : ''}>
               <div className="grid w-36 gap-1">
                 {([['high', 'High'], ['low', 'Low'], ['', 'None (Backlog)']] as const).map(([v, l]) => (
-                  <button key={l} type="button" onClick={() => set({ priority: v })} className={cn('rounded-md px-2 py-1 text-left text-sm hover:bg-secondary', t.priority === v && 'bg-secondary')}>{l}</button>
+                  <button key={l} type="button" onClick={() => set({ priority: v })} className={cn('rounded-md px-2 py-1 text-left text-sm hover:bg-hover', t.priority === v && 'bg-secondary')}>{l}</button>
                 ))}
               </div>
             </Chip>
@@ -181,9 +180,9 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
                 {t.due && <Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => set({ due: '' })}>Clear</Button>}
               </div>
             </Chip>
-            <Chip icon={Folder} label="Project" value={t.project}><Suggest value={t.project} options={uniq('project')} onChange={(v) => set({ project: v })} /></Chip>
+            <Chip icon={Folder} label="Project" value={t.project}><Suggest value={t.project} options={uniq('project')} onChange={(v) => set({ project: v, dependsOn: t.dependsOn.filter((id) => (tasks.find((x) => x.id === id)?.project ?? v) === v) })} /></Chip>
             <Chip icon={Server} label="Environment" value={t.env}><Suggest value={t.env} options={uniq('env')} onChange={(v) => set({ env: v })} /></Chip>
-          </div>
+          </div></Section>
 
           {shown.includes('criteria') && (
             <Group title="Acceptance criteria" onRemove={() => hide('criteria')}>
@@ -224,13 +223,13 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
           {shown.includes('depends') && (
             <Group title="Depends on" onRemove={() => hide('depends')}>
               <div className="max-h-40 overflow-y-auto text-sm">
-                {others.length === 0 && <p className="px-2 py-1.5 text-muted-foreground">No other tasks yet</p>}
+                {others.length === 0 && <p className="px-2 py-1.5 text-muted-foreground">No other tasks in {t.project ? `project ${t.project}` : 'this project'} yet. Dependencies stay inside one project.</p>}
                 {others.length > 6 && <Input value={dep} onChange={(e) => setDep(e.target.value)} placeholder="Filter" aria-label="Filter tasks" className="mb-1 h-8" />}
                 {pickable.map((o) => {
                   const checked = t.dependsOn.includes(o.id)
                   const loop = !checked && wouldCycle(tasks, t.id, o.id)
                   return (
-                    <label key={o.id} className={cn('flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-secondary', loop && 'opacity-50')}>
+                    <label key={o.id} className={cn('flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-hover', loop && 'opacity-50')}>
                       <Checkbox checked={checked} disabled={loop}
                         onCheckedChange={(c) => set({ dependsOn: c ? [...t.dependsOn, o.id] : t.dependsOn.filter((d) => d !== o.id) })} />
                       <span className="min-w-0 flex-1 truncate">{o.project && <span className="text-muted-foreground">{o.project} · </span>}{o.title}</span>

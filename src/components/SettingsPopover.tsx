@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Section } from '@/components/ui/section'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { clearWeather } from '@/lib/weather'
 import { navRow } from '@/lib/utils'
@@ -26,18 +26,22 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
         <PopoverTrigger asChild>
           <button className={navRow} aria-label="Settings"><Settings className="size-4" /><span className="max-lg:hidden">Settings</span></button>
         </PopoverTrigger>
-        <PopoverContent side="right" align="end" className="w-64">
-          <Label htmlFor="urgent-days">Urgent when due within (days)</Label>
-          <Input id="urgent-days" type="number" min={1} max={30} className="mt-2" value={days} onChange={(e) => setDays(e.target.valueAsNumber)} />
-          <p className="mt-2 text-xs text-muted-foreground">Applies to tasks with Urgent set to Auto. Overdue tasks count as urgent.</p>
-          <Label htmlFor="stale-days" className="mt-4">Flag Waiting after (days)</Label>
-          <Input id="stale-days" type="number" min={1} max={60} className="mt-2" value={staleDays} onChange={(e) => setStale(e.target.valueAsNumber)} />
-          <Button variant="ghost" className="mt-4 w-full justify-start rounded-xl" onClick={() => { setPop(false); setTpl(true) }}>
-            <LayoutTemplate /> Task templates
-          </Button>
-          <Button variant="ghost" className="w-full justify-start rounded-xl text-destructive hover:text-destructive" onClick={() => { setPop(false); setConfirm(true) }}>
-            <Trash2 /> Clear all data
-          </Button>
+        <PopoverContent side="right" align="end" className="grid w-72 gap-2 p-2">
+          <Section title="Urgent when due within (days)">
+            <Input id="urgent-days" aria-label="Urgent when due within (days)" type="number" min={1} max={30} value={days} onChange={(e) => setDays(e.target.valueAsNumber)} />
+            <p className="text-xs text-muted-foreground">Applies to tasks with Urgent set to Auto. Overdue tasks count as urgent.</p>
+          </Section>
+          <Section title="Flag Waiting after (days)">
+            <Input id="stale-days" aria-label="Flag Waiting after (days)" type="number" min={1} max={60} value={staleDays} onChange={(e) => setStale(e.target.valueAsNumber)} />
+          </Section>
+          <Section>
+            <Button variant="ghost" className="w-full justify-start rounded-xl" onClick={() => { setPop(false); setTpl(true) }}>
+              <LayoutTemplate /> Task templates
+            </Button>
+            <Button variant="ghost" className="w-full justify-start rounded-xl text-destructive hover:text-destructive" onClick={() => { setPop(false); setConfirm(true) }}>
+              <Trash2 /> Clear all data
+            </Button>
+          </Section>
         </PopoverContent>
       </Popover>
       <TemplatesDialog open={tpl} onClose={() => setTpl(false)} />

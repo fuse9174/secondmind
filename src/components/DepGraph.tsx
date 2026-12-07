@@ -1,7 +1,7 @@
 import dagre from '@dagrejs/dagre'
-import { Background, Controls, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewport, type Edge, type Node, type NodeProps } from '@xyflow/react'
+import { Background, Controls, Handle, MarkerType, MiniMap, Panel, Position, ReactFlow, ReactFlowProvider, useNodesInitialized, useReactFlow, useViewport, type Edge, type Node, type NodeProps } from '@xyflow/react'
 import { Link2, Lock } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { downstream, hideDoneGroups, isBlocked, quadrantOf } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -17,7 +17,7 @@ function TaskNode({ data }: NodeProps<Node<Data>>) {
   const { task, blocked, quadrant } = data
   const status = STATUSES.find((s) => s.id === task.status)!
   return (
-    <div className={cn('float flex h-[140px] w-[264px] cursor-pointer overflow-hidden rounded-xl border bg-card-raised text-left transition-colors hover:border-foreground/30', lightCard)}>
+    <div className={cn('float flex h-[140px] w-[264px] cursor-pointer overflow-hidden rounded-xl border border-section bg-card-raised text-left hover-lift', lightCard)}>
       <Handle type="target" position={Position.Left} />
       <span className={cn('w-1.5 shrink-0', status.dot)} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3">
@@ -55,10 +55,10 @@ function Nav({ impact, setImpact, summary }: { impact: boolean; setImpact: (v: b
   const { zoomTo, fitView } = useReactFlow()
   const { zoom } = useViewport()
   return (
-    <Panel position="top-left" className="float flex items-center gap-1 rounded-xl border bg-card-raised p-1 text-xs">
+    <Panel position="top-left" className="float flex items-center gap-1 rounded-xl border border-section bg-card-raised p-1 text-xs">
       <span className="w-12 text-center font-mono text-muted-foreground" aria-live="polite">{Math.round(zoom * 100)}%</span>
       <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => zoomTo(1, { duration: 200 })}>100%</Button>
-      <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => fitView({ padding: 0.15, maxZoom: 1, duration: 200 })}>Fit</Button>
+      <Button variant="ghost" size="sm" className="h-7 rounded-lg px-2" onClick={() => fitView({ padding: 0.1, minZoom: 0.1, maxZoom: 1, duration: 200 })}>Fit</Button>
       <Button variant={impact ? 'default' : 'ghost'} size="sm" className="h-7 rounded-lg px-2" aria-pressed={impact} onClick={() => setImpact(!impact)}>Impact</Button>
       {impact && <span className="px-2 text-muted-foreground">{summary || 'Click a task to see what it blocks'}</span>}
     </Panel>
@@ -67,6 +67,19 @@ function Nav({ impact, setImpact, summary }: { impact: boolean; setImpact: (v: b
 
 export function DepGraph(props: { onOpen: (t: Task) => void }) {
   return <ReactFlowProvider><Graph {...props} /></ReactFlowProvider>
+}
+
+/** Fits the whole graph once its nodes are measured, and again when the layout changes (not when impact mode only dims nodes). */
+function FitOnLoad({ layout }: { layout: unknown }) {
+  const { fitView } = useReactFlow()
+  const ready = useNodesInitialized()
+  useEffect(() => {
+    // twice: the first pass can run before every node has been measured
+    const fit = () => fitView({ padding: 0.1, minZoom: 0.1, maxZoom: 1 })
+    const ids = [setTimeout(fit, 80), setTimeout(fit, 400)]
+    return () => ids.forEach(clearTimeout)
+  }, [ready, layout, fitView])
+  return null
 }
 
 function Graph({ onOpen }: { onOpen: (t: Task) => void }) {
@@ -131,19 +144,20 @@ function Graph({ onOpen }: { onOpen: (t: Task) => void }) {
   const shownEdges = useMemo(() => (focus ? edges.map((e) => (focus.has(e.source) && focus.has(e.target) ? e : { ...e, style: { ...e.style, opacity: 0.15 } })) : edges), [edges, focus])
   const summary = chain ? `Blocks ${chain.length} ${chain.length === 1 ? 'task' : 'tasks'}, ${chain.filter((t) => t.status !== 'done').length} still open` : ''
 
-  if (!nodes.length) return <p className="float rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">{hidden ? `All ${hidden} tasks are finished and hidden.` : 'No tasks yet.'}</p>
+  if (!nodes.length) return <p className="float rounded-2xl border border-section bg-card p-10 text-center text-sm text-muted-foreground">{hidden ? `All ${hidden} tasks are finished and hidden.` : 'No tasks yet.'}</p>
   return (
-    <figure className="float overflow-hidden rounded-2xl border bg-card">
+    <figure className="float overflow-hidden rounded-2xl border border-section bg-card">
       <div className="h-[72vh]" role="img" aria-label={`${tasks.length} tasks, ${linked.length} linked by dependencies, ${waiting} waiting on an open dependency`}>
-        <ReactFlow nodes={shownNodes} edges={shownEdges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.15, maxZoom: 1 }} minZoom={0.3}
+        <ReactFlow nodes={shownNodes} edges={shownEdges} nodeTypes={nodeTypes} minZoom={0.1}
           nodesDraggable={false} nodesConnectable={false} proOptions={{ hideAttribution: true }}
           onNodeClick={(_, n) => n.type === 'task' && (impact ? setSel(n.id) : onOpen((n.data as Data).task))}
           onPaneClick={() => setSel(null)}>
+          <FitOnLoad layout={nodes} />
           <Background gap={20} color="var(--border)" />
           <Controls showInteractive={false} />
           <MiniMap pannable zoomable className="!bg-card-raised !border !rounded-lg" maskColor="rgb(0 0 0 / 0.12)" nodeColor={(n) => (n.type === 'task' ? (STATUS_HEX[(n.data as Data).task.status]) : 'transparent')} />
           <Nav impact={impact} setImpact={(v) => { setImpact(v); setSel(null) }} summary={summary} />
-          <Panel position="top-right" className="float flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border bg-card-raised px-3 py-2 text-xs text-muted-foreground">
+          <Panel position="top-right" className="float flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-section bg-card-raised px-3 py-2 text-xs text-muted-foreground">
             {STATUSES.map((s) => <span key={s.id} className="flex items-center gap-1.5"><span className={cn('h-3 w-1.5 rounded-sm', s.dot)} />{s.label}</span>)}
             <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--primary)" strokeWidth="1.5" strokeDasharray="6 4" /></svg>Waiting</span>
             <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--muted-foreground)" strokeWidth="1.5" /></svg>Satisfied</span>

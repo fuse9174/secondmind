@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Section } from '@/components/ui/section'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import type { Template } from '@/lib/templates'
@@ -33,15 +34,15 @@ export function TemplatesDialog({ open, onClose }: { open: boolean; onClose: () 
           <DialogDescription>Offered under Template when you create a task. Changes save as you type.</DialogDescription>
         </DialogHeader>
         <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-6 pb-6 sm:grid-cols-[13rem_1fr]">
-          <div className="grid content-start gap-1">
+          <Section title="Templates" count={templates.length} className="content-start gap-1">
             {templates.map((t) => (
-              <button key={t.id} onClick={() => setSel(t.id)} className={cn('truncate rounded-lg px-3 py-2 text-left text-sm hover:bg-secondary', t.id === cur?.id && 'bg-secondary')}>{t.label || 'Untitled'}</button>
+              <button key={t.id} onClick={() => setSel(t.id)} className={cn('truncate rounded-lg px-3 py-2 text-left text-sm hover:bg-hover', t.id === cur?.id && 'bg-secondary')}>{t.label || 'Untitled'}</button>
             ))}
             <Button variant="ghost" className="justify-start rounded-lg" onClick={add}><Plus /> Add template</Button>
             <Button variant="ghost" className="justify-start rounded-lg text-muted-foreground" onClick={() => confirm('Replace all templates with the 4 defaults?') && resetTemplates()}>Restore defaults</Button>
-          </div>
+          </Section>
           {cur ? (
-            <div key={cur.id} className="grid content-start gap-3">
+            <Section key={cur.id} title="Template" className="content-start gap-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="grid gap-1.5"><Label>Name</Label><Input aria-label="Name" value={cur.label} onChange={(e) => set({ label: e.target.value })} /></div>
                 <div className="grid gap-1.5"><Label>Title starts with</Label><Input aria-label="Title starts with" value={cur.title} onChange={(e) => set({ title: e.target.value })} placeholder="Analyse: " /></div>
@@ -57,7 +58,7 @@ export function TemplatesDialog({ open, onClose }: { open: boolean; onClose: () 
               <div className="grid gap-1.5"><Label>Notes</Label><Textarea aria-label="Notes" rows={4} value={cur.notes} onChange={(e) => set({ notes: e.target.value })} /></div>
               <div className="grid gap-1.5"><Label>Acceptance criteria</Label><Textarea aria-label="Acceptance criteria" rows={4} value={items[cur.id] ?? cur.checklist.join('\n')} onChange={(e) => { setItems({ ...items, [cur.id]: e.target.value }); set({ checklist: split(e.target.value, /\n/) }) }} placeholder="One item per line" /></div>
               <Button variant="ghost" className="justify-self-start text-destructive" onClick={() => removeTemplate(cur.id)}><Trash2 /> Delete template</Button>
-            </div>
+            </Section>
           ) : <p className="text-sm text-muted-foreground">No templates. Add one to start.</p>}
         </div>
       </DialogContent>

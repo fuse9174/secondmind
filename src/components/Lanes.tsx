@@ -5,6 +5,7 @@ import { inRange, quadrantOf, type Range } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
+import { Count } from './Count'
 import { CardBody, TaskCard, today } from './TaskCard'
 
 type Lane = { id: string; title: string; hint?: string; dot?: string; bg?: string; tasks: Task[] }
@@ -20,7 +21,7 @@ function LaneBox({ lane, onOpen, className }: { lane: Lane; onOpen: (t: Task) =>
         {lane.dot && <span className={cn('size-2 rounded-full', lane.dot)} />}
         <h2 className="font-medium">{lane.title}</h2>
         {lane.hint && <span className="text-muted-foreground">{lane.hint}</span>}
-        <span className="ml-auto font-mono text-xs text-muted-foreground">{lane.tasks.length}</span>
+        <Count n={lane.tasks.length} />
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1 pr-2">
         {lane.tasks.map((t) => (

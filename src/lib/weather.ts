@@ -14,7 +14,7 @@ export function wmo(code: number): { icon: 'Sun' | 'CloudSun' | 'Cloud' | 'Cloud
   return { icon: 'CloudLightning', text: 'Thunderstorm' }
 }
 
-export const fmtTemp = (c: number, fahrenheit: boolean) => (fahrenheit ? `${Math.round((c * 9) / 5 + 32)}°F` : `${Math.round(c)}°C`)
+export const fmtTemp = (c: number) => `${Math.round(c)}°C`
 
 export const readCache = (now = Date.now()): Weather | null => {
   try {

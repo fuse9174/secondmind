@@ -1,5 +1,6 @@
-import { expect, it } from 'vitest'
-import { buildReport, reportYears } from './report'
+import { describe, expect, it } from 'vitest'
+import { buildReport, projectMarkdown, projectReport, reportYears } from './report'
+import { normalizeTask } from './tasks'
 import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
@@ -30,4 +31,26 @@ it('groups by project, busiest first, unset project labelled', () => {
 
 it('reportYears always includes this year', () => {
   expect(reportYears([t('a', { due: '2024-05-01' })], new Date('2026-12-07'))).toEqual([2026, 2024])
+})
+
+describe('projectReport', () => {
+  const t = (id: string, project: string, status: Task['status'], dependsOn: string[] = []) => ({ ...normalizeTask({ id, title: id.toUpperCase(), project }), status, dependsOn })
+  const tasks = [t('a', 'P', 'done'), t('b', 'P', 'inprogress', ['a']), t('c', 'P', 'backlog', ['b']), t('x', 'Q', 'backlog'), t('n', '', 'backlog')]
+  it('lists depends-on, blocks and counts for one project', () => {
+    const r = projectReport(tasks, 'P')
+    expect(r.total).toBe(3)
+    const b = r.groups[0].rows.find((x) => x.title === 'B')!
+    expect(b.dependsOn).toEqual([{ title: 'A', done: true }])
+    expect(b.blocks).toEqual(['C'])
+    expect(r.groups[0].counts).toEqual({ backlog: 1, inprogress: 1, waiting: 0, done: 1 })
+  })
+  it('all projects gives one group each, tasks without project under No project', () => {
+    expect(projectReport(tasks, '').groups.map((g) => g.project)).toEqual(['No project', 'P', 'Q'])
+  })
+  it('markdown has a dependency list', () => {
+    const md = projectMarkdown(projectReport(tasks, 'P'), 'P report')
+    expect(md).toContain('## P (3)')
+    expect(md).toContain('- C depends on B (open)')
+    expect(md).toContain('- B depends on A (done)')
+  })
 })

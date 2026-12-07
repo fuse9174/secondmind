@@ -151,12 +151,12 @@ function Compare() {
       </div>
       {prepared.error && <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{prepared.error}</p>}
       {d && (
-        <div className="float max-h-[48vh] overflow-auto rounded-2xl border bg-card font-mono text-xs leading-5" data-testid="diff">
+        <div className="float max-h-[48vh] overflow-auto rounded-2xl border border-section bg-card font-mono text-xs leading-5" data-testid="diff">
           {d.added + d.removed === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">Both texts are the same</p> : view.map((v, i) =>
             'row' in v ? (
               <div key={i} className="grid grid-cols-2 divide-x"><Cell side={v.row.l} kind="del" lang={lang ?? la} /><Cell side={v.row.r} kind="add" lang={lang ?? lb} /></div>
             ) : (
-              <button key={i} onClick={() => setOpen(new Set(open).add(v.from))} className="w-full bg-secondary/60 py-1 text-center text-muted-foreground hover:bg-secondary">
+              <button key={i} onClick={() => setOpen(new Set(open).add(v.from))} className="w-full bg-secondary/60 py-1 text-center text-muted-foreground hover:bg-hover">
                 {v.skip} unchanged lines
               </button>
             ),

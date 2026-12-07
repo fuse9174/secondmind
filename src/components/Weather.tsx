@@ -4,7 +4,7 @@ import { fetchWeather, fmtTemp, readCache, wmo, type Weather as W } from '@/lib/
 
 const ICONS = { Sun, CloudSun, Cloud, CloudFog, CloudRain, CloudSnow, CloudLightning }
 
-/** Current weather for the browser's location; renders nothing when location is denied or the request fails. */
+/** Current weather for the browser's location, after a "|" inside the date pill; renders nothing when location is denied or the request fails. */
 export function Weather() {
   const [w, setW] = useState<W | null>(() => readCache())
   useEffect(() => {
@@ -18,10 +18,13 @@ export function Weather() {
   const { icon, text } = wmo(w.code)
   const Icon = ICONS[icon]
   return (
-    <span className="float inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm" title={text}>
-      <Icon className="size-4 text-muted-foreground" aria-hidden />
-      <span className="font-mono">{fmtTemp(w.temp, navigator.language === 'en-US')}</span>
-      <span className="sr-only">{text}</span>
-    </span>
+    <>
+      <span aria-hidden className="text-muted-foreground">|</span>
+      <span className="inline-flex items-center gap-1.5" title={text}>
+        <Icon className="size-4 text-muted-foreground" aria-hidden />
+        <span className="font-mono">{fmtTemp(w.temp)}</span>
+        <span className="sr-only">{text}</span>
+      </span>
+    </>
   )
 }
