@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { computeStats, type Group } from '@/lib/tasks'
 import { QUADRANTS } from '@/lib/types'
 import { cn } from '@/lib/utils'
-import { useVisible } from '@/store'
+import { useStore, useVisible } from '@/store'
 import { today as getToday } from './TaskCard'
 
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
@@ -56,8 +56,9 @@ function Ranked({ title, groups }: { title: string; groups: Group[] }) {
 
 export function Stats() {
   const tasks = useVisible()
+  const days = useStore((x) => x.settings.urgentDays)
   const today = getToday()
-  const s = useMemo(() => computeStats(tasks, today), [tasks, today])
+  const s = useMemo(() => computeStats(tasks, today, days), [tasks, today, days])
   const max = Math.max(1, ...s.week.map((d) => d.count))
   return (
     <div className="grid gap-4">

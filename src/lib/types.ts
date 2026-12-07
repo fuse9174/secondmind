@@ -1,12 +1,16 @@
 export type Status = 'backlog' | 'inprogress' | 'done'
 export type Quadrant = 'q1' | 'q2' | 'q3' | 'q4'
+export type Priority = 'high' | 'low' | ''
 
 export type Task = {
   id: string
   title: string
   notes: string
   status: Status
-  quadrant: Quadrant | null // null = unsorted backlog lane
+  priority: Priority // '' = unsorted, shows in the Backlog lane
+  urgent: boolean | null // null = auto from due date
+  startedAt: string // ISO datetime, set when moved to In progress
+  finishedAt: string // ISO datetime, set when moved to Done
   due: string // yyyy-MM-dd or ''
   dependsOn: string[]
   links: string[]
@@ -21,9 +25,9 @@ export const STATUSES: { id: Status; label: string; dot: string }[] = [
   { id: 'done', label: 'Done', dot: 'bg-emerald-600' },
 ]
 
-export const QUADRANTS: { id: Quadrant; label: string; hint: string; dot: string; bg: string }[] = [
-  { id: 'q1', label: 'High priority · Urgent', hint: 'Do now', dot: 'bg-q1-dot', bg: 'bg-q1' },
-  { id: 'q2', label: 'High priority · Not urgent', hint: 'Schedule', dot: 'bg-q2-dot', bg: 'bg-q2' },
-  { id: 'q3', label: 'Low priority · Urgent', hint: 'Delegate or trim', dot: 'bg-q3-dot', bg: 'bg-q3' },
-  { id: 'q4', label: 'Low priority · Not urgent', hint: 'Maybe later', dot: 'bg-q4-dot', bg: 'bg-q4' },
+export const QUADRANTS: { id: Quadrant; priority: 'high' | 'low'; urgent: boolean; label: string; hint: string; dot: string; bg: string }[] = [
+  { id: 'q1', priority: 'high', urgent: true, label: 'High priority · Urgent', hint: 'Do now', dot: 'bg-q1-dot', bg: 'bg-q1' },
+  { id: 'q2', priority: 'high', urgent: false, label: 'High priority · Not urgent', hint: 'Schedule', dot: 'bg-q2-dot', bg: 'bg-q2' },
+  { id: 'q3', priority: 'low', urgent: true, label: 'Low priority · Urgent', hint: 'Delegate or trim', dot: 'bg-q3-dot', bg: 'bg-q3' },
+  { id: 'q4', priority: 'low', urgent: false, label: 'Low priority · Not urgent', hint: 'Maybe later', dot: 'bg-q4-dot', bg: 'bg-q4' },
 ]

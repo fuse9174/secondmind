@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { bucketByDue, computeStats, isBlocked, wouldCycle } from './tasks'
+import { applyStatus, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
 import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
-  id, title: id, notes: '', status: 'backlog', quadrant: null, due: '',
+  id, title: id, notes: '', status: 'backlog', priority: '', urgent: null, due: '', startedAt: '', finishedAt: '',
   dependsOn: [], links: [], project: '', env: '', tags: [], ...o,
 })
 
@@ -35,14 +35,73 @@ it('bucketByDue skips done and undated', () => {
 
 it('computeStats counts and groups', () => {
   const r = computeStats(
-    [t('a', { quadrant: 'q1', status: 'done', project: 'P', tags: ['x', 'y'] }),
-     t('b', { quadrant: 'q1', project: 'P', due: '2026-12-09', dependsOn: ['c'] }),
+    [t('a', { priority: 'high', urgent: true, status: 'done', project: 'P', tags: ['x', 'y'] }),
+     t('b', { priority: 'high', urgent: true, project: 'P', due: '2026-12-09', dependsOn: ['c'] }),
      t('c', { due: '2026-12-01' })],
-    '2026-12-07',
+    '2026-12-07', 3,
   )
   expect([r.total, r.done, r.overdue, r.blocked]).toEqual([3, 1, 1, 1])
   expect(r.byQuadrant[0]).toEqual({ id: 'q1', total: 2, done: 1 })
   expect(r.byProject).toEqual([{ name: 'P', total: 2, done: 1 }])
   expect(r.byTag.map((g) => g.name)).toEqual(['x', 'y'])
   expect(r.week[2]).toEqual({ date: '2026-12-09', count: 1 })
+})
+
+describe('urgency', () => {
+  const today = '2026-12-07'
+  it('auto: due within N days, overdue included, boundary inclusive', () => {
+    expect(isUrgent(t('a', { due: '2026-12-10' }), 3, today)).toBe(true)
+    expect(isUrgent(t('a', { due: '2026-12-11' }), 3, today)).toBe(false)
+    expect(isUrgent(t('a', { due: '2026-12-01' }), 3, today)).toBe(true)
+    expect(isUrgent(t('a'), 3, today)).toBe(false)
+  })
+  it('manual override wins both ways', () => {
+    expect(isUrgent(t('a', { due: '2026-12-08', urgent: false }), 3, today)).toBe(false)
+    expect(isUrgent(t('a', { urgent: true }), 3, today)).toBe(true)
+  })
+  it('quadrantOf combines priority and urgency; no priority = backlog', () => {
+    expect(quadrantOf(t('a', { priority: 'high', due: '2026-12-08' }), 3, today)).toBe('q1')
+    expect(quadrantOf(t('a', { priority: 'high' }), 3, today)).toBe('q2')
+    expect(quadrantOf(t('a', { priority: 'low', due: '2026-12-08' }), 3, today)).toBe('q3')
+    expect(quadrantOf(t('a', { priority: 'low' }), 3, today)).toBe('q4')
+    expect(quadrantOf(t('a', { due: '2026-12-08' }), 3, today)).toBeNull()
+  })
+})
+
+it('applyStatus stamps start and finish', () => {
+  const a = applyStatus(t('a'), 'inprogress', 'T1')
+  expect([a.startedAt, a.finishedAt]).toEqual(['T1', ''])
+  const b = applyStatus(a, 'done', 'T2')
+  expect([b.startedAt, b.finishedAt]).toEqual(['T1', 'T2'])
+  expect(applyStatus(t('c'), 'done', 'T3').startedAt).toBe('T3')
+  const c = applyStatus(b, 'inprogress', 'T4')
+  expect([c.startedAt, c.finishedAt]).toEqual(['T1', ''])
+  expect(applyStatus(c, 'backlog', 'T5')).toMatchObject({ startedAt: '', finishedAt: '' })
+})
+
+describe('inRange', () => {
+  const today = '2026-12-09' // Wednesday
+  const f = (o: Partial<Task>, r: Parameters<typeof inRange>[1]) => inRange(t('x', o), r, today)
+  it('week is Mon-Sun, overdue and undated stay visible', () => {
+    expect(f({ due: '2026-12-13' }, 'week')).toBe(true)
+    expect(f({ due: '2026-12-14' }, 'week')).toBe(false)
+    expect(f({ due: '2026-12-01' }, 'week')).toBe(true)
+    expect(f({}, 'week')).toBe(true)
+  })
+  it('biweekly adds next week; month is the calendar month', () => {
+    expect(f({ due: '2026-12-20' }, 'biweekly')).toBe(true)
+    expect(f({ due: '2026-12-21' }, 'biweekly')).toBe(false)
+    expect(f({ due: '2026-12-31' }, 'month')).toBe(true)
+    expect(f({ due: '2027-01-01' }, 'month')).toBe(false)
+  })
+  it('done tasks match by finish date, old ones drop out', () => {
+    expect(f({ status: 'done', finishedAt: '2026-12-09T12:00:00' }, 'week')).toBe(true)
+    expect(f({ status: 'done', finishedAt: '2026-11-20T12:00:00' }, 'week')).toBe(false)
+  })
+})
+
+it('normalizeTask converts the old quadrant field', () => {
+  expect(normalizeTask({ id: 'a', quadrant: 'q2' })).toMatchObject({ priority: 'high', urgent: false, startedAt: '' })
+  expect(normalizeTask({ id: 'b', quadrant: 'q3' })).toMatchObject({ priority: 'low', urgent: true })
+  expect(normalizeTask({ id: 'c', quadrant: null })).toMatchObject({ priority: '', urgent: null })
 })

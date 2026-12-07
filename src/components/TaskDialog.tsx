@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { wouldCycle } from '@/lib/tasks'
-import { QUADRANTS, STATUSES, type Status, type Task } from '@/lib/types'
+import { applyStatus, wouldCycle } from '@/lib/tasks'
+import { STATUSES, type Status, type Task } from '@/lib/types'
+import { fmt } from './TaskCard'
 import { useStore } from '@/store'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -10,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 
 export const blank = (): Task => ({
-  id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', quadrant: null, due: '',
+  id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', priority: '', urgent: null, due: '', startedAt: '', finishedAt: '',
   dependsOn: [], links: [], project: '', env: '', tags: [],
 })
 
@@ -34,7 +35,7 @@ export function TaskDialog({ task, onClose }: { task: Task | null; onClose: () =
 }
 
 function Form({ task, onClose }: { task: Task; onClose: () => void }) {
-  const { tasks, save, remove } = useStore()
+  const { tasks, save, remove, settings } = useStore()
   const [t, setT] = useState(task)
   const [tags, setTags] = useState(task.tags.join(', '))
   const [links, setLinks] = useState(task.links.join('\n'))
@@ -66,22 +67,41 @@ function Form({ task, onClose }: { task: Task; onClose: () => void }) {
         </Field>
         <div className="grid grid-cols-3 gap-3">
           <Field label="Status">
-            <Select value={t.status} onValueChange={(v) => set({ status: v as Status })}>
+            <Select value={t.status} onValueChange={(v) => setT((x) => applyStatus(x, v as Status))}>
               <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>{STATUSES.map((s) => <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>)}</SelectContent>
             </Select>
           </Field>
-          <Field label="Quadrant">
-            <Select value={t.quadrant ?? 'none'} onValueChange={(v) => set({ quadrant: v === 'none' ? null : (v as Task['quadrant']) })}>
+          <Field label="Priority">
+            <Select value={t.priority || 'none'} onValueChange={(v) => set({ priority: v === 'none' ? '' : (v as Task['priority']) })}>
               <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">Backlog</SelectItem>
-                {QUADRANTS.map((q) => <SelectItem key={q.id} value={q.id}>{q.label}</SelectItem>)}
+                <SelectItem value="none">None (Backlog)</SelectItem>
+                <SelectItem value="high">High</SelectItem>
+                <SelectItem value="low">Low</SelectItem>
               </SelectContent>
             </Select>
           </Field>
+          <Field label="Urgent">
+            <Select value={t.urgent === null ? 'auto' : t.urgent ? 'yes' : 'no'} onValueChange={(v) => set({ urgent: v === 'auto' ? null : v === 'yes' })}>
+              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="auto">Auto ({settings.urgentDays}d)</SelectItem>
+                <SelectItem value="yes">Yes</SelectItem>
+                <SelectItem value="no">No</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
           <Field label="Due date">
             <Input type="date" value={t.due} onChange={(e) => set({ due: e.target.value })} />
+          </Field>
+          <Field label="Started">
+            <Input readOnly tabIndex={-1} value={t.startedAt ? fmt(t.startedAt) : ''} placeholder="On In progress" />
+          </Field>
+          <Field label="Finished">
+            <Input readOnly tabIndex={-1} value={t.finishedAt ? fmt(t.finishedAt) : ''} placeholder="On Done" />
           </Field>
         </div>
         <div className="grid grid-cols-3 gap-3">

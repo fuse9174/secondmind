@@ -1,5 +1,5 @@
-import { addDays, format, parseISO } from 'date-fns'
-import type { Task } from './types'
+import { addDays, addWeeks, endOfMonth, endOfWeek, format, parseISO, startOfMonth, startOfWeek } from 'date-fns'
+import type { Quadrant, Status, Task } from './types'
 
 /** True if making `id` depend on `depId` would create a loop (or a self-dependency). */
 export function wouldCycle(tasks: Task[], id: string, depId: string): boolean {
@@ -47,7 +47,7 @@ const groupBy = (tasks: Task[], keys: (t: Task) => string[]): Group[] => {
   return [...m.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name))
 }
 
-export function computeStats(tasks: Task[], today: string) {
+export function computeStats(tasks: Task[], today: string, urgentDays: number) {
   const b = bucketByDue(tasks, today)
   const done = tasks.filter((t) => t.status === 'done').length
   const week = Array.from({ length: 7 }, (_, i) => {
@@ -62,7 +62,7 @@ export function computeStats(tasks: Task[], today: string) {
     today: b.today.length,
     blocked: tasks.filter((t) => isBlocked(t, tasks)).length,
     byQuadrant: (['q1', 'q2', 'q3', 'q4'] as const).map((q) => {
-      const l = tasks.filter((t) => t.quadrant === q)
+      const l = tasks.filter((t) => quadrantOf(t, urgentDays, today) === q)
       return { id: q, total: l.length, done: l.filter((t) => t.status === 'done').length }
     }),
     byProject: groupBy(tasks, (t) => (t.project ? [t.project] : [])),
@@ -70,4 +70,54 @@ export function computeStats(tasks: Task[], today: string) {
     byTag: groupBy(tasks, (t) => t.tags),
     week,
   }
+}
+
+const ymd = (d: Date) => format(d, 'yyyy-MM-dd')
+
+/** Manual override wins; otherwise urgent when due within `days` of today (overdue included). */
+export const isUrgent = (t: Task, days: number, today: string) =>
+  t.urgent ?? (t.due !== '' && t.due <= ymd(addDays(parseISO(today), days)))
+
+export function quadrantOf(t: Task, days: number, today: string): Quadrant | null {
+  if (!t.priority) return null
+  const u = isUrgent(t, days, today)
+  return t.priority === 'high' ? (u ? 'q1' : 'q2') : u ? 'q3' : 'q4'
+}
+
+/** Status change with its automatic timestamps. */
+export function applyStatus(t: Task, status: Status, now = new Date().toISOString()): Task {
+  if (status === t.status) return t
+  if (status === 'inprogress') return { ...t, status, startedAt: t.startedAt || now, finishedAt: '' }
+  if (status === 'done') return { ...t, status, startedAt: t.startedAt || now, finishedAt: now }
+  return { ...t, status, startedAt: '', finishedAt: '' }
+}
+
+export type Range = 'all' | 'week' | 'biweekly' | 'month'
+
+/**
+ * Board filter. Open tasks match by due date, done tasks by finish date.
+ * Undated tasks and overdue open tasks always show, since they still need attention.
+ */
+export function inRange(t: Task, range: Range, today: string): boolean {
+  if (range === 'all') return true
+  const now = parseISO(today)
+  const start = range === 'month' ? startOfMonth(now) : startOfWeek(now, { weekStartsOn: 1 })
+  const end =
+    range === 'month' ? endOfMonth(now) : endOfWeek(range === 'biweekly' ? addWeeks(now, 1) : now, { weekStartsOn: 1 })
+  const key = t.status === 'done' ? (t.finishedAt ? ymd(new Date(t.finishedAt)) : '') : t.due
+  if (!key) return true
+  if (t.status !== 'done' && key < ymd(start)) return true
+  return key >= ymd(start) && key <= ymd(end)
+}
+
+/** Fills missing fields and converts the old single `quadrant` field. */
+export function normalizeTask(raw: Record<string, unknown>): Task {
+  const q = raw.quadrant as string | null | undefined
+  const legacy = q ? { priority: q === 'q1' || q === 'q2' ? 'high' : 'low', urgent: q === 'q1' || q === 'q3' } : {}
+  return {
+    id: '', title: '', notes: '', status: 'backlog', priority: '', urgent: null, due: '', startedAt: '', finishedAt: '',
+    dependsOn: [], links: [], project: '', env: '', tags: [],
+    ...legacy,
+    ...raw,
+  } as Task
 }

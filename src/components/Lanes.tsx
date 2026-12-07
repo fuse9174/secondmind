@@ -1,8 +1,11 @@
 import { DndContext, PointerSensor, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
+import { useState } from 'react'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { inRange, quadrantOf, type Range } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
-import { TaskCard } from './TaskCard'
+import { TaskCard, today } from './TaskCard'
 
 type Lane = { id: string; title: string; hint?: string; dot?: string; bg?: string; tasks: Task[] }
 
@@ -40,35 +43,56 @@ function Dnd({ children, onDrop }: { children: React.ReactNode; onDrop: (id: str
 }
 
 export function Matrix({ onOpen }: { onOpen: (t: Task) => void }) {
-  const tasks = useVisible()
+  const open = useVisible().filter((t) => t.status !== 'done') // done tasks leave the matrix
+  const days = useStore((s) => s.settings.urgentDays)
   const patch = useStore((s) => s.patch)
-  const lane = (id: string, title: string, q: string | null, extra: Partial<Lane> = {}): Lane => ({
-    id, title, tasks: tasks.filter((t) => t.quadrant === q), ...extra,
-  })
+  const now = today()
+  const lane = (id: string, title: string, tasks: Task[], extra: Partial<Lane> = {}): Lane => ({ id, title, tasks, ...extra })
+  const drop = (id: string, l: string) => {
+    const q = QUADRANTS.find((x) => x.id === l)
+    patch(id, q ? { priority: q.priority, urgent: q.urgent } : { priority: '', urgent: null })
+  }
   return (
-    <Dnd onDrop={(id, l) => patch(id, { quadrant: l === 'none' ? null : (l as Task['quadrant']) })}>
+    <Dnd onDrop={drop}>
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr_18rem]">
         <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2">
           {QUADRANTS.map((q) => (
-            <LaneBox key={q.id} onOpen={onOpen} lane={lane(q.id, q.label, q.id, { hint: q.hint, dot: q.dot, bg: q.bg })} />
+            <LaneBox key={q.id} onOpen={onOpen} lane={lane(q.id, q.label, open.filter((t) => quadrantOf(t, days, now) === q.id), { hint: q.hint, dot: q.dot, bg: q.bg })} />
           ))}
         </div>
-        <LaneBox onOpen={onOpen} lane={lane('none', 'Backlog', null)} />
+        <LaneBox onOpen={onOpen} lane={lane('none', 'Backlog', open.filter((t) => !t.priority))} />
       </div>
     </Dnd>
   )
 }
 
+const RANGES: { id: Range; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'week', label: 'This week' },
+  { id: 'biweekly', label: 'Biweekly' },
+  { id: 'month', label: 'This month' },
+]
+
 export function Board({ onOpen }: { onOpen: (t: Task) => void }) {
-  const tasks = useVisible()
-  const patch = useStore((s) => s.patch)
+  const [range, setRange] = useState<Range>('all')
+  const setStatus = useStore((s) => s.setStatus)
+  const now = today()
+  const tasks = useVisible().filter((t) => inRange(t, range, now))
   return (
-    <Dnd onDrop={(id, l) => patch(id, { status: l as Task['status'] })}>
-      <div className="grid gap-4 md:grid-cols-3">
-        {STATUSES.map((s) => (
-          <LaneBox key={s.id} onOpen={onOpen} className="min-h-60" lane={{ id: s.id, title: s.label, dot: s.dot, tasks: tasks.filter((t) => t.status === s.id) }} />
-        ))}
+    <section>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-medium">Status board</h2>
+        <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
+          <TabsList>{RANGES.map((r) => <TabsTrigger key={r.id} value={r.id}>{r.label}</TabsTrigger>)}</TabsList>
+        </Tabs>
       </div>
-    </Dnd>
+      <Dnd onDrop={(id, l) => setStatus(id, l as Task['status'])}>
+        <div className="grid gap-4 md:grid-cols-3">
+          {STATUSES.map((s) => (
+            <LaneBox key={s.id} onOpen={onOpen} className="min-h-60" lane={{ id: s.id, title: s.label, dot: s.dot, tasks: tasks.filter((t) => t.status === s.id) }} />
+          ))}
+        </div>
+      </Dnd>
+    </section>
   )
 }
