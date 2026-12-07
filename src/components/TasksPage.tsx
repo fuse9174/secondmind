@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useT } from '@/lib/i18n'
-import { groupTasks, type GroupMode } from '@/lib/groups'
+import { groupDone, groupTasks, type GroupMode } from '@/lib/groups'
 import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
 import { DepGraph } from './DepGraph'
@@ -10,7 +10,7 @@ import { TaskTable } from './TaskTable'
 import { today } from './TaskCard'
 import type { Task } from '@/lib/types'
 
-const VIEWS = ['Matrix', 'Table', 'Board', 'Dependencies'] as const
+const VIEWS = ['Matrix', 'Table', 'Board', 'Dependencies', 'Done'] as const
 const MODES: [GroupMode, string][] = [['week', 'Due week'], ['priority', 'Priority'], ['status', 'Status'], ['project', 'Project'], ['release', 'Release']]
 
 function GroupedTable({ onOpen }: { onOpen: (t: Task) => void }) {
@@ -32,7 +32,14 @@ function GroupedTable({ onOpen }: { onOpen: (t: Task) => void }) {
   )
 }
 
-/** Four ways to look at the same tasks. */
+function DoneTable({ onOpen }: { onOpen: (t: Task) => void }) {
+  const t = useT()
+  const tasks = useVisible()
+  const done = useMemo(() => groupDone(tasks.filter((x) => x.status === 'done')), [tasks])
+  return <TaskTable panel onOpen={onOpen} groups={done} empty={t('No finished tasks yet')} />
+}
+
+/** Five ways to look at the same tasks. */
 export function TasksPage({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCreate: (priority: 'high' | 'low', urgent: boolean) => void }) {
   const t = useT()
   const [view, setView] = useState<(typeof VIEWS)[number]>('Matrix')
@@ -45,6 +52,7 @@ export function TasksPage({ onOpen, onCreate }: { onOpen: (t: Task) => void; onC
       {view === 'Table' && <GroupedTable onOpen={onOpen} />}
       {view === 'Board' && <Board onOpen={onOpen} />}
       {view === 'Dependencies' && <DepGraph onOpen={onOpen} />}
+      {view === 'Done' && <DoneTable onOpen={onOpen} />}
     </div>
   )
 }

@@ -8,6 +8,7 @@ import { autoBackupSupported, clearHandle, pickFile, writeBackup } from '@/lib/a
 import { backupJson } from '@/lib/backup'
 import { Section } from '@/components/ui/section'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { wakeLockSupported } from '@/lib/useWakeLock'
 import { clearWeather } from '@/lib/weather'
 import { useT } from '@/lib/i18n'
 import { cn, navRow } from '@/lib/utils'
@@ -26,7 +27,7 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
   const t = useT()
   const count = useStore((s) => s.tasks.length)
   const reset = useStore((s) => s.reset)
-  const { notify: remind, autoBackup } = useStore((s) => s.settings)
+  const { notify: remind, autoBackup, awake } = useStore((s) => s.settings)
   const setSettings = useStore((s) => s.setSettings)
   const [denied, setDenied] = useState(false)
   const toggleRemind = async (on: boolean) => {
@@ -83,6 +84,8 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
           <Section>
             <label className="flex items-start gap-2 text-sm"><Checkbox className="mt-0.5" checked={remind} onCheckedChange={(v) => toggleRemind(!!v)} />
               <span><span className="font-medium">{t('Desktop reminders')}</span><span className="block text-xs text-muted-foreground">{denied ? t('Notifications are blocked in this browser.') : t('Due today, overdue and long waiting. Only while this tab is open.')}</span></span></label>
+            {wakeLockSupported() && <label className="flex items-start gap-2 text-sm"><Checkbox className="mt-0.5" checked={!!awake} onCheckedChange={(v) => setSettings({ awake: !!v })} />
+              <span><span className="font-medium">{t('Keep screen awake')}</span><span className="block text-xs text-muted-foreground">{t('Stops the screen from sleeping while this tab is visible.')}</span></span></label>}
             {autoBackupSupported() && <label className="flex items-start gap-2 text-sm"><Checkbox className="mt-0.5" checked={autoBackup} onCheckedChange={(v) => toggleBackup(!!v)} />
               <span><span className="font-medium">{t('Auto-backup to a file')}</span><span className="block text-xs text-muted-foreground">{t('Rewrites a JSON file you choose when data changes. Tasks, releases and projects.')}</span></span></label>}
           </Section>

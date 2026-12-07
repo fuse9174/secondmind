@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import { STATUSES, type Status, type Task } from './types'
+import { STATUSES, type ReleaseConfig, type Status, type Task } from './types'
 
 export type ReportRow = {
   title: string; project: string; env: string; priority: string
@@ -69,3 +69,30 @@ export function projectMarkdown(r: ReturnType<typeof projectReport>, title: stri
   }
   return out.join('\n')
 }
+
+const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null }
+
+/** Review numbers for one year, all derived from task data. `now` is injected for tests. */
+export function buildKpis(tasks: Task[], r: Report, releases: Record<string, ReleaseConfig>, projects: Record<string, { release: string }>, now = new Date()) {
+  const year = String(r.year), today = format(now, 'yyyy-MM-dd')
+  const done = tasks.filter((t) => t.status === 'done' && doneKey(t).startsWith(year))
+  const timed = done.filter((t) => t.due && t.finishedAt)
+  const onTime = timed.filter((t) => day(t.finishedAt) <= t.due).length
+  const cycle = done.flatMap((t) => (t.startedAt && t.finishedAt ? [(new Date(t.finishedAt).getTime() - new Date(t.startedAt).getTime()) / 36e5] : []))
+  const months = now.getFullYear() === r.year ? now.getMonth() + 1 : 12
+  const open = tasks.filter((t) => t.status !== 'done')
+  const quarters = [0, 1, 2, 3].map((q) => r.byMonth.slice(q * 3, q * 3 + 3).reduce((a, b) => a + b, 0))
+  const busiest = r.total ? r.byMonth.indexOf(Math.max(...r.byMonth)) : -1
+  return {
+    onTimeRate: timed.length ? onTime / timed.length : null, onTimeN: timed.length,
+    medianHours: median(cycle), avgHours: cycle.length ? cycle.reduce((a, b) => a + b, 0) / cycle.length : null,
+    highShare: done.length ? done.filter((t) => t.priority === 'high').length / done.length : null,
+    perMonth: r.total / months, busiest, quarters,
+    created: tasks.filter((t) => t.createdAt.startsWith(year)).length,
+    openNow: open.length, overdueNow: open.filter((t) => t.due && t.due < today).length,
+    shipped: Object.entries(releases).filter(([, c]) => c.closedAt.startsWith(year)).map(([name, c]) => ({ name, closedAt: c.closedAt, projects: Object.keys(projects).filter((p) => projects[p].release === name) })),
+    highlights: [...done].sort((a, b) => Number(b.priority === 'high') - Number(a.priority === 'high') || (b.notes ? 1 : 0) - (a.notes ? 1 : 0)).slice(0, 5).map((t) => ({ title: t.title, project: t.project, notes: t.notes })),
+    unfinished: open.filter((t) => t.due.startsWith(year)).sort((a, b) => a.due.localeCompare(b.due)).map((t) => ({ title: t.title, project: t.project, due: t.due })),
+  }
+}
+export type Kpis = ReturnType<typeof buildKpis>

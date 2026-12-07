@@ -66,3 +66,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 
 - Tasks page views hide done tasks (Board keeps its Done lane; Dependencies keeps done tasks only when linked).
 - Table can group by release.
+
+## v20
+
+- Tasks page has a Done view (finished tasks by month).
+- Yearly report adds KPIs (on-time rate, cycle time, quarters, high-priority share, releases shipped), highlights, left-unfinished and review notes.
+- Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
+- Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).

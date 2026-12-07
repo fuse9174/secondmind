@@ -21,3 +21,10 @@ export function groupTasks(tasks: Task[], mode: GroupMode, today: string, urgent
   }
   return mode === 'release' ? by((t) => releaseOf(t, projects), 'No release') : by((t) => t.project, 'No project')
 }
+
+/** Done tasks grouped by the month they finished (finish stamp, else due date), newest month first. */
+export function groupDone(tasks: Task[]): Group[] {
+  const key = (t: Task) => (t.finishedAt || t.due || '').slice(0, 7)
+  const months = [...new Set(tasks.map(key))].sort().reverse()
+  return months.map((m) => ({ key: m, label: m ? m.replace('-', '/') : 'No date', tasks: tasks.filter((t) => key(t) === m).sort((a, b) => (b.finishedAt || b.due).localeCompare(a.finishedAt || a.due)) }))
+}

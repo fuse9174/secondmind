@@ -5,26 +5,42 @@ import writeExcelFile from 'write-excel-file/browser'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { buildReport, fmtHours, reportYears, type Report } from '@/lib/report'
+import { buildKpis, buildReport, fmtHours, reportYears, type Kpis, type Report } from '@/lib/report'
+import { Textarea } from '@/components/ui/textarea'
 import { useStore } from '@/store'
 import { Count } from './Count'
 
+const EMPTY: Record<string, string> = {}
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const REVIEW = ['Goals and outcomes', 'Collaboration', 'Learning and growth', 'Goals for next year']
+const pct = (n: number | null) => (n === null ? '–' : `${Math.round(n * 100)}%`)
 const d = (iso: string) => (iso ? format(new Date(iso), 'yyyy/MM/dd') : '')
 
-async function downloadExcel(r: Report) {
+async function downloadExcel(r: Report, k: Kpis, notes: Record<string, string>) {
   const bold = (value: string) => ({ value, fontWeight: 'bold' as const })
   const dateCell = (iso: string, fmt: string) => (iso ? { type: Date, value: new Date(iso), format: fmt } : null)
   const summary = [
     [bold(`Completed tasks ${r.year}`)],
     ['Generated', format(new Date(), 'yyyy/MM/dd')],
     ['Total completed', r.total],
+    ['On-time rate', pct(k.onTimeRate)], ['Median cycle time', fmtHours(k.medianHours)], ['Average cycle time', fmtHours(k.avgHours)],
+    ['High-priority share', pct(k.highShare)], ['Average per month', Math.round(k.perMonth * 10) / 10], ['Created in year', k.created],
+    ['Open now', k.openNow], ['Overdue now', k.overdueNow], ['Releases shipped', k.shipped.map((x) => x.name).join(', ') || null],
+    [],
+    [bold('Quarter'), bold('Completed')],
+    ...k.quarters.map((n, i) => [`Q${i + 1}`, n]),
     [],
     [bold('Month'), bold('Completed')],
     ...MONTHS.map((m, i) => [m, r.byMonth[i]]),
     [],
     [bold('Project'), bold('Completed'), bold('Share')],
     ...r.groups.map((g) => [g.project, g.rows.length, `${Math.round((g.rows.length / Math.max(1, r.total)) * 100)}%`]),
+    [],
+    [bold('Left unfinished (due this year)'), bold('Project'), bold('Due')],
+    ...k.unfinished.map((u) => [u.title, u.project || null, u.due]),
+    [],
+    [bold('Review notes')],
+    ...REVIEW.map((f, i) => [f, notes[`${r.year}:${i}`] || null]),
   ]
   const head = ['Project', 'Task', 'Environment', 'Priority', 'Due', 'Started', 'Finished', 'Hours', 'Notes'].map(bold)
   const tasks = [
@@ -36,23 +52,55 @@ async function downloadExcel(r: Report) {
     ]),
   ]
   await writeExcelFile([
-    { sheet: 'Summary', data: summary as never, columns: [{ width: 22 }, { width: 14 }, { width: 10 }] },
+    { sheet: 'Summary', data: summary as never, columns: [{ width: 34 }, { width: 24 }, { width: 12 }] },
     { sheet: 'Completed tasks', data: tasks as never, stickyRowsCount: 1,
       columns: [{ width: 20 }, { width: 44 }, { width: 10 }, { width: 10 }, { width: 12 }, { width: 18 }, { width: 18 }, { width: 8 }, { width: 50 }] },
   ]).toFile(`completed-tasks-${r.year}.xlsx`)
 }
 
-function Summary({ r }: { r: Report }) {
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return <div className="rounded-xl border px-3 py-2"><p className="text-xs text-muted-foreground">{label}</p><p className="font-mono text-lg tabular-nums">{value}</p>{hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}</div>
+}
+
+function Summary({ r, k, notes, onNote }: { r: Report; k: Kpis; notes: Record<string, string>; onNote?: (i: number, v: string) => void }) {
   return (
     <div className="grid gap-5 text-sm">
       <div>
         <p className="text-2xl tracking-tight">{r.total} tasks completed in {r.year}</p>
         <p className="text-xs text-muted-foreground">Generated {format(new Date(), 'yyyy/MM/dd')}{r.skipped > 0 && ` · ${r.skipped} done without any date left out`}</p>
       </div>
+      <section aria-label="Key numbers" className="break-inside-avoid">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Stat label="Completed" value={String(r.total)} hint={`${k.created} created · ${k.perMonth.toFixed(1)} per month`} />
+          <Stat label="On time" value={pct(k.onTimeRate)} hint={k.onTimeN ? `of ${k.onTimeN} with a due date` : 'no due dates'} />
+          <Stat label="Cycle time (median)" value={fmtHours(k.medianHours) || '–'} hint={k.avgHours === null ? undefined : `average ${fmtHours(k.avgHours)}`} />
+          <Stat label="High priority" value={pct(k.highShare)} hint="share of completed work" />
+          <Stat label="Q1 · Q2 · Q3 · Q4" value={k.quarters.join(' · ')} hint={k.busiest >= 0 ? `busiest month ${MONTHS[k.busiest]}` : undefined} />
+          <Stat label="Open now" value={String(k.openNow)} hint={`${k.overdueNow} overdue`} />
+          <Stat label="Releases shipped" value={String(k.shipped.length)} hint={k.shipped.map((x) => x.name).join(', ') || undefined} />
+        </div>
+      </section>
       <table className="w-full border-collapse text-xs">
         <thead><tr>{MONTHS.map((m) => <th key={m} className="border-b px-1 py-1 text-left font-normal text-muted-foreground">{m}</th>)}</tr></thead>
         <tbody><tr>{r.byMonth.map((n, i) => <td key={i} className="px-1 py-1 font-mono">{n}</td>)}</tr></tbody>
       </table>
+      {k.highlights.length > 0 && (
+        <section className="break-inside-avoid"><h3 className="mb-1 font-medium">Highlights</h3>
+          <ul className="grid gap-1 text-xs">{k.highlights.map((h, i) => <li key={i}><span className="font-medium">{h.title}</span>{h.project && <span className="text-muted-foreground"> · {h.project}</span>}{h.notes && <span className="block text-muted-foreground">{h.notes}</span>}</li>)}</ul>
+        </section>
+      )}
+      {k.unfinished.length > 0 && (
+        <section className="break-inside-avoid"><h3 className="mb-1 font-medium">Left unfinished<Count n={k.unfinished.length} /></h3>
+          <ul className="grid gap-0.5 text-xs">{k.unfinished.map((u, i) => <li key={i} className="flex gap-2"><span className="font-mono text-muted-foreground">{d(u.due)}</span><span>{u.title}</span>{u.project && <span className="text-muted-foreground">· {u.project}</span>}</li>)}</ul>
+        </section>
+      )}
+      <section className="break-inside-avoid"><h3 className="mb-1 font-medium">Review notes</h3>
+        <div className="grid gap-3">{REVIEW.map((f, i) => (
+          <div key={f} className="grid gap-1"><span className="text-xs text-muted-foreground">{f}</span>
+            {onNote ? <Textarea rows={2} aria-label={f} value={notes[`${r.year}:${i}`] ?? ''} onChange={(e) => onNote(i, e.target.value)} /> : <p className="min-h-4 whitespace-pre-wrap text-xs">{notes[`${r.year}:${i}`]}</p>}
+          </div>
+        ))}</div>
+      </section>
       {r.groups.length === 0 && <p className="text-muted-foreground">No completed tasks in {r.year}.</p>}
       {r.groups.map((g) => (
         <section key={g.project} className="break-inside-avoid">
@@ -90,6 +138,12 @@ export function ReportDialog({ open, onClose }: { open: boolean; onClose: () => 
   const years = useMemo(() => reportYears(tasks), [tasks])
   const [year, setYear] = useState(new Date().getFullYear())
   const r = useMemo(() => buildReport(tasks, year), [tasks, year])
+  const releases = useStore((s) => s.releases)
+  const projects = useStore((s) => s.projects)
+  const k = useMemo(() => buildKpis(tasks, r, releases, projects), [tasks, r, releases, projects])
+  const notes = useStore((s) => s.settings.review) ?? EMPTY
+  const setSettings = useStore((s) => s.setSettings)
+  const onNote = (i: number, v: string) => setSettings({ review: { ...notes, [`${year}:${i}`]: v } })
   return (
     <>
       <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -102,13 +156,13 @@ export function ReportDialog({ open, onClose }: { open: boolean; onClose: () => 
             </Select>
             <div className="ml-auto flex gap-2">
               <Button variant="outline" className="rounded-xl" onClick={() => window.print()}><Printer /> Print or save PDF</Button>
-              <Button className="rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => downloadExcel(r)}><Download /> Download Excel</Button>
+              <Button className="rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => downloadExcel(r, k, notes)}><Download /> Download Excel</Button>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5"><Summary r={r} /></div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5"><Summary r={r} k={k} notes={notes} onNote={onNote} /></div>
         </DialogContent>
       </Dialog>
-      {open && <div id="report" className="hidden p-8 text-black"><Summary r={r} /></div>}
+      {open && <div id="report" className="hidden p-8 text-black"><Summary r={r} k={k} notes={notes} /></div>}
     </>
   )
 }

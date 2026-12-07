@@ -30,6 +30,7 @@ import { backupJson } from '@/lib/backup'
 import { backupStale, urgentCount } from '@/lib/live'
 import { useDay } from '@/lib/useDay'
 import { useAutoBackup, useReminders } from '@/lib/useAlwaysOn'
+import { useWakeLock } from '@/lib/useWakeLock'
 import { migrateState } from '@/lib/migrate'
 import { cn, download, navRow, transition } from '@/lib/utils'
 import type { Task } from '@/lib/types'
@@ -61,6 +62,7 @@ export default function App() {
   const { tasks, replaceAll, settings, notify, markBackup, setClock } = useStore()
   const day = useDay() // new day: the page below is rebuilt so every "today" is fresh
   useReminders(day)
+  useWakeLock()
   const backup = useAutoBackup()
   const urgent = urgentCount(tasks, day)
   useEffect(() => { document.title = (urgent ? `(${urgent}) ` : '') + 'Tracker kits' }, [urgent])

@@ -36,11 +36,11 @@ export type ChecklistItem = { id: string; text: string; done: boolean }
 export type LogKind = 'decision' | 'question' | 'note'
 export type LogEntry = { at: string; text: string; kind?: LogKind; resolved?: boolean; answer?: string; answeredAt?: string }
 
-export const STATUSES: { id: Status; label: string; dot: string }[] = [
-  { id: 'backlog', label: 'Backlog', dot: 'bg-muted-foreground/50' },
-  { id: 'inprogress', label: 'In progress', dot: 'bg-primary' },
-  { id: 'waiting', label: 'Waiting', dot: 'bg-q3-dot' },
-  { id: 'done', label: 'Done', dot: 'bg-emerald-600' },
+export const STATUSES: { id: Status; label: string; dot: string; hex: string }[] = [
+  { id: 'backlog', label: 'Backlog', dot: 'bg-muted-foreground/50', hex: '#7b8794' },
+  { id: 'inprogress', label: 'In progress', dot: 'bg-primary', hex: '#c2410c' },
+  { id: 'waiting', label: 'Waiting', dot: 'bg-q3-dot', hex: '#b7791f' },
+  { id: 'done', label: 'Done', dot: 'bg-emerald-600', hex: '#059669' },
 ]
 
 export const QUADRANTS: { id: Quadrant; priority: 'high' | 'low'; urgent: boolean; label: string; hint: string; dot: string; bg: string }[] = [

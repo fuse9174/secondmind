@@ -37,7 +37,7 @@ function Panel({ id, onClose, onOpen }: { id: string; onClose: () => void; onOpe
         {row(t('Status'), (
           <Select value={task.status} onValueChange={(v) => setStatus(task.id, v as Status)}>
             <SelectTrigger className="h-8 w-full" aria-label={t('Status')}><SelectValue /></SelectTrigger>
-            <SelectContent>{STATUSES.map((s) => <SelectItem key={s.id} value={s.id}>{t(s.label)}</SelectItem>)}</SelectContent>
+            <SelectContent>{STATUSES.map((s) => <SelectItem key={s.id} value={s.id}><span className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ background: s.hex }} />{t(s.label)}</span></SelectItem>)}</SelectContent>
           </Select>
         ))}
         {row(t('Priority'), (
@@ -79,7 +79,7 @@ function BulkBar({ ids, clear }: { ids: string[]; clear: () => void }) {
       <span className="px-2 text-sm font-medium">{t('{n} selected', { n })}</span>
       <Select value="" onValueChange={(v) => patchMany(ids, { status: v as Status }, `${t('Status')} → ${t(STATUSES.find((s) => s.id === v)!.label)}`)}>
         <SelectTrigger className={sel} aria-label={t('Set status')}><SelectValue placeholder={t('Set status')} /></SelectTrigger>
-        <SelectContent>{STATUSES.map((s) => <SelectItem key={s.id} value={s.id}>{t(s.label)}</SelectItem>)}</SelectContent>
+        <SelectContent>{STATUSES.map((s) => <SelectItem key={s.id} value={s.id}><span className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ background: s.hex }} />{t(s.label)}</span></SelectItem>)}</SelectContent>
       </Select>
       <Select value="" onValueChange={(v) => patchMany(ids, { priority: v === 'none' ? '' : (v as 'high' | 'low') }, `${t('Priority')} → ${t(v === 'high' ? 'High' : v === 'low' ? 'Low' : 'None')}`)}>
         <SelectTrigger className={sel} aria-label={t('Set priority')}><SelectValue placeholder={t('Set priority')} /></SelectTrigger>

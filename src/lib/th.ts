@@ -379,4 +379,12 @@ export const TH: Record<string, string> = {
   'Releases tab and grey cards': 'แท็บรุ่นปล่อยและการ์ดสีเทา',
   'Search, customizable dashboard, Thai language': 'ค้นหา แดชบอร์ดที่ปรับแต่งได้ ภาษาไทย',
   'Done tasks hidden in Tasks views; table groups by release; small layout fixes': 'ซ่อนงานที่เสร็จแล้วในมุมมองของหน้างาน ตารางจัดกลุ่มตามรุ่นปล่อยได้ ปรับรายละเอียดเลย์เอาต์',
+  'Project name': 'ชื่อโปรเจกต์',
+  'Dark mode': 'โหมดมืด',
+  'Light mode': 'โหมดสว่าง',
+  'Left half: light mode. Right half: dark mode.': 'ครึ่งซ้าย: โหมดสว่าง ครึ่งขวา: โหมดมืด',
+  'Keep screen awake': 'ไม่ให้หน้าจอดับ',
+  'Stops the screen from sleeping while this tab is visible.': 'ป้องกันหน้าจอพักขณะที่แท็บนี้แสดงอยู่',
+  'No finished tasks yet': 'ยังไม่มีงานที่เสร็จ',
+  'Done view, KPI yearly report, coloured statuses, project dialog and status control, keep screen awake': 'มุมมองงานที่เสร็จ รายงานประจำปีแบบ KPI สีสถานะ กล่องตั้งค่าโปรเจกต์และตัวเลือกสถานะ ไม่ให้หน้าจอดับ',
 }

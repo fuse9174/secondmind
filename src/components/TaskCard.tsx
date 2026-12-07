@@ -16,8 +16,8 @@ export function StatusChip({ status }: { status: Task['status'] }) {
   const t = useT()
   const s = STATUSES.find((x) => x.id === status)!
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
-      <span className={cn('size-1.5 rounded-full', s.dot)} />
+    <span style={{ '--c': s.hex } as React.CSSProperties} className="st-chip inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium">
+      <span className="size-1.5 rounded-full" style={{ background: s.hex }} />
       {t(s.label)}
     </span>
   )
@@ -73,7 +73,7 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
       )}
     >
       <div className={cn('line-clamp-2 font-medium', task.status === 'done' && 'line-through')}>{task.title}</div>
-      <div className="mt-2 grid grid-cols-[6.5rem_3.25rem_1fr] items-center text-xs text-muted-foreground">
+      <div className="mt-2 grid grid-cols-[6.5rem_5.5rem_1fr] items-center text-xs text-muted-foreground">
         <StatusChip status={task.status} />
         <DueStamp task={task} />
         <span className="flex min-w-0 items-center justify-end gap-1.5">

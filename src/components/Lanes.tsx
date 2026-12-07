@@ -9,7 +9,7 @@ import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn, transition } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
 import { Count } from './Count'
-import { CardBody, DueStamp, lightCard, TaskCard, today, useProjectCard } from './TaskCard'
+import { CardBody, DueStamp, lightCard, StatusChip, TagChip, TaskCard, today, useProjectCard } from './TaskCard'
 
 type Lane = { id: string; title: string; hint?: string; dot?: string; bg?: string; tasks: Task[] }
 
@@ -61,11 +61,13 @@ function MiniCard({ task, onOpen }: { task: Task; onOpen: (t: Task) => void }) {
     <div ref={setNodeRef} {...listeners} {...attributes} onClick={() => onOpen(task)} style={pc.style}
       className={cn('shrink-0 cursor-grab touch-none rounded-lg border border-border/60 bg-card-raised px-3 py-2 text-sm hover-lift focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:outline-none', lightCard, pc.className, isDragging && 'opacity-40')}>
       <div className="line-clamp-2 font-medium">{task.title}</div>
-      <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+      <div className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+        <StatusChip status={task.status} />
         <DueStamp task={task} />
         {isBlocked(task, all) && <Lock className="size-3.5 shrink-0" aria-label="Blocked by an open dependency" />}
         <span className="ml-auto min-w-0 truncate">{[task.project, task.env].filter(Boolean).join(' · ')}</span>
       </div>
+      {task.tags.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1">{task.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}{task.tags.length > 3 && <span className="text-xs text-muted-foreground">+{task.tags.length - 3}</span>}</div>}
     </div>
   )
 }
@@ -74,7 +76,7 @@ function Quad({ q, tasks, focused, onOpen, onAdd, onFocus }: { q: (typeof QUADRA
   const t = useT()
   const { setNodeRef, isOver } = useDroppable({ id: q.id })
   return (
-    <section ref={setNodeRef} aria-label={t(q.label)} className={cn('flex min-w-0 flex-col rounded-2xl border border-section p-3 transition-colors', q.bg, focused ? 'h-[30rem]' : 'h-72', isOver && 'border-foreground/50 bg-hover')}>
+    <section ref={setNodeRef} aria-label={t(q.label)} className={cn('flex min-w-0 flex-col rounded-2xl border border-section p-3 transition-colors', q.bg, focused ? 'h-[32rem]' : 'h-80', isOver && 'border-foreground/50 bg-hover')}>
       <header className="mb-2 flex shrink-0 items-center gap-2 px-1 text-sm">
         <span className={cn('size-2.5 rounded-full', q.dot)} />
         <h2 className="font-medium">{t(q.hint)}</h2><Count n={tasks.length} />
@@ -153,7 +155,7 @@ function ToSort({ tasks, onOpen }: { tasks: Task[]; onOpen: (t: Task) => void })
   const t = useT()
   const { setNodeRef, isOver } = useDroppable({ id: 'none' })
   return (
-    <section ref={setNodeRef} aria-label={t('To sort')} className={cn('rounded-2xl border border-dashed border-section p-3 transition-colors', isOver && 'border-foreground/50 bg-hover')}>
+    <section ref={setNodeRef} aria-label={t('To sort')} className={cn('rounded-2xl border border-dashed border-section p-3 transition-colors md:ml-10', isOver && 'border-foreground/50 bg-hover')}>
       <h2 className="mb-2 flex flex-wrap items-baseline gap-x-1 px-1 text-sm font-medium">{t('To sort')}<Count n={tasks.length} /> <span className="font-normal text-muted-foreground">· {t('Drag a task into a quadrant')}</span></h2>
       <div className="grid max-h-48 gap-2 overflow-y-auto p-1 [grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))]">
         {tasks.map((x) => <MiniCard key={x.id} task={x} onOpen={onOpen} />)}
@@ -184,7 +186,7 @@ export function Board({ onOpen }: { onOpen: (t: Task) => void }) {
         </Tabs>
       </div>
       <Dnd tasks={tasks} onDrop={(id, l) => setStatus(id, l as Task['status'])}>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-4">
           {STATUSES.map((s) => (
             <LaneBox key={s.id} onOpen={onOpen} className="h-[36rem]" lane={{ id: s.id, title: tt(s.label), dot: s.dot, tasks: tasks.filter((t) => t.status === s.id) }} />
           ))}

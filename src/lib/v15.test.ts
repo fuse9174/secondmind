@@ -203,3 +203,32 @@ describe('groupTasks', () => {
     for (const m of ['week', 'priority', 'status', 'project'] as const) expect(groupTasks([], m, '2026-12-07', 3).flatMap((x) => x.tasks)).toEqual([])
   })
 })
+
+import { groupDone } from './groups'
+import { buildKpis, buildReport } from './report'
+describe('v20', () => {
+  const dn = (id: string, o: Partial<Task>) => t({ id, status: 'done', ...o })
+  it('groupDone: newest month first, no-date last', () => {
+    const g = groupDone([dn('a', { finishedAt: '2026-10-05T10:00:00' }), dn('b', { finishedAt: '2026-12-01T10:00:00' }), dn('c', {})])
+    expect(g.map((x) => x.label)).toEqual(['2026/12', '2026/10', 'No date'])
+  })
+  it('KPIs: on-time rate, median cycle, unfinished', () => {
+    const tasks = [
+      dn('a', { due: '2026-03-10', startedAt: '2026-03-01T08:00:00', finishedAt: '2026-03-09T08:00:00', priority: 'high' }),
+      dn('b', { due: '2026-03-10', startedAt: '2026-03-01T08:00:00', finishedAt: '2026-03-12T08:00:00' }),
+      dn('c', { finishedAt: '2026-07-01T08:00:00' }),
+      t({ id: 'o', due: '2026-12-01' }),
+    ]
+    const r = buildReport(tasks, 2026)
+    const k = buildKpis(tasks, r, {}, {}, new Date('2026-12-07T12:00:00'))
+    expect(k.onTimeRate).toBe(0.5)
+    expect(k.medianHours).toBe(228) // 192h and 264h
+    expect(k.quarters).toEqual([2, 0, 1, 0])
+    expect(k.unfinished.map((u) => u.title)).toEqual(['T'])
+    expect(k.overdueNow).toBe(1)
+  })
+  it('KPIs: empty year has no division by zero', () => {
+    const k = buildKpis([], buildReport([], 2026), {}, {}, new Date('2026-12-07T12:00:00'))
+    expect([k.onTimeRate, k.medianHours, k.highShare]).toEqual([null, null, null])
+  })
+})
