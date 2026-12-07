@@ -1,0 +1,3893 @@
+{
+  "tasks": [
+    {
+      "id": "ha-01",
+      "title": "Kickoff workshop",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Discovery",
+      "env": "",
+      "tags": [
+        "kickoff"
+      ],
+      "createdAt": "2026-03-02T09:00:00.000Z",
+      "startedAt": "2026-03-02T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-03-02T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-03-02T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-03-02T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-03-02T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Tomas Weber",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-02",
+      "title": "Competitor and market research",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-03-13",
+      "dependsOn": [],
+      "links": [],
+      "project": "Discovery",
+      "env": "",
+      "tags": [
+        "research"
+      ],
+      "createdAt": "2026-03-02T09:00:00.000Z",
+      "startedAt": "2026-03-02T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-03-13T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-03-02T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-03-02T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-03-13T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Tomas Weber",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-03",
+      "title": "User interviews (12 participants)",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-03-27",
+      "dependsOn": [],
+      "links": [
+        "https://www.notion.so/healthapp/Interview-notes"
+      ],
+      "project": "Discovery",
+      "env": "",
+      "tags": [
+        "research",
+        "users"
+      ],
+      "createdAt": "2026-03-06T09:00:00.000Z",
+      "startedAt": "2026-03-09T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-03-27T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-03-06T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-03-09T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-03-27T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-04",
+      "title": "Define MVP scope and non-goals",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-04-03",
+      "dependsOn": [],
+      "links": [],
+      "project": "Discovery",
+      "env": "",
+      "tags": [
+        "scope"
+      ],
+      "createdAt": "2026-03-20T09:00:00.000Z",
+      "startedAt": "2026-03-23T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-04-03T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-03-20T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-03-23T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-04-03T12:00:00.000Z",
+          "text": "iOS first, Android after 1.0. Scope is frozen until the 1.0 submission.",
+          "kind": "decision"
+        },
+        {
+          "at": "2026-04-03T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Tomas Weber",
+      "checklist": []
+    },
+    {
+      "id": "ha-05",
+      "title": "Choose tech stack: SwiftUI, HealthKit, Postgres backend",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-04-08",
+      "dependsOn": [],
+      "links": [],
+      "project": "Discovery",
+      "env": "",
+      "tags": [
+        "architecture",
+        "decision"
+      ],
+      "createdAt": "2026-03-27T09:00:00.000Z",
+      "startedAt": "2026-03-30T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-04-08T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-03-27T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-03-30T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-04-08T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Kenji Sato",
+      "approver": "Tomas Weber",
+      "checklist": []
+    },
+    {
+      "id": "ha-06",
+      "title": "Set up shared drive, Slack and Jira",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Discovery",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-03-02T09:00:00.000Z",
+      "startedAt": "2026-03-02T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-03-04T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-03-02T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-03-02T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-03-04T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-07",
+      "title": "Decide whether HIPAA applies",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-03-31",
+      "dependsOn": [],
+      "links": [],
+      "project": "Compliance",
+      "env": "",
+      "tags": [
+        "privacy",
+        "legal"
+      ],
+      "createdAt": "2026-03-13T09:00:00.000Z",
+      "startedAt": "2026-03-16T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-04-01T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-03-13T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-03-16T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-03-20T12:00:00.000Z",
+          "text": "Are we a covered entity or a business associate?",
+          "kind": "question",
+          "resolved": true,
+          "answer": "No provider or insurer link in v1. Follow GDPR, state laws and the FTC health breach rule.",
+          "answeredAt": "2026-04-01T12:00:00.000Z"
+        },
+        {
+          "at": "2026-04-01T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Maya Lindqvist",
+      "approver": "Noor Haddad",
+      "checklist": []
+    },
+    {
+      "id": "ha-08",
+      "title": "Data map: which health data we collect and why",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-04-10",
+      "dependsOn": [],
+      "links": [],
+      "project": "Compliance",
+      "env": "",
+      "tags": [
+        "privacy",
+        "data"
+      ],
+      "createdAt": "2026-03-27T09:00:00.000Z",
+      "startedAt": "2026-03-30T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-04-10T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-03-27T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-03-30T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-04-10T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Noor Haddad",
+      "checklist": []
+    },
+    {
+      "id": "ha-09",
+      "title": "Write privacy principles: no ads, no data sale",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-04-10",
+      "dependsOn": [],
+      "links": [
+        "https://developer.apple.com/healthkit/"
+      ],
+      "project": "Compliance",
+      "env": "",
+      "tags": [
+        "privacy"
+      ],
+      "createdAt": "2026-03-29T09:00:00.000Z",
+      "startedAt": "2026-04-01T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-04-09T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-03-29T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-04-01T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-04-09T12:00:00.000Z",
+          "text": "HealthKit data is never used for ads or sold to brokers (App Review guideline 5.1.3).",
+          "kind": "decision"
+        },
+        {
+          "at": "2026-04-09T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-10",
+      "title": "Draft privacy policy v1",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-08-28",
+      "dependsOn": [],
+      "links": [],
+      "project": "Compliance",
+      "env": "",
+      "tags": [
+        "privacy",
+        "legal"
+      ],
+      "createdAt": "2026-07-31T09:00:00.000Z",
+      "startedAt": "2026-08-03T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-08-28T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-07-31T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-08-03T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-08-28T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Noor Haddad",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-11",
+      "title": "Keep PHI out of analytics: tool review",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-09-18",
+      "dependsOn": [],
+      "links": [],
+      "project": "Compliance",
+      "env": "",
+      "tags": [
+        "privacy",
+        "analytics"
+      ],
+      "createdAt": "2026-09-04T09:00:00.000Z",
+      "startedAt": "2026-09-07T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-09-18T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-09-04T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-09-07T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-09-18T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Noor Haddad",
+      "checklist": []
+    },
+    {
+      "id": "ha-12",
+      "title": "Register Apple Developer organisation",
+      "notes": "D-U-N-S number took longer than planned.",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-04-17",
+      "dependsOn": [],
+      "links": [],
+      "project": "Compliance",
+      "env": "",
+      "tags": [
+        "apple"
+      ],
+      "createdAt": "2026-04-03T09:00:00.000Z",
+      "startedAt": "2026-04-06T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-04-24T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-04-03T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-04-06T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-04-24T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-13",
+      "title": "Information architecture and user flows",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-04-24",
+      "dependsOn": [],
+      "links": [],
+      "project": "Design",
+      "env": "",
+      "tags": [
+        "ux"
+      ],
+      "createdAt": "2026-04-10T09:00:00.000Z",
+      "startedAt": "2026-04-13T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-04-24T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-04-10T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-04-13T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-04-24T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Maya Lindqvist",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-14",
+      "title": "Low-fidelity wireframes",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-05-08",
+      "dependsOn": [],
+      "links": [],
+      "project": "Design",
+      "env": "",
+      "tags": [
+        "ux"
+      ],
+      "createdAt": "2026-04-17T09:00:00.000Z",
+      "startedAt": "2026-04-20T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-05-08T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-04-17T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-04-20T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-05-08T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-15",
+      "title": "Design system and tokens",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-05-22",
+      "dependsOn": [],
+      "links": [
+        "https://www.figma.com/file/healthapp/Design-system"
+      ],
+      "project": "Design",
+      "env": "",
+      "tags": [
+        "ui"
+      ],
+      "createdAt": "2026-05-01T09:00:00.000Z",
+      "startedAt": "2026-05-04T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-05-22T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-05-01T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-05-04T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-05-22T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-16",
+      "title": "High-fidelity onboarding and consent screens",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-05-29",
+      "dependsOn": [],
+      "links": [
+        "https://www.figma.com/file/healthapp/Onboarding"
+      ],
+      "project": "Design",
+      "env": "",
+      "tags": [
+        "ui",
+        "privacy"
+      ],
+      "createdAt": "2026-05-08T09:00:00.000Z",
+      "startedAt": "2026-05-11T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-05-29T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-05-08T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-05-11T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-05-29T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-17",
+      "title": "Clickable prototype",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-06-05",
+      "dependsOn": [],
+      "links": [],
+      "project": "Design",
+      "env": "",
+      "tags": [
+        "ux"
+      ],
+      "createdAt": "2026-05-15T09:00:00.000Z",
+      "startedAt": "2026-05-18T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-06-05T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-05-15T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-05-18T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-06-05T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-18",
+      "title": "Usability tests with 8 participants",
+      "notes": "Two days late: recruiting took longer.",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-06-05",
+      "dependsOn": [],
+      "links": [],
+      "project": "Design",
+      "env": "",
+      "tags": [
+        "ux",
+        "research"
+      ],
+      "createdAt": "2026-05-22T09:00:00.000Z",
+      "startedAt": "2026-05-25T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-06-10T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-05-22T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-05-25T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-06-10T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-19",
+      "title": "Design approval gate",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-06-05",
+      "dependsOn": [],
+      "links": [],
+      "project": "Design",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-05-31T09:00:00.000Z",
+      "startedAt": "2026-06-03T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-06-10T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-05-31T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-06-03T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-06-10T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Maya Lindqvist",
+      "approver": "Tomas Weber",
+      "checklist": []
+    },
+    {
+      "id": "ha-20",
+      "title": "Backend architecture and data model",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-05-29",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "dev",
+      "tags": [
+        "architecture"
+      ],
+      "createdAt": "2026-05-08T09:00:00.000Z",
+      "startedAt": "2026-05-11T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-05-29T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-05-08T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-05-11T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-05-29T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Lena Okafor",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-21",
+      "title": "Staging environment",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-05-29",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "staging",
+      "tags": [
+        "infra"
+      ],
+      "createdAt": "2026-05-15T09:00:00.000Z",
+      "startedAt": "2026-05-18T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-05-29T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-05-15T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-05-18T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-05-29T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-22",
+      "title": "Sign in with Apple and email login",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-06-12",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "dev",
+      "tags": [
+        "auth",
+        "security"
+      ],
+      "createdAt": "2026-05-22T09:00:00.000Z",
+      "startedAt": "2026-05-25T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-06-12T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-05-22T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-05-25T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-06-12T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-23",
+      "title": "CI/CD with TestFlight automation",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-06-12",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "dev",
+      "tags": [
+        "ci"
+      ],
+      "createdAt": "2026-05-29T09:00:00.000Z",
+      "startedAt": "2026-06-01T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-06-12T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-05-29T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-06-01T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-06-12T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-24",
+      "title": "Encrypt health data at rest and in transit",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-06-19",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "dev",
+      "tags": [
+        "security",
+        "privacy"
+      ],
+      "createdAt": "2026-05-29T09:00:00.000Z",
+      "startedAt": "2026-06-01T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-06-19T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-05-29T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-06-01T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-06-19T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Noor Haddad",
+      "checklist": []
+    },
+    {
+      "id": "ha-25",
+      "title": "Consent and data-deletion API",
+      "notes": "A week late: the deletion job needed a second pass for backups.",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-06-19",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "dev",
+      "tags": [
+        "privacy",
+        "api"
+      ],
+      "createdAt": "2026-06-05T09:00:00.000Z",
+      "startedAt": "2026-06-08T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-06-26T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-06-05T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-06-08T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-06-26T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-26",
+      "title": "Sync API v1",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-08-07",
+      "dependsOn": [],
+      "links": [
+        "https://github.com/healthapp/backend/pull/88"
+      ],
+      "project": "Backend",
+      "env": "dev",
+      "tags": [
+        "api",
+        "sync"
+      ],
+      "createdAt": "2026-07-03T09:00:00.000Z",
+      "startedAt": "2026-07-06T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-08-07T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-07-03T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-07-06T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-08-07T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-27",
+      "title": "Conflict resolution for offline edits",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-09-04",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "dev",
+      "tags": [
+        "sync"
+      ],
+      "createdAt": "2026-08-07T09:00:00.000Z",
+      "startedAt": "2026-08-10T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-09-04T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-08-07T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-08-10T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-09-04T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-28",
+      "title": "Delete account and all data",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-10-02",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "staging",
+      "tags": [
+        "privacy"
+      ],
+      "createdAt": "2026-09-18T09:00:00.000Z",
+      "startedAt": "2026-09-21T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-10-02T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-09-18T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-09-21T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-10-02T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Noor Haddad",
+      "checklist": []
+    },
+    {
+      "id": "ha-29",
+      "title": "Export my data as CSV and JSON",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-10-09",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "staging",
+      "tags": [
+        "privacy",
+        "api"
+      ],
+      "createdAt": "2026-09-18T09:00:00.000Z",
+      "startedAt": "2026-09-21T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-10-09T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-09-18T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-09-21T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-10-09T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-30",
+      "title": "Crash reporting without personal data",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-10-05",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "staging",
+      "tags": [
+        "monitoring"
+      ],
+      "createdAt": "2026-09-25T09:00:00.000Z",
+      "startedAt": "2026-09-28T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-10-05T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-09-25T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-09-28T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-10-05T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-31",
+      "title": "App shell and navigation",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-06-19",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "ios"
+      ],
+      "createdAt": "2026-06-05T09:00:00.000Z",
+      "startedAt": "2026-06-08T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-06-19T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-06-05T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-06-08T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-06-19T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-32",
+      "title": "Onboarding and consent flow",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-07-10",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "ios",
+        "privacy"
+      ],
+      "createdAt": "2026-06-19T09:00:00.000Z",
+      "startedAt": "2026-06-22T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-07-10T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-06-19T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-06-22T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-07-10T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-33",
+      "title": "HealthKit permissions and step reading",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-07-17",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "ios",
+        "healthkit"
+      ],
+      "createdAt": "2026-06-26T09:00:00.000Z",
+      "startedAt": "2026-06-29T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-07-17T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-06-26T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-06-29T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-07-17T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-34",
+      "title": "Activity tracking screen",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-07-31",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "ios"
+      ],
+      "createdAt": "2026-07-10T09:00:00.000Z",
+      "startedAt": "2026-07-13T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-07-31T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-07-10T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-07-13T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-07-31T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-35",
+      "title": "Weight and body measurements",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-08-07",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "ios",
+        "healthkit"
+      ],
+      "createdAt": "2026-07-17T09:00:00.000Z",
+      "startedAt": "2026-07-20T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-08-07T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-07-17T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-07-20T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-08-07T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-36",
+      "title": "Sleep tracking from HealthKit",
+      "notes": "A week late: sleep stages differ between watch models.",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-08-21",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "ios",
+        "healthkit"
+      ],
+      "createdAt": "2026-07-31T09:00:00.000Z",
+      "startedAt": "2026-08-03T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-08-28T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-07-31T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-08-03T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-08-28T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-37",
+      "title": "Mood and symptom journal",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-08-28",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "ios"
+      ],
+      "createdAt": "2026-08-07T09:00:00.000Z",
+      "startedAt": "2026-08-10T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-08-28T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-08-07T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-08-10T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-08-28T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-38",
+      "title": "Goals and streaks",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-09-11",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "ios"
+      ],
+      "createdAt": "2026-08-21T09:00:00.000Z",
+      "startedAt": "2026-08-24T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-09-11T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-08-21T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-08-24T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-09-11T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-39",
+      "title": "Settings and units",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-09-25",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "ios"
+      ],
+      "createdAt": "2026-09-11T09:00:00.000Z",
+      "startedAt": "2026-09-14T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-09-25T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-09-11T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-09-14T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-09-25T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-40",
+      "title": "Push reminders",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-09-25",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "ios",
+        "notifications"
+      ],
+      "createdAt": "2026-09-04T09:00:00.000Z",
+      "startedAt": "2026-09-07T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-09-25T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-09-04T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-09-07T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-09-25T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-41",
+      "title": "Feature freeze for alpha",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-10-02",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [],
+      "createdAt": "2026-09-28T09:00:00.000Z",
+      "startedAt": "2026-10-01T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-10-02T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-09-28T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-10-01T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-10-02T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Tomas Weber",
+      "checklist": []
+    },
+    {
+      "id": "ha-42",
+      "title": "Fix top 10 alpha crashers",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-10-28",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "staging",
+      "tags": [
+        "ios",
+        "bug"
+      ],
+      "createdAt": "2026-10-09T09:00:00.000Z",
+      "startedAt": "2026-10-12T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-10-28T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-10-09T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-10-12T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-10-28T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-43",
+      "title": "Baseline trends for steps and weight",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-10-09",
+      "dependsOn": [],
+      "links": [],
+      "project": "Insights",
+      "env": "dev",
+      "tags": [
+        "insights"
+      ],
+      "createdAt": "2026-09-04T09:00:00.000Z",
+      "startedAt": "2026-09-07T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-10-09T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-09-04T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-09-07T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-10-09T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Marcus Hale",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-44",
+      "title": "Sleep score model v0",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-09-25",
+      "dependsOn": [],
+      "links": [],
+      "project": "Insights",
+      "env": "dev",
+      "tags": [
+        "insights",
+        "sleep"
+      ],
+      "createdAt": "2026-08-21T09:00:00.000Z",
+      "startedAt": "2026-08-24T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-09-25T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-08-21T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-08-24T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-09-25T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Marcus Hale",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-45",
+      "title": "Weekly insights v1 (rule based)",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-10-02",
+      "dependsOn": [],
+      "links": [],
+      "project": "Insights",
+      "env": "dev",
+      "tags": [
+        "insights"
+      ],
+      "createdAt": "2026-09-04T09:00:00.000Z",
+      "startedAt": "2026-09-07T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-10-02T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-09-04T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-09-07T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-10-02T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-46",
+      "title": "Test plan and device matrix",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-09-30",
+      "dependsOn": [],
+      "links": [],
+      "project": "QA and Beta",
+      "env": "",
+      "tags": [
+        "qa"
+      ],
+      "createdAt": "2026-09-11T09:00:00.000Z",
+      "startedAt": "2026-09-14T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-09-30T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-09-11T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-09-14T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-09-30T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Sofia Rossi",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-47",
+      "title": "Internal alpha, build 0.1",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-10-30",
+      "dependsOn": [],
+      "links": [],
+      "project": "QA and Beta",
+      "env": "staging",
+      "tags": [
+        "alpha"
+      ],
+      "createdAt": "2026-10-02T09:00:00.000Z",
+      "startedAt": "2026-10-05T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-10-30T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-10-02T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-10-05T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-10-30T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Sofia Rossi",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-48",
+      "title": "Alpha bug bash, three rounds",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-10-23",
+      "dependsOn": [],
+      "links": [],
+      "project": "QA and Beta",
+      "env": "staging",
+      "tags": [
+        "qa",
+        "bug"
+      ],
+      "createdAt": "2026-10-09T09:00:00.000Z",
+      "startedAt": "2026-10-12T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-10-23T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-10-09T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-10-12T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-10-23T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-49",
+      "title": "Recruit 60 TestFlight testers",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-10-30",
+      "dependsOn": [],
+      "links": [],
+      "project": "QA and Beta",
+      "env": "",
+      "tags": [
+        "beta"
+      ],
+      "createdAt": "2026-10-09T09:00:00.000Z",
+      "startedAt": "2026-10-12T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-10-30T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-10-09T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-10-12T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-10-30T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-50",
+      "title": "TestFlight beta 0.5, first build",
+      "notes": "",
+      "status": "done",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-11-02",
+      "dependsOn": [],
+      "links": [],
+      "project": "QA and Beta",
+      "env": "prod",
+      "tags": [
+        "beta"
+      ],
+      "createdAt": "2026-10-30T09:00:00.000Z",
+      "startedAt": "2026-11-02T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-11-02T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-10-30T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-02T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-02T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Tomas Weber",
+      "checklist": []
+    },
+    {
+      "id": "ha-51",
+      "title": "Beta onboarding survey",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-11-13",
+      "dependsOn": [],
+      "links": [],
+      "project": "QA and Beta",
+      "env": "",
+      "tags": [
+        "beta",
+        "research"
+      ],
+      "createdAt": "2026-10-30T09:00:00.000Z",
+      "startedAt": "2026-11-02T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-11-13T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-10-30T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-02T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-13T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-52",
+      "title": "App name and trademark check",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-06-05",
+      "dependsOn": [],
+      "links": [],
+      "project": "Launch",
+      "env": "",
+      "tags": [
+        "brand",
+        "legal"
+      ],
+      "createdAt": "2026-05-01T09:00:00.000Z",
+      "startedAt": "2026-05-04T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-06-12T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-05-01T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-05-04T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-06-12T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Jonas Berg",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-53",
+      "title": "Landing page and waitlist",
+      "notes": "",
+      "status": "done",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-11-06",
+      "dependsOn": [],
+      "links": [],
+      "project": "Launch",
+      "env": "",
+      "tags": [
+        "marketing"
+      ],
+      "createdAt": "2026-10-09T09:00:00.000Z",
+      "startedAt": "2026-10-12T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "2026-11-06T17:00:00.000Z",
+      "history": [
+        {
+          "at": "2026-10-09T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-10-12T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-06T17:00:00.000Z",
+          "text": "In progress → Done"
+        }
+      ],
+      "stakeholder": "Jonas Berg",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-54",
+      "title": "Archive early brainstorm boards",
+      "notes": "Done with no finish stamp and no due date: left out of the yearly report.",
+      "status": "done",
+      "priority": "",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Discovery",
+      "env": "",
+      "tags": [],
+      "createdAt": "2026-03-20T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-03-20T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-55",
+      "title": "Beta triage: top crashes from TestFlight",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-11",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "staging",
+      "tags": [
+        "ios",
+        "bug",
+        "beta"
+      ],
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "startedAt": "2026-11-03T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-02T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-03T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "Sofia Rossi",
+      "approver": "",
+      "checklist": [
+        {
+          "id": "ha-55-c1",
+          "text": "Group crashes by signature",
+          "done": true
+        },
+        {
+          "id": "ha-55-c2",
+          "text": "Fix top 5",
+          "done": false
+        },
+        {
+          "id": "ha-55-c3",
+          "text": "Ship build 0.5.4",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "ha-56",
+      "title": "HealthKit background delivery",
+      "notes": "Slipped: iOS kills the observer after a force quit. Overdue by almost two weeks.",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-11-27",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "ios",
+        "healthkit"
+      ],
+      "createdAt": "2026-10-28T09:00:00.000Z",
+      "startedAt": "2026-11-09T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-10-28T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-09T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Kenji Sato",
+      "checklist": []
+    },
+    {
+      "id": "ha-57",
+      "title": "Sleep insights v2",
+      "notes": "Planned for 11-13, slipped three weeks: waits on clinical copy review.",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-18",
+      "dependsOn": [],
+      "links": [],
+      "project": "Insights",
+      "env": "dev",
+      "tags": [
+        "insights",
+        "sleep"
+      ],
+      "createdAt": "2026-10-30T09:00:00.000Z",
+      "startedAt": "2026-11-16T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-10-30T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-16T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "Marcus Hale",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-58",
+      "title": "Accessibility pass: VoiceOver and Dynamic Type",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-22",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "staging",
+      "tags": [
+        "a11y",
+        "ios"
+      ],
+      "createdAt": "2026-11-16T09:00:00.000Z",
+      "startedAt": "2026-11-30T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-16T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-30T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": [
+        {
+          "id": "ha-58-c1",
+          "text": "VoiceOver labels",
+          "done": true
+        },
+        {
+          "id": "ha-58-c2",
+          "text": "Dynamic Type to XXL",
+          "done": false
+        },
+        {
+          "id": "ha-58-c3",
+          "text": "Colour contrast",
+          "done": false
+        },
+        {
+          "id": "ha-58-c4",
+          "text": "Reduce motion",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "ha-59",
+      "title": "Rate limits and abuse protection",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-18",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "staging",
+      "tags": [
+        "security",
+        "api"
+      ],
+      "createdAt": "2026-11-16T09:00:00.000Z",
+      "startedAt": "2026-11-23T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-16T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-23T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-60",
+      "title": "Cold start under 2 seconds",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-20",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "staging",
+      "tags": [
+        "perf",
+        "ios"
+      ],
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "startedAt": "2026-12-01T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-25T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-61",
+      "title": "Beta feedback synthesis, week 5",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-11",
+      "dependsOn": [],
+      "links": [],
+      "project": "QA and Beta",
+      "env": "",
+      "tags": [
+        "beta",
+        "research"
+      ],
+      "createdAt": "2026-11-28T09:00:00.000Z",
+      "startedAt": "2026-12-01T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-28T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "Maya Lindqvist",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-62",
+      "title": "Insight notification copy, no medical claims",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-14",
+      "dependsOn": [],
+      "links": [],
+      "project": "Insights",
+      "env": "",
+      "tags": [
+        "copy",
+        "compliance"
+      ],
+      "createdAt": "2026-11-30T09:00:00.000Z",
+      "startedAt": "2026-12-03T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-30T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-03T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "Marcus Hale",
+      "approver": "Dr. Amara Singh",
+      "checklist": []
+    },
+    {
+      "id": "ha-63",
+      "title": "Localisation: English and German",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "low",
+      "urgent": null,
+      "due": "2027-01-15",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "ios",
+        "i18n"
+      ],
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "startedAt": "2026-12-02T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-25T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-02T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-64",
+      "title": "Data deletion verification test",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-12",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "staging",
+      "tags": [
+        "privacy",
+        "qa"
+      ],
+      "createdAt": "2026-11-30T09:00:00.000Z",
+      "startedAt": "2026-12-04T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-30T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-04T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Noor Haddad",
+      "checklist": []
+    },
+    {
+      "id": "ha-65",
+      "title": "Privacy policy v2",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-10",
+      "dependsOn": [],
+      "links": [
+        "https://docs.google.com/document/d/1healthapp/edit"
+      ],
+      "project": "Compliance",
+      "env": "",
+      "tags": [
+        "privacy",
+        "legal"
+      ],
+      "createdAt": "2026-11-18T09:00:00.000Z",
+      "startedAt": "2026-11-23T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-18T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-23T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "Noor Haddad",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-66",
+      "title": "Store listing copy and screenshot storyboard",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "low",
+      "urgent": null,
+      "due": "2027-01-15",
+      "dependsOn": [],
+      "links": [],
+      "project": "Launch",
+      "env": "",
+      "tags": [
+        "store",
+        "marketing"
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "startedAt": "2026-12-05T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-05T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "Jonas Berg",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-67",
+      "title": "Support site and FAQ",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "low",
+      "urgent": null,
+      "due": "2027-02-05",
+      "dependsOn": [],
+      "links": [],
+      "project": "Launch",
+      "env": "",
+      "tags": [
+        "support"
+      ],
+      "createdAt": "2026-11-28T09:00:00.000Z",
+      "startedAt": "2026-12-01T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-28T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "Jonas Berg",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-68",
+      "title": "Release notes for build 0.5.3",
+      "notes": "",
+      "status": "inprogress",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-09",
+      "dependsOn": [],
+      "links": [],
+      "project": "QA and Beta",
+      "env": "",
+      "tags": [
+        "beta"
+      ],
+      "createdAt": "2026-12-05T09:00:00.000Z",
+      "startedAt": "2026-12-07T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-05T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-07T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-69",
+      "title": "Spike: may HealthKit-derived data live in iCloud?",
+      "notes": "Stale on purpose: started 40 days ago, no answer from App Review forums.",
+      "status": "inprogress",
+      "priority": "",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "spike",
+        "privacy"
+      ],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "startedAt": "2026-10-29T09:00:00.000Z",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-10-25T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-10-29T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-05T12:00:00.000Z",
+          "text": "Does guideline 5.1.3(ii) allow CloudKit for personal health information?",
+          "kind": "question",
+          "resolved": false
+        },
+        {
+          "at": "2026-11-12T12:00:00.000Z",
+          "text": "Keep health data on our own encrypted backend for 1.0.",
+          "kind": "decision"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-70",
+      "title": "Pentest report from the security vendor",
+      "notes": "Overdue and stale: the vendor said Dec 4, no report yet.",
+      "status": "waiting",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-04",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "prod",
+      "tags": [
+        "security",
+        "audit"
+      ],
+      "createdAt": "2026-10-28T09:00:00.000Z",
+      "startedAt": "2026-11-16T09:00:00.000Z",
+      "waitingAt": "2026-11-27T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-10-28T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-16T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-27T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Noor Haddad",
+      "checklist": []
+    },
+    {
+      "id": "ha-71",
+      "title": "Legal review of privacy policy v2",
+      "notes": "",
+      "status": "waiting",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-18",
+      "dependsOn": [],
+      "links": [],
+      "project": "Compliance",
+      "env": "",
+      "tags": [
+        "legal",
+        "privacy"
+      ],
+      "createdAt": "2026-11-18T09:00:00.000Z",
+      "startedAt": "2026-11-23T09:00:00.000Z",
+      "waitingAt": "2026-12-04T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-18T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-23T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-12-04T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        }
+      ],
+      "stakeholder": "Noor Haddad",
+      "approver": "Rachel Kim",
+      "checklist": []
+    },
+    {
+      "id": "ha-72",
+      "title": "Clinical advisor review of insight wording",
+      "notes": "",
+      "status": "waiting",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-16",
+      "dependsOn": [],
+      "links": [],
+      "project": "Insights",
+      "env": "",
+      "tags": [
+        "clinical",
+        "compliance"
+      ],
+      "createdAt": "2026-11-20T09:00:00.000Z",
+      "startedAt": "2026-11-25T09:00:00.000Z",
+      "waitingAt": "2026-12-03T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-20T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-25T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-12-03T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        },
+        {
+          "at": "2026-12-03T12:00:00.000Z",
+          "text": "Insights must not diagnose or suggest treatment.",
+          "kind": "decision"
+        }
+      ],
+      "stakeholder": "Marcus Hale",
+      "approver": "Dr. Amara Singh",
+      "checklist": []
+    },
+    {
+      "id": "ha-73",
+      "title": "Data processing agreement with cloud and crash vendors",
+      "notes": "",
+      "status": "waiting",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-20",
+      "dependsOn": [],
+      "links": [],
+      "project": "Compliance",
+      "env": "",
+      "tags": [
+        "legal",
+        "vendor"
+      ],
+      "createdAt": "2026-11-05T09:00:00.000Z",
+      "startedAt": "2026-11-10T09:00:00.000Z",
+      "waitingAt": "2026-11-20T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-05T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-10T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-20T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Rachel Kim",
+      "checklist": []
+    },
+    {
+      "id": "ha-74",
+      "title": "TestFlight external review for build 0.5.4",
+      "notes": "",
+      "status": "waiting",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-10",
+      "dependsOn": [],
+      "links": [],
+      "project": "QA and Beta",
+      "env": "prod",
+      "tags": [
+        "beta",
+        "apple"
+      ],
+      "createdAt": "2026-12-02T09:00:00.000Z",
+      "startedAt": "2026-12-04T09:00:00.000Z",
+      "waitingAt": "2026-12-07T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-02T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-04T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-12-07T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        }
+      ],
+      "stakeholder": "Sofia Rossi",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-75",
+      "title": "App Store Connect: age rating and health questionnaire",
+      "notes": "",
+      "status": "waiting",
+      "priority": "low",
+      "urgent": null,
+      "due": "2027-01-08",
+      "dependsOn": [],
+      "links": [
+        "https://appstoreconnect.apple.com/"
+      ],
+      "project": "Launch",
+      "env": "",
+      "tags": [
+        "apple",
+        "store"
+      ],
+      "createdAt": "2026-11-30T09:00:00.000Z",
+      "startedAt": "2026-12-02T09:00:00.000Z",
+      "waitingAt": "2026-12-05T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-30T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-12-02T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-12-05T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        },
+        {
+          "at": "2026-12-05T12:00:00.000Z",
+          "text": "Does a sleep score count as a medical claim?",
+          "kind": "question",
+          "resolved": false
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-76",
+      "title": "Brand assets from the agency",
+      "notes": "",
+      "status": "waiting",
+      "priority": "low",
+      "urgent": null,
+      "due": "2026-12-18",
+      "dependsOn": [],
+      "links": [],
+      "project": "Launch",
+      "env": "",
+      "tags": [
+        "brand",
+        "marketing"
+      ],
+      "createdAt": "2026-11-15T09:00:00.000Z",
+      "startedAt": "2026-11-20T09:00:00.000Z",
+      "waitingAt": "2026-12-05T09:00:00.000Z",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-15T09:00:00.000Z",
+          "text": "Created"
+        },
+        {
+          "at": "2026-11-20T09:00:00.000Z",
+          "text": "Backlog → In progress"
+        },
+        {
+          "at": "2026-11-26T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        },
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Waiting → In progress"
+        },
+        {
+          "at": "2026-12-05T09:00:00.000Z",
+          "text": "In progress → Waiting"
+        }
+      ],
+      "stakeholder": "Jonas Berg",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-77",
+      "title": "Plan public beta: invite 500 testers",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-01-08",
+      "dependsOn": [],
+      "links": [],
+      "project": "QA and Beta",
+      "env": "",
+      "tags": [
+        "beta"
+      ],
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-25T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Maya Lindqvist",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-78",
+      "title": "Public beta build 0.9",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-01-11",
+      "dependsOn": [
+        "ha-77"
+      ],
+      "links": [],
+      "project": "QA and Beta",
+      "env": "prod",
+      "tags": [
+        "beta",
+        "release"
+      ],
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-25T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Tomas Weber",
+      "checklist": []
+    },
+    {
+      "id": "ha-79",
+      "title": "Public beta bug triage",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-02-05",
+      "dependsOn": [
+        "ha-78"
+      ],
+      "links": [],
+      "project": "QA and Beta",
+      "env": "prod",
+      "tags": [
+        "beta",
+        "bug"
+      ],
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-25T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-80",
+      "title": "Load test sync API at 10k users",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-01-22",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "staging",
+      "tags": [
+        "perf"
+      ],
+      "createdAt": "2026-11-28T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-28T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-81",
+      "title": "Fix pentest findings",
+      "notes": "Blocked until the pentest report arrives.",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-22",
+      "dependsOn": [
+        "ha-70"
+      ],
+      "links": [],
+      "project": "Backend",
+      "env": "prod",
+      "tags": [
+        "security"
+      ],
+      "createdAt": "2026-11-28T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-28T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Noor Haddad",
+      "checklist": []
+    },
+    {
+      "id": "ha-82",
+      "title": "Backup and disaster recovery drill",
+      "notes": "",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": null,
+      "due": "2027-01-29",
+      "dependsOn": [],
+      "links": [],
+      "project": "Backend",
+      "env": "prod",
+      "tags": [
+        "ops"
+      ],
+      "createdAt": "2026-11-28T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-28T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Lena Okafor",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-83",
+      "title": "Release build config and signing",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-02-05",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "prod",
+      "tags": [
+        "ios",
+        "release"
+      ],
+      "createdAt": "2026-11-28T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-28T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Kenji Sato",
+      "checklist": []
+    },
+    {
+      "id": "ha-84",
+      "title": "Review HealthKit usage strings",
+      "notes": "Overdue: reviewers reject vague purpose strings.",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2026-12-02",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "dev",
+      "tags": [
+        "healthkit",
+        "apple"
+      ],
+      "createdAt": "2026-11-20T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-20T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-85",
+      "title": "Apple Watch app",
+      "notes": "",
+      "status": "backlog",
+      "priority": "",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "iOS App",
+      "env": "",
+      "tags": [
+        "idea",
+        "post-1.0"
+      ],
+      "createdAt": "2026-10-01T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-10-01T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-86",
+      "title": "Insights v3: monthly report",
+      "notes": "",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": null,
+      "due": "2027-02-05",
+      "dependsOn": [],
+      "links": [],
+      "project": "Insights",
+      "env": "dev",
+      "tags": [
+        "insights"
+      ],
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-25T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Marcus Hale",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-87",
+      "title": "Privacy policy final and published",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-01-15",
+      "dependsOn": [
+        "ha-71"
+      ],
+      "links": [],
+      "project": "Compliance",
+      "env": "",
+      "tags": [
+        "privacy",
+        "legal"
+      ],
+      "createdAt": "2026-11-18T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-18T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Noor Haddad",
+      "checklist": []
+    },
+    {
+      "id": "ha-88",
+      "title": "App Privacy labels in App Store Connect",
+      "notes": "Conflict on purpose: due before the policy it depends on.",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-01-12",
+      "dependsOn": [
+        "ha-87"
+      ],
+      "links": [
+        "https://developer.apple.com/support/app-privacy-on-the-app-store"
+      ],
+      "project": "Compliance",
+      "env": "",
+      "tags": [
+        "privacy",
+        "apple"
+      ],
+      "createdAt": "2026-11-18T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-18T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-89",
+      "title": "Compliance sign-off for submission",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-02-08",
+      "dependsOn": [
+        "ha-88"
+      ],
+      "links": [],
+      "project": "Compliance",
+      "env": "",
+      "tags": [
+        "privacy",
+        "release"
+      ],
+      "createdAt": "2026-11-18T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-18T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Noor Haddad",
+      "checklist": []
+    },
+    {
+      "id": "ha-90",
+      "title": "Write App Review notes for health features",
+      "notes": "Ready: its dependency is done.",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": null,
+      "due": "2027-01-29",
+      "dependsOn": [
+        "ha-07"
+      ],
+      "links": [],
+      "project": "Compliance",
+      "env": "",
+      "tags": [
+        "apple",
+        "review"
+      ],
+      "createdAt": "2026-11-30T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-30T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-91",
+      "title": "Store screenshots and app preview video",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-02-01",
+      "dependsOn": [
+        "ha-66"
+      ],
+      "links": [],
+      "project": "Launch",
+      "env": "",
+      "tags": [
+        "store",
+        "marketing"
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Jonas Berg",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-92",
+      "title": "Keywords and subtitle (ASO)",
+      "notes": "",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": null,
+      "due": "2027-02-05",
+      "dependsOn": [],
+      "links": [],
+      "project": "Launch",
+      "env": "",
+      "tags": [
+        "store"
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Jonas Berg",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-93",
+      "title": "Submit v1.0 for App Review",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-02-15",
+      "dependsOn": [
+        "ha-91"
+      ],
+      "links": [],
+      "project": "Launch",
+      "env": "prod",
+      "tags": [
+        "release",
+        "apple"
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Tomas Weber",
+      "checklist": [
+        {
+          "id": "ha-93-c1",
+          "text": "Privacy policy URL live",
+          "done": false
+        },
+        {
+          "id": "ha-93-c2",
+          "text": "App Privacy labels complete",
+          "done": false
+        },
+        {
+          "id": "ha-93-c3",
+          "text": "Support URL and contact",
+          "done": false
+        },
+        {
+          "id": "ha-93-c4",
+          "text": "Demo account for reviewers",
+          "done": false
+        },
+        {
+          "id": "ha-93-c5",
+          "text": "Review notes for health features",
+          "done": false
+        },
+        {
+          "id": "ha-93-c6",
+          "text": "Age rating and category",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "ha-94",
+      "title": "Respond to App Review (medical claims buffer)",
+      "notes": "Budget 3-6 weeks for health-app review before the launch date.",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-03-05",
+      "dependsOn": [
+        "ha-93"
+      ],
+      "links": [],
+      "project": "Launch",
+      "env": "prod",
+      "tags": [
+        "release",
+        "apple"
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-95",
+      "title": "Launch day runbook and rollback",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-03-10",
+      "dependsOn": [],
+      "links": [],
+      "project": "Launch",
+      "env": "prod",
+      "tags": [
+        "release",
+        "ops"
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "Tomas Weber",
+      "checklist": []
+    },
+    {
+      "id": "ha-96",
+      "title": "Release v1.0 on the App Store (phased)",
+      "notes": "",
+      "status": "backlog",
+      "priority": "high",
+      "urgent": null,
+      "due": "2027-03-15",
+      "dependsOn": [
+        "ha-94"
+      ],
+      "links": [],
+      "project": "Launch",
+      "env": "prod",
+      "tags": [
+        "release"
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Maya Lindqvist",
+      "approver": "Tomas Weber",
+      "checklist": []
+    },
+    {
+      "id": "ha-97",
+      "title": "Press kit and launch announcement",
+      "notes": "",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": null,
+      "due": "2027-03-08",
+      "dependsOn": [],
+      "links": [],
+      "project": "Launch",
+      "env": "",
+      "tags": [
+        "marketing"
+      ],
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-12-01T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Jonas Berg",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-98",
+      "title": "Android feasibility: Health Connect",
+      "notes": "",
+      "status": "backlog",
+      "priority": "low",
+      "urgent": null,
+      "due": "2027-04-30",
+      "dependsOn": [],
+      "links": [],
+      "project": "Android",
+      "env": "",
+      "tags": [
+        "research",
+        "android"
+      ],
+      "createdAt": "2026-11-10T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-10T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "",
+      "approver": "",
+      "checklist": []
+    },
+    {
+      "id": "ha-99",
+      "title": "Decide the Android timeline",
+      "notes": "",
+      "status": "backlog",
+      "priority": "",
+      "urgent": null,
+      "due": "",
+      "dependsOn": [],
+      "links": [],
+      "project": "Android",
+      "env": "",
+      "tags": [
+        "android",
+        "decision"
+      ],
+      "createdAt": "2026-11-10T09:00:00.000Z",
+      "startedAt": "",
+      "waitingAt": "",
+      "finishedAt": "",
+      "history": [
+        {
+          "at": "2026-11-10T09:00:00.000Z",
+          "text": "Created"
+        }
+      ],
+      "stakeholder": "Tomas Weber",
+      "approver": "",
+      "checklist": []
+    }
+  ],
+  "releases": {
+    "v0.1 Alpha": {
+      "deployDate": "2026-10-05",
+      "phases": [
+        {
+          "id": "ph1",
+          "name": "Internal alpha",
+          "start": "2026-10-05",
+          "end": "2026-10-30"
+        }
+      ],
+      "approvals": [
+        {
+          "id": "a1",
+          "label": "Product owner",
+          "done": true
+        },
+        {
+          "id": "a2",
+          "label": "QA sign-off",
+          "done": true
+        }
+      ],
+      "rollback": "",
+      "go": "go",
+      "closedAt": "2026-10-30"
+    },
+    "v0.5 Beta": {
+      "deployDate": "2026-11-02",
+      "phases": [
+        {
+          "id": "ph2",
+          "name": "Code freeze",
+          "start": "2026-10-30",
+          "end": "2026-10-30"
+        },
+        {
+          "id": "ph3",
+          "name": "TestFlight closed beta",
+          "start": "2026-11-02",
+          "end": "2026-12-18"
+        }
+      ],
+      "approvals": [
+        {
+          "id": "a3",
+          "label": "Product owner",
+          "done": true
+        },
+        {
+          "id": "a4",
+          "label": "QA sign-off",
+          "done": true
+        },
+        {
+          "id": "a5",
+          "label": "Privacy officer",
+          "done": false
+        }
+      ],
+      "rollback": "Expire the build in TestFlight and re-enable 0.1.",
+      "go": "go",
+      "closedAt": ""
+    },
+    "v0.9 Public beta": {
+      "deployDate": "2027-01-11",
+      "phases": [
+        {
+          "id": "ph4",
+          "name": "Code freeze",
+          "start": "2027-01-04",
+          "end": "2027-01-04"
+        },
+        {
+          "id": "ph5",
+          "name": "Public beta",
+          "start": "2027-01-11",
+          "end": "2027-02-05"
+        }
+      ],
+      "approvals": [
+        {
+          "id": "a6",
+          "label": "Product owner",
+          "done": false
+        },
+        {
+          "id": "a7",
+          "label": "QA sign-off",
+          "done": false
+        },
+        {
+          "id": "a8",
+          "label": "Privacy officer",
+          "done": false
+        }
+      ],
+      "rollback": "",
+      "go": "",
+      "closedAt": ""
+    },
+    "v1.0 App Store": {
+      "deployDate": "2027-03-15",
+      "phases": [
+        {
+          "id": "ph6",
+          "name": "Code freeze",
+          "start": "2027-02-08",
+          "end": "2027-02-08"
+        },
+        {
+          "id": "ph7",
+          "name": "App Store review",
+          "start": "2027-02-15",
+          "end": "2027-03-05"
+        },
+        {
+          "id": "ph8",
+          "name": "Release buffer",
+          "start": "2027-03-08",
+          "end": "2027-03-12"
+        }
+      ],
+      "approvals": [
+        {
+          "id": "a9",
+          "label": "Product owner",
+          "done": false
+        },
+        {
+          "id": "a10",
+          "label": "QA sign-off",
+          "done": false
+        },
+        {
+          "id": "a11",
+          "label": "Privacy officer",
+          "done": false
+        },
+        {
+          "id": "a12",
+          "label": "Clinical reviewer (medical claims)",
+          "done": false
+        },
+        {
+          "id": "a13",
+          "label": "Legal",
+          "done": false
+        }
+      ],
+      "rollback": "Pull the version from sale in App Store Connect; keep the phased release at 1% until crash-free sessions pass 99.5%.",
+      "go": "",
+      "closedAt": ""
+    }
+  },
+  "projects": {
+    "Discovery": {
+      "color": "#64748b",
+      "description": "Research, interviews and MVP scope",
+      "status": "done",
+      "release": "v0.1 Alpha"
+    },
+    "Design": {
+      "color": "#b4476b",
+      "description": "UX, design system and prototype",
+      "status": "done",
+      "release": "v0.1 Alpha"
+    },
+    "Compliance": {
+      "color": "#7a4a8c",
+      "description": "Privacy, legal and App Store rules",
+      "status": "active",
+      "release": "v1.0 App Store"
+    },
+    "Backend": {
+      "color": "#2563a8",
+      "description": "API, sync, security and infrastructure",
+      "status": "active",
+      "release": "v0.5 Beta"
+    },
+    "iOS App": {
+      "color": "#a16207",
+      "description": "SwiftUI app and HealthKit",
+      "status": "active",
+      "release": "v1.0 App Store"
+    },
+    "Insights": {
+      "color": "#0f766e",
+      "description": "Sleep score and weekly insights",
+      "status": "active",
+      "release": "v1.0 App Store"
+    },
+    "QA and Beta": {
+      "color": "#5c7a62",
+      "description": "Test plan, TestFlight and public beta",
+      "status": "active",
+      "release": "v0.9 Public beta"
+    },
+    "Launch": {
+      "color": "#c2410c",
+      "description": "Store listing, submission and launch day",
+      "status": "active",
+      "release": "v1.0 App Store"
+    },
+    "Android": {
+      "color": "#4d7c0f",
+      "description": "After 1.0: research only",
+      "status": "planned",
+      "release": ""
+    }
+  },
+  "contacts": {
+    "Tomas Weber": {
+      "team": "Product",
+      "email": "tomas.weber@example.com",
+      "phone": ""
+    },
+    "Maya Lindqvist": {
+      "team": "Product",
+      "email": "maya.lindqvist@example.com",
+      "phone": "+46 70 123 4567"
+    },
+    "Priya Nair": {
+      "team": "Design",
+      "email": "priya.nair@example.com",
+      "phone": ""
+    },
+    "Kenji Sato": {
+      "team": "Engineering",
+      "email": "kenji.sato@example.com",
+      "phone": "+81 90 1234 5678"
+    },
+    "Lena Okafor": {
+      "team": "Engineering",
+      "email": "lena.okafor@example.com",
+      "phone": ""
+    },
+    "Marcus Hale": {
+      "team": "Engineering",
+      "email": "",
+      "phone": ""
+    },
+    "Dr. Amara Singh": {
+      "team": "Clinical",
+      "email": "amara.singh@example.com",
+      "phone": ""
+    },
+    "Noor Haddad": {
+      "team": "Compliance",
+      "email": "noor.haddad@example.com",
+      "phone": "+971 50 123 4567"
+    },
+    "Rachel Kim": {
+      "team": "Compliance",
+      "email": "rachel.kim@example.com",
+      "phone": ""
+    },
+    "Sofia Rossi": {
+      "team": "QA",
+      "email": "sofia.rossi@example.com",
+      "phone": ""
+    },
+    "Jonas Berg": {
+      "team": "Marketing",
+      "email": "jonas.berg@example.com",
+      "phone": ""
+    },
+    "Owen Price": {
+      "team": "Marketing",
+      "email": "owen.price@example.com",
+      "phone": ""
+    }
+  }
+}

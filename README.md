@@ -74,6 +74,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v23
+
+Health-app scenario: `node examples/make-health-app.cjs` writes `examples/health-app-tasks.json` (99 tasks, 9 projects, 4 releases, 12 contacts). A team starts in March 2026 and ships v1.0 on the App Store on 2027-03-15; the data is as of 2026-12-08 (month 9, closed TestFlight beta running, hardening in progress, submission ahead). Load it with Reports & backup → Restore from JSON, and set the app date to 2026/12/08 to see it exactly.
+
 ## v22
 
 Sample data: `node examples/make-sample.cjs [yyyy-MM-dd]` writes `examples/sample-tasks.json` (84 tasks, 11 projects, 4 releases, 7 contacts) covering every case, with dates relative to the given day. Load it with Reports & backup → Restore from JSON.

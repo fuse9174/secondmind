@@ -361,3 +361,57 @@ describe('sample data (examples/make-sample.cjs)', () => {
     expect(g.filter((x) => x.people.length > 1).length).toBeGreaterThan(2)
   })
 })
+
+describe('health app sample (examples/make-health-app.cjs)', () => {
+  const { build } = createRequire(import.meta.url)('../../examples/make-health-app.cjs') as { build: () => Record<string, any> }
+  const TODAY = '2026-12-08'
+  const m = migrateState(build())
+  const tasks = m.tasks as Task[]
+  const by = (f: (x: Task) => boolean) => tasks.filter(f)
+  const n = (s: string) => by((x) => x.status === s).length
+
+  it('is exactly the committed file', () => {
+    expect(JSON.parse(readFileSync('examples/health-app-tasks.json', 'utf8'))).toEqual(JSON.parse(JSON.stringify(build())))
+  })
+  it('has unique ids, deps inside one project, and fits the Mar 2026 to Mar 2027 timeline', () => {
+    expect(new Set(tasks.map((x) => x.id)).size).toBe(tasks.length)
+    for (const x of tasks) for (const d of x.dependsOn) expect(tasks.find((y) => y.id === d)!.project).toBe(x.project)
+    const dates = tasks.flatMap((x) => [x.createdAt, x.startedAt, x.finishedAt].filter(Boolean).map((d) => d.slice(0, 10)))
+    expect(dates.sort()[0]).toBe('2026-03-02')
+    expect(dates.filter((d) => d > TODAY)).toEqual([]) // nothing happened in the future
+    expect(Math.max(...by((x) => !!x.due).map((x) => +x.due.slice(0, 4)))).toBeLessThanOrEqual(2027)
+    expect(by((x) => x.due > '2027-03-15' && x.project !== 'Android')).toEqual([])
+  })
+  it('looks like month 9 of 12: mostly done, some in progress and waiting, the rest ahead', () => {
+    expect(n('done')).toBeGreaterThan(n('backlog'))
+    expect(n('inprogress')).toBeGreaterThan(10)
+    expect(n('waiting')).toBeGreaterThan(5)
+    expect(n('backlog')).toBeGreaterThan(15)
+  })
+  it('has slipped, stale, blocked, ready, conflicting and chained work', () => {
+    expect(by((x) => !!x.due && x.due < TODAY && x.status !== 'done').length).toBeGreaterThanOrEqual(3)
+    expect(by((x) => x.status === 'waiting').some((x) => isStale(x, 7, TODAY))).toBe(true)
+    expect(by((x) => isBlocked(x, tasks)).length).toBeGreaterThan(1)
+    expect(by((x) => isReady(x, tasks)).length).toBeGreaterThan(0)
+    expect(scheduleConflicts(tasks).length).toBeGreaterThan(0)
+    expect(criticalPath(tasks).length).toBeGreaterThanOrEqual(4)
+    expect(tasks.some((x) => x.history.some((h) => h.kind === 'question' && h.resolved === false))).toBe(true)
+  })
+  it('has the release path, projects and the 2026 report', () => {
+    expect(Object.keys(m.releases)).toEqual(['v0.1 Alpha', 'v0.5 Beta', 'v0.9 Public beta', 'v1.0 App Store'])
+    expect(m.releases['v1.0 App Store'].deployDate).toBe('2027-03-15')
+    expect(m.releases['v1.0 App Store'].phases.map((p: any) => p.name)).toContain('App Store review')
+    expect(m.releases['v0.5 Beta'].phases.some((p: any) => p.start <= TODAY && TODAY <= p.end)).toBe(true) // closed beta is running today
+    expect(m.releases['v0.1 Alpha'].closedAt).toBeTruthy()
+    expect(new Set(Object.values(m.projects).map((p: any) => p.status))).toEqual(new Set(['done', 'active', 'planned']))
+    const r = report(tasks, 2026)
+    expect(r.total).toBeGreaterThan(30)
+    expect(r.byMonth.filter((c) => c > 0).length).toBeGreaterThan(8)
+    expect(kpis(tasks, r, m.releases, m.projects, new Date(TODAY + 'T12:00:00'))).toBeTruthy()
+  })
+  it('groups contacts by team and keeps one saved contact on no task', () => {
+    const g = byTeam(people(tasks, m.contacts))
+    expect(g.map((x) => x.team).sort()).toEqual(['Clinical', 'Compliance', 'Design', 'Engineering', 'Marketing', 'Product', 'QA'].sort())
+    expect(g.find((x) => x.team === 'Marketing')!.people.some((p: any) => p.name === 'Owen Price')).toBe(true)
+  })
+})
