@@ -1,0 +1,1843 @@
+[
+  {
+    "id": "sm-01",
+    "title": "Draft Q1 roadmap",
+    "notes": "",
+    "status": "backlog",
+    "priority": "",
+    "urgent": null,
+    "due": "",
+    "dependsOn": [],
+    "links": [],
+    "project": "Personal",
+    "env": "",
+    "tags": [],
+    "createdAt": "2026-12-04T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-12-04T09:00:00.000Z",
+        "text": "Created"
+      }
+    ]
+  },
+  {
+    "id": "sm-02",
+    "title": "Research invoice PDF libraries",
+    "notes": "Compare pdf-lib, pdfmake and a headless browser.\nPrice and bundle size matter most.",
+    "status": "backlog",
+    "priority": "",
+    "urgent": null,
+    "due": "2026-12-27",
+    "dependsOn": [],
+    "links": [],
+    "project": "Billing API",
+    "env": "dev",
+    "tags": [
+      "research",
+      "billing"
+    ],
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-12-01T09:00:00.000Z",
+        "text": "Created"
+      }
+    ]
+  },
+  {
+    "id": "sm-03",
+    "title": "Fix typo on pricing page",
+    "notes": "",
+    "status": "backlog",
+    "priority": "low",
+    "urgent": null,
+    "due": "2026-12-09",
+    "dependsOn": [],
+    "links": [],
+    "project": "Website",
+    "env": "prod",
+    "tags": [
+      "copy"
+    ],
+    "createdAt": "2026-12-06T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-12-06T09:00:00.000Z",
+        "text": "Created"
+      }
+    ]
+  },
+  {
+    "id": "sm-04",
+    "title": "Renew domain certificates",
+    "notes": "",
+    "status": "backlog",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-08",
+    "dependsOn": [],
+    "links": [
+      "https://letsencrypt.org/docs/"
+    ],
+    "project": "Infra",
+    "env": "prod",
+    "tags": [
+      "ops",
+      "security"
+    ],
+    "createdAt": "2026-11-28T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-28T09:00:00.000Z",
+        "text": "Created"
+      }
+    ]
+  },
+  {
+    "id": "sm-05",
+    "title": "Plan team offsite",
+    "notes": "",
+    "status": "backlog",
+    "priority": "low",
+    "urgent": null,
+    "due": "2027-01-06",
+    "dependsOn": [],
+    "links": [],
+    "project": "Personal",
+    "env": "",
+    "tags": [],
+    "createdAt": "2026-12-05T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-12-05T09:00:00.000Z",
+        "text": "Created"
+      }
+    ]
+  },
+  {
+    "id": "sm-06",
+    "title": "Add dark mode to settings screen",
+    "notes": "",
+    "status": "backlog",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-21",
+    "dependsOn": [],
+    "links": [],
+    "project": "Mobile app",
+    "env": "dev",
+    "tags": [
+      "ui"
+    ],
+    "createdAt": "2026-11-25T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-25T09:00:00.000Z",
+        "text": "Created"
+      }
+    ]
+  },
+  {
+    "id": "sm-07",
+    "title": "Audit npm dependencies",
+    "notes": "",
+    "status": "backlog",
+    "priority": "high",
+    "urgent": true,
+    "due": "2027-01-16",
+    "dependsOn": [],
+    "links": [],
+    "project": "Billing API",
+    "env": "staging",
+    "tags": [
+      "security",
+      "deps",
+      "audit",
+      "quarterly"
+    ],
+    "createdAt": "2026-11-17T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-17T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-22T12:00:00.000Z",
+        "text": "Urgent Auto → Yes"
+      }
+    ]
+  },
+  {
+    "id": "sm-08",
+    "title": "Update onboarding email copy",
+    "notes": "",
+    "status": "backlog",
+    "priority": "low",
+    "urgent": false,
+    "due": "2026-12-08",
+    "dependsOn": [],
+    "links": [],
+    "project": "Website",
+    "env": "prod",
+    "tags": [
+      "copy"
+    ],
+    "createdAt": "2026-12-03T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-12-03T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-04T12:00:00.000Z",
+        "text": "Urgent Auto → No"
+      }
+    ]
+  },
+  {
+    "id": "sm-09",
+    "title": "Send expense report",
+    "notes": "Overdue and still open: counts as urgent automatically.",
+    "status": "backlog",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-04",
+    "dependsOn": [],
+    "links": [],
+    "project": "Personal",
+    "env": "",
+    "tags": [],
+    "createdAt": "2026-11-23T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-23T09:00:00.000Z",
+        "text": "Created"
+      }
+    ]
+  },
+  {
+    "id": "sm-10",
+    "title": "Write migration guide",
+    "notes": "",
+    "status": "backlog",
+    "priority": "",
+    "urgent": null,
+    "due": "2026-12-16",
+    "dependsOn": [],
+    "links": [],
+    "project": "Billing API",
+    "env": "",
+    "tags": [
+      "docs"
+    ],
+    "createdAt": "2026-12-02T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-12-02T09:00:00.000Z",
+        "text": "Created"
+      }
+    ]
+  },
+  {
+    "id": "sm-11",
+    "title": "Investigate why the nightly export sometimes finishes twice and produces duplicate rows in the analytics warehouse for EU customers only",
+    "notes": "",
+    "status": "backlog",
+    "priority": "low",
+    "urgent": null,
+    "due": "2026-12-25",
+    "dependsOn": [],
+    "links": [],
+    "project": "Infra",
+    "env": "prod",
+    "tags": [
+      "bug",
+      "data",
+      "investigation"
+    ],
+    "createdAt": "2026-11-30T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-30T09:00:00.000Z",
+        "text": "Created"
+      }
+    ]
+  },
+  {
+    "id": "sm-12",
+    "title": "Explore offline sync for the mobile app",
+    "notes": "",
+    "status": "backlog",
+    "priority": "low",
+    "urgent": null,
+    "due": "",
+    "dependsOn": [],
+    "links": [
+      "https://example.com/crdt-notes",
+      "https://example.com/sync-engines",
+      "see Notion page \"Offline\""
+    ],
+    "project": "Mobile app",
+    "env": "dev",
+    "tags": [
+      "research",
+      "sync",
+      "idea"
+    ],
+    "createdAt": "2026-11-07T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-07T09:00:00.000Z",
+        "text": "Created"
+      }
+    ]
+  },
+  {
+    "id": "sm-13",
+    "title": "Buy a standing desk",
+    "notes": "",
+    "status": "backlog",
+    "priority": "",
+    "urgent": null,
+    "due": "",
+    "dependsOn": [],
+    "links": [],
+    "project": "Personal",
+    "env": "",
+    "tags": [
+      "home"
+    ],
+    "createdAt": "2026-10-23T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": []
+  },
+  {
+    "id": "sm-14",
+    "title": "Provision staging cluster",
+    "notes": "",
+    "status": "done",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-10-28",
+    "dependsOn": [],
+    "links": [],
+    "project": "Infra",
+    "env": "staging",
+    "tags": [
+      "infra",
+      "k8s"
+    ],
+    "createdAt": "2026-10-08T09:00:00.000Z",
+    "startedAt": "2026-10-13T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-10-27T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-10-08T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-10-13T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-10-27T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-15",
+    "title": "Migrate DB to Postgres 16",
+    "notes": "Dry run on staging first.\nKeep the rollback script next to the migration.",
+    "status": "inprogress",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-19",
+    "dependsOn": [
+      "sm-14"
+    ],
+    "links": [
+      "https://www.postgresql.org/docs/16/release-16.html"
+    ],
+    "project": "Infra",
+    "env": "staging",
+    "tags": [
+      "database",
+      "migration"
+    ],
+    "createdAt": "2026-11-07T09:00:00.000Z",
+    "startedAt": "2026-11-27T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-07T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-27T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      }
+    ]
+  },
+  {
+    "id": "sm-16",
+    "title": "Run load test on new DB",
+    "notes": "",
+    "status": "backlog",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-23",
+    "dependsOn": [
+      "sm-15"
+    ],
+    "links": [],
+    "project": "Infra",
+    "env": "staging",
+    "tags": [
+      "database",
+      "perf"
+    ],
+    "createdAt": "2026-11-29T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-29T09:00:00.000Z",
+        "text": "Created"
+      }
+    ]
+  },
+  {
+    "id": "sm-17",
+    "title": "Cut over production traffic",
+    "notes": "",
+    "status": "backlog",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-29",
+    "dependsOn": [
+      "sm-16"
+    ],
+    "links": [],
+    "project": "Infra",
+    "env": "prod",
+    "tags": [
+      "database",
+      "release"
+    ],
+    "createdAt": "2026-11-29T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-29T09:00:00.000Z",
+        "text": "Created"
+      }
+    ]
+  },
+  {
+    "id": "sm-18",
+    "title": "Design refund data schema",
+    "notes": "Agreed with finance: refunds are append-only.",
+    "status": "done",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-11-17",
+    "dependsOn": [],
+    "links": [],
+    "project": "Billing API",
+    "env": "dev",
+    "tags": [
+      "api",
+      "design"
+    ],
+    "createdAt": "2026-10-28T09:00:00.000Z",
+    "startedAt": "2026-11-05T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-11-15T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-10-28T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-05T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-11-15T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-19",
+    "title": "Add refund permission scope",
+    "notes": "",
+    "status": "done",
+    "priority": "low",
+    "urgent": null,
+    "due": "",
+    "dependsOn": [],
+    "links": [],
+    "project": "Billing API",
+    "env": "dev",
+    "tags": [
+      "api",
+      "security"
+    ],
+    "createdAt": "2026-11-07T09:00:00.000Z",
+    "startedAt": "2026-11-12T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-11-23T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-11-07T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-12T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-11-23T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-20",
+    "title": "Implement refund endpoint",
+    "notes": "POST /refunds\n- idempotency key required\n- partial refunds allowed",
+    "status": "inprogress",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-09",
+    "dependsOn": [
+      "sm-18",
+      "sm-19"
+    ],
+    "links": [
+      "https://example.com/api/refunds",
+      "https://example.com/spec"
+    ],
+    "project": "Billing API",
+    "env": "dev",
+    "tags": [
+      "api",
+      "payments"
+    ],
+    "createdAt": "2026-11-15T09:00:00.000Z",
+    "startedAt": "2026-12-01T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-15T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-01T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      }
+    ]
+  },
+  {
+    "id": "sm-21",
+    "title": "Checkout page redesign",
+    "notes": "",
+    "status": "inprogress",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-12",
+    "dependsOn": [],
+    "links": [],
+    "project": "Website",
+    "env": "staging",
+    "tags": [
+      "ui",
+      "conversion"
+    ],
+    "createdAt": "2026-11-19T09:00:00.000Z",
+    "startedAt": "2026-11-28T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-19T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-28T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-11-29T12:00:00.000Z",
+        "text": "Due none → Dec 12"
+      }
+    ]
+  },
+  {
+    "id": "sm-22",
+    "title": "Push notification permission flow",
+    "notes": "",
+    "status": "inprogress",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-07",
+    "dependsOn": [],
+    "links": [],
+    "project": "Mobile app",
+    "env": "prod",
+    "tags": [
+      "ios",
+      "android"
+    ],
+    "createdAt": "2026-11-26T09:00:00.000Z",
+    "startedAt": "2026-12-03T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-26T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-03T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      }
+    ]
+  },
+  {
+    "id": "sm-23",
+    "title": "Write API rate-limit docs",
+    "notes": "",
+    "status": "inprogress",
+    "priority": "low",
+    "urgent": null,
+    "due": "2026-12-13",
+    "dependsOn": [],
+    "links": [],
+    "project": "Billing API",
+    "env": "dev",
+    "tags": [
+      "docs"
+    ],
+    "createdAt": "2026-11-28T09:00:00.000Z",
+    "startedAt": "2026-12-05T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-28T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-05T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      }
+    ]
+  },
+  {
+    "id": "sm-24",
+    "title": "Fix flaky login test",
+    "notes": "",
+    "status": "inprogress",
+    "priority": "low",
+    "urgent": null,
+    "due": "2026-12-05",
+    "dependsOn": [],
+    "links": [],
+    "project": "Mobile app",
+    "env": "dev",
+    "tags": [
+      "tests"
+    ],
+    "createdAt": "2026-11-21T09:00:00.000Z",
+    "startedAt": "2026-11-25T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-21T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-25T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      }
+    ]
+  },
+  {
+    "id": "sm-25",
+    "title": "Set up error alerting",
+    "notes": "",
+    "status": "inprogress",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-15",
+    "dependsOn": [],
+    "links": [],
+    "project": "Infra",
+    "env": "prod",
+    "tags": [
+      "monitoring"
+    ],
+    "createdAt": "2026-11-24T09:00:00.000Z",
+    "startedAt": "2026-12-04T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-24T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-04T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      }
+    ]
+  },
+  {
+    "id": "sm-26",
+    "title": "Blog post: launch notes",
+    "notes": "",
+    "status": "inprogress",
+    "priority": "low",
+    "urgent": true,
+    "due": "2027-01-01",
+    "dependsOn": [],
+    "links": [],
+    "project": "Website",
+    "env": "",
+    "tags": [
+      "blog",
+      "marketing"
+    ],
+    "createdAt": "2026-11-27T09:00:00.000Z",
+    "startedAt": "2026-12-06T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-27T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-06T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      }
+    ]
+  },
+  {
+    "id": "sm-27",
+    "title": "Quarterly budget review",
+    "notes": "",
+    "status": "inprogress",
+    "priority": "high",
+    "urgent": null,
+    "due": "",
+    "dependsOn": [],
+    "links": [],
+    "project": "Personal",
+    "env": "",
+    "tags": [
+      "finance"
+    ],
+    "createdAt": "2026-11-12T09:00:00.000Z",
+    "startedAt": "2026-11-30T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-12T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-30T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      }
+    ]
+  },
+  {
+    "id": "sm-28",
+    "title": "Refactor auth middleware",
+    "notes": "",
+    "status": "inprogress",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-10",
+    "dependsOn": [],
+    "links": [],
+    "project": "Billing API",
+    "env": "dev",
+    "tags": [
+      "refactor",
+      "security"
+    ],
+    "createdAt": "2026-11-22T09:00:00.000Z",
+    "startedAt": "2026-12-02T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-22T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-02T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      }
+    ]
+  },
+  {
+    "id": "sm-29",
+    "title": "Accessibility pass on forms",
+    "notes": "",
+    "status": "inprogress",
+    "priority": "low",
+    "urgent": null,
+    "due": "2026-12-11",
+    "dependsOn": [],
+    "links": [],
+    "project": "Website",
+    "env": "staging",
+    "tags": [
+      "a11y"
+    ],
+    "createdAt": "2026-11-29T09:00:00.000Z",
+    "startedAt": "2026-12-05T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-29T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-05T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      }
+    ]
+  },
+  {
+    "id": "sm-30",
+    "title": "Prepare demo for investors",
+    "notes": "",
+    "status": "inprogress",
+    "priority": "high",
+    "urgent": true,
+    "due": "2026-12-08",
+    "dependsOn": [],
+    "links": [],
+    "project": "Website",
+    "env": "prod",
+    "tags": [
+      "demo"
+    ],
+    "createdAt": "2026-12-02T09:00:00.000Z",
+    "startedAt": "2026-12-06T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-12-02T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-05T12:00:00.000Z",
+        "text": "Priority None → High"
+      },
+      {
+        "at": "2026-12-06T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      }
+    ]
+  },
+  {
+    "id": "sm-31",
+    "title": "Spike: GraphQL gateway",
+    "notes": "Stale on purpose: started 40 days ago.",
+    "status": "inprogress",
+    "priority": "",
+    "urgent": null,
+    "due": "",
+    "dependsOn": [],
+    "links": [],
+    "project": "Billing API",
+    "env": "dev",
+    "tags": [
+      "spike"
+    ],
+    "createdAt": "2026-10-18T09:00:00.000Z",
+    "startedAt": "2026-10-28T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-10-18T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-10-28T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      }
+    ]
+  },
+  {
+    "id": "sm-32",
+    "title": "Waiting on legal: terms update",
+    "notes": "",
+    "status": "waiting",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-14",
+    "dependsOn": [],
+    "links": [
+      "https://example.com/terms-draft"
+    ],
+    "project": "Website",
+    "env": "prod",
+    "tags": [
+      "legal"
+    ],
+    "createdAt": "2026-11-11T09:00:00.000Z",
+    "startedAt": "2026-11-15T09:00:00.000Z",
+    "waitingAt": "2026-11-21T09:00:00.000Z",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-11T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-15T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-11-21T09:00:00.000Z",
+        "text": "In progress → Waiting"
+      }
+    ]
+  },
+  {
+    "id": "sm-33",
+    "title": "Apple review of v2.4",
+    "notes": "",
+    "status": "waiting",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-08",
+    "dependsOn": [],
+    "links": [],
+    "project": "Mobile app",
+    "env": "prod",
+    "tags": [
+      "ios",
+      "release"
+    ],
+    "createdAt": "2026-11-23T09:00:00.000Z",
+    "startedAt": "2026-12-01T09:00:00.000Z",
+    "waitingAt": "2026-12-05T09:00:00.000Z",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-23T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-01T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-12-05T09:00:00.000Z",
+        "text": "In progress → Waiting"
+      }
+    ]
+  },
+  {
+    "id": "sm-34",
+    "title": "Vendor quote for CDN",
+    "notes": "",
+    "status": "waiting",
+    "priority": "low",
+    "urgent": null,
+    "due": "2026-12-17",
+    "dependsOn": [],
+    "links": [],
+    "project": "Infra",
+    "env": "",
+    "tags": [
+      "vendor"
+    ],
+    "createdAt": "2026-11-25T09:00:00.000Z",
+    "startedAt": "2026-11-29T09:00:00.000Z",
+    "waitingAt": "2026-12-02T09:00:00.000Z",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-25T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-29T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-12-02T09:00:00.000Z",
+        "text": "In progress → Waiting"
+      }
+    ]
+  },
+  {
+    "id": "sm-35",
+    "title": "Security pentest report",
+    "notes": "",
+    "status": "waiting",
+    "priority": "high",
+    "urgent": true,
+    "due": "2026-12-06",
+    "dependsOn": [],
+    "links": [],
+    "project": "Infra",
+    "env": "prod",
+    "tags": [
+      "security",
+      "audit"
+    ],
+    "createdAt": "2026-11-02T09:00:00.000Z",
+    "startedAt": "2026-11-07T09:00:00.000Z",
+    "waitingAt": "2026-11-28T09:00:00.000Z",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-02T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-07T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-11-28T09:00:00.000Z",
+        "text": "In progress → Waiting"
+      }
+    ]
+  },
+  {
+    "id": "sm-36",
+    "title": "Design handoff for onboarding",
+    "notes": "",
+    "status": "waiting",
+    "priority": "low",
+    "urgent": null,
+    "due": "2026-12-10",
+    "dependsOn": [],
+    "links": [],
+    "project": "Mobile app",
+    "env": "",
+    "tags": [
+      "design"
+    ],
+    "createdAt": "2026-11-23T09:00:00.000Z",
+    "startedAt": "2026-11-25T09:00:00.000Z",
+    "waitingAt": "2026-12-06T09:00:00.000Z",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-23T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-25T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-11-29T09:00:00.000Z",
+        "text": "In progress → Waiting"
+      },
+      {
+        "at": "2026-12-01T09:00:00.000Z",
+        "text": "Waiting → In progress"
+      },
+      {
+        "at": "2026-12-06T09:00:00.000Z",
+        "text": "In progress → Waiting"
+      }
+    ]
+  },
+  {
+    "id": "sm-37",
+    "title": "Access to analytics account",
+    "notes": "",
+    "status": "waiting",
+    "priority": "",
+    "urgent": null,
+    "due": "",
+    "dependsOn": [],
+    "links": [],
+    "project": "Website",
+    "env": "",
+    "tags": [],
+    "createdAt": "2026-11-13T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "2026-11-17T09:00:00.000Z",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-13T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-17T09:00:00.000Z",
+        "text": "Backlog → Waiting"
+      }
+    ]
+  },
+  {
+    "id": "sm-38",
+    "title": "Stripe webhook secret rotation",
+    "notes": "",
+    "status": "waiting",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-09",
+    "dependsOn": [
+      "sm-20"
+    ],
+    "links": [],
+    "project": "Billing API",
+    "env": "staging",
+    "tags": [
+      "payments",
+      "security"
+    ],
+    "createdAt": "2026-11-27T09:00:00.000Z",
+    "startedAt": "2026-12-03T09:00:00.000Z",
+    "waitingAt": "2026-12-04T09:00:00.000Z",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-27T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-03T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-12-04T09:00:00.000Z",
+        "text": "In progress → Waiting"
+      }
+    ]
+  },
+  {
+    "id": "sm-39",
+    "title": "Client feedback on landing page",
+    "notes": "",
+    "status": "waiting",
+    "priority": "low",
+    "urgent": false,
+    "due": "2026-12-13",
+    "dependsOn": [],
+    "links": [],
+    "project": "Website",
+    "env": "prod",
+    "tags": [
+      "client"
+    ],
+    "createdAt": "2026-11-28T09:00:00.000Z",
+    "startedAt": "2026-12-01T09:00:00.000Z",
+    "waitingAt": "2026-12-03T09:00:00.000Z",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-28T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-01T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-12-03T09:00:00.000Z",
+        "text": "In progress → Waiting"
+      }
+    ]
+  },
+  {
+    "id": "sm-40",
+    "title": "Budget approval for new laptop",
+    "notes": "",
+    "status": "waiting",
+    "priority": "low",
+    "urgent": null,
+    "due": "2026-12-28",
+    "dependsOn": [],
+    "links": [],
+    "project": "Personal",
+    "env": "",
+    "tags": [],
+    "createdAt": "2026-12-04T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "2026-12-04T09:00:00.000Z",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-12-04T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-04T09:00:00.000Z",
+        "text": "Backlog → Waiting"
+      }
+    ]
+  },
+  {
+    "id": "sm-41",
+    "title": "Hardware delivery: test devices",
+    "notes": "",
+    "status": "waiting",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-22",
+    "dependsOn": [],
+    "links": [
+      "https://example.com/tracking/1Z999"
+    ],
+    "project": "Mobile app",
+    "env": "dev",
+    "tags": [
+      "hardware"
+    ],
+    "createdAt": "2026-11-18T09:00:00.000Z",
+    "startedAt": "2026-11-22T09:00:00.000Z",
+    "waitingAt": "2026-11-27T09:00:00.000Z",
+    "finishedAt": "",
+    "history": [
+      {
+        "at": "2026-11-18T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-22T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-11-27T09:00:00.000Z",
+        "text": "In progress → Waiting"
+      }
+    ]
+  },
+  {
+    "id": "sm-42",
+    "title": "Set up CI pipeline",
+    "notes": "",
+    "status": "done",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-01-16",
+    "dependsOn": [],
+    "links": [],
+    "project": "Infra",
+    "env": "dev",
+    "tags": [
+      "ci",
+      "infra"
+    ],
+    "createdAt": "2026-01-02T09:00:00.000Z",
+    "startedAt": "2026-01-06T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-01-11T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-01-02T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-01-06T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-01-11T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-43",
+    "title": "Launch marketing site",
+    "notes": "",
+    "status": "done",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-03-02",
+    "dependsOn": [],
+    "links": [],
+    "project": "Website",
+    "env": "prod",
+    "tags": [
+      "launch"
+    ],
+    "createdAt": "2026-02-04T09:00:00.000Z",
+    "startedAt": "2026-02-08T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-02-10T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-02-04T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-02-08T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-02-10T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-44",
+    "title": "Choose payment provider",
+    "notes": "",
+    "status": "done",
+    "priority": "high",
+    "urgent": null,
+    "due": "",
+    "dependsOn": [],
+    "links": [],
+    "project": "Billing API",
+    "env": "",
+    "tags": [
+      "payments",
+      "decision"
+    ],
+    "createdAt": "2026-02-26T09:00:00.000Z",
+    "startedAt": "2026-03-02T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-03-05T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-02-26T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-03-02T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-03-05T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-45",
+    "title": "Create invoice template",
+    "notes": "",
+    "status": "done",
+    "priority": "low",
+    "urgent": null,
+    "due": "2026-03-30",
+    "dependsOn": [],
+    "links": [],
+    "project": "Billing API",
+    "env": "dev",
+    "tags": [
+      "billing"
+    ],
+    "createdAt": "2026-03-16T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "2026-03-20T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-03-16T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-03-20T17:00:00.000Z",
+        "text": "Backlog → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-46",
+    "title": "Ship mobile app beta",
+    "notes": "",
+    "status": "done",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-05-13",
+    "dependsOn": [],
+    "links": [],
+    "project": "Mobile app",
+    "env": "prod",
+    "tags": [
+      "release",
+      "ios",
+      "android"
+    ],
+    "createdAt": "2026-04-11T09:00:00.000Z",
+    "startedAt": "2026-04-15T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-04-18T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-04-11T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-04-15T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-04-18T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-47",
+    "title": "Annual tax filing",
+    "notes": "",
+    "status": "done",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-05-12",
+    "dependsOn": [],
+    "links": [],
+    "project": "Personal",
+    "env": "",
+    "tags": [
+      "finance"
+    ],
+    "createdAt": "2026-05-05T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "2026-05-09T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-05-05T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-05-09T17:00:00.000Z",
+        "text": "Backlog → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-48",
+    "title": "Rotate production secrets",
+    "notes": "",
+    "status": "done",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-06-16",
+    "dependsOn": [],
+    "links": [],
+    "project": "Infra",
+    "env": "prod",
+    "tags": [
+      "security",
+      "ops"
+    ],
+    "createdAt": "2026-05-27T09:00:00.000Z",
+    "startedAt": "2026-05-31T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-06-02T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-05-27T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-05-31T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-06-02T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-49",
+    "title": "Add CSV export to reports",
+    "notes": "",
+    "status": "done",
+    "priority": "low",
+    "urgent": null,
+    "due": "2026-07-13",
+    "dependsOn": [],
+    "links": [],
+    "project": "Billing API",
+    "env": "prod",
+    "tags": [
+      "feature"
+    ],
+    "createdAt": "2026-06-18T09:00:00.000Z",
+    "startedAt": "2026-06-22T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-06-25T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-06-18T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-06-22T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-06-25T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-50",
+    "title": "Fix payment timeout bug",
+    "notes": "Root cause: 30s gateway timeout vs 10s client timeout.",
+    "status": "done",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-07-18",
+    "dependsOn": [],
+    "links": [],
+    "project": "Billing API",
+    "env": "prod",
+    "tags": [
+      "bug",
+      "payments"
+    ],
+    "createdAt": "2026-07-09T09:00:00.000Z",
+    "startedAt": "2026-07-13T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-07-14T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-07-09T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-07-13T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-07-14T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-51",
+    "title": "Redesign pricing page",
+    "notes": "",
+    "status": "done",
+    "priority": "low",
+    "urgent": null,
+    "due": "2026-09-01",
+    "dependsOn": [],
+    "links": [],
+    "project": "Website",
+    "env": "prod",
+    "tags": [
+      "ui",
+      "pricing",
+      "copy"
+    ],
+    "createdAt": "2026-08-13T09:00:00.000Z",
+    "startedAt": "2026-08-17T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-08-20T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-08-13T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-08-17T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-08-20T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-52",
+    "title": "Move images to a CDN",
+    "notes": "",
+    "status": "done",
+    "priority": "low",
+    "urgent": null,
+    "due": "",
+    "dependsOn": [],
+    "links": [],
+    "project": "Infra",
+    "env": "prod",
+    "tags": [
+      "perf"
+    ],
+    "createdAt": "2026-09-02T09:00:00.000Z",
+    "startedAt": "2026-09-06T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-09-09T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-09-02T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-09-06T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-09-09T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-53",
+    "title": "Book flights for conference",
+    "notes": "",
+    "status": "done",
+    "priority": "low",
+    "urgent": null,
+    "due": "2026-10-04",
+    "dependsOn": [],
+    "links": [],
+    "project": "Personal",
+    "env": "",
+    "tags": [],
+    "createdAt": "2026-09-29T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "2026-10-03T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-09-29T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-10-03T17:00:00.000Z",
+        "text": "Backlog → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-54",
+    "title": "Android crash fix 3.1",
+    "notes": "",
+    "status": "done",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-11-03",
+    "dependsOn": [],
+    "links": [],
+    "project": "Mobile app",
+    "env": "prod",
+    "tags": [
+      "android",
+      "bug"
+    ],
+    "createdAt": "2026-10-23T09:00:00.000Z",
+    "startedAt": "2026-10-27T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-10-28T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-10-23T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-10-27T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-10-28T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-55",
+    "title": "Write postmortem for Nov outage",
+    "notes": "",
+    "status": "done",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-11-25",
+    "dependsOn": [],
+    "links": [],
+    "project": "Infra",
+    "env": "prod",
+    "tags": [
+      "incident",
+      "docs"
+    ],
+    "createdAt": "2026-11-12T09:00:00.000Z",
+    "startedAt": "2026-11-16T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-11-18T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-11-12T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-11-16T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-11-18T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-56",
+    "title": "Publish changelog v2.3",
+    "notes": "",
+    "status": "done",
+    "priority": "low",
+    "urgent": null,
+    "due": "2026-12-04",
+    "dependsOn": [],
+    "links": [],
+    "project": "Website",
+    "env": "prod",
+    "tags": [
+      "docs"
+    ],
+    "createdAt": "2026-11-27T09:00:00.000Z",
+    "startedAt": "2026-12-01T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-12-02T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-11-27T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-01T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-12-02T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-57",
+    "title": "Pay hosting invoice",
+    "notes": "",
+    "status": "done",
+    "priority": "",
+    "urgent": null,
+    "due": "",
+    "dependsOn": [],
+    "links": [],
+    "project": "Personal",
+    "env": "",
+    "tags": [],
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "startedAt": "",
+    "waitingAt": "",
+    "finishedAt": "2026-12-05T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-12-01T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-05T17:00:00.000Z",
+        "text": "Backlog → Done"
+      }
+    ]
+  },
+  {
+    "id": "sm-58",
+    "title": "Hotfix: wrong currency symbol",
+    "notes": "",
+    "status": "done",
+    "priority": "high",
+    "urgent": null,
+    "due": "2026-12-07",
+    "dependsOn": [],
+    "links": [],
+    "project": "Billing API",
+    "env": "prod",
+    "tags": [
+      "bug",
+      "hotfix"
+    ],
+    "createdAt": "2026-12-02T09:00:00.000Z",
+    "startedAt": "2026-12-06T09:00:00.000Z",
+    "waitingAt": "",
+    "finishedAt": "2026-12-07T17:00:00.000Z",
+    "history": [
+      {
+        "at": "2026-12-02T09:00:00.000Z",
+        "text": "Created"
+      },
+      {
+        "at": "2026-12-06T09:00:00.000Z",
+        "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-12-07T17:00:00.000Z",
+        "text": "In progress → Done"
+      }
+    ]
+  }
+]

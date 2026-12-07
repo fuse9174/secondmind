@@ -13,7 +13,7 @@ export const fmt = (iso: string) => format(new Date(iso), 'MMM d HH:mm')
 export function StatusChip({ status }: { status: Task['status'] }) {
   const s = STATUSES.find((x) => x.id === status)!
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
       <span className={cn('size-1.5 rounded-full', s.dot)} />
       {s.label}
     </span>
@@ -24,7 +24,7 @@ export function DueStamp({ task }: { task: Task }) {
   if (!task.due) return null
   const overdue = task.status !== 'done' && task.due < today()
   return (
-    <span className={cn('font-mono text-xs', overdue ? 'text-destructive' : 'text-muted-foreground')}>
+    <span className={cn('shrink-0 whitespace-nowrap font-mono text-xs', overdue ? 'text-destructive' : 'text-muted-foreground')}>
       {format(parseISO(task.due), 'MMM d')}
     </span>
   )
