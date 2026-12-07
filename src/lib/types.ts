@@ -29,7 +29,7 @@ export type Phase = { id: string; name: string; start: string; end: string } // 
 export type ReleaseConfig = { deployDate: string; phases: Phase[]; approvals: { id: string; label: string; done: boolean }[]; rollback: string; go: '' | 'go' | 'nogo'; closedAt: string }
 
 export type ProjectConfig = { color: string; description: string; status: 'planned' | 'active' | 'done'; release: string }
-export type Contact = { team: string; email: string; phone: string }
+export type Contact = { role: string; team: string; email: string; phone: string }
 export type ChangeKind = 'contact' | 'task' | 'project' | 'release' | 'break' | 'data'
 export type ChangeEntry = { id: string; at: string; kind: ChangeKind; text: string; taskId?: string }
 

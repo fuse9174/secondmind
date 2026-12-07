@@ -157,15 +157,15 @@ function build(today = new Date().toISOString().slice(0, 10)) {
     'v2.3': { deployDate: day(-6), phases: [], approvals: [{ id: 'a6', label: 'Partner sign-off', done: false }], rollback: 'Pin the SDK to 2.2.', go: 'nogo', closedAt: '' },
     'v1.9': { deployDate: day(-64), phases: [phase(5, 'UAT', -70, -65)], approvals: [{ id: 'a7', label: 'Product owner', done: true }], rollback: '', go: 'go', closedAt: day(-62) },
   }
-  const contact = (team, email, phone) => ({ team, email, phone })
+  const contact = (role, team, email, phone) => ({ role, team, email, phone })
   const contacts = {
-    'Ana Reyes': contact('Platform', 'ana.reyes@example.com', '+66 81 234 5678'),
-    'Dev Patel': contact('Platform', 'dev.patel@example.com', ''),
-    'Bo Chen': contact('Product', 'bo.chen@example.com', '+66 82 345 6789'),
-    'สมชาย ใจดี': contact('Product', '', '+66 83 456 7890'),
-    'Carla Diaz': contact('Finance', 'carla.diaz@example.com', '+66 84 567 8901'),
-    'Elif Kaya': contact('Ops', 'elif.kaya@example.com', ''),
-    'Gwen Park': contact('Ops', 'gwen.park@example.com', '+66 85 678 9012'), // named on no task
+    'Ana Reyes': contact('Platform lead', 'Platform', 'ana.reyes@example.com', '+66 81 234 5678'),
+    'Dev Patel': contact('Backend engineer', 'Platform', 'dev.patel@example.com', ''),
+    'Bo Chen': contact('Product manager', 'Product', 'bo.chen@example.com', '+66 82 345 6789'),
+    'สมชาย ใจดี': contact('Support lead', 'Product', '', '+66 83 456 7890'),
+    'Carla Diaz': contact('Finance controller', 'Finance', 'carla.diaz@example.com', '+66 84 567 8901'),
+    'Elif Kaya': contact('Operations manager', 'Ops', 'elif.kaya@example.com', ''),
+    'Gwen Park': contact('Site reliability engineer', 'Ops', 'gwen.park@example.com', '+66 85 678 9012'), // named on no task
   }
   return { tasks, releases, projects, contacts }
 }

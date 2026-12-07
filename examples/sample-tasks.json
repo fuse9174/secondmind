@@ -3188,36 +3188,43 @@
   },
   "contacts": {
     "Ana Reyes": {
+      "role": "Platform lead",
       "team": "Platform",
       "email": "ana.reyes@example.com",
       "phone": "+66 81 234 5678"
     },
     "Dev Patel": {
+      "role": "Backend engineer",
       "team": "Platform",
       "email": "dev.patel@example.com",
       "phone": ""
     },
     "Bo Chen": {
+      "role": "Product manager",
       "team": "Product",
       "email": "bo.chen@example.com",
       "phone": "+66 82 345 6789"
     },
     "สมชาย ใจดี": {
+      "role": "Support lead",
       "team": "Product",
       "email": "",
       "phone": "+66 83 456 7890"
     },
     "Carla Diaz": {
+      "role": "Finance controller",
       "team": "Finance",
       "email": "carla.diaz@example.com",
       "phone": "+66 84 567 8901"
     },
     "Elif Kaya": {
+      "role": "Operations manager",
       "team": "Ops",
       "email": "elif.kaya@example.com",
       "phone": ""
     },
     "Gwen Park": {
+      "role": "Site reliability engineer",
       "team": "Ops",
       "email": "gwen.park@example.com",
       "phone": "+66 85 678 9012"

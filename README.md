@@ -74,6 +74,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v24
+
+Date picker month and year use the shadcn Select. Contacts get a Role; click a name for a details popup with the related tasks (Requested, Approves, Done), or click the "Requested (n)" / "Approves (n)" badges. The project overview no longer repeats the project name. Both sample files now carry roles.
+
 ## v23
 
 Health-app scenario: `node examples/make-health-app.cjs` writes `examples/health-app-tasks.json` (99 tasks, 9 projects, 4 releases, 12 contacts). A team starts in March 2026 and ships v1.0 on the App Store on 2027-03-15; the data is as of 2026-12-08 (month 9, closed TestFlight beta running, hardening in progress, submission ahead). Load it with Reports & backup → Restore from JSON, and set the app date to 2026/12/08 to see it exactly.

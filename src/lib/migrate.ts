@@ -28,7 +28,7 @@ export function migrateState(raw: unknown) {
     tasks: rawTasks.map((t) => normalizeTask(t)),
     settings: { ...DEFAULT_SETTINGS, ...(s.settings ?? {}), clock: { ...DEFAULT_SETTINGS.clock, ...((s.settings as Partial<Settings> | undefined)?.clock ?? {}) } },
     dash: normalizeDash(s.dash),
-    releases, projects, contacts: s.contacts ?? {},
+    releases, projects, contacts: Object.fromEntries(Object.entries(s.contacts ?? {}).map(([n, c]) => [n, { ...c, role: c.role ?? '' }])),
     templates: (s.templates ?? []).filter((t) => OLD_TEMPLATES[t.id] !== t.label),
     notes: s.notes ?? [], notesSeenAt: s.notesSeenAt ?? '',
     changelog: s.changelog ?? [],

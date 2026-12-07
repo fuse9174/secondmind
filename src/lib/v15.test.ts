@@ -234,7 +234,7 @@ describe('v20', () => {
   })
 })
 
-import { groupByTeam, peopleOf } from './contacts'
+import { byPerson, groupByTeam, peopleOf } from './contacts'
 describe('contacts', () => {
   const ts = [t({ id: '1', stakeholder: ' Ann ', approver: 'Bob' }), t({ id: '2', stakeholder: 'Ann', status: 'done' }), t({ id: '3', stakeholder: '' })]
   it('derives people from tasks, trimmed and deduped, with open counts', () => {
@@ -242,7 +242,7 @@ describe('contacts', () => {
     expect(p.map((x) => [x.name, x.requested, x.approves])).toEqual([['Ann', 1, 0], ['Bob', 0, 1]])
   })
   it('keeps saved contacts that no task names, and groups by team with no team last', () => {
-    const p = peopleOf(ts, { Cy: { team: 'Ops', email: '', phone: '' }, Ann: { team: 'Zed', email: '', phone: '' } })
+    const p = peopleOf(ts, { Cy: { role: '', team: 'Ops', email: '', phone: '' }, Ann: { role: '', team: 'Zed', email: '', phone: '' } })
     expect(groupByTeam(p).map((g) => [g.team, g.people.map((x) => x.name)])).toEqual([['Ops', ['Cy']], ['Zed', ['Ann']], ['', ['Bob']]])
   })
 })
@@ -413,5 +413,28 @@ describe('health app sample (examples/make-health-app.cjs)', () => {
     const g = byTeam(people(tasks, m.contacts))
     expect(g.map((x) => x.team).sort()).toEqual(['Clinical', 'Compliance', 'Design', 'Engineering', 'Marketing', 'Product', 'QA'].sort())
     expect(g.find((x) => x.team === 'Marketing')!.people.some((p: any) => p.name === 'Owen Price')).toBe(true)
+  })
+})
+
+describe('contact roles and related tasks', () => {
+  const mk = (id: string, status: Task['status'], by = '', ap = ''): Task => ({ ...normalizeTask({ id, title: id, status } as Task), stakeholder: by, approver: ap })
+  const ts2 = [mk('a', 'backlog', 'Ann'), mk('b', 'inprogress', 'Ann', 'Bob'), mk('c', 'done', 'Ann'), mk('d', 'waiting', '', ' Ann '), mk('e', 'done', 'Bob', 'Ann')]
+  it('splits one persons tasks and matches the badge counts', () => {
+    const w = byPerson(ts2, 'Ann')
+    expect(w.requested.map((x) => x.id)).toEqual(['a', 'b'])
+    expect(w.approves.map((x) => x.id)).toEqual(['d'])
+    expect(w.done.map((x) => x.id)).toEqual(['c', 'e'])
+    const p = peopleOf(ts2, {}).find((x) => x.name === 'Ann')!
+    expect([p.requested, p.approves]).toEqual([2, 1])
+  })
+  it('gives contacts saved before roles existed an empty role', () => {
+    const m = migrateState({ tasks: [], contacts: { Old: { team: 'Ops', email: '', phone: '' }, New: { role: 'Lead', team: '', email: '', phone: '' } } } as never)
+    expect(m.contacts).toEqual({ Old: { role: '', team: 'Ops', email: '', phone: '' }, New: { role: 'Lead', team: '', email: '', phone: '' } })
+  })
+  it('both samples give every contact a role', () => {
+    for (const f of ['sample-tasks', 'health-app-tasks']) {
+      const c = JSON.parse(readFileSync(`examples/${f}.json`, 'utf8')).contacts as Record<string, { role: string }>
+      for (const x of Object.values(c)) expect(x.role).toBeTruthy()
+    }
   })
 })

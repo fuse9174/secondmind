@@ -406,4 +406,9 @@ export const TH: Record<string, string> = {
   'Contacts tab, status control in task details, task dates badges, round and square select boxes, yearly report without notes': 'แท็บผู้ติดต่อ ตัวเลือกสถานะในรายละเอียดงาน ป้ายวันที่ของงาน ช่องเลือกแบบกลมและสี่เหลี่ยม รายงานประจำปีไม่มีบันทึกรีวิว',
   'Sample data covering every case, with a generator script': 'ข้อมูลตัวอย่างครอบคลุมทุกกรณี พร้อมสคริปต์สร้างข้อมูล',
   'Health-app project sample: March 2026 to App Store March 2027, as of 2026/12/08': 'ข้อมูลตัวอย่างโครงการแอปสุขภาพ มีนาคม 2026 ถึงขึ้น App Store มีนาคม 2027 ณ วันที่ 2026/12/08',
+  'Role': 'บทบาท',
+  'e.g. Product manager': 'เช่น ผู้จัดการผลิตภัณฑ์',
+  'Related tasks': 'งานที่เกี่ยวข้อง',
+  'No tasks here': 'ไม่มีงานในส่วนนี้',
+  'Shadcn month and year pickers, contact roles and details popup, no duplicate project title': 'ตัวเลือกเดือนและปีแบบ shadcn บทบาทของผู้ติดต่อและหน้าต่างรายละเอียด ไม่แสดงชื่อโปรเจกต์ซ้ำ',
 }

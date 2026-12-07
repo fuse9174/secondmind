@@ -3830,61 +3830,73 @@
   },
   "contacts": {
     "Tomas Weber": {
+      "role": "Head of Product",
       "team": "Product",
       "email": "tomas.weber@example.com",
       "phone": ""
     },
     "Maya Lindqvist": {
+      "role": "Product manager",
       "team": "Product",
       "email": "maya.lindqvist@example.com",
       "phone": "+46 70 123 4567"
     },
     "Priya Nair": {
+      "role": "Product designer",
       "team": "Design",
       "email": "priya.nair@example.com",
       "phone": ""
     },
     "Kenji Sato": {
+      "role": "iOS lead",
       "team": "Engineering",
       "email": "kenji.sato@example.com",
       "phone": "+81 90 1234 5678"
     },
     "Lena Okafor": {
+      "role": "Backend lead",
       "team": "Engineering",
       "email": "lena.okafor@example.com",
       "phone": ""
     },
     "Marcus Hale": {
+      "role": "ML engineer",
       "team": "Engineering",
       "email": "",
       "phone": ""
     },
     "Dr. Amara Singh": {
+      "role": "Clinical advisor",
       "team": "Clinical",
       "email": "amara.singh@example.com",
       "phone": ""
     },
     "Noor Haddad": {
+      "role": "Privacy officer",
       "team": "Compliance",
       "email": "noor.haddad@example.com",
       "phone": "+971 50 123 4567"
     },
     "Rachel Kim": {
+      "role": "Legal counsel",
       "team": "Compliance",
       "email": "rachel.kim@example.com",
       "phone": ""
     },
     "Sofia Rossi": {
+      "role": "QA lead",
       "team": "QA",
       "email": "sofia.rossi@example.com",
       "phone": ""
     },
     "Jonas Berg": {
+      "role": "Marketing lead",
       "team": "Marketing",
       "email": "jonas.berg@example.com",
       "phone": ""
     },
     "Owen Price": {
+      "role": "Marketing intern",
       "team": "Marketing",
       "email": "owen.price@example.com",
       "phone": ""

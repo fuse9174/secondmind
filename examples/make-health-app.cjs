@@ -181,20 +181,20 @@ function build() {
     'v0.9 Public beta': { deployDate: '2027-01-11', phases: [phase(4, 'Code freeze', '2027-01-04', '2027-01-04'), phase(5, 'Public beta', '2027-01-11', '2027-02-05')], approvals: [approval(6, 'Product owner', false), approval(7, 'QA sign-off', false), approval(8, 'Privacy officer', false)], rollback: '', go: '', closedAt: '' },
     'v1.0 App Store': { deployDate: '2027-03-15', phases: [phase(6, 'Code freeze', '2027-02-08', '2027-02-08'), phase(7, 'App Store review', '2027-02-15', '2027-03-05'), phase(8, 'Release buffer', '2027-03-08', '2027-03-12')], approvals: [approval(9, 'Product owner', false), approval(10, 'QA sign-off', false), approval(11, 'Privacy officer', false), approval(12, 'Clinical reviewer (medical claims)', false), approval(13, 'Legal', false)], rollback: 'Pull the version from sale in App Store Connect; keep the phased release at 1% until crash-free sessions pass 99.5%.', go: '', closedAt: '' },
   }
-  const contact = (team, email, phone) => ({ team, email, phone })
+  const contact = (role, team, email, phone) => ({ role, team, email, phone })
   const contacts = {
-    'Tomas Weber': contact('Product', 'tomas.weber@example.com', ''),
-    'Maya Lindqvist': contact('Product', 'maya.lindqvist@example.com', '+46 70 123 4567'),
-    'Priya Nair': contact('Design', 'priya.nair@example.com', ''),
-    'Kenji Sato': contact('Engineering', 'kenji.sato@example.com', '+81 90 1234 5678'),
-    'Lena Okafor': contact('Engineering', 'lena.okafor@example.com', ''),
-    'Marcus Hale': contact('Engineering', '', ''),
-    'Dr. Amara Singh': contact('Clinical', 'amara.singh@example.com', ''),
-    'Noor Haddad': contact('Compliance', 'noor.haddad@example.com', '+971 50 123 4567'),
-    'Rachel Kim': contact('Compliance', 'rachel.kim@example.com', ''),
-    'Sofia Rossi': contact('QA', 'sofia.rossi@example.com', ''),
-    'Jonas Berg': contact('Marketing', 'jonas.berg@example.com', ''),
-    'Owen Price': contact('Marketing', 'owen.price@example.com', ''), // named on no task
+    'Tomas Weber': contact('Head of Product', 'Product', 'tomas.weber@example.com', ''),
+    'Maya Lindqvist': contact('Product manager', 'Product', 'maya.lindqvist@example.com', '+46 70 123 4567'),
+    'Priya Nair': contact('Product designer', 'Design', 'priya.nair@example.com', ''),
+    'Kenji Sato': contact('iOS lead', 'Engineering', 'kenji.sato@example.com', '+81 90 1234 5678'),
+    'Lena Okafor': contact('Backend lead', 'Engineering', 'lena.okafor@example.com', ''),
+    'Marcus Hale': contact('ML engineer', 'Engineering', '', ''),
+    'Dr. Amara Singh': contact('Clinical advisor', 'Clinical', 'amara.singh@example.com', ''),
+    'Noor Haddad': contact('Privacy officer', 'Compliance', 'noor.haddad@example.com', '+971 50 123 4567'),
+    'Rachel Kim': contact('Legal counsel', 'Compliance', 'rachel.kim@example.com', ''),
+    'Sofia Rossi': contact('QA lead', 'QA', 'sofia.rossi@example.com', ''),
+    'Jonas Berg': contact('Marketing lead', 'Marketing', 'jonas.berg@example.com', ''),
+    'Owen Price': contact('Marketing intern', 'Marketing', 'owen.price@example.com', ''), // named on no task
   }
   return { tasks, releases, projects, contacts }
 }

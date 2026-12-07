@@ -152,7 +152,7 @@ export default function App() {
         {view === 'Projects' && <Projects onOpen={open} onCreate={(project) => setEditing({ task: { ...blank(tasks, settings.urgentDays), project }, edit: true })} />}
         {view === 'Timeline' && <Timeline onOpen={open} />}
         {view === 'Releases' && <Releases onOpen={open} />}
-        {view === 'Contacts' && <Contacts />}
+        {view === 'Contacts' && <Contacts onOpen={open} />}
         {view === 'Links' && <Links onOpen={open} />}
         {view === 'Tools' && <Suspense fallback={<p className="text-sm text-muted-foreground">{t('Loading')}</p>}><Tools /></Suspense>}
         <footer role="note" className="mt-12 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-amber-600/40 pt-3 text-xs text-muted-foreground">
