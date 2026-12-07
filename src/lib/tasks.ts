@@ -61,6 +61,7 @@ export function computeStats(tasks: Task[], today: string, urgentDays: number) {
     overdue: b.overdue.length,
     today: b.today.length,
     blocked: tasks.filter((t) => isBlocked(t, tasks)).length,
+    urgent: tasks.filter((t) => t.status !== 'done' && isUrgent(t, urgentDays, today)).sort((a, b) => (a.due || '9').localeCompare(b.due || '9')),
     byQuadrant: (['q1', 'q2', 'q3', 'q4'] as const).map((q) => {
       const l = tasks.filter((t) => quadrantOf(t, urgentDays, today) === q)
       return { id: q, total: l.length, done: l.filter((t) => t.status === 'done').length }

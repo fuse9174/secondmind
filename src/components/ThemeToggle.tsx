@@ -1,6 +1,6 @@
 import { Moon, Sun } from 'lucide-react'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { navRow } from '@/lib/utils'
 
 export function ThemeToggle() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
@@ -11,8 +11,9 @@ export function ThemeToggle() {
     setDark(next)
   }
   return (
-    <Button variant="ghost" size="icon" onClick={toggle} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
-      {dark ? <Sun /> : <Moon />}
-    </Button>
+    <button onClick={toggle} className={navRow} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
+      {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+      <span className="max-lg:hidden">{dark ? 'Light mode' : 'Dark mode'}</span>
+    </button>
   )
 }

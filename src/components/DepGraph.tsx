@@ -50,7 +50,7 @@ export function DepGraph({ onOpen }: { onOpen: (t: Task) => void }) {
   if (!nodes.length)
     return <p className="rounded-xl border p-10 text-center text-sm text-muted-foreground">No dependencies yet. Open a task and pick what it depends on.</p>
   return (
-    <div className="h-[70vh] overflow-hidden rounded-xl border bg-card">
+    <div className="h-[70vh] overflow-hidden rounded-2xl border bg-card">
       <ReactFlow
         nodes={nodes} edges={edges} fitView nodesDraggable={false} nodesConnectable={false}
         onNodeClick={(_, n) => onOpen(all.find((t) => t.id === n.id)!)}

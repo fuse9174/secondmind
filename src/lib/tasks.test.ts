@@ -41,6 +41,7 @@ it('computeStats counts and groups', () => {
     '2026-12-07', 3,
   )
   expect([r.total, r.done, r.overdue, r.blocked]).toEqual([3, 1, 1, 1])
+  expect(r.urgent.map((x) => x.id)).toEqual(['c', 'b']) // b is manual urgent without due, sorted after dated c
   expect(r.byQuadrant[0]).toEqual({ id: 'q1', total: 2, done: 1 })
   expect(r.byProject).toEqual([{ name: 'P', total: 2, done: 1 }])
   expect(r.byTag.map((g) => g.name)).toEqual(['x', 'y'])

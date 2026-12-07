@@ -8,9 +8,9 @@
 
 /* Graphite ramp, one accent (stamp vermilion). Surfaces stay neutral. */
 :root {
-  --background: #f6f6f5;
+  --background: #efefee;
   --foreground: #1c1c1e;
-  --card: #ffffff;
+  --card: #f8f8f7;
   --card-foreground: #1c1c1e;
   --popover: #ffffff;
   --popover-foreground: #1c1c1e;
@@ -23,10 +23,11 @@
   --accent: #ececea;
   --accent-foreground: #1c1c1e;
   --destructive: #b42318;
-  --border: rgb(28 28 30 / 0.1);
+  --border: rgb(28 28 30 / 0.07);
   --input: rgb(28 28 30 / 0.14);
   --ring: #b93a0e;
-  --radius: 0.625rem;
+  --radius: 0.75rem;
+  --hatch-blue: #2f6fdb; --hatch-pink: #e0368a; --hatch-gray: #b3b3b6; --hatch-green: #34a853;
   --card-raised: #ffffff;
   --q1: #fbf1ed; --q1-dot: #c2410c;
   --q2: #edf2f8; --q2-dot: #2563a8;
@@ -54,6 +55,7 @@
   --input: rgb(236 236 234 / 0.16);
   --ring: #e8673a;
   --card-raised: #2c2c31;
+  --hatch-blue: #6aa5e8; --hatch-pink: #f06aa8; --hatch-gray: #5a5a60; --hatch-green: #5cc47a;
   --q1: #2a1d19; --q1-dot: #e8673a;
   --q2: #1a2330; --q2-dot: #6aa5e8;
   --q3: #292317; --q3-dot: #d9a441;
@@ -115,3 +117,9 @@
 .react-flow__controls-button svg { fill: currentColor; }
 .react-flow__controls-button:hover { background: var(--accent); }
 .react-flow__edge-path { stroke: var(--muted-foreground); }
+
+/* Hatched = a series, solid = the current item */
+.tone-blue { --c: var(--hatch-blue); } .tone-pink { --c: var(--hatch-pink); }
+.tone-gray { --c: var(--hatch-gray); } .tone-green { --c: var(--hatch-green); }
+.hatch { background-image: repeating-linear-gradient(135deg, var(--c) 0 2px, transparent 2px 5px); }
+.solid { background: var(--c); }

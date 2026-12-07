@@ -14,7 +14,7 @@ function LaneBox({ lane, onOpen, className }: { lane: Lane; onOpen: (t: Task) =>
   return (
     <section
       ref={setNodeRef}
-      className={cn('flex min-h-40 flex-col rounded-xl border p-3 transition-colors', lane.bg ?? 'bg-secondary/50', isOver && 'border-foreground/40', className)}
+      className={cn('flex min-h-40 flex-col rounded-2xl border p-3 transition-colors', lane.bg ?? 'bg-secondary/50', isOver && 'border-foreground/40', className)}
     >
       <header className="mb-3 flex items-center gap-2 px-1 text-sm">
         {lane.dot && <span className={cn('size-2 rounded-full', lane.dot)} />}
@@ -81,7 +81,7 @@ export function Board({ onOpen }: { onOpen: (t: Task) => void }) {
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-medium">Status board</h2>
+        <h2 className="text-base font-medium">Status board</h2>
         <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
           <TabsList>{RANGES.map((r) => <TabsTrigger key={r.id} value={r.id}>{r.label}</TabsTrigger>)}</TabsList>
         </Tabs>
