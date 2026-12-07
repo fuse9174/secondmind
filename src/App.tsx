@@ -1,5 +1,5 @@
-import { CalendarDays, GanttChart, LayoutGrid, ListTodo, Network, Plus, Wrench } from 'lucide-react'
-import { lazy, Suspense, useRef, useState } from 'react'
+import { CalendarDays, GanttChart, LayoutGrid, ListTodo, Network, Plus, Rocket, Wrench, Zap } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
@@ -12,7 +12,10 @@ import { SettingsPopover } from '@/components/SettingsPopover'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { DepGraph } from '@/components/DepGraph'
 import { Timeline } from '@/components/Timeline'
+import { Releases } from '@/components/Releases'
 import { Weather } from '@/components/Weather'
+import { WeeklyDialog } from '@/components/WeeklyDialog'
+import { QuickAdd } from '@/components/QuickAdd'
 import { Board, Matrix } from '@/components/Lanes'
 import { blank, TaskDialog, type Editing } from '@/components/TaskDialog'
 import { normalizeTask } from '@/lib/tasks'
@@ -22,8 +25,8 @@ import { useStore, type Filter } from '@/store'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
 const Tools = lazy(() => import('@/components/Tools'))
-const VIEWS = ['Overview', 'Tasks', 'Timeline', 'Dependencies', 'Tools'] as const
-const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Timeline: GanttChart, Dependencies: Network, Tools: Wrench }
+const VIEWS = ['Overview', 'Tasks', 'Timeline', 'Dependencies', 'Releases', 'Tools'] as const
+const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Timeline: GanttChart, Dependencies: Network, Releases: Rocket, Tools: Wrench }
 
 function FilterSelect({ k, label }: { k: keyof Filter; label: string }) {
   const tasks = useStore((s) => s.tasks)
@@ -57,6 +60,13 @@ export default function App() {
   }
   const file = useRef<HTMLInputElement>(null)
   const [reportOpen, setReportOpen] = useState(false)
+  const [weeklyOpen, setWeeklyOpen] = useState(false)
+  const [quick, setQuick] = useState(false)
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setQuick(true) } }
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  }, [])
   const { tasks, replaceAll, settings } = useStore()
 
   const exportJson = () => {
@@ -98,7 +108,7 @@ export default function App() {
         <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:flex-col">
           <SettingsPopover onBackup={exportJson} />
           <ThemeToggle />
-          <ExportMenu onBackup={exportJson} onImport={() => file.current?.click()} onReport={() => setReportOpen(true)} />
+          <ExportMenu onBackup={exportJson} onImport={() => file.current?.click()} onReport={() => setReportOpen(true)} onWeekly={() => setWeeklyOpen(true)} />
           <input ref={file} type="file" accept="application/json" hidden onChange={(e) => { importJson(e.target.files?.[0]); e.target.value = '' }} />
         </div>
       </aside>
@@ -113,6 +123,7 @@ export default function App() {
               <FilterSelect k="project" label="projects" />
               <FilterSelect k="env" label="environments" />
               <FilterSelect k="tag" label="tags" />
+              <Button variant="outline" className="h-9 rounded-xl" onClick={() => setQuick(true)} title="Quick add (Ctrl+K)"><Zap /> Quick add</Button>
               <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => setEditing({ task: blank(tasks, settings.urgentDays), edit: true })}><Plus /> New task</Button>
             </>
           )}
@@ -137,11 +148,14 @@ export default function App() {
         )}
         {view === 'Timeline' && <Timeline onOpen={open} />}
         {view === 'Dependencies' && <DepGraph onOpen={open} />}
+        {view === 'Releases' && <Releases onOpen={open} />}
         {view === 'Tools' && <Suspense fallback={<p className="text-sm text-muted-foreground">Loading</p>}><Tools /></Suspense>}
       </main>
       <TaskDialog editing={editing} onClose={() => setEditing(null)} />
     </div>
     <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} />
+    <WeeklyDialog open={weeklyOpen} onClose={() => setWeeklyOpen(false)} />
+    <QuickAdd open={quick} onClose={() => setQuick(false)} />
     </>
   )
 }

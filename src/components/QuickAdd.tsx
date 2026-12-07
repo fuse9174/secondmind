@@ -1,0 +1,42 @@
+import { useMemo, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Textarea } from '@/components/ui/textarea'
+import { parseCapture } from '@/lib/capture'
+import { useStore } from '@/store'
+import { blank } from './TaskDialog'
+import { today } from './TaskCard'
+
+export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [text, setText] = useState('')
+  const { tasks, settings, save } = useStore()
+  const found = useMemo(() => parseCapture(text, today()), [text])
+  const add = () => {
+    found.forEach((c) => save({ ...blank(tasks, settings.urgentDays), title: c.title, tags: c.tags, priority: c.priority, ...(c.project && { project: c.project }), ...(c.due && { due: c.due }) }))
+    setText(''); onClose()
+  }
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>Quick add</DialogTitle>
+          <DialogDescription>One task per line. Use #tag, @Project_name, ! for high priority and due fri, tomorrow or 2026-12-31.</DialogDescription>
+        </DialogHeader>
+        <Textarea autoFocus rows={6} value={text} onChange={(e) => setText(e.target.value)} aria-label="Tasks" placeholder={'- Send meeting notes due tomorrow\n- Review API spec #docs @Billing_API !'} />
+        {found.length > 0 && (
+          <ul className="max-h-44 overflow-y-auto rounded-xl border bg-card-raised p-1.5 text-sm" aria-label="Preview">
+            {found.map((c, i) => (
+              <li key={i} className="flex items-center gap-2 rounded-lg px-2 py-1.5">
+                <span className="min-w-0 flex-1 truncate">{c.title}</span>
+                <span className="shrink-0 truncate text-xs text-muted-foreground">{[c.priority && 'High', c.project, c.due, ...c.tags.map((t) => `#${t}`)].filter(Boolean).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <DialogFooter>
+          <Button className="rounded-xl bg-foreground text-background hover:bg-foreground/90" disabled={!found.length} onClick={add}>Add {found.length || ''} {found.length === 1 ? 'task' : 'tasks'}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}

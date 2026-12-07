@@ -21,7 +21,10 @@
         "at": "2026-12-04T09:00:00.000Z",
         "text": "Created"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "Carla Diaz",
+    "checklist": []
   },
   {
     "id": "sm-02",
@@ -48,7 +51,10 @@
         "at": "2026-12-01T09:00:00.000Z",
         "text": "Created"
       }
-    ]
+    ],
+    "stakeholder": "Bo Chen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-03",
@@ -74,7 +80,10 @@
         "at": "2026-12-06T09:00:00.000Z",
         "text": "Created"
       }
-    ]
+    ],
+    "stakeholder": "Carla Diaz",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-04",
@@ -103,7 +112,10 @@
         "at": "2026-11-28T09:00:00.000Z",
         "text": "Created"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-05",
@@ -127,7 +139,10 @@
         "at": "2026-12-05T09:00:00.000Z",
         "text": "Created"
       }
-    ]
+    ],
+    "stakeholder": "Elif Kaya",
+    "approver": "Ana Reyes",
+    "checklist": []
   },
   {
     "id": "sm-06",
@@ -153,7 +168,10 @@
         "at": "2026-11-25T09:00:00.000Z",
         "text": "Created"
       }
-    ]
+    ],
+    "stakeholder": "Finn Olsen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-07",
@@ -186,7 +204,10 @@
         "at": "2026-11-22T12:00:00.000Z",
         "text": "Urgent Auto → Yes"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-08",
@@ -216,7 +237,10 @@
         "at": "2026-12-04T12:00:00.000Z",
         "text": "Urgent Auto → No"
       }
-    ]
+    ],
+    "stakeholder": "Bo Chen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-09",
@@ -240,7 +264,10 @@
         "at": "2026-11-23T09:00:00.000Z",
         "text": "Created"
       }
-    ]
+    ],
+    "stakeholder": "Carla Diaz",
+    "approver": "Elif Kaya",
+    "checklist": []
   },
   {
     "id": "sm-10",
@@ -266,7 +293,10 @@
         "at": "2026-12-02T09:00:00.000Z",
         "text": "Created"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-11",
@@ -294,7 +324,10 @@
         "at": "2026-11-30T09:00:00.000Z",
         "text": "Created"
       }
-    ]
+    ],
+    "stakeholder": "Elif Kaya",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-12",
@@ -326,7 +359,10 @@
         "at": "2026-11-07T09:00:00.000Z",
         "text": "Created"
       }
-    ]
+    ],
+    "stakeholder": "Finn Olsen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-13",
@@ -347,7 +383,10 @@
     "startedAt": "",
     "waitingAt": "",
     "finishedAt": "",
-    "history": []
+    "history": [],
+    "stakeholder": "",
+    "approver": "Carla Diaz",
+    "checklist": []
   },
   {
     "id": "sm-14",
@@ -382,7 +421,10 @@
         "at": "2026-10-27T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "Bo Chen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-15",
@@ -416,6 +458,36 @@
       {
         "at": "2026-11-27T09:00:00.000Z",
         "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-12-02T10:00:00.000Z",
+        "text": "Cut over on a Sunday night window",
+        "kind": "decision"
+      },
+      {
+        "at": "2026-12-03T11:00:00.000Z",
+        "text": "Can we keep the old replica for a week?",
+        "kind": "question",
+        "resolved": false
+      }
+    ],
+    "stakeholder": "Carla Diaz",
+    "approver": "",
+    "checklist": [
+      {
+        "id": "sm-15-c0",
+        "text": "Dry run on staging",
+        "done": true
+      },
+      {
+        "id": "sm-15-c1",
+        "text": "Rollback script tested",
+        "done": false
+      },
+      {
+        "id": "sm-15-c2",
+        "text": "Downtime window agreed",
+        "done": false
       }
     ]
   },
@@ -446,7 +518,10 @@
         "at": "2026-11-29T09:00:00.000Z",
         "text": "Created"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-17",
@@ -475,7 +550,10 @@
         "at": "2026-11-29T09:00:00.000Z",
         "text": "Created"
       }
-    ]
+    ],
+    "stakeholder": "Elif Kaya",
+    "approver": "Ana Reyes",
+    "checklist": []
   },
   {
     "id": "sm-18",
@@ -509,6 +587,20 @@
       {
         "at": "2026-11-15T17:00:00.000Z",
         "text": "In progress → Done"
+      }
+    ],
+    "stakeholder": "Finn Olsen",
+    "approver": "",
+    "checklist": [
+      {
+        "id": "sm-18-c0",
+        "text": "Schema reviewed with finance",
+        "done": true
+      },
+      {
+        "id": "sm-18-c1",
+        "text": "Append-only rule agreed",
+        "done": true
       }
     ]
   },
@@ -545,7 +637,10 @@
         "at": "2026-11-23T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-20",
@@ -560,8 +655,11 @@
       "sm-19"
     ],
     "links": [
-      "https://example.com/api/refunds",
-      "https://example.com/spec"
+      "https://acme.atlassian.net/browse/PAY-142",
+      "https://acme.atlassian.net/wiki/spaces/PAY/pages/12",
+      "https://www.figma.com/file/abc/Refund-flow",
+      "https://api.example.com/swagger/index.html",
+      "https://github.com/acme/billing/pull/87"
     ],
     "project": "Billing API",
     "env": "dev",
@@ -581,6 +679,52 @@
       {
         "at": "2026-12-01T09:00:00.000Z",
         "text": "Backlog → In progress"
+      },
+      {
+        "at": "2026-12-02T10:00:00.000Z",
+        "text": "Refunds are append-only; no edit endpoint",
+        "kind": "decision"
+      },
+      {
+        "at": "2026-12-03T11:00:00.000Z",
+        "text": "Do partial refunds need approver sign-off?",
+        "kind": "question",
+        "resolved": false
+      },
+      {
+        "at": "2026-12-04T12:00:00.000Z",
+        "text": "Which currency rounding rule applies?",
+        "kind": "question",
+        "resolved": true
+      }
+    ],
+    "stakeholder": "Bo Chen",
+    "approver": "",
+    "checklist": [
+      {
+        "id": "sm-20-c0",
+        "text": "POST /refunds returns 201",
+        "done": true
+      },
+      {
+        "id": "sm-20-c1",
+        "text": "Idempotency key required",
+        "done": true
+      },
+      {
+        "id": "sm-20-c2",
+        "text": "Partial refunds allowed",
+        "done": false
+      },
+      {
+        "id": "sm-20-c3",
+        "text": "Docs updated",
+        "done": false
+      },
+      {
+        "id": "sm-20-c4",
+        "text": "Contract tests pass",
+        "done": false
       }
     ]
   },
@@ -593,7 +737,10 @@
     "urgent": null,
     "due": "2026-12-12",
     "dependsOn": [],
-    "links": [],
+    "links": [
+      "https://www.figma.com/file/xyz/Checkout",
+      "https://acme.atlassian.net/browse/WEB-31"
+    ],
     "project": "Website",
     "env": "staging",
     "tags": [
@@ -616,6 +763,30 @@
       {
         "at": "2026-11-29T12:00:00.000Z",
         "text": "Due none → Dec 12"
+      },
+      {
+        "at": "2026-12-02T10:00:00.000Z",
+        "text": "Keep the single-page checkout",
+        "kind": "decision"
+      }
+    ],
+    "stakeholder": "Carla Diaz",
+    "approver": "Elif Kaya",
+    "checklist": [
+      {
+        "id": "sm-21-c0",
+        "text": "Given a cart with items",
+        "done": true
+      },
+      {
+        "id": "sm-21-c1",
+        "text": "When the user taps Pay",
+        "done": false
+      },
+      {
+        "id": "sm-21-c2",
+        "text": "Then a confirmation page shows",
+        "done": false
       }
     ]
   },
@@ -648,6 +819,20 @@
         "at": "2026-12-03T09:00:00.000Z",
         "text": "Backlog → In progress"
       }
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": [
+      {
+        "id": "sm-22-c0",
+        "text": "iOS copy approved",
+        "done": false
+      },
+      {
+        "id": "sm-22-c1",
+        "text": "Android prompt timing",
+        "done": false
+      }
     ]
   },
   {
@@ -678,7 +863,10 @@
         "at": "2026-12-05T09:00:00.000Z",
         "text": "Backlog → In progress"
       }
-    ]
+    ],
+    "stakeholder": "Elif Kaya",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-24",
@@ -708,7 +896,10 @@
         "at": "2026-11-25T09:00:00.000Z",
         "text": "Backlog → In progress"
       }
-    ]
+    ],
+    "stakeholder": "Finn Olsen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-25",
@@ -738,7 +929,10 @@
         "at": "2026-12-04T09:00:00.000Z",
         "text": "Backlog → In progress"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "Carla Diaz",
+    "checklist": []
   },
   {
     "id": "sm-26",
@@ -769,7 +963,10 @@
         "at": "2026-12-06T09:00:00.000Z",
         "text": "Backlog → In progress"
       }
-    ]
+    ],
+    "stakeholder": "Bo Chen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-27",
@@ -799,7 +996,10 @@
         "at": "2026-11-30T09:00:00.000Z",
         "text": "Backlog → In progress"
       }
-    ]
+    ],
+    "stakeholder": "Carla Diaz",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-28",
@@ -830,6 +1030,20 @@
         "at": "2026-12-02T09:00:00.000Z",
         "text": "Backlog → In progress"
       }
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": [
+      {
+        "id": "sm-28-c0",
+        "text": "Unit tests",
+        "done": true
+      },
+      {
+        "id": "sm-28-c1",
+        "text": "Load test",
+        "done": false
+      }
     ]
   },
   {
@@ -859,6 +1073,25 @@
       {
         "at": "2026-12-05T09:00:00.000Z",
         "text": "Backlog → In progress"
+      }
+    ],
+    "stakeholder": "Elif Kaya",
+    "approver": "Ana Reyes",
+    "checklist": [
+      {
+        "id": "sm-29-c0",
+        "text": "Labels on every field",
+        "done": true
+      },
+      {
+        "id": "sm-29-c1",
+        "text": "Keyboard order",
+        "done": false
+      },
+      {
+        "id": "sm-29-c2",
+        "text": "Contrast check",
+        "done": false
       }
     ]
   },
@@ -894,6 +1127,25 @@
         "at": "2026-12-06T09:00:00.000Z",
         "text": "Backlog → In progress"
       }
+    ],
+    "stakeholder": "Finn Olsen",
+    "approver": "",
+    "checklist": [
+      {
+        "id": "sm-30-c0",
+        "text": "Deck reviewed",
+        "done": true
+      },
+      {
+        "id": "sm-30-c1",
+        "text": "Demo data loaded",
+        "done": true
+      },
+      {
+        "id": "sm-30-c2",
+        "text": "Backup plan ready",
+        "done": true
+      }
     ]
   },
   {
@@ -924,7 +1176,10 @@
         "at": "2026-10-28T09:00:00.000Z",
         "text": "Backlog → In progress"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-32",
@@ -959,8 +1214,22 @@
       {
         "at": "2026-11-21T09:00:00.000Z",
         "text": "In progress → Waiting"
+      },
+      {
+        "at": "2026-12-02T10:00:00.000Z",
+        "text": "Legal promised a draft by Friday",
+        "kind": "note"
+      },
+      {
+        "at": "2026-12-03T11:00:00.000Z",
+        "text": "Does the new clause apply to existing customers?",
+        "kind": "question",
+        "resolved": false
       }
-    ]
+    ],
+    "stakeholder": "Bo Chen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-33",
@@ -992,10 +1261,18 @@
         "text": "Backlog → In progress"
       },
       {
+        "at": "2026-12-02T10:00:00.000Z",
+        "text": "Reviewer asked for a demo account",
+        "kind": "note"
+      },
+      {
         "at": "2026-12-05T09:00:00.000Z",
         "text": "In progress → Waiting"
       }
-    ]
+    ],
+    "stakeholder": "Carla Diaz",
+    "approver": "Elif Kaya",
+    "checklist": []
   },
   {
     "id": "sm-34",
@@ -1029,7 +1306,10 @@
         "at": "2026-12-02T09:00:00.000Z",
         "text": "In progress → Waiting"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-35",
@@ -1063,6 +1343,20 @@
       {
         "at": "2026-11-28T09:00:00.000Z",
         "text": "In progress → Waiting"
+      }
+    ],
+    "stakeholder": "Elif Kaya",
+    "approver": "",
+    "checklist": [
+      {
+        "id": "sm-35-c0",
+        "text": "Scope signed",
+        "done": true
+      },
+      {
+        "id": "sm-35-c1",
+        "text": "Findings triaged",
+        "done": false
       }
     ]
   },
@@ -1106,7 +1400,10 @@
         "at": "2026-12-06T09:00:00.000Z",
         "text": "In progress → Waiting"
       }
-    ]
+    ],
+    "stakeholder": "Finn Olsen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-37",
@@ -1134,7 +1431,10 @@
         "at": "2026-11-17T09:00:00.000Z",
         "text": "Backlog → Waiting"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "Carla Diaz",
+    "checklist": []
   },
   {
     "id": "sm-38",
@@ -1164,6 +1464,12 @@
         "text": "Created"
       },
       {
+        "at": "2026-12-02T10:00:00.000Z",
+        "text": "Who owns the staging secret?",
+        "kind": "question",
+        "resolved": false
+      },
+      {
         "at": "2026-12-03T09:00:00.000Z",
         "text": "Backlog → In progress"
       },
@@ -1171,7 +1477,10 @@
         "at": "2026-12-04T09:00:00.000Z",
         "text": "In progress → Waiting"
       }
-    ]
+    ],
+    "stakeholder": "Bo Chen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-39",
@@ -1205,7 +1514,10 @@
         "at": "2026-12-03T09:00:00.000Z",
         "text": "In progress → Waiting"
       }
-    ]
+    ],
+    "stakeholder": "Carla Diaz",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-40",
@@ -1233,7 +1545,10 @@
         "at": "2026-12-04T09:00:00.000Z",
         "text": "Backlog → Waiting"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-41",
@@ -1269,7 +1584,10 @@
         "at": "2026-11-27T09:00:00.000Z",
         "text": "In progress → Waiting"
       }
-    ]
+    ],
+    "stakeholder": "Elif Kaya",
+    "approver": "Ana Reyes",
+    "checklist": []
   },
   {
     "id": "sm-42",
@@ -1304,7 +1622,10 @@
         "at": "2026-01-11T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "Finn Olsen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-43",
@@ -1338,7 +1659,10 @@
         "at": "2026-02-10T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-44",
@@ -1373,7 +1697,10 @@
         "at": "2026-03-05T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "Bo Chen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-45",
@@ -1403,7 +1730,10 @@
         "at": "2026-03-20T17:00:00.000Z",
         "text": "Backlog → Done"
       }
-    ]
+    ],
+    "stakeholder": "Carla Diaz",
+    "approver": "Elif Kaya",
+    "checklist": []
   },
   {
     "id": "sm-46",
@@ -1439,7 +1769,10 @@
         "at": "2026-04-18T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-47",
@@ -1469,7 +1802,10 @@
         "at": "2026-05-09T17:00:00.000Z",
         "text": "Backlog → Done"
       }
-    ]
+    ],
+    "stakeholder": "Elif Kaya",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-48",
@@ -1504,7 +1840,10 @@
         "at": "2026-06-02T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "Finn Olsen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-49",
@@ -1538,7 +1877,10 @@
         "at": "2026-06-25T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "Carla Diaz",
+    "checklist": []
   },
   {
     "id": "sm-50",
@@ -1573,7 +1915,10 @@
         "at": "2026-07-14T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "Bo Chen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-51",
@@ -1609,7 +1954,10 @@
         "at": "2026-08-20T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "Carla Diaz",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-52",
@@ -1643,7 +1991,10 @@
         "at": "2026-09-09T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-53",
@@ -1671,7 +2022,10 @@
         "at": "2026-10-03T17:00:00.000Z",
         "text": "Backlog → Done"
       }
-    ]
+    ],
+    "stakeholder": "Elif Kaya",
+    "approver": "Ana Reyes",
+    "checklist": []
   },
   {
     "id": "sm-54",
@@ -1706,7 +2060,10 @@
         "at": "2026-10-28T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "Finn Olsen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-55",
@@ -1741,7 +2098,10 @@
         "at": "2026-11-18T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-56",
@@ -1775,7 +2135,10 @@
         "at": "2026-12-02T17:00:00.000Z",
         "text": "In progress → Done"
       }
-    ]
+    ],
+    "stakeholder": "Bo Chen",
+    "approver": "",
+    "checklist": []
   },
   {
     "id": "sm-57",
@@ -1803,7 +2166,10 @@
         "at": "2026-12-05T17:00:00.000Z",
         "text": "Backlog → Done"
       }
-    ]
+    ],
+    "stakeholder": "Carla Diaz",
+    "approver": "Elif Kaya",
+    "checklist": []
   },
   {
     "id": "sm-58",
@@ -1837,6 +2203,20 @@
       {
         "at": "2026-12-07T17:00:00.000Z",
         "text": "In progress → Done"
+      }
+    ],
+    "stakeholder": "",
+    "approver": "",
+    "checklist": [
+      {
+        "id": "sm-58-c0",
+        "text": "Fix merged",
+        "done": true
+      },
+      {
+        "id": "sm-58-c1",
+        "text": "Verified in prod",
+        "done": true
       }
     ]
   }

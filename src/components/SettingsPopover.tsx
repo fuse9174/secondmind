@@ -12,6 +12,8 @@ import { useStore } from '@/store'
 export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
   const days = useStore((s) => s.settings.urgentDays)
   const setDays = useStore((s) => s.setUrgentDays)
+  const staleDays = useStore((s) => s.settings.staleDays)
+  const setStale = useStore((s) => s.setStaleDays)
   const count = useStore((s) => s.tasks.length)
   const reset = useStore((s) => s.reset)
   const [pop, setPop] = useState(false)
@@ -26,6 +28,8 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
           <Label htmlFor="urgent-days">Urgent when due within (days)</Label>
           <Input id="urgent-days" type="number" min={1} max={30} className="mt-2" value={days} onChange={(e) => setDays(e.target.valueAsNumber)} />
           <p className="mt-2 text-xs text-muted-foreground">Applies to tasks with Urgent set to Auto. Overdue tasks count as urgent.</p>
+          <Label htmlFor="stale-days" className="mt-4">Flag Waiting after (days)</Label>
+          <Input id="stale-days" type="number" min={1} max={60} className="mt-2" value={staleDays} onChange={(e) => setStale(e.target.valueAsNumber)} />
           <Button variant="ghost" className="mt-4 w-full justify-start rounded-xl text-destructive hover:text-destructive" onClick={() => { setPop(false); setConfirm(true) }}>
             <Trash2 /> Clear all data
           </Button>

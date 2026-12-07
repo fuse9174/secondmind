@@ -1,15 +1,24 @@
 import { format, parseISO } from 'date-fns'
-import { Pencil } from 'lucide-react'
+import { BookOpen, FileCode, GitBranch, Hourglass, Link2, PenTool, Pencil, Ticket } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { isUrgent } from '@/lib/tasks'
-import { STATUSES, type Task } from '@/lib/types'
+import { checklistProgress, isStale, isUrgent, linkKind, waitingDays, type LinkKind } from '@/lib/tasks'
+import { STATUSES, type LogKind, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/store'
 import { fmt, StatusChip, TagChip, today } from './TaskCard'
 
 const safe = (u: string) => /^https?:\/\//i.test(u)
+const LINKS: Record<LinkKind, { icon: typeof Link2; label: string }> = {
+  jira: { icon: Ticket, label: 'Jira' }, confluence: { icon: BookOpen, label: 'Confluence' }, figma: { icon: PenTool, label: 'Figma' },
+  api: { icon: FileCode, label: 'API doc' }, github: { icon: GitBranch, label: 'Repo' }, link: { icon: Link2, label: 'Link' },
+}
+const KINDS: { id: LogKind; label: string }[] = [{ id: 'decision', label: 'Decision' }, { id: 'question', label: 'Question' }, { id: 'note', label: 'Note' }]
+const kindTone: Record<LogKind, string> = { decision: 'bg-[var(--hatch-green)]/20', question: 'bg-[var(--q3-dot)]/20', note: 'bg-secondary' }
 
 function Item({ label, children, wrap }: { label: string; children: React.ReactNode; wrap?: boolean }) {
   return (
@@ -20,9 +29,54 @@ function Item({ label, children, wrap }: { label: string; children: React.ReactN
   )
 }
 
+function Checklist({ t }: { t: Task }) {
+  const patch = useStore((s) => s.patch)
+  const { done, total } = checklistProgress(t)
+  if (!total) return null
+  return (
+    <section>
+      <div className="mb-2 flex items-center gap-3">
+        <h3 className="text-sm font-medium">Acceptance criteria</h3>
+        <span className="font-mono text-xs text-muted-foreground">{done}/{total}</span>
+        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary"><span className="block h-full bg-emerald-600" style={{ width: `${(done / total) * 100}%` }} /></span>
+      </div>
+      <ul className="grid gap-1">
+        {t.checklist.map((c) => (
+          <li key={c.id}>
+            <label className="flex items-start gap-3 rounded-lg px-1 py-1 text-sm hover:bg-secondary">
+              <Checkbox className="mt-0.5" checked={c.done} onCheckedChange={(v) => patch(t.id, { checklist: t.checklist.map((x) => (x.id === c.id ? { ...x, done: !!v } : x)) })} />
+              <span className={cn(c.done && 'text-muted-foreground line-through')}>{c.text}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function LogForm({ id }: { id: string }) {
+  const addLog = useStore((s) => s.addLog)
+  const [kind, setKind] = useState<LogKind>('decision')
+  const [text, setText] = useState('')
+  const add = (e: React.FormEvent) => { e.preventDefault(); addLog(id, kind, text); setText('') }
+  return (
+    <form onSubmit={add} className="mb-3 flex gap-2">
+      <Select value={kind} onValueChange={(v) => setKind(v as LogKind)}>
+        <SelectTrigger className="h-9 w-32 shrink-0" aria-label="Entry type"><SelectValue /></SelectTrigger>
+        <SelectContent>{KINDS.map((k) => <SelectItem key={k.id} value={k.id}>{k.label}</SelectItem>)}</SelectContent>
+      </Select>
+      <Input className="h-9" value={text} onChange={(e) => setText(e.target.value)} placeholder="Record a decision, question or note" aria-label="Log entry" />
+      <Button type="submit" variant="outline" className="h-9 rounded-xl" disabled={!text.trim()}>Add</Button>
+    </form>
+  )
+}
+
 export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void }) {
-  const { tasks, settings, setStatus } = useStore()
-  const urgent = isUrgent(t, settings.urgentDays, today())
+  const { tasks, settings, setStatus, toggleResolved } = useStore()
+  const now = today()
+  const urgent = isUrgent(t, settings.urgentDays, now)
+  const stale = isStale(t, settings.staleDays, now)
+  const openQ = t.history.filter((h) => h.kind === 'question' && !h.resolved).length
   const deps = t.dependsOn.map((id) => tasks.find((x) => x.id === id)).filter((x): x is Task => !!x)
   const blocks = tasks.filter((x) => x.dependsOn.includes(t.id))
   const rel = (label: string, list: Task[]) =>
@@ -43,11 +97,13 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
     <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
       <DialogHeader className="px-6 pt-6 pb-3 pr-12">
         <DialogTitle className="text-lg leading-snug">{t.title}</DialogTitle>
-        <div className="flex items-center gap-2 pt-2">
+        <div className="flex flex-wrap items-center gap-2 pt-2">
           <Select value={t.status} onValueChange={(v) => setStatus(t.id, v as Task['status'])}>
             <SelectTrigger className="h-9 w-40" aria-label="Status"><SelectValue /></SelectTrigger>
             <SelectContent>{STATUSES.map((s) => <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>)}</SelectContent>
           </Select>
+          {stale && <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--q3-dot)]/20 px-2 py-1 text-xs"><Hourglass className="size-3.5" />Waiting {waitingDays(t, now)}d</span>}
+          {openQ > 0 && <span className="rounded-md bg-[var(--q3-dot)]/20 px-2 py-1 text-xs">{openQ} open {openQ === 1 ? 'question' : 'questions'}</span>}
           <Button variant="outline" className="ml-auto h-9 rounded-xl" onClick={onEdit}><Pencil /> Edit</Button>
         </div>
       </DialogHeader>
@@ -59,29 +115,41 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
           <Item label="Project">{t.project}</Item>
           <Item label="Environment">{t.env}</Item>
           <Item label="Tags" wrap>{t.tags.length > 0 && <span className="flex flex-wrap gap-1">{t.tags.map((x) => <TagChip key={x} tag={x} />)}</span>}</Item>
+          <Item label="Requested by">{t.stakeholder}</Item>
+          <Item label="Approver">{t.approver}</Item>
           <Item label="Started">{t.startedAt && fmt(t.startedAt)}</Item>
           <Item label="Waiting since">{t.waitingAt && fmt(t.waitingAt)}</Item>
           <Item label="Finished">{t.finishedAt && fmt(t.finishedAt)}</Item>
         </dl>
         {t.notes && <p className="text-sm whitespace-pre-wrap">{t.notes}</p>}
+        <Checklist t={t} />
         {t.links.length > 0 && (
-          <ul className="grid gap-1 text-sm">
-            {t.links.map((l) => (
-              <li key={l} className="truncate">
-                {safe(l) ? <a href={l} target="_blank" rel="noreferrer" className="underline underline-offset-4">{l}</a> : l}
-              </li>
-            ))}
+          <ul className="grid gap-1.5 text-sm">
+            {t.links.map((l) => {
+              const { icon: Icon, label } = LINKS[linkKind(l)]
+              return (
+                <li key={l} className="flex min-w-0 items-center gap-2">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border bg-secondary px-1.5 py-0.5 text-xs"><Icon className="size-3.5" />{label}</span>
+                  {safe(l) ? <a href={l} target="_blank" rel="noreferrer" className="truncate underline underline-offset-4">{l.replace(/^https?:\/\//i, '')}</a> : <span className="truncate">{l}</span>}
+                </li>
+              )
+            })}
           </ul>
         )}
         {rel('Depends on', deps)}
         {rel('Blocks', blocks)}
         <section>
           <h3 className="mb-2 text-sm font-medium">History</h3>
+          <LogForm id={t.id} />
           <ol className="grid gap-3 border-l-2 border-foreground/25 pl-4">
-            {[...t.history].reverse().map((h, i) => (
+            {t.history.map((h, i) => ({ h, i })).reverse().map(({ h, i }, n) => (
               <li key={i} className="relative text-sm">
-                <span className={cn('absolute top-1.5 -left-[1.4rem] size-2 rounded-full', i === 0 ? 'bg-primary' : 'bg-foreground/60')} />
-                {h.text}
+                <span className={cn('absolute top-1.5 -left-[1.4rem] size-2 rounded-full', n === 0 ? 'bg-primary' : 'bg-foreground/60')} />
+                {h.kind && <span className={cn('mr-2 rounded-md px-1.5 py-0.5 text-xs', kindTone[h.kind])}>{KINDS.find((k) => k.id === h.kind)!.label}</span>}
+                <span className={cn(h.resolved && 'text-muted-foreground line-through')}>{h.text}</span>
+                {h.kind === 'question' && (
+                  <button onClick={() => toggleResolved(t.id, i)} className="ml-2 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground">{h.resolved ? 'Reopen' : 'Resolve'}</button>
+                )}
                 <div className="font-mono text-xs text-muted-foreground">{fmt(h.at)}</div>
               </li>
             ))}

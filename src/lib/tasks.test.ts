@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { applyStatus, commit, hideDoneGroups, span, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
+import { applyStatus, commit, hideDoneGroups, span, waitingDays, isStale, downstream, linkKind, checklistProgress, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
 import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
-  id, title: id, notes: '', status: 'backlog', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [],
+  id, title: id, notes: '', status: 'backlog', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
   dependsOn: [], links: [], project: '', env: '', tags: [], ...o,
 })
 
@@ -171,5 +171,46 @@ describe('span', () => {
   it('falls back to createdAt, then due', () => {
     expect(span(t('x', { createdAt: '2026-12-05T09:00:00.000Z' }), today)?.start).toBe('2026-12-05')
     expect(span(t('x', { due: '2026-12-09' }), today)).toEqual({ start: '2026-12-09', end: '2026-12-09' })
+  })
+})
+
+describe('stale waiting', () => {
+  const w = (iso: string) => t('w', { status: 'waiting', waitingAt: iso })
+  it('counts whole days in Waiting and only for waiting tasks', () => {
+    expect(waitingDays(w('2026-11-30T09:00:00.000Z'), '2026-12-07')).toBe(7)
+    expect(waitingDays(t('x'), '2026-12-07')).toBeNull()
+  })
+  it('is stale only after more than the limit', () => {
+    expect(isStale(w('2026-11-30T09:00:00.000Z'), 7, '2026-12-07')).toBe(false)
+    expect(isStale(w('2026-11-29T09:00:00.000Z'), 7, '2026-12-07')).toBe(true)
+  })
+})
+
+describe('downstream', () => {
+  it('finds transitive dependents once, across a diamond', () => {
+    const tasks = [t('a'), t('b', { dependsOn: ['a'] }), t('c', { dependsOn: ['a'] }), t('d', { dependsOn: ['b', 'c'] }), t('x')]
+    expect(downstream(tasks, 'a').map((x) => x.id).sort()).toEqual(['b', 'c', 'd'])
+    expect(downstream(tasks, 'd')).toEqual([])
+  })
+  it('survives a cycle', () => {
+    const tasks = [t('a', { dependsOn: ['b'] }), t('b', { dependsOn: ['a'] })]
+    expect(downstream(tasks, 'a').map((x) => x.id)).toEqual(['b'])
+  })
+})
+
+describe('linkKind / checklist', () => {
+  it.each([
+    ['https://acme.atlassian.net/browse/PAY-12', 'jira'], ['https://acme.atlassian.net/wiki/spaces/X', 'confluence'],
+    ['https://www.figma.com/file/abc', 'figma'], ['https://github.com/a/b/pull/1', 'github'],
+    ['https://api.acme.com/swagger/index.html', 'api'], ['https://example.com/page', 'link'],
+  ])('%s -> %s', (u, k) => expect(linkKind(u)).toBe(k))
+  it('counts done items', () => expect(checklistProgress(t('x', { checklist: [{ id: '1', text: 'a', done: true }, { id: '2', text: 'b', done: false }] }))).toEqual({ done: 1, total: 2 }))
+})
+
+describe('commit stakeholder', () => {
+  it('logs stakeholder and approver changes', () => {
+    const prev = t('x')
+    const next = commit(prev, { ...prev, stakeholder: 'Ana', approver: 'Bo' }, '2026-12-07T09:00:00.000Z')
+    expect(next.history.map((h) => h.text)).toEqual(['Stakeholder none → Ana', 'Approver none → Bo'])
   })
 })

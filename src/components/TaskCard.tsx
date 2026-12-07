@@ -2,7 +2,7 @@ import { useDraggable } from '@dnd-kit/core'
 import { format, parseISO } from 'date-fns'
 import { Link2, Lock } from 'lucide-react'
 import { STATUSES } from '@/lib/types'
-import { isBlocked } from '@/lib/tasks'
+import { checklistProgress, isBlocked, isStale, waitingDays } from '@/lib/tasks'
 import type { Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/store'
@@ -39,6 +39,9 @@ export const lightCard = 'dark:bg-[#e9e2d0] dark:text-[#1c1c1e] dark:on-light'
 
 export function CardBody({ task, className, ...rest }: { task: Task } & React.ComponentProps<'div'>) {
   const all = useStore((s) => s.tasks)
+  const staleDays = useStore((s) => s.settings.staleDays)
+  const { done, total } = checklistProgress(task)
+  const stale = isStale(task, staleDays, today())
   const blocked = isBlocked(task, all)
   const meta = [task.project, task.env, ...task.tags.map((t) => `#${t}`)].filter(Boolean).join(' · ')
   const stamp =
@@ -65,7 +68,13 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
           <span className="truncate">{meta}</span>
         </span>
       </div>
-      {stamp && <div className="mt-1.5 font-mono text-xs text-muted-foreground">{stamp}</div>}
+      {(stamp || total > 0 || stale) && (
+        <div className="mt-1.5 flex items-center gap-2 font-mono text-xs text-muted-foreground">
+          {stamp && <span className="min-w-0 truncate">{stamp}</span>}
+          {stale && <span className="shrink-0 rounded-md bg-[var(--q3-dot)]/20 px-1.5 py-0.5 text-foreground">Waiting {waitingDays(task, today())}d</span>}
+          {total > 0 && <span className="ml-auto shrink-0">{done}/{total}</span>}
+        </div>
+      )}
     </div>
   )
 }

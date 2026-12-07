@@ -6,24 +6,19 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import { detect, diffRows, formatAs, highlight, type DiffRow, type Lang, type Side } from '@/lib/tools'
+import { detect, diffRows, formatAs, type DiffRow, type Lang, type Side } from '@/lib/tools'
 import { cn } from '@/lib/utils'
+import { area, Code, useDebounced } from './tools/shared'
+import { Convert } from './tools/Convert'
+import { Curl } from './tools/Curl'
+import { Encode } from './tools/Encode'
+import { Query } from './tools/Query'
+import { Regex } from './tools/Regex'
 
 const LANGS: { id: Lang; label: string }[] = [
   { id: 'json', label: 'JSON' }, { id: 'xml', label: 'XML' }, { id: 'html', label: 'HTML' }, { id: 'css', label: 'CSS' }, { id: 'sql', label: 'SQL' },
 ]
 const label = (l: Lang | null) => LANGS.find((x) => x.id === l)?.label ?? 'Plain text'
-const area = 'h-[52vh] resize-none rounded-xl bg-card-raised font-mono text-xs leading-5 whitespace-pre'
-
-function useDebounced<T>(v: T, ms = 250): T {
-  const [d, setD] = useState(v)
-  useEffect(() => { const t = setTimeout(() => setD(v), ms); return () => clearTimeout(t) }, [v, ms])
-  return d
-}
-
-function Code({ text, lang, className }: { text: string; lang: Lang | null; className?: string }) {
-  return <>{highlight(text, lang).map((t, i) => <span key={i} className={cn(t.cls && `syn-${t.cls}`, className)}>{t.text}</span>)}</>
-}
 
 function Format() {
   const [input, setInput] = useState('')
@@ -172,14 +167,22 @@ function Compare() {
   )
 }
 
+const TABS = [['format', 'Format'], ['compare', 'Compare'], ['convert', 'Convert'], ['query', 'JSON path'], ['encode', 'Encode'], ['regex', 'Regex'], ['curl', 'cURL']] as const
+
 export default function Tools() {
   const [tab, setTab] = useState('format')
   return (
     <section className="grid gap-4">
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList><TabsTrigger value="format">Format</TabsTrigger><TabsTrigger value="compare">Compare</TabsTrigger></TabsList>
+      <Tabs value={tab} onValueChange={setTab} className="min-w-0 overflow-x-auto">
+        <TabsList>{TABS.map(([id, label]) => <TabsTrigger key={id} value={id}>{label}</TabsTrigger>)}</TabsList>
       </Tabs>
-      {tab === 'format' ? <Format /> : <Compare />}
+      {tab === 'format' && <Format />}
+      {tab === 'compare' && <Compare />}
+      {tab === 'convert' && <Convert />}
+      {tab === 'query' && <Query />}
+      {tab === 'encode' && <Encode />}
+      {tab === 'regex' && <Regex />}
+      {tab === 'curl' && <Curl />}
     </section>
   )
 }

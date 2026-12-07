@@ -76,6 +76,8 @@ describe('highlight', () => {
     ['xml', '<?xml v="1"?>\n<a id="1"><!-- c --><b>t</b></a>'],
     ['html', '<div class="x" hidden>hi &amp; bye</div>'],
     ['sql', "SELECT a, 'it''s' FROM t -- note\nWHERE x = 10"],
+    ['js', 'const r = await fetch("u", { a: 1 }); // c'],
+    ['yaml', '# c\na: 1\nb:\n  - x\n  - true'],
     ['css', 'a:hover { color: #fff; margin: 0 4px; /* c */ }\n@media (x) { b { c: "d" } }'],
   ]
   it.each(samples)('%s tokens join back to the input', (lang, text) => expect(highlight(text, lang).map((t) => t.text).join('')).toBe(text))
@@ -90,6 +92,13 @@ describe('highlight', () => {
     expect(f('css', 'a { color: red }', 'a')).toBe('tag')
     expect(f('css', 'a { color: red }', 'color')).toBe('key')
     expect(f('html', '<a href="x">', 'href')).toBe('attr')
+  })
+  it('classifies js and yaml tokens', () => {
+    const f = (l: Parameters<typeof highlight>[1], src: string, t: string) => highlight(src, l).find((x) => x.text.trim() === t)?.cls
+    expect(f('js', 'const a = "x"', 'const')).toBe('kw')
+    expect(f('js', 'const a = "x"', '"x"')).toBe('str')
+    expect(f('yaml', 'name: 1', 'name')).toBe('key')
+    expect(f('yaml', 'name: 1', '1')).toBe('num')
   })
   it('leaves plain text alone', () => expect(highlight('hello', null)).toEqual([{ text: 'hello', cls: '' }]))
 })

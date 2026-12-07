@@ -78,7 +78,8 @@ export function Stats({ go }: { go: (v: 'Tasks' | 'Dependencies') => void }) {
   const tasks = useVisible()
   const days = useStore((x) => x.settings.urgentDays)
   const today = getToday()
-  const s = useMemo(() => computeStats(tasks, today, days), [tasks, today, days])
+  const staleDays = useStore((x) => x.settings.staleDays)
+  const s = useMemo(() => computeStats(tasks, today, days, staleDays), [tasks, today, days, staleDays])
   const toCalendar = () => document.getElementById('calendar')?.scrollIntoView({ behavior: 'smooth' })
   const open = s.total - s.done
   const top = s.urgent[0]
@@ -147,7 +148,7 @@ export function Stats({ go }: { go: (v: 'Tasks' | 'Dependencies') => void }) {
           <NeedRow icon={Clock} tint="bg-[var(--q3-dot)]/15 text-[var(--q3-dot)]" title="Due today" sub="Finish before midnight" count={s.today} onClick={toCalendar} />
           <NeedRow icon={Lock} tint="bg-[var(--hatch-blue)]/15 text-[var(--hatch-blue)]" title="Blocked" sub="Waiting on a dependency" count={s.blocked} onClick={() => go('Dependencies')} />
           <NeedRow icon={Play} tint="bg-secondary text-foreground" title="In progress" sub="Started, not finished" count={s.inprogress} onClick={() => go('Tasks')} />
-          <NeedRow icon={Hourglass} tint="bg-[var(--q3-dot)]/15 text-[var(--q3-dot)]" title="Waiting" sub="Parked on someone or something" count={s.waiting} onClick={() => go('Tasks')} />
+          <NeedRow icon={Hourglass} tint="bg-[var(--q3-dot)]/15 text-[var(--q3-dot)]" title="Waiting" sub={s.stale ? `${s.stale} waiting over ${staleDays} days` : 'Parked on someone or something'} count={s.waiting} onClick={() => go('Tasks')} />
         </Panel>
 
         <Panel title="Due next 7 days" sub="Open tasks per day, late tasks first">

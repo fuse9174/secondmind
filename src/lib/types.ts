@@ -19,8 +19,15 @@ export type Task = {
   project: string
   env: string
   tags: string[]
-  history: { at: string; text: string }[]
+  stakeholder: string // who asked for it
+  approver: string
+  checklist: ChecklistItem[]
+  history: LogEntry[]
 }
+
+export type ChecklistItem = { id: string; text: string; done: boolean }
+export type LogKind = 'decision' | 'question' | 'note'
+export type LogEntry = { at: string; text: string; kind?: LogKind; resolved?: boolean }
 
 export const STATUSES: { id: Status; label: string; dot: string }[] = [
   { id: 'backlog', label: 'Backlog', dot: 'bg-muted-foreground/50' },

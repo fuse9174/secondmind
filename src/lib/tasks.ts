@@ -47,7 +47,7 @@ const groupBy = (tasks: Task[], keys: (t: Task) => string[]): Group[] => {
   return [...m.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name))
 }
 
-export function computeStats(tasks: Task[], today: string, urgentDays: number) {
+export function computeStats(tasks: Task[], today: string, urgentDays: number, staleDays = 7) {
   const b = bucketByDue(tasks, today)
   const done = tasks.filter((t) => t.status === 'done').length
   const week = Array.from({ length: 7 }, (_, i) => {
@@ -59,6 +59,7 @@ export function computeStats(tasks: Task[], today: string, urgentDays: number) {
     done,
     inprogress: tasks.filter((t) => t.status === 'inprogress').length,
     waiting: tasks.filter((t) => t.status === 'waiting').length,
+    stale: tasks.filter((t) => isStale(t, staleDays, today)).length,
     overdue: b.overdue.length,
     today: b.today.length,
     blocked: tasks.filter((t) => isBlocked(t, tasks)).length,
@@ -117,6 +118,8 @@ export function commit(prev: Task | null, next: Task, now = new Date().toISOStri
   if (next.due !== prev.due) lines.push(`Due ${dd(prev.due)} → ${dd(next.due)}`)
   if (next.project !== prev.project) lines.push(`Project ${prev.project || 'none'} → ${next.project || 'none'}`)
   if (next.env !== prev.env) lines.push(`Environment ${prev.env || 'none'} → ${next.env || 'none'}`)
+  if (next.stakeholder !== prev.stakeholder) lines.push(`Stakeholder ${prev.stakeholder || 'none'} → ${next.stakeholder || 'none'}`)
+  if (next.approver !== prev.approver) lines.push(`Approver ${prev.approver || 'none'} → ${next.approver || 'none'}`)
   return { ...t, history: [...prev.history, ...lines.map((text) => ({ at: now, text }))] }
 }
 
@@ -143,7 +146,7 @@ export function normalizeTask(raw: Record<string, unknown>): Task {
   const q = raw.quadrant as string | null | undefined
   const legacy = q ? { priority: q === 'q1' || q === 'q2' ? 'high' : 'low', urgent: q === 'q1' || q === 'q3' } : {}
   const t = {
-    id: '', title: '', notes: '', status: 'backlog', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [],
+    id: '', title: '', notes: '', status: 'backlog', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
     dependsOn: [], links: [], project: '', env: '', tags: [],
     ...legacy,
     ...raw,
@@ -194,3 +197,39 @@ export function span(t: Task, today: string): { start: string; end: string } | n
   const end = t.status === 'done' ? day(t.finishedAt || t.due || start) : [t.due, today, start].filter(Boolean).sort().at(-1)!
   return { start, end: end < start ? start : end }
 }
+
+/** Whole days a task has been in Waiting, or null when it is not waiting. */
+export function waitingDays(t: Task, today: string): number | null {
+  if (t.status !== 'waiting' || !t.waitingAt) return null
+  return Math.max(0, Math.round((parseISO(today).getTime() - parseISO(ymd(new Date(t.waitingAt))).getTime()) / 864e5))
+}
+
+/** Waiting for more than `staleDays` days. */
+export const isStale = (t: Task, staleDays: number, today: string) => (waitingDays(t, today) ?? 0) > staleDays
+
+/** Everything that directly or indirectly depends on `id` (cycle-safe). */
+export function downstream(tasks: Task[], id: string): Task[] {
+  const seen = new Set<string>([id])
+  const out: Task[] = []
+  const stack = [id]
+  while (stack.length) {
+    const cur = stack.pop()!
+    for (const t of tasks) if (t.dependsOn.includes(cur) && !seen.has(t.id)) { seen.add(t.id); out.push(t); stack.push(t.id) }
+  }
+  return out
+}
+
+export type LinkKind = 'jira' | 'confluence' | 'figma' | 'api' | 'github' | 'link'
+
+/** Guesses what a link points to from its URL. */
+export function linkKind(url: string): LinkKind {
+  const u = url.toLowerCase()
+  if (/figma\.com/.test(u)) return 'figma'
+  if (/github\.com|gitlab\.com|bitbucket\.org/.test(u)) return 'github'
+  if (/\/wiki\b|confluence/.test(u)) return 'confluence'
+  if (/atlassian\.net\/browse|jira|\/browse\/[a-z]+-\d+/.test(u)) return 'jira'
+  if (/swagger|openapi|api-docs|\/docs?\b|postman/.test(u)) return 'api'
+  return 'link'
+}
+
+export const checklistProgress = (t: Task) => ({ done: t.checklist.filter((c) => c.done).length, total: t.checklist.length })

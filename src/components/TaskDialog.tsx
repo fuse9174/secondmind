@@ -1,6 +1,7 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { defaults, wouldCycle } from '@/lib/tasks'
+import { GWT, TEMPLATES } from '@/lib/templates'
 import type { Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/store'
@@ -16,7 +17,7 @@ import { TaskDetail } from './TaskDetail'
 
 /** New task with the due date, project and environment already filled in. */
 export const blank = (tasks: Task[], urgentDays: number): Task => ({
-  id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', priority: '', urgent: null, createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [],
+  id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', priority: '', urgent: null, createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
   dependsOn: [], links: [], tags: [], ...defaults(tasks, urgentDays, today()),
 })
 
@@ -54,20 +55,21 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
   const [t, setT] = useState(task)
   const [tags, setTags] = useState(task.tags.join(', '))
   const [links, setLinks] = useState(task.links.join('\n'))
-  const [more, setMore] = useState(exists && !!(task.notes || task.links.length || task.tags.length || task.dependsOn.length || task.project || task.env || task.urgent !== null))
+  const [more, setMore] = useState(exists && !!(task.notes || task.links.length || task.tags.length || task.dependsOn.length || task.project || task.env || task.urgent !== null || task.checklist.length || task.stakeholder || task.approver))
   const set = (p: Partial<Task>) => setT((x) => ({ ...x, ...p }))
   const others = tasks.filter((x) => x.id !== t.id)
   const [dep, setDep] = useState('')
   const pickable = others
     .filter((o) => `${o.project} ${o.title}`.toLowerCase().includes(dep.toLowerCase()) || t.dependsOn.includes(o.id))
     .sort((x, y) => x.project.localeCompare(y.project) || x.title.localeCompare(y.title))
+  const people = [...new Set(tasks.flatMap((x) => [x.stakeholder, x.approver]).filter(Boolean))].sort()
   const uniq = (k: 'project' | 'env') => [...new Set(tasks.map((x) => x[k]).filter(Boolean))]
   const urgentLabel = t.urgent === null ? `Auto (${settings.urgentDays}d)` : t.urgent ? 'Urgent' : 'Not urgent'
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!t.title.trim()) return
-    save({ ...t, title: t.title.trim(), tags: tags.split(',').map((s) => s.trim().replace(/^#/, '')).filter(Boolean), links: lines(links) })
+    save({ ...t, title: t.title.trim(), checklist: t.checklist.filter((c) => c.text.trim()), tags: tags.split(',').map((s) => s.trim().replace(/^#/, '')).filter(Boolean), links: lines(links) })
     onSaved()
   }
 
@@ -78,6 +80,19 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
       </DialogHeader>
       <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
         <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-6 py-2">
+          {!exists && (
+            <Field label="Start from template">
+              <Select value="" onValueChange={(id) => {
+                const tp = TEMPLATES.find((x) => x.id === id)
+                if (!tp) return
+                set({ title: t.title || tp.title, notes: tp.notes, priority: tp.priority, checklist: tp.checklist.map((text) => ({ id: crypto.randomUUID(), text, done: false })) })
+                setTags(tp.tags.join(', ')); setMore(true)
+              }}>
+                <SelectTrigger className="w-full" aria-label="Template"><SelectValue placeholder="None" /></SelectTrigger>
+                <SelectContent>{TEMPLATES.map((x) => <SelectItem key={x.id} value={x.id}>{x.label}</SelectItem>)}</SelectContent>
+              </Select>
+            </Field>
+          )}
           <Field label="Title">
             <Input autoFocus value={t.title} onChange={(e) => set({ title: e.target.value })} required />
           </Field>
@@ -128,6 +143,30 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
                   <datalist id="envs">{uniq('env').map((p) => <option key={p} value={p} />)}</datalist>
                 </Field>
               </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field label="Requested by">
+                  <Input list="people" value={t.stakeholder} onChange={(e) => set({ stakeholder: e.target.value })} />
+                </Field>
+                <Field label="Approver">
+                  <Input list="people" value={t.approver} onChange={(e) => set({ approver: e.target.value })} />
+                </Field>
+                <datalist id="people">{people.map((p) => <option key={p} value={p} />)}</datalist>
+              </div>
+              <Field label="Acceptance criteria">
+                <div className="grid gap-1.5">
+                  {t.checklist.map((c) => (
+                    <div key={c.id} className="flex items-center gap-2">
+                      <Checkbox checked={c.done} onCheckedChange={(v) => set({ checklist: t.checklist.map((x) => (x.id === c.id ? { ...x, done: !!v } : x)) })} aria-label="Done" />
+                      <Input className="h-9" value={c.text} onChange={(e) => set({ checklist: t.checklist.map((x) => (x.id === c.id ? { ...x, text: e.target.value } : x)) })} />
+                      <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0" aria-label="Remove item" onClick={() => set({ checklist: t.checklist.filter((x) => x.id !== c.id) })}><X /></Button>
+                    </div>
+                  ))}
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" variant="outline" size="sm" className="h-8 rounded-lg" onClick={() => set({ checklist: [...t.checklist, { id: crypto.randomUUID(), text: '', done: false }] })}><Plus /> Add item</Button>
+                    <Button type="button" variant="outline" size="sm" className="h-8 rounded-lg" onClick={() => set({ checklist: [...t.checklist, ...GWT.map((text) => ({ id: crypto.randomUUID(), text, done: false }))] })}>Given / When / Then</Button>
+                  </div>
+                </div>
+              </Field>
               <Field label="Tags"><Input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Comma separated" /></Field>
               <Field label="Notes"><Textarea rows={2} value={t.notes} onChange={(e) => set({ notes: e.target.value })} /></Field>
               <Field label="Related links"><Textarea rows={2} value={links} onChange={(e) => setLinks(e.target.value)} placeholder="One URL per line" /></Field>

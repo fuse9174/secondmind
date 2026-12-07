@@ -24,7 +24,10 @@ export type Token = { text: string; cls: string }
 const SQL_KW = new Set(('select from where and or not in is null as join left right inner outer full cross on group by order having limit offset union all distinct insert into values update set delete create table alter drop index view with case when then else end like between exists asc desc primary key foreign references default unique count sum avg min max over partition merge using top returning').split(' '))
 
 /** Splits text into coloured tokens; the token texts always join back to the input. */
-export function highlight(text: string, lang: Lang | null): Token[] {
+export type HlLang = Lang | 'js' | 'yaml'
+const JS_KW = new Set(['const', 'let', 'var', 'await', 'async', 'function', 'return', 'new', 'true', 'false', 'null', 'undefined'])
+
+export function highlight(text: string, lang: HlLang | null): Token[] {
   if (!lang) return [{ text, cls: '' }]
   const out: Token[] = []
   const push = (t: string, cls: string) => t && (out.at(-1)?.cls === cls ? (out.at(-1)!.text += t) : out.push({ text: t, cls }))
@@ -52,6 +55,16 @@ export function highlight(text: string, lang: Lang | null): Token[] {
       t.cls !== 'tag' ? [t]
       : [...t.text.matchAll(/("[^"]*"|'[^']*')|([\w:.-]+)(?==)|(<\/?[\w:.-]*|\/?>)|([\s\S])/g)].map((m) => ({ text: m[0], cls: m[1] ? 'str' : m[2] ? 'attr' : m[3] ? 'tag' : 'punct' })),
     )
+  }
+  if (lang === 'js') {
+    scan(/\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|[A-Za-z_$][\w$]*/g, (m) =>
+      m[0].startsWith('//') ? 'com' : /^["'`]/.test(m[0]) ? 'str' : /^\d/.test(m[0]) ? 'num' : JS_KW.has(m[0]) ? 'kw' : '')
+    return out
+  }
+  if (lang === 'yaml') {
+    scan(/#[^\n]*|"(?:\\.|[^"\\])*"|'[^']*'|^[ \t-]*[\w.-]+(?=:(\s|$))|\b\d+(?:\.\d+)?\b|\b(?:true|false|null)\b/gm, (m) =>
+      m[0].startsWith('#') ? 'com' : /^["']/.test(m[0]) ? 'str' : /^[ \t-]*[\w.-]+$/.test(m[0]) && !/^\d+(\.\d+)?$/.test(m[0].trim()) && !/^(true|false|null)$/.test(m[0]) ? 'key' : /^\d/.test(m[0]) ? 'num' : 'kw')
+    return out
   }
   if (lang === 'sql') {
     scan(/--[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|[^'])*'|\b\d+(?:\.\d+)?\b|[A-Za-z_]+/g, (m) =>
