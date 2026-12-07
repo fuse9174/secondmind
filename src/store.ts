@@ -23,7 +23,16 @@ function done(s: { notes: Note[]; changelog: ChangeEntry[] }, tasks: Task[], not
   return { tasks: pr.tasks, notes: [...s.notes, ...all].slice(-100), changelog: [...s.changelog, ...all.map((n) => ({ ...entry(n.taskId ? 'task' : 'data', n.text, n.taskId), at: n.at }))].slice(-CAP) }
 }
 
+type Undo = { noteIds: string[]; tasks: Task[]; releases: Record<string, ReleaseConfig>; projects: Record<string, ProjectConfig> }
+/** Adds a one-step undo to the result of `done`: the state before the change, tied to the notes the change produced. */
+function undoable(s: { tasks: Task[]; releases: Record<string, ReleaseConfig>; projects: Record<string, ProjectConfig>; notes: Note[] }, d: ReturnType<typeof done>) {
+  const old = new Set(s.notes.map((n) => n.id))
+  return { ...d, undo: { noteIds: d.notes.filter((n) => !old.has(n.id)).map((n) => n.id), tasks: s.tasks, releases: s.releases, projects: s.projects } as Undo }
+}
+
 type S = {
+  undo: Undo | null // not persisted: undo only lasts while the page is open
+  undoLast: () => void
   tasks: Task[]
   settings: Settings
   dash: Dash
@@ -54,6 +63,8 @@ type S = {
   clearChangelog: () => void
   logBreak: (seconds: number) => void
   setClock: (c: Partial<Settings['clock']>) => void
+  setSettings: (p: Partial<Settings>) => void
+  markNotified: (keys: string[]) => void
   markBackup: () => void
   removeRelease: (name: string) => void
   addLog: (id: string, kind: LogKind, text: string) => void
@@ -66,13 +77,15 @@ type S = {
   clearNotes: () => void
   remove: (id: string) => void
   setFilter: (f: Partial<Filter>) => void
-  replaceAll: (t: Task[], extra?: { releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; changelog?: ChangeEntry[] }) => void
+  replaceAll: (t: Task[], extra?: { releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig> }) => void
   reset: () => void
 }
 
 export const useStore = create<S>()(
   persist(
     (set) => ({
+      undo: null,
+      undoLast: () => set((s) => (s.undo ? { tasks: s.undo.tasks, releases: s.undo.releases, projects: s.undo.projects, undo: null, notes: [...s.notes, note('Undone')].slice(-100), changelog: [...s.changelog, entry('data', 'Undid the last change')].slice(-CAP) } : s)),
       tasks: [],
       settings: DEFAULT_SETTINGS,
       dash: DEFAULT_DASH,
@@ -126,12 +139,12 @@ export const useStore = create<S>()(
         set((s) => {
           const set = new Set(ids)
           const next = s.tasks.map((t) => (set.has(t.id) ? commit(t, { ...t, ...(typeof p === 'function' ? p(t) : p) }) : t))
-          return done(s, next, [note(`${ids.length} ${ids.length === 1 ? 'task' : 'tasks'}: ${label}`)])
+          return undoable(s, done(s, next, [note(`${ids.length} ${ids.length === 1 ? 'task' : 'tasks'}: ${label}`)]))
         }),
       deleteMany: (ids) =>
         set((s) => {
           const set = new Set(ids)
-          return done(s, s.tasks.filter((t) => !set.has(t.id)).map((t) => ({ ...t, dependsOn: t.dependsOn.filter((d) => !set.has(d)) })), [note(`Deleted ${ids.length} ${ids.length === 1 ? 'task' : 'tasks'}`)])
+          return undoable(s, done(s, s.tasks.filter((t) => !set.has(t.id)).map((t) => ({ ...t, dependsOn: t.dependsOn.filter((d) => !set.has(d)) })), [note(`Deleted ${ids.length} ${ids.length === 1 ? 'task' : 'tasks'}`)]))
         }),
       logChange: (kind, text, taskId) => set((s) => ({ changelog: [...s.changelog, entry(kind, text, taskId)].slice(-CAP) })),
       removeChange: (id) => set((s) => ({ changelog: s.changelog.filter((e) => e.id !== id) })),
@@ -144,6 +157,8 @@ export const useStore = create<S>()(
           return { changelog: [...s.changelog, entry('break', text)].slice(-CAP), notes: [...s.notes, note(text)].slice(-100) }
         }),
       setClock: (c) => set((s) => ({ settings: { ...s.settings, clock: { ...s.settings.clock, ...c } } })),
+      setSettings: (p) => set((s) => ({ settings: { ...s.settings, ...p } })),
+      markNotified: (keys) => set((s) => ({ settings: { ...s.settings, notified: [...s.settings.notified, ...keys].slice(-500) } })),
       markBackup: () => set((s) => ({ settings: { ...s.settings, lastBackup: new Date().toISOString() } })),
       removeRelease: (name) => set((s) => { const { [name]: _, ...rest } = s.releases; return { releases: rest } }),
       setDash: (d) => set((s) => ({ dash: { ...s.dash, ...d } })),
@@ -174,10 +189,10 @@ export const useStore = create<S>()(
       remove: (id) =>
         set((s) => {
           const t = s.tasks.find((x) => x.id === id)
-          return done(s, s.tasks.filter((x) => x.id !== id).map((x) => ({ ...x, dependsOn: x.dependsOn.filter((d) => d !== id) })), t ? [note(`Deleted ${t.title}`)] : [])
+          return undoable(s, done(s, s.tasks.filter((x) => x.id !== id).map((x) => ({ ...x, dependsOn: x.dependsOn.filter((d) => d !== id) })), t ? [note(`Deleted ${t.title}`)] : []))
         }),
       setFilter: (f) => set((s) => ({ filter: { ...s.filter, ...f } })),
-      replaceAll: (tasks, extra) => set((s) => { const d = done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)]); return { ...d, ...(extra?.releases && { releases: extra.releases }), ...(extra?.projects && { projects: extra.projects }), ...(extra?.changelog && { changelog: [...extra.changelog, ...d.changelog].slice(-CAP) }) } }),
+      replaceAll: (tasks, extra) => set((s) => { const d = undoable(s, done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)])); return { ...d, ...(extra?.releases && { releases: extra.releases }), ...(extra?.projects && { projects: extra.projects }) } }),
       reset: () => {
         set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, changelog: [], templates: TEMPLATES, notes: [], notesSeenAt: '', filter: EMPTY })
         useStore.persist?.clearStorage() // absent when there is no localStorage (tests, private modes)
@@ -202,3 +217,6 @@ export const useVisible = () => {
   const projects = useStore((s) => s.projects)
   return tasks.filter((t) => matches(t, filter, projects))
 }
+
+// Another tab of this browser changed the data: take it over, so an idle tab never overwrites newer edits.
+if (typeof window !== 'undefined') addEventListener('storage', (e) => { if (e.key === 'secondmind-tasks') useStore.persist.rehydrate() })

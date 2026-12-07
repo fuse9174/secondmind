@@ -46,7 +46,7 @@ describe('reset', () => {
     ;(globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }
   })
   it('empties tasks, settings and filter', () => {
-    useStore.setState({ tasks: [{ id: 'a' } as never], settings: { urgentDays: 9, staleDays: 7, lang: 'en' as const, mapOpacity: 0.8, lastBackup: '', clock: { x: -1, y: -1, min: false, hidden: false } }, filter: { project: 'P', env: '', tag: '', release: '', q: '' } })
+    useStore.setState({ tasks: [{ id: 'a' } as never], settings: { urgentDays: 9, staleDays: 7, lang: 'en' as const, mapOpacity: 0.8, lastBackup: '', notify: false, notified: [], autoBackup: false, clock: { x: -1, y: -1, min: false, hidden: false } }, filter: { project: 'P', env: '', tag: '', release: '', q: '' } })
     useStore.getState().reset()
     const s = useStore.getState()
     expect(s.tasks).toEqual([])

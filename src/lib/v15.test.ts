@@ -126,3 +126,57 @@ describe('closeRelease', () => {
     expect(_s.getState().changelog.length).toBe(n + 2)
   })
 })
+
+import { changelogCsv } from './changelog'
+import { backupJson } from './backup'
+describe('changelog csv and backup', () => {
+  it('quotes commas, quotes and newlines, starts with a BOM, oldest first', () => {
+    const csv = changelogCsv([{ id: '2', at: '2026-12-07T10:00:00', kind: 'task', text: 'Said "hi", ok', taskId: 'x' }, { id: '1', at: '2026-12-06T09:05:00', kind: 'break', text: 'Break 5s' }], () => 'T, 1')
+    expect(csv).toBe('﻿date,time,kind,text,task\r\n2026/12/06,09:05,break,Break 5s,\r\n2026/12/07,10:00,task,"Said ""hi"", ok","T, 1"\r\n')
+    expect(changelogCsv([])).toBe('﻿date,time,kind,text,task\r\n')
+  })
+  it('backup json has no changelog', () => {
+    expect(Object.keys(JSON.parse(backupJson({ tasks: [], releases: {}, projects: {}, changelog: [1] } as never)))).toEqual(['tasks', 'releases', 'projects'])
+  })
+  it('import keeps the current changelog', () => {
+    _s.getState().logChange('data', 'keep me')
+    _s.getState().replaceAll([t({ id: 'z' })], { releases: {}, projects: {} })
+    expect(_s.getState().changelog.some((e) => e.text === 'keep me')).toBe(true)
+  })
+})
+
+import { backupStale, msToMidnight, urgentCount } from './live'
+describe('always-on helpers', () => {
+  it('counts ms to the next midnight', () => {
+    expect(msToMidnight(new Date(2026, 11, 7, 23, 59, 0))).toBe(61_000)
+    expect(msToMidnight(new Date(2026, 11, 31, 12, 0, 0))).toBe(12 * 3600_000 + 1000)
+  })
+  it('counts overdue and due today for the title, not done or undated', () => {
+    expect(urgentCount([t({ due: '2026-12-06' }), t({ due: '2026-12-07' }), t({ due: '2026-12-08' }), t({ due: '2026-12-01', status: 'done' }), t({})], '2026-12-07')).toBe(2)
+  })
+  it('flags a missing or week-old backup', () => {
+    const now = new Date('2026-12-07T10:00:00')
+    expect(backupStale('', now)).toBe(true)
+    expect(backupStale('2026-11-30T09:00:00', now)).toBe(true)
+    expect(backupStale('2026-12-05T09:00:00', now)).toBe(false)
+  })
+})
+
+import { reminders } from './notify'
+describe('reminders and undo', () => {
+  it('lists due today, overdue and a daily plan once', () => {
+    const tasks = [t({ id: 'a', title: 'A', due: '2026-12-07' }), t({ id: 'b', title: 'B', due: '2026-12-06' }), t({ id: 'old', due: '2026-12-01' }), t({ id: 'c', status: 'done', due: '2026-12-06' })]
+    const r = reminders(tasks, '2026-12-07', 7, [])
+    expect(r.map((x) => x.key)).toEqual(['plan:2026-12-07', 'due:a:2026-12-07', 'over:b:2026-12-06']) // 'old' is only counted in the plan
+    expect(reminders(tasks, '2026-12-07', 7, r.map((x) => x.key))).toEqual([])
+    expect(reminders(tasks, '2026-12-08', 7, r.map((x) => x.key)).map((x) => x.key)).toContain('over:a:2026-12-07')
+  })
+  it('undo brings a deleted task back', () => {
+    _s.getState().replaceAll([t({ id: 'u1' }), t({ id: 'u2' })])
+    _s.getState().deleteMany(['u1'])
+    expect(_s.getState().tasks.map((x) => x.id)).toEqual(['u2'])
+    _s.getState().undoLast()
+    expect(_s.getState().tasks.map((x) => x.id)).toEqual(['u1', 'u2'])
+    expect(_s.getState().undo).toBeNull()
+  })
+})

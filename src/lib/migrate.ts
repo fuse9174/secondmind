@@ -4,8 +4,8 @@ import type { ChangeEntry, ProjectConfig, ReleaseConfig, Task } from './types'
 import type { Template } from './templates'
 import { normalizeDash } from './dashboard'
 
-export type Settings = { urgentDays: number; staleDays: number; lang: 'en' | 'th'; mapOpacity: number; lastBackup: string; clock: { x: number; y: number; min: boolean; hidden: boolean } }
-export const DEFAULT_SETTINGS: Settings = { urgentDays: 3, staleDays: 7, lang: 'en', mapOpacity: 0.8, lastBackup: '', clock: { x: -1, y: -1, min: false, hidden: false } }
+export type Settings = { urgentDays: number; staleDays: number; lang: 'en' | 'th'; mapOpacity: number; lastBackup: string; notify: boolean; notified: string[]; autoBackup: boolean; clock: { x: number; y: number; min: boolean; hidden: boolean } }
+export const DEFAULT_SETTINGS: Settings = { urgentDays: 3, staleDays: 7, lang: 'en', mapOpacity: 0.8, lastBackup: '', notify: false, notified: [], autoBackup: false, clock: { x: -1, y: -1, min: false, hidden: false } }
 const OLD_TEMPLATES: Record<string, string> = { analysis: 'Feature analysis', uat: 'UAT support', incident: 'Incident review', followup: 'Meeting follow-up' }
 const OLD_APPROVALS = 'Product owner|QA sign-off|Security'
 

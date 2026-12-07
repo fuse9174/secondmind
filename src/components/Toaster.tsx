@@ -4,19 +4,24 @@ import { useStore, type Note } from '@/store'
 import { useT } from '@/lib/i18n'
 
 const LIFE = 5000
+const UNDO_LIFE = 9000
 
 function Toast({ n, onClose, onOpen }: { n: Note; onClose: () => void; onOpen: () => void }) {
   const t = useT()
   const [hover, setHover] = useState(false)
+  const undo = useStore((s) => s.undo)
+  const undoLast = useStore((s) => s.undoLast)
+  const canUndo = !!undo?.noteIds.includes(n.id)
   useEffect(() => {
     if (hover) return
-    const id = setTimeout(onClose, LIFE)
+    const id = setTimeout(onClose, canUndo ? UNDO_LIFE : LIFE)
     return () => clearTimeout(id)
   }, [hover]) // eslint-disable-line react-hooks/exhaustive-deps -- onClose is stable per toast
   return (
     <div role="status" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       className="pointer-events-auto flex w-80 max-w-[calc(100vw-2rem)] items-start gap-2 rounded-xl border border-section bg-card p-3 text-sm shadow-[var(--shadow-float-lg)] animate-in fade-in slide-in-from-right-4 duration-200">
       <button onClick={onOpen} disabled={!n.taskId} className="min-w-0 flex-1 text-left enabled:hover:underline enabled:underline-offset-4">{n.text}</button>
+      {canUndo && <button onClick={() => { undoLast(); onClose() }} className="shrink-0 rounded-md px-2 py-0.5 text-xs font-medium underline underline-offset-4 hover:bg-hover">{t('Undo')}</button>}
       <button onClick={onClose} aria-label={t('Dismiss')} className="grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"><X className="size-4" /></button>
     </div>
   )

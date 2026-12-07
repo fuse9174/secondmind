@@ -3,6 +3,9 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Stepper } from '@/components/Stepper'
+import { Checkbox } from '@/components/ui/checkbox'
+import { autoBackupSupported, clearHandle, pickFile, writeBackup } from '@/lib/autobackup'
+import { backupJson } from '@/lib/backup'
 import { Section } from '@/components/ui/section'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { clearWeather } from '@/lib/weather'
@@ -23,6 +26,19 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
   const t = useT()
   const count = useStore((s) => s.tasks.length)
   const reset = useStore((s) => s.reset)
+  const { notify: remind, autoBackup } = useStore((s) => s.settings)
+  const setSettings = useStore((s) => s.setSettings)
+  const [denied, setDenied] = useState(false)
+  const toggleRemind = async (on: boolean) => {
+    if (!on) return setSettings({ notify: false })
+    const p = typeof Notification === 'undefined' ? 'denied' : await Notification.requestPermission()
+    setDenied(p !== 'granted')
+    setSettings({ notify: p === 'granted' })
+  }
+  const toggleBackup = async (on: boolean) => {
+    if (!on) { await clearHandle().catch(() => {}); return setSettings({ autoBackup: false }) }
+    try { const h = await pickFile(); await writeBackup(h, backupJson(useStore.getState())); setSettings({ autoBackup: true }); useStore.getState().markBackup() } catch { /* picker cancelled */ }
+  }
   const [pop, setPop] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [tpl, setTpl] = useState(false)
@@ -63,6 +79,12 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
                 <span className="w-9 text-right font-mono text-xs text-muted-foreground">{Math.round(mapOpacity * 100)}%</span>
               </div>
             </div>
+          </Section>
+          <Section>
+            <label className="flex items-start gap-2 text-sm"><Checkbox className="mt-0.5" checked={remind} onCheckedChange={(v) => toggleRemind(!!v)} />
+              <span><span className="font-medium">{t('Desktop reminders')}</span><span className="block text-xs text-muted-foreground">{denied ? t('Notifications are blocked in this browser.') : t('Due today, overdue and long waiting. Only while this tab is open.')}</span></span></label>
+            {autoBackupSupported() && <label className="flex items-start gap-2 text-sm"><Checkbox className="mt-0.5" checked={autoBackup} onCheckedChange={(v) => toggleBackup(!!v)} />
+              <span><span className="font-medium">{t('Auto-backup to a file')}</span><span className="block text-xs text-muted-foreground">{t('Rewrites a JSON file you choose when data changes. Tasks, releases and projects.')}</span></span></label>}
           </Section>
           <Section className="gap-0.5">
             <Button variant="ghost" className="h-9 w-full justify-start rounded-lg" onClick={() => { setPop(false); setTpl(true) }}>

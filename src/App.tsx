@@ -26,6 +26,10 @@ import { WeeklyDialog } from '@/components/WeeklyDialog'
 import { QuickAdd } from '@/components/QuickAdd'
 import { Board, Matrix } from '@/components/Lanes'
 import { blank, TaskDialog, type Editing } from '@/components/TaskDialog'
+import { backupJson } from '@/lib/backup'
+import { backupStale, urgentCount } from '@/lib/live'
+import { useDay } from '@/lib/useDay'
+import { useAutoBackup, useReminders } from '@/lib/useAlwaysOn'
 import { migrateState } from '@/lib/migrate'
 import { cn, download, navRow, transition } from '@/lib/utils'
 import type { Task } from '@/lib/types'
@@ -55,6 +59,11 @@ export default function App() {
   const [quick, setQuick] = useState(false)
   const search = useRef<HTMLInputElement>(null)
   const { tasks, replaceAll, settings, notify, markBackup, setClock } = useStore()
+  const day = useDay() // new day: the page below is rebuilt so every "today" is fresh
+  useReminders(day)
+  const backup = useAutoBackup()
+  const urgent = urgentCount(tasks, day)
+  useEffect(() => { document.title = (urgent ? `(${urgent}) ` : '') + 'Tracker kits' }, [urgent])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey
@@ -71,8 +80,7 @@ export default function App() {
   }, [notify])
 
   const exportJson = () => {
-    const { releases, projects, changelog } = useStore.getState()
-    download('tasks.json', JSON.stringify({ tasks, releases, projects, changelog }, null, 2), 'application/json')
+    download('tasks.json', backupJson(useStore.getState()), 'application/json')
     markBackup()
   }
   const importJson = async (f?: File) => {
@@ -81,12 +89,13 @@ export default function App() {
       const raw = JSON.parse(await f.text())
       const data = Array.isArray(raw) ? raw : raw?.tasks // older backups are a bare task list
       if (!Array.isArray(data) || !data.every((t) => t && typeof t.id === 'string' && typeof t.title === 'string')) throw 0
-      const m = migrateState({ tasks: data, ...(Array.isArray(raw) ? {} : { releases: raw.releases, projects: raw.projects, changelog: raw.changelog }) })
-      if (confirm(`Replace ${tasks.length} current tasks with ${data.length} imported?`)) replaceAll(m.tasks, { releases: m.releases, projects: m.projects, changelog: m.changelog })
+      const m = migrateState({ tasks: data, ...(Array.isArray(raw) ? {} : { releases: raw.releases, projects: raw.projects }) })
+      if (confirm(`Replace ${tasks.length} current tasks with ${data.length} imported?`)) replaceAll(m.tasks, { releases: m.releases, projects: m.projects })
     } catch {
       alert('Not a valid tasks.json')
     }
   }
+  const stale = backupStale(settings.lastBackup, new Date())
   const lastBackup = settings.lastBackup ? format(new Date(settings.lastBackup), 'yyyy/MM/dd HH:mm') : t('never')
 
   return (
@@ -117,7 +126,7 @@ export default function App() {
         </div>
       </aside>
 
-      <main key={view} style={{ viewTransitionName: 'page' }} className={cn('mx-auto w-full max-w-[1400px] min-w-0 p-4 sm:p-6 lg:p-8', !supportsVT && 'animate-in fade-in duration-200')}>
+      <main key={view + day} style={{ viewTransitionName: 'page' }} className={cn('mx-auto w-full max-w-[1400px] min-w-0 p-4 sm:p-6 lg:p-8', !supportsVT && 'animate-in fade-in duration-200')}>
         <header className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-3">
           <h1 className="mr-auto text-4xl tracking-tight">{t(view)}</h1>
           <button onClick={() => setClock({ hidden: !settings.clock.hidden })} aria-pressed={!settings.clock.hidden} title={settings.clock.hidden ? t('Show clock') : t('Hide clock')} aria-label={settings.clock.hidden ? t('Show clock') : t('Hide clock')}
@@ -152,8 +161,9 @@ export default function App() {
         {view === 'Tools' && <Suspense fallback={<p className="text-sm text-muted-foreground">{t('Loading')}</p>}><Tools /></Suspense>}
         <footer role="note" className="mt-12 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-amber-600/40 pt-3 text-xs text-muted-foreground">
           <TriangleAlert className="size-4 shrink-0 text-amber-600" aria-hidden />
-          <p className="min-w-0 flex-1">{t('All data is stored only in this browser, not on a server. Clearing site data, private mode, or another browser or device loses it. Export a backup regularly.')} <span className="font-mono">{t('Last backup')}: {lastBackup}</span></p>
-          <Button variant="outline" size="sm" className="h-7 rounded-lg" onClick={exportJson}>{t('Back up now')}</Button>
+          <p className="min-w-0 flex-1">{t('All data is stored only in this browser, not on a server. Clearing site data, private mode, or another browser or device loses it. Export a backup regularly. The backup holds tasks, releases and projects; the changelog stays in this browser and is exported from its own page.')} <span className={cn('font-mono', stale && 'font-medium text-amber-700 dark:text-amber-400')}>{t('Last backup')}: {lastBackup}{stale && ` · ${t('back up now')}`}</span></p>
+          {backup.needs && <Button size="sm" className="h-7 rounded-lg" onClick={backup.reconnect}>{t('Reconnect backup file')}</Button>}
+          <Button variant={stale ? 'default' : 'outline'} size="sm" className="h-7 rounded-lg" onClick={exportJson}>{t('Back up now')}</Button>
         </footer>
       </main>
       <TaskDialog editing={editing} onClose={() => setEditing(null)} />

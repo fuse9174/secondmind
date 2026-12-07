@@ -46,6 +46,11 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - **Changelog**: every change and break, grouped by day. Remove one entry, clear all, or export `changelog.md`.
 - **Clock**: floating, draggable, minimisable; click the date/temperature in the header to show or hide it. **Break** opens a full-screen timer; Esc or the cross saves the break to the changelog.
 - **Quick add** (Ctrl/Cmd+K, Ctrl/Cmd+Enter adds): one task per line: `#tag @Project_name !` `!low` `!!` (high+urgent) `due fri|next mon|in 3d|2026-12-31` `env:dev` `status:progress` `ask:Ann` `ok:Bob` `link:https://…`. A live preview shows what was understood.
-- **Backup** JSON is `{ tasks, releases, projects, changelog }`; old task lists and v14 files still import. **All data lives only in this browser**: a footer reminds you to export regularly.
+- **Backup** JSON is `{ tasks, releases, projects }`; the changelog stays in the browser and is exported from its own page as `.md` or `.csv`. Old task lists and v14/v15 files still import (a changelog inside them is ignored). **All data lives only in this browser**: a footer reminds you to export regularly.
 
 - v16: dates are shown as `yyyy/MM/dd` (stored as ISO, so old backups still import); date pickers have month and year dropdowns; a release can be **closed** (Released badge, read-only) and reopened; Changelog sits under Settings in the sidebar.
+
+## v17: always-on tab
+- Error screen with **Download backup** instead of a blank page; the tab title shows `(n)` overdue + due today; the page refreshes itself at midnight and when the tab wakes; tabs of the same browser stay in sync; the browser is asked to keep the storage.
+- **Settings**: Desktop reminders (due today, newly overdue, newly waiting too long, a daily plan; only while the tab is open) and Auto-backup to a file (Chromium only; the browser may ask to re-allow access after a restart).
+- **Undo** on the toast after deleting tasks, bulk changes and Restore.

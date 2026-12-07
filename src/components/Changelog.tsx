@@ -1,13 +1,15 @@
 import { format, parseISO } from 'date-fns'
 import { Coffee, Download, FolderKanban, ListTodo, Rocket, Trash2, X, Database } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useT } from '@/lib/i18n'
-import { changelogMarkdown, groupByDay } from '@/lib/changelog'
+import { changelogCsv, changelogMarkdown, groupByDay } from '@/lib/changelog'
 import type { ChangeKind, Task } from '@/lib/types'
 import { download } from '@/lib/utils'
 import { useStore } from '@/store'
 import { Count } from './Count'
 
+const item = 'flex w-full items-center rounded-lg px-2.5 py-2 text-left text-sm hover-row focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
 const ICON: Record<ChangeKind, typeof ListTodo> = { task: ListTodo, project: FolderKanban, release: Rocket, break: Coffee, data: Database }
 
 /** Every change, day by day. Entries can be removed one by one, cleared, or exported as Markdown. */
@@ -20,7 +22,13 @@ export function Changelog({ onOpen }: { onOpen: (t: Task) => void }) {
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-lg font-medium">{t('Changelog')}<Count n={changelog.length} /></h2>
         <div className="ml-auto flex gap-2">
-          <Button variant="outline" size="sm" className="rounded-xl" disabled={!changelog.length} onClick={() => download('changelog.md', changelogMarkdown(changelog), 'text/markdown')}><Download />{t('Export')}</Button>
+          <Popover>
+            <PopoverTrigger asChild><Button variant="outline" size="sm" className="rounded-xl" disabled={!changelog.length}><Download />{t('Export')}</Button></PopoverTrigger>
+            <PopoverContent align="end" className="w-52 p-1.5">
+              <button className={item} onClick={() => download('changelog.md', changelogMarkdown(changelog), 'text/markdown')}>{t('Markdown (.md)')}</button>
+              <button className={item} onClick={() => download('changelog.csv', changelogCsv(changelog, (id) => tasks.find((x) => x.id === id)?.title ?? ''), 'text/csv;charset=utf-8')}>{t('CSV (.csv)')}</button>
+            </PopoverContent>
+          </Popover>
           <Button variant="outline" size="sm" className="rounded-xl text-destructive hover:text-destructive" disabled={!changelog.length} onClick={() => confirm(t('Clear the whole changelog?')) && clearChangelog()}><Trash2 />{t('Clear all')}</Button>
         </div>
       </div>

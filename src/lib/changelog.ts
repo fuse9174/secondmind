@@ -14,3 +14,8 @@ export function groupByDay(entries: ChangeEntry[]): Day[] {
 
 export const changelogMarkdown = (entries: ChangeEntry[]) =>
   ['# Changelog', '', ...groupByDay(entries).flatMap(({ day, entries: list }) => [`## ${format(parseISO(day), 'yyyy/MM/dd (EEE)')}`, '', ...list.map((e) => `- ${format(new Date(e.at), 'HH:mm')} ${e.text}`), ''])].join('\n')
+
+const q = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
+/** CSV (UTF-8 with BOM so Excel reads Thai): date,time,kind,text,task; oldest first. */
+export const changelogCsv = (entries: ChangeEntry[], title: (id: string) => string = () => '') =>
+  '\uFEFF' + ['date,time,kind,text,task', ...[...entries].sort((a, b) => a.at.localeCompare(b.at)).map((e) => [format(new Date(e.at), 'yyyy/MM/dd'), format(new Date(e.at), 'HH:mm'), e.kind, e.text, e.taskId ? title(e.taskId) : ''].map(q).join(','))].join('\r\n') + '\r\n'
