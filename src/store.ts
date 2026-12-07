@@ -1,26 +1,33 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { commit, normalizeTask, pruneCross } from '@/lib/tasks'
+import { commit, pruneCross } from '@/lib/tasks'
+import { DEFAULT_SETTINGS, migrateState, type Settings } from '@/lib/migrate'
+import { releaseOf } from '@/lib/projects'
 import { TEMPLATES, type Template } from '@/lib/templates'
-import { DEFAULT_DASH, normalizeDash, type Dash } from '@/lib/dashboard'
-import type { LogKind, ReleaseConfig, Status, Task } from '@/lib/types'
+import { DEFAULT_DASH, type Dash } from '@/lib/dashboard'
+import type { ChangeEntry, ChangeKind, LogKind, ProjectConfig, ReleaseConfig, Status, Task } from '@/lib/types'
 
 export type Filter = { project: string; env: string; tag: string; release: string; q: string } // '' = all / no search
 export type Note = { id: string; at: string; text: string; taskId?: string }
 const EMPTY: Filter = { project: '', env: '', tag: '', release: '', q: '' }
 const note = (text: string, taskId?: string): Note => ({ id: crypto.randomUUID(), at: new Date().toISOString(), text, taskId })
-/** Keeps the dependency rule (same project only) and the notification list in one place. */
-function done(s: { notes: Note[] }, tasks: Task[], notes: Note[]) {
+const entry = (kind: ChangeKind, text: string, taskId?: string): ChangeEntry => ({ id: crypto.randomUUID(), at: new Date().toISOString(), kind, text, taskId })
+const CAP = 5000
+/** Keeps the dependency rule (same project only), the notification list and the changelog in one place. */
+function done(s: { notes: Note[]; changelog: ChangeEntry[] }, tasks: Task[], notes: Note[]) {
   const pr = pruneCross(tasks)
   const extra = pr.removed ? [note(`Removed ${pr.removed} ${pr.removed === 1 ? 'dependency' : 'dependencies'} on other projects`)] : []
-  return { tasks: pr.tasks, notes: [...s.notes, ...notes, ...extra].slice(-100) }
+  const all = [...notes, ...extra]
+  return { tasks: pr.tasks, notes: [...s.notes, ...all].slice(-100), changelog: [...s.changelog, ...all.map((n) => ({ ...entry(n.taskId ? 'task' : 'data', n.text, n.taskId), at: n.at }))].slice(-CAP) }
 }
 
 type S = {
   tasks: Task[]
-  settings: { urgentDays: number; staleDays: number; lang: 'en' | 'th'; mapOpacity: number }
+  settings: Settings
   dash: Dash
   releases: Record<string, ReleaseConfig>
+  projects: Record<string, ProjectConfig>
+  changelog: ChangeEntry[]
   templates: Template[]
   notes: Note[]
   notesSeenAt: string
@@ -34,19 +41,29 @@ type S = {
   setDash: (d: Partial<Dash>) => void
   setMapOpacity: (n: number) => void
   saveRelease: (name: string, c: ReleaseConfig) => void
+  saveProject: (name: string, c: ProjectConfig) => void
+  renameProject: (from: string, to: string) => void
+  removeProject: (name: string) => void
+  patchMany: (ids: string[], p: Partial<Task> | ((t: Task) => Partial<Task>), label: string) => void
+  deleteMany: (ids: string[]) => void
+  logChange: (kind: ChangeKind, text: string, taskId?: string) => void
+  removeChange: (id: string) => void
+  clearChangelog: () => void
+  logBreak: (seconds: number) => void
+  setClock: (c: Partial<Settings['clock']>) => void
+  markBackup: () => void
   removeRelease: (name: string) => void
   addLog: (id: string, kind: LogKind, text: string) => void
   toggleResolved: (id: string, index: number) => void
   answerQuestion: (id: string, index: number, text: string) => void
   saveTemplate: (t: Template) => void
   removeTemplate: (id: string) => void
-  resetTemplates: () => void
   notify: (text: string, taskId?: string) => void
   markSeen: () => void
   clearNotes: () => void
   remove: (id: string) => void
   setFilter: (f: Partial<Filter>) => void
-  replaceAll: (t: Task[], releases?: Record<string, ReleaseConfig>) => void
+  replaceAll: (t: Task[], extra?: { releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; changelog?: ChangeEntry[] }) => void
   reset: () => void
 }
 
@@ -54,9 +71,11 @@ export const useStore = create<S>()(
   persist(
     (set) => ({
       tasks: [],
-      settings: { urgentDays: 3, staleDays: 7, lang: 'en', mapOpacity: 0.8 },
+      settings: DEFAULT_SETTINGS,
       dash: DEFAULT_DASH,
       releases: {},
+      projects: {},
+      changelog: [],
       templates: TEMPLATES,
       notes: [],
       notesSeenAt: '',
@@ -89,6 +108,36 @@ export const useStore = create<S>()(
       setLang: (lang) => set((s) => ({ settings: { ...s.settings, lang } })),
       setMapOpacity: (n) => set((s) => ({ settings: { ...s.settings, mapOpacity: Math.min(1, Math.max(0.3, Number(n) || 0.8)) } })),
       saveRelease: (name, c) => set((s) => ({ releases: { ...s.releases, [name]: c } })),
+      saveProject: (name, c) => set((s) => ({ projects: { ...s.projects, [name]: c }, changelog: [...s.changelog, entry('project', `Project ${name}: ${s.projects[name] ? 'updated' : 'created'}`)].slice(-CAP) })),
+      renameProject: (from, to) =>
+        set((s) => {
+          const { [from]: cfg, ...rest } = s.projects
+          return { projects: cfg ? { ...rest, [to]: cfg } : rest, tasks: s.tasks.map((t) => (t.project === from ? { ...t, project: to } : t)), changelog: [...s.changelog, entry('project', `Project renamed: ${from} → ${to}`)].slice(-CAP) }
+        }),
+      removeProject: (name) => set((s) => { const { [name]: _, ...rest } = s.projects; return { projects: rest, changelog: [...s.changelog, entry('project', `Project ${name}: settings removed`)].slice(-CAP) } }),
+      patchMany: (ids, p, label) =>
+        set((s) => {
+          const set = new Set(ids)
+          const next = s.tasks.map((t) => (set.has(t.id) ? commit(t, { ...t, ...(typeof p === 'function' ? p(t) : p) }) : t))
+          return done(s, next, [note(`${ids.length} ${ids.length === 1 ? 'task' : 'tasks'}: ${label}`)])
+        }),
+      deleteMany: (ids) =>
+        set((s) => {
+          const set = new Set(ids)
+          return done(s, s.tasks.filter((t) => !set.has(t.id)).map((t) => ({ ...t, dependsOn: t.dependsOn.filter((d) => !set.has(d)) })), [note(`Deleted ${ids.length} ${ids.length === 1 ? 'task' : 'tasks'}`)])
+        }),
+      logChange: (kind, text, taskId) => set((s) => ({ changelog: [...s.changelog, entry(kind, text, taskId)].slice(-CAP) })),
+      removeChange: (id) => set((s) => ({ changelog: s.changelog.filter((e) => e.id !== id) })),
+      clearChangelog: () => set({ changelog: [] }),
+      logBreak: (seconds) =>
+        set((s) => {
+          if (seconds < 5) return s
+          const m = Math.floor(seconds / 60), r = seconds % 60
+          const text = `Break ${m ? `${m}m ` : ''}${r}s`
+          return { changelog: [...s.changelog, entry('break', text)].slice(-CAP), notes: [...s.notes, note(text)].slice(-100) }
+        }),
+      setClock: (c) => set((s) => ({ settings: { ...s.settings, clock: { ...s.settings.clock, ...c } } })),
+      markBackup: () => set((s) => ({ settings: { ...s.settings, lastBackup: new Date().toISOString() } })),
       removeRelease: (name) => set((s) => { const { [name]: _, ...rest } = s.releases; return { releases: rest } }),
       setDash: (d) => set((s) => ({ dash: { ...s.dash, ...d } })),
       addLog: (id, kind, text) =>
@@ -112,7 +161,6 @@ export const useStore = create<S>()(
         }),
       saveTemplate: (t) => set((s) => ({ templates: s.templates.some((x) => x.id === t.id) ? s.templates.map((x) => (x.id === t.id ? t : x)) : [...s.templates, t] })),
       removeTemplate: (id) => set((s) => ({ templates: s.templates.filter((x) => x.id !== id) })),
-      resetTemplates: () => set({ templates: TEMPLATES }),
       notify: (text, taskId) => set((s) => ({ notes: [...s.notes, note(text, taskId)].slice(-100) })),
       markSeen: () => set({ notesSeenAt: new Date().toISOString() }),
       clearNotes: () => set({ notes: [], notesSeenAt: new Date().toISOString() }),
@@ -122,31 +170,28 @@ export const useStore = create<S>()(
           return done(s, s.tasks.filter((x) => x.id !== id).map((x) => ({ ...x, dependsOn: x.dependsOn.filter((d) => d !== id) })), t ? [note(`Deleted ${t.title}`)] : [])
         }),
       setFilter: (f) => set((s) => ({ filter: { ...s.filter, ...f } })),
-      replaceAll: (tasks, releases) => set((s) => ({ ...done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)]), ...(releases && { releases }) })),
+      replaceAll: (tasks, extra) => set((s) => { const d = done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)]); return { ...d, ...(extra?.releases && { releases: extra.releases }), ...(extra?.projects && { projects: extra.projects }), ...(extra?.changelog && { changelog: [...extra.changelog, ...d.changelog].slice(-CAP) }) } }),
       reset: () => {
-        set({ tasks: [], settings: { urgentDays: 3, staleDays: 7, lang: 'en', mapOpacity: 0.8 }, dash: DEFAULT_DASH, releases: {}, templates: TEMPLATES, notes: [], notesSeenAt: '', filter: EMPTY })
+        set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, changelog: [], templates: TEMPLATES, notes: [], notesSeenAt: '', filter: EMPTY })
         useStore.persist?.clearStorage() // absent when there is no localStorage (tests, private modes)
       },
     }),
     {
       name: 'secondmind-tasks',
-      version: 7,
-      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, templates: s.templates, notes: s.notes, notesSeenAt: s.notesSeenAt }),
-      migrate: (state) => {
-        const s = state as { tasks?: Record<string, unknown>[] }
-        const st = (s as { settings?: object }).settings
-        return { ...s, notes: (s as { notes?: Note[] }).notes ?? [], notesSeenAt: (s as { notesSeenAt?: string }).notesSeenAt ?? '', templates: (s as { templates?: Template[] }).templates ?? TEMPLATES, settings: { urgentDays: 3, staleDays: 7, lang: 'en', mapOpacity: 0.8, ...st }, releases: (s as { releases?: object }).releases ?? {}, dash: normalizeDash((s as { dash?: unknown }).dash), tasks: (s.tasks ?? []).map(normalizeTask) } as never
-      },
+      version: 8,
+      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, changelog: s.changelog, templates: s.templates, notes: s.notes, notesSeenAt: s.notesSeenAt }),
+      migrate: (state) => migrateState(state) as never,
     },
   ),
 )
 
-export const matches = (t: Task, f: Filter) =>
-  (!f.project || t.project === f.project) && (!f.env || t.env === f.env) && (!f.tag || t.tags.includes(f.tag)) && (!f.release || t.release === f.release) &&
-  (!f.q.trim() || [t.title, t.notes, t.project, t.env, t.release, t.stakeholder, t.approver, ...t.tags, ...t.links].join('\n').toLowerCase().includes(f.q.trim().toLowerCase()))
+export const matches = (t: Task, f: Filter, projects: Record<string, ProjectConfig> = {}) =>
+  (!f.project || t.project === f.project) && (!f.env || t.env === f.env) && (!f.tag || t.tags.includes(f.tag)) && (!f.release || releaseOf(t, projects) === f.release) &&
+  (!f.q.trim() || [t.title, t.notes, t.project, t.env, releaseOf(t, projects), t.epic, t.stakeholder, t.approver, ...t.tags, ...t.links].join('\n').toLowerCase().includes(f.q.trim().toLowerCase()))
 
 export const useVisible = () => {
   const tasks = useStore((s) => s.tasks)
   const filter = useStore((s) => s.filter)
-  return tasks.filter((t) => matches(t, filter))
+  const projects = useStore((s) => s.projects)
+  return tasks.filter((t) => matches(t, filter, projects))
 }

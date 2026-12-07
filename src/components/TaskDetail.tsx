@@ -7,6 +7,7 @@ import { DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog
 import { Input } from '@/components/ui/input'
 import { Section } from '@/components/ui/section'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { releaseOf } from '@/lib/projects'
 import { checklistProgress, fmtDuration, isStale, isUrgent, linkKind, statusTrail, waitingDays } from '@/lib/tasks'
 import { STATUSES, type LogKind, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -78,7 +79,8 @@ function LogForm({ id }: { id: string }) {
 }
 
 export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void }) {
-  const { tasks, settings, setStatus, toggleResolved } = useStore()
+  const { tasks, settings, setStatus, toggleResolved, projects } = useStore()
+  const release = releaseOf(t, projects)
   const now = today()
   const urgent = isUrgent(t, settings.urgentDays, now)
   const stale = isStale(t, settings.staleDays, now)
@@ -126,7 +128,8 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
           <Item label="Due">{t.due && format(parseISO(t.due), 'MMM d, yyyy')}</Item>
           <Item label="Project">{t.project}</Item>
           <Item label="Environment">{t.env}</Item>
-          <Item label="Release">{t.release}</Item>
+          <Item label="Epic">{t.epic}</Item>
+          <Item label="Release">{release}</Item>
           <Item label="Tags" wrap>{t.tags.length > 0 && <span className="flex flex-wrap gap-1">{t.tags.map((x) => <TagChip key={x} tag={x} />)}</span>}</Item>
           <Item label="Requested by">{t.stakeholder}</Item>
           <Item label="Approver">{t.approver}</Item>

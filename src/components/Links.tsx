@@ -13,9 +13,10 @@ type Row = { url: string; kind: LinkKind; tasks: Task[] }
 const shown = (u: string) => u.replace(/^https?:\/\//i, '').replace(/\/$/, '')
 
 /** Every link from every card, one row per URL, grouped by the app it points to. */
-export function Links({ onOpen }: { onOpen: (t: Task) => void }) {
+export function Links({ onOpen, project }: { onOpen: (t: Task) => void; project?: string }) {
   const t = useT()
-  const visible = useVisible()
+  const all = useVisible()
+  const visible = useMemo(() => (project === undefined ? all : all.filter((x) => x.project === project)), [all, project])
   const [app, setApp] = useState<LinkKind | ''>('')
   const [copied, setCopied] = useState('')
   const rows = useMemo(() => {

@@ -17,7 +17,7 @@ export function defaultPhases(deployDate: string): Phase[] {
 
 export const newRelease = (deployDate = ''): ReleaseConfig => ({
   deployDate, phases: defaultPhases(deployDate), rollback: '', go: '',
-  approvals: ['Product owner', 'QA sign-off', 'Security'].map((label) => ({ id: id(), label, done: false })),
+  approvals: [],
 })
 
 /** Days until deployment (negative once past); null when no date is set. */
@@ -31,14 +31,14 @@ export type Warning = { kind: 'late' | 'blocked' | 'outside' | 'uat' | 'after' |
 export const BLOCKING: Warning['kind'][] = ['late', 'blocked', 'outside', 'uat']
 
 /** Problems in the open tasks of one release. `all` is every task (dependencies may live outside the release). */
-export function releaseWarnings(tasks: Task[], name: string, c: ReleaseConfig | undefined, all: Task[], now: string, staleDays: number): Warning[] {
+export function releaseWarnings(tasks: Task[], name: string, c: ReleaseConfig | undefined, all: Task[], now: string, staleDays: number, relOf: (t: Task) => string): Warning[] {
   const open = tasks.filter((t) => t.status !== 'done')
   const uat = c?.phases.find((p) => /uat/i.test(p.name) && p.start)
   const out: Warning[] = []
   for (const t of open) {
     if (t.due && t.due < now) out.push({ kind: 'late', task: t })
     if (isBlocked(t, all)) out.push({ kind: 'blocked', task: t })
-    if (t.dependsOn.some((d) => { const x = all.find((y) => y.id === d); return x && x.status !== 'done' && x.release !== name })) out.push({ kind: 'outside', task: t })
+    if (t.dependsOn.some((d) => { const x = all.find((y) => y.id === d); return x && x.status !== 'done' && relOf(x) !== name })) out.push({ kind: 'outside', task: t })
     if (uat && now >= uat.start && t.status !== 'inprogress') out.push({ kind: 'uat', task: t })
     if (c?.deployDate && t.due && t.due > c.deployDate) out.push({ kind: 'after', task: t })
     if (isStale(t, staleDays, now)) out.push({ kind: 'stale', task: t })
@@ -56,8 +56,8 @@ export function releaseNotes(tasks: Task[], name: string): string {
   return [`# ${name}`, '', ...(lines.length ? lines : ['No finished tasks yet.'])].join('\n')
 }
 
-/** Release names from tasks and saved configs, soonest deployment first, then by name. */
-export function releaseNames(tasks: Task[], releases: Record<string, ReleaseConfig>): string[] {
-  const names = [...new Set([...tasks.map((t) => t.release).filter(Boolean), ...Object.keys(releases)])]
+/** Release names from projects and saved configs, soonest deployment first, then by name. */
+export function releaseNames(fromProjects: string[], releases: Record<string, ReleaseConfig>): string[] {
+  const names = [...new Set([...fromProjects.filter(Boolean), ...Object.keys(releases)])]
   return names.sort((a, b) => (releases[a]?.deployDate || '9').localeCompare(releases[b]?.deployDate || '9') || a.localeCompare(b, undefined, { numeric: true }))
 }

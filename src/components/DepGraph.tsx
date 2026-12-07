@@ -10,7 +10,7 @@ import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
 import { Hint } from '@/components/ui/tooltip'
-import { DueStamp, lightCard, TagChip, today } from './TaskCard'
+import { DueStamp, lightCard, TagChip, today, useProjectCard } from './TaskCard'
 
 const W = 264, H = 140, GAP = 24
 
@@ -21,8 +21,9 @@ function TaskNode({ data }: NodeProps<Node<Data>>) {
   const t = useT()
   const { task, blocked, ready, dir, quadrant } = data
   const status = STATUSES.find((s) => s.id === task.status)!
+  const pc = useProjectCard(task.project, false)
   return (
-    <div className={cn('float flex h-[140px] w-[264px] cursor-pointer overflow-hidden rounded-xl border border-section bg-card-raised text-left hover-lift', lightCard)}>
+    <div style={pc.style} className={cn('float flex h-[140px] w-[264px] cursor-pointer overflow-hidden rounded-xl border border-section bg-card-raised text-left hover-lift', lightCard, pc.className)}>
       <Handle type="target" position={dir === 'LR' ? Position.Left : Position.Top} />
       <span className={cn('w-1.5 shrink-0', status.dot)} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3">

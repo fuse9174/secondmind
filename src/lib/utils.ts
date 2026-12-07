@@ -15,3 +15,12 @@ export function transition(fn: () => void) {
   // a newer change skips the previous transition; ignore the resulting rejections
   t.ready.catch(() => {}); t.finished.catch(() => {}); t.updateCallbackDone.catch(() => {})
 }
+
+/** Saves text as a file through a temporary link. */
+export function download(name: string, text: string, type: string) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([text], { type }))
+  a.download = name
+  a.click()
+  URL.revokeObjectURL(a.href)
+}

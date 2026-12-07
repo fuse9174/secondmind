@@ -146,6 +146,10 @@
 .react-flow__controls-button:hover { background: var(--accent); }
 
 .float { box-shadow: var(--shadow-float); }
+/* project colour on cards: a 22% tint over the normal card colour, plus a left stripe on .proj-card */
+.proj-bg, .proj-card { background-color: color-mix(in oklab, var(--pc) 22%, var(--card-raised)); }
+.dark .proj-bg, .dark .proj-card { background-color: color-mix(in oklab, var(--pc) 22%, #d8d8d5); }
+.proj-card { border-left: 3px solid var(--pc); }
 
 /* Hover that can be seen: tinted row with an accent stripe, and a lift for cards */
 @utility hover-row { transition: background-color 150ms, box-shadow 150ms; &:hover { background-color: var(--hover); box-shadow: inset 3px 0 0 var(--primary); } }

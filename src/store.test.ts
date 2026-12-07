@@ -29,15 +29,14 @@ describe('answers and templates', () => {
   })
   it('saves, edits, removes and resets templates', () => {
     const t = { id: 'n', label: 'N', title: '', notes: '', checklist: [], tags: [], priority: '' as const }
-    useStore.getState().resetTemplates()
+    useStore.setState({ templates: [] })
     useStore.getState().saveTemplate(t)
     expect(useStore.getState().templates.at(-1)).toEqual(t)
     useStore.getState().saveTemplate({ ...t, label: 'M' })
     expect(useStore.getState().templates.filter((x) => x.id === 'n')).toHaveLength(1)
     useStore.getState().removeTemplate('n')
     expect(useStore.getState().templates.some((x) => x.id === 'n')).toBe(false)
-    useStore.getState().saveTemplate(t); useStore.getState().resetTemplates()
-    expect(useStore.getState().templates).toHaveLength(4)
+    expect(useStore.getState().templates).toHaveLength(0) // no presets
   })
 })
 
@@ -47,7 +46,7 @@ describe('reset', () => {
     ;(globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }
   })
   it('empties tasks, settings and filter', () => {
-    useStore.setState({ tasks: [{ id: 'a' } as never], settings: { urgentDays: 9, staleDays: 7, lang: 'en' as const, mapOpacity: 0.8 }, filter: { project: 'P', env: '', tag: '', release: '', q: '' } })
+    useStore.setState({ tasks: [{ id: 'a' } as never], settings: { urgentDays: 9, staleDays: 7, lang: 'en' as const, mapOpacity: 0.8, lastBackup: '', clock: { x: -1, y: -1, min: false } }, filter: { project: 'P', env: '', tag: '', release: '', q: '' } })
     useStore.getState().reset()
     const s = useStore.getState()
     expect(s.tasks).toEqual([])
@@ -86,8 +85,9 @@ describe('notifications and dependency rule', () => {
   })
   it('filters by release, keeps release configs, and clamps minimap opacity', () => {
     const f = { project: '', env: '', tag: '', release: 'v2', q: '' }
-    expect(matches({ ...t('a', ''), release: 'v2' } as Task, f)).toBe(true)
-    expect(matches({ ...t('a', ''), release: 'v1' } as Task, f)).toBe(false)
+    const pr = { P: { color: '#000', description: '', owner: '', status: 'active' as const, start: '', end: '', release: 'v2' } }
+    expect(matches(t('a', 'P'), f, pr)).toBe(true) // task -> project -> release
+    expect(matches(t('a', 'Q'), f, pr)).toBe(false)
     const st = useStore.getState()
     st.saveRelease('v2', { deployDate: '2026-12-20', phases: [], approvals: [], rollback: '', go: '' })
     expect(useStore.getState().releases.v2.deployDate).toBe('2026-12-20')

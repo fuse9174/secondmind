@@ -7,6 +7,7 @@ import type { Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/store'
 import { useT } from '@/lib/i18n'
+import { tagColor } from '@/lib/tags'
 
 export const today = () => format(new Date(), 'yyyy-MM-dd')
 export const fmt = (iso: string) => format(new Date(iso), 'MMM d HH:mm')
@@ -33,7 +34,14 @@ export function DueStamp({ task }: { task: Task }) {
 }
 
 export function TagChip({ tag }: { tag: string }) {
-  return <span className="rounded-md border bg-secondary px-1.5 py-0.5 text-xs text-secondary-foreground">#{tag}</span>
+  const { hue: _, ...style } = tagColor(tag)
+  return <span style={style} className="rounded-md border px-1.5 py-0.5 text-xs">#{tag}</span>
+}
+
+/** Cards of a configured project take its colour: a tint, plus a left stripe unless the card has its own (diagram nodes). */
+export function useProjectCard(project: string, stripe = true) {
+  const color = useStore((s) => s.projects[project]?.color)
+  return color ? { className: stripe ? 'proj-card' : 'proj-bg', style: { '--pc': color } as React.CSSProperties } : { className: '', style: undefined }
 }
 
 /** Dark mode cards are near-white; .on-light re-scopes the text and border tokens for them. */
@@ -41,12 +49,13 @@ export const lightCard = 'dark:bg-[#d8d8d5] dark:text-[#1c1c1e] dark:on-light'
 
 export function CardBody({ task, className, ...rest }: { task: Task } & React.ComponentProps<'div'>) {
   const t = useT()
+  const pc = useProjectCard(task.project)
   const all = useStore((s) => s.tasks)
   const staleDays = useStore((s) => s.settings.staleDays)
   const { done, total } = checklistProgress(task)
   const stale = isStale(task, staleDays, today())
   const blocked = isBlocked(task, all)
-  const meta = [task.project, task.env, task.release, ...task.tags.map((t) => `#${t}`)].filter(Boolean).join(' · ')
+  const meta = [task.project, task.env, task.epic, ...task.tags.map((t) => `#${t}`)].filter(Boolean).join(' · ')
   const stamp =
     task.status === 'done' && task.finishedAt ? `${t('Finished')} ${fmt(task.finishedAt)}`
     : task.status === 'waiting' && task.waitingAt ? `${t('Waiting since')} ${fmt(task.waitingAt)}`
@@ -54,9 +63,11 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
   return (
     <div
       {...rest}
+      style={{ ...pc.style, ...rest.style }}
       className={cn(
         'rounded-lg border border-border/60 bg-card-raised px-3 py-2.5 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_14px_-6px_rgb(0_0_0/0.16)] hover-lift',
         lightCard,
+        pc.className,
         task.status === 'done' && 'text-muted-foreground',
         className,
       )}

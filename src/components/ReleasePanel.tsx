@@ -10,6 +10,7 @@ import { useT } from '@/lib/i18n'
 import { canGo, daysToDeploy, newRelease, phaseAt, releaseNames, releaseNotes, releaseWarnings, type Warning } from '@/lib/releases'
 import { STATUSES, type ReleaseConfig, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { releaseOf } from '@/lib/projects'
 import { useStore, useVisible } from '@/store'
 import { Count } from './Count'
 import { ReleaseConfigDialog } from './ReleaseConfigDialog'
@@ -59,13 +60,15 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
   const tasks = useVisible()
   const all = useStore((s) => s.tasks)
   const releases = useStore((s) => s.releases)
+  const projects = useStore((s) => s.projects)
   const saveRelease = useStore((s) => s.saveRelease)
   const removeRelease = useStore((s) => s.removeRelease)
   const notify = useStore((s) => s.notify)
   const staleDays = useStore((s) => s.settings.staleDays)
   const now = today()
-  const names = useMemo(() => releaseNames(tasks, releases), [tasks, releases])
-  const hasNone = tasks.some((x) => !x.release)
+  const relOf = useMemo(() => (x: Task) => releaseOf(x, projects), [projects])
+  const names = useMemo(() => releaseNames(Object.values(projects).map((p) => p.release), releases), [projects, releases])
+  const hasNone = tasks.some((x) => !relOf(x))
   const [pick, setPick] = useState<string | null>(null)
   const sel = pick !== null && (pick === '' ? hasNone : names.includes(pick)) ? pick : names[0] ?? (hasNone ? '' : null)
   const [cfg, setCfg] = useState(false)
@@ -73,9 +76,9 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
   const [newName, setNewName] = useState('')
   const [item, setItem] = useState('')
 
-  const mine = sel === null ? [] : tasks.filter((x) => x.release === sel)
+  const mine = sel === null ? [] : tasks.filter((x) => relOf(x) === sel)
   const c = sel ? releases[sel] : undefined
-  const warnings = useMemo(() => (sel ? releaseWarnings(mine, sel, c, all, now, staleDays) : []), [mine, sel, c, all, now, staleDays])
+  const warnings = useMemo(() => (sel ? releaseWarnings(mine, sel, c, all, now, staleDays, relOf) : []), [mine, sel, c, all, now, staleDays, relOf])
   const ok = canGo(warnings)
   const doneN = mine.filter((x) => x.status === 'done').length
   const left = daysToDeploy(c ?? { deployDate: '' }, now)
@@ -95,7 +98,7 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={t('Releases')}>
         {names.map((n) => {
-          const k = tasks.filter((x) => x.release === n).length
+          const k = tasks.filter((x) => relOf(x) === n).length
           const d = daysToDeploy(releases[n] ?? { deployDate: '' }, now)
           return (
             <button key={n} role="tab" aria-selected={sel === n} onClick={() => setPick(n)}
@@ -105,7 +108,7 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
             </button>
           )
         })}
-        {hasNone && <button role="tab" aria-selected={sel === ''} onClick={() => setPick('')} className={cn('flex h-9 items-center gap-2 rounded-xl border border-dashed px-3 text-sm hover:bg-hover', sel === '' && 'bg-foreground text-background hover:bg-foreground')}>{t('No release')}<span className="font-mono text-xs opacity-70">({tasks.filter((x) => !x.release).length})</span></button>}
+        {hasNone && <button role="tab" aria-selected={sel === ''} onClick={() => setPick('')} className={cn('flex h-9 items-center gap-2 rounded-xl border border-dashed px-3 text-sm hover:bg-hover', sel === '' && 'bg-foreground text-background hover:bg-foreground')}>{t('No release')}<span className="font-mono text-xs opacity-70">({tasks.filter((x) => !relOf(x)).length})</span></button>}
         {adding ? (
           <form className="flex items-center gap-1" onSubmit={(e) => { e.preventDefault(); addRelease() }}>
             <Input autoFocus className="h-9 w-36" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t('Release name')} aria-label={t('Release name')} />
@@ -123,6 +126,7 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               <span>{c?.deployDate ? `${t('Deployment')} ${day(c.deployDate)}` : t('No deployment date')}</span>
               {left !== null && <span className={cn('font-mono text-xs', left < 0 ? 'text-muted-foreground' : left <= 3 && 'text-destructive')}>{left < 0 ? t('deployed {n} days ago', { n: -left }) : left === 0 ? t('deploys today') : t('deploys in {n} days', { n: left })}</span>}
+              {Object.entries(projects).some(([, pr]) => pr.release === sel) && <span className="text-xs text-muted-foreground">{t('Projects')}: {Object.entries(projects).filter(([, pr]) => pr.release === sel).map(([n]) => n).join(', ')}</span>}
               {phase && <span className="rounded-md bg-secondary px-2 py-0.5 text-xs">{t('Now')}: {phase.name}</span>}
               <span className="ml-auto font-mono text-xs text-muted-foreground">{t('{d} of {n} done ({p}%)', { d: doneN, n: mine.length, p: mine.length ? Math.round((doneN / mine.length) * 100) : 0 })}</span>
             </div>

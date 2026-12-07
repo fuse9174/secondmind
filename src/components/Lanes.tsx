@@ -8,8 +8,10 @@ import { inRange, isBlocked, quadrantOf, type Range } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn, transition } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
+import { groupByWeek } from '@/lib/weeks'
 import { Count } from './Count'
-import { CardBody, DueStamp, lightCard, StatusChip, TaskCard, today } from './TaskCard'
+import { TaskTable } from './TaskTable'
+import { CardBody, DueStamp, lightCard, TaskCard, today, useProjectCard } from './TaskCard'
 
 type Lane = { id: string; title: string; hint?: string; dot?: string; bg?: string; tasks: Task[] }
 
@@ -56,9 +58,10 @@ function Dnd({ children, tasks, onDrop }: { children: React.ReactNode; tasks: Ta
 function MiniCard({ task, onOpen }: { task: Task; onOpen: (t: Task) => void }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: task.id })
   const all = useStore((s) => s.tasks)
+  const pc = useProjectCard(task.project)
   return (
-    <div ref={setNodeRef} {...listeners} {...attributes} onClick={() => onOpen(task)}
-      className={cn('shrink-0 cursor-grab touch-none rounded-lg border border-border/60 bg-card-raised px-3 py-2 text-sm hover-lift focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:outline-none', lightCard, isDragging && 'opacity-40')}>
+    <div ref={setNodeRef} {...listeners} {...attributes} onClick={() => onOpen(task)} style={pc.style}
+      className={cn('shrink-0 cursor-grab touch-none rounded-lg border border-border/60 bg-card-raised px-3 py-2 text-sm hover-lift focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:outline-none', lightCard, pc.className, isDragging && 'opacity-40')}>
       <div className="line-clamp-2 font-medium">{task.title}</div>
       <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
         <DueStamp task={task} />
@@ -91,11 +94,12 @@ function Quad({ q, tasks, focused, onOpen, onAdd, onFocus }: { q: (typeof QUADRA
 /** A 2 x 2 grid: columns are urgent / not urgent, rows are high / low priority. Add in place, focus one quadrant, or switch to a list. */
 export function Matrix({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCreate: (priority: 'high' | 'low', urgent: boolean) => void }) {
   const t = useT()
-  const open = useVisible().filter((x) => x.status !== 'done') // done tasks leave the matrix
+  const all = useVisible()
+  const open = all.filter((x) => x.status !== 'done') // done tasks leave the matrix
   const days = useStore((s) => s.settings.urgentDays)
   const patch = useStore((s) => s.patch)
   const now = today()
-  const [view, setView] = useState<'matrix' | 'list'>('matrix')
+  const [view, setView] = useState<'matrix' | 'list' | 'table'>('matrix')
   const [focus, setFocus] = useState<string | null>(null)
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && focus && !document.querySelector('[role=dialog]')) setFocus(null) }
@@ -108,13 +112,14 @@ export function Matrix({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCrea
     const q = QUADRANTS.find((x) => x.id === l)
     patch(id, q ? { priority: q.priority, urgent: q.urgent } : { priority: '', urgent: null })
   }
+  const weekGroups = groupByWeek(all, now)
   const axis = 'text-xs text-muted-foreground'
   return (
     <Dnd tasks={open} onDrop={drop}>
-      <div className="grid gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
         <div className="flex items-center gap-2">
-          <Tabs value={view} onValueChange={(v) => transition(() => setView(v as 'matrix' | 'list'))}>
-            <TabsList><TabsTrigger value="matrix">{t('Matrix')}</TabsTrigger><TabsTrigger value="list">{t('List')}</TabsTrigger></TabsList>
+          <Tabs value={view} onValueChange={(v) => transition(() => setView(v as 'matrix' | 'list' | 'table'))}>
+            <TabsList><TabsTrigger value="matrix">{t('Matrix')}</TabsTrigger><TabsTrigger value="list">{t('List')}</TabsTrigger><TabsTrigger value="table">{t('Table')}</TabsTrigger></TabsList>
           </Tabs>
           {focus && <button onClick={() => transition(() => setFocus(null))} className="h-8 rounded-lg border px-3 text-sm hover:bg-hover">{t('Show all quadrants')}</button>}
         </div>
@@ -149,30 +154,13 @@ export function Matrix({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCrea
             </div>
             <ToSort tasks={unsorted} onOpen={onOpen} />
           </>
+        ) : view === 'list' ? (
+          <TaskTable onOpen={onOpen} groups={[...QUADRANTS.map((q) => ({ key: q.id, label: `${t(q.hint)} · ${t(q.label)}`, tasks: of(q.id) })), { key: 'sort', label: 'To sort', tasks: unsorted }]} />
         ) : (
-          <div className="grid gap-4">
-            {QUADRANTS.map((q) => (
-              <section key={q.id}>
-                <h3 className="mb-1 flex items-center gap-2 px-1 text-sm font-medium"><span className={cn('size-2.5 rounded-full', q.dot)} />{t(q.hint)} <span className="font-normal text-muted-foreground">· {t(q.label)}</span><Count n={of(q.id).length} /></h3>
-                <ul className="rounded-xl border border-section">{of(q.id).map((x) => <ListRow key={x.id} task={x} onOpen={onOpen} />)}{of(q.id).length === 0 && <li className="px-3 py-3 text-sm text-muted-foreground">{t('Nothing here')}</li>}</ul>
-              </section>
-            ))}
-            <section><h3 className="mb-1 px-1 text-sm font-medium">{t('To sort')}<Count n={unsorted.length} /></h3><ul className="rounded-xl border border-section">{unsorted.map((x) => <ListRow key={x.id} task={x} onOpen={onOpen} />)}{unsorted.length === 0 && <li className="px-3 py-3 text-sm text-muted-foreground">{t('Nothing here')}</li>}</ul></section>
-          </div>
+          <TaskTable panel onOpen={onOpen} groups={weekGroups} />
         )}
       </div>
     </Dnd>
-  )
-}
-
-function ListRow({ task, onOpen }: { task: Task; onOpen: (t: Task) => void }) {
-  return (
-    <li className="border-b last:border-0">
-      <button onClick={() => onOpen(task)} className="grid w-full grid-cols-[minmax(0,1fr)_6.5rem_3.5rem] items-center gap-3 px-3 py-2 text-left text-sm hover-row sm:grid-cols-[minmax(0,1fr)_6.5rem_7rem_3.5rem]">
-        <span className="truncate">{task.title}</span><StatusChip status={task.status} />
-        <span className="hidden truncate text-xs text-muted-foreground sm:block">{task.project}</span><DueStamp task={task} />
-      </button>
-    </li>
   )
 }
 
@@ -215,7 +203,7 @@ export function Board({ onOpen }: { onOpen: (t: Task) => void }) {
       <Dnd tasks={tasks} onDrop={(id, l) => setStatus(id, l as Task['status'])}>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {STATUSES.map((s) => (
-            <LaneBox key={s.id} onOpen={onOpen} className="h-[26rem]" lane={{ id: s.id, title: tt(s.label), dot: s.dot, tasks: tasks.filter((t) => t.status === s.id) }} />
+            <LaneBox key={s.id} onOpen={onOpen} className="h-[36rem]" lane={{ id: s.id, title: tt(s.label), dot: s.dot, tasks: tasks.filter((t) => t.status === s.id) }} />
           ))}
         </div>
       </Dnd>

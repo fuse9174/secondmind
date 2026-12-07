@@ -4,7 +4,7 @@ import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
   id, title: id, notes: '', status: 'backlog', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [],
-  stakeholder: '', approver: '', checklist: [], dependsOn: [], links: [], project: 'P', env: '', release: '', tags: [], ...o,
+  stakeholder: '', approver: '', checklist: [], dependsOn: [], links: [], project: 'P', env: '', epic: '', tags: [], ...o,
 })
 const today = '2026-12-07' // Monday
 

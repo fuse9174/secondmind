@@ -118,6 +118,7 @@ export function commit(prev: Task | null, next: Task, now = new Date().toISOStri
   if (next.due !== prev.due) lines.push(`Due ${dd(prev.due)} → ${dd(next.due)}`)
   if (next.project !== prev.project) lines.push(`Project ${prev.project || 'none'} → ${next.project || 'none'}`)
   if (next.env !== prev.env) lines.push(`Environment ${prev.env || 'none'} → ${next.env || 'none'}`)
+  if (next.epic !== prev.epic) lines.push(`Epic ${prev.epic || 'none'} → ${next.epic || 'none'}`)
   if (next.stakeholder !== prev.stakeholder) lines.push(`Stakeholder ${prev.stakeholder || 'none'} → ${next.stakeholder || 'none'}`)
   if (next.approver !== prev.approver) lines.push(`Approver ${prev.approver || 'none'} → ${next.approver || 'none'}`)
   return { ...t, history: [...prev.history, ...lines.map((text) => ({ at: now, text }))] }
@@ -147,10 +148,11 @@ export function normalizeTask(raw: Record<string, unknown>): Task {
   const legacy = q ? { priority: q === 'q1' || q === 'q2' ? 'high' : 'low', urgent: q === 'q1' || q === 'q3' } : {}
   const t = {
     id: '', title: '', notes: '', status: 'backlog', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
-    dependsOn: [], links: [], project: '', env: '', release: '', tags: [],
+    dependsOn: [], links: [], project: '', env: '', epic: '', tags: [],
     ...legacy,
     ...raw,
   } as Task
+  delete (t as { release?: string }).release // release lives on the project now
   if (!Array.isArray(raw.history)) {
     // old cards: rebuild what the timestamps already say
     t.history = [

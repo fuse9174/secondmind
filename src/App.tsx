@@ -1,4 +1,4 @@
-import { CalendarDays, GanttChart, LayoutGrid, Link2, ListTodo, Network, Plus, Rocket, Wrench, Zap } from 'lucide-react'
+import { CalendarDays, FolderKanban, GanttChart, History, LayoutGrid, Link2, ListTodo, Network, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
@@ -18,21 +18,24 @@ import { DepGraph } from '@/components/DepGraph'
 import { Timeline } from '@/components/Timeline'
 import { Releases } from '@/components/Releases'
 import { Links } from '@/components/Links'
+import { Projects } from '@/components/Projects'
+import { Changelog } from '@/components/Changelog'
+import { FloatingClock } from '@/components/FloatingClock'
 import { Weather } from '@/components/Weather'
 import { WeeklyDialog } from '@/components/WeeklyDialog'
 import { QuickAdd } from '@/components/QuickAdd'
 import { Board, Matrix } from '@/components/Lanes'
 import { blank, TaskDialog, type Editing } from '@/components/TaskDialog'
-import { normalizeTask } from '@/lib/tasks'
-import { cn, navRow, transition } from '@/lib/utils'
+import { migrateState } from '@/lib/migrate'
+import { cn, download, navRow, transition } from '@/lib/utils'
 import type { Task } from '@/lib/types'
 import { useStore } from '@/store'
 import { useHtmlLang, useT } from '@/lib/i18n'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
 const Tools = lazy(() => import('@/components/Tools'))
-const VIEWS = ['Overview', 'Tasks', 'Timeline', 'Dependencies', 'Releases', 'Links', 'Tools'] as const
-const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Timeline: GanttChart, Dependencies: Network, Releases: Rocket, Links: Link2, Tools: Wrench }
+const VIEWS = ['Overview', 'Tasks', 'Projects', 'Timeline', 'Dependencies', 'Releases', 'Links', 'Changelog', 'Tools'] as const
+const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Projects: FolderKanban, Changelog: History, Timeline: GanttChart, Dependencies: Network, Releases: Rocket, Links: Link2, Tools: Wrench }
 
 export default function App() {
   const t = useT()
@@ -51,7 +54,7 @@ export default function App() {
   const [dailyOpen, setDailyOpen] = useState(false)
   const [quick, setQuick] = useState(false)
   const search = useRef<HTMLInputElement>(null)
-  const { tasks, replaceAll, settings, notify } = useStore()
+  const { tasks, replaceAll, settings, notify, markBackup } = useStore()
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey
@@ -68,10 +71,9 @@ export default function App() {
   }, [notify])
 
   const exportJson = () => {
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ tasks, releases: useStore.getState().releases }, null, 2)], { type: 'application/json' }))
-    a.download = 'tasks.json'
-    a.click()
+    const { releases, projects, changelog } = useStore.getState()
+    download('tasks.json', JSON.stringify({ tasks, releases, projects, changelog }, null, 2), 'application/json')
+    markBackup()
   }
   const importJson = async (f?: File) => {
     if (!f) return
@@ -79,11 +81,13 @@ export default function App() {
       const raw = JSON.parse(await f.text())
       const data = Array.isArray(raw) ? raw : raw?.tasks // older backups are a bare task list
       if (!Array.isArray(data) || !data.every((t) => t && typeof t.id === 'string' && typeof t.title === 'string')) throw 0
-      if (confirm(`Replace ${tasks.length} current tasks with ${data.length} imported?`)) replaceAll(data.map(normalizeTask), Array.isArray(raw) ? undefined : raw.releases && typeof raw.releases === 'object' ? raw.releases : {})
+      const m = migrateState({ tasks: data, ...(Array.isArray(raw) ? {} : { releases: raw.releases, projects: raw.projects, changelog: raw.changelog }) })
+      if (confirm(`Replace ${tasks.length} current tasks with ${data.length} imported?`)) replaceAll(m.tasks, { releases: m.releases, projects: m.projects, changelog: m.changelog })
     } catch {
       alert('Not a valid tasks.json')
     }
   }
+  const lastBackup = settings.lastBackup ? format(new Date(settings.lastBackup), 'MMM d, HH:mm') : t('never')
 
   return (
     <>
@@ -117,7 +121,7 @@ export default function App() {
           <span className="float inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'EEE, MMM d')}<Weather /></span>
           <ThemeToggle />
           <Bell onOpen={(id) => { const t = useStore.getState().tasks.find((x) => x.id === id); if (t) open(t) }} />
-          {view !== 'Tools' && (
+          {view !== 'Tools' && view !== 'Changelog' && (
             <>
               <SearchBox inputRef={search} onOpen={open} />
               <FilterMenu />
@@ -128,7 +132,7 @@ export default function App() {
         </header>
         {view === 'Overview' && <Overview go={go} onOpen={open} />}
         {view === 'Tasks' && (
-          <div className="grid gap-8">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
             <section>
               <h2 className="mb-3 text-base font-medium">{t('Priority matrix')}</h2>
               <Matrix onOpen={open} onCreate={(priority, urgent) => setEditing({ task: { ...blank(tasks, settings.urgentDays), priority, urgent }, edit: true })} />
@@ -136,11 +140,18 @@ export default function App() {
             <Board onOpen={open} />
           </div>
         )}
+        {view === 'Projects' && <Projects onOpen={open} onCreate={(project) => setEditing({ task: { ...blank(tasks, settings.urgentDays), project }, edit: true })} />}
+        {view === 'Changelog' && <Changelog onOpen={open} />}
         {view === 'Timeline' && <Timeline onOpen={open} />}
         {view === 'Dependencies' && <DepGraph onOpen={open} />}
         {view === 'Releases' && <Releases onOpen={open} />}
         {view === 'Links' && <Links onOpen={open} />}
         {view === 'Tools' && <Suspense fallback={<p className="text-sm text-muted-foreground">{t('Loading')}</p>}><Tools /></Suspense>}
+        <footer role="note" className="mt-12 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-amber-600/40 pt-3 text-xs text-muted-foreground">
+          <TriangleAlert className="size-4 shrink-0 text-amber-600" aria-hidden />
+          <p className="min-w-0 flex-1">{t('All data is stored only in this browser, not on a server. Clearing site data, private mode, or another browser or device loses it. Export a backup regularly.')} <span className="font-mono">{t('Last backup')}: {lastBackup}</span></p>
+          <Button variant="outline" size="sm" className="h-7 rounded-lg" onClick={exportJson}>{t('Back up now')}</Button>
+        </footer>
       </main>
       <TaskDialog editing={editing} onClose={() => setEditing(null)} />
     </div>
@@ -148,6 +159,7 @@ export default function App() {
     <WeeklyDialog open={weeklyOpen} onClose={() => setWeeklyOpen(false)} />
     <ProjectReportDialog open={projectOpen} onClose={() => setProjectOpen(false)} />
     <DailyDialog open={dailyOpen} onClose={() => setDailyOpen(false)} />
+    <FloatingClock />
     <QuickAdd open={quick} onClose={() => setQuick(false)} />
     <Toaster onOpen={(id) => { const t = useStore.getState().tasks.find((x) => x.id === id); if (t) open(t) }} />
     </>

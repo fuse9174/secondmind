@@ -16,7 +16,8 @@ export function FilterMenu() {
   const setStoreFilter = useStore((s) => s.setFilter)
   const setFilter = (p: Partial<Filter>) => transition(() => setStoreFilter(p))
   const active = FIELDS.filter((f) => filter[f.k]).length
-  const options = (k: keyof Filter) => [...new Set(tasks.flatMap((t) => (k === 'tag' ? t.tags : [t[k as 'project' | 'env' | 'release']])).filter(Boolean))].sort()
+  const projects = useStore((s) => s.projects)
+  const options = (k: keyof Filter) => [...new Set(k === 'release' ? Object.values(projects).map((p) => p.release) : tasks.flatMap((t) => (k === 'tag' ? t.tags : [t[k as 'project' | 'env']])).filter(Boolean))].filter(Boolean).sort()
   return (
     <Popover>
       <PopoverTrigger asChild>

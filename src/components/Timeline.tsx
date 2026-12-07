@@ -21,11 +21,13 @@ const hatchStyle = { backgroundImage: 'repeating-linear-gradient(45deg, rgb(255 
 
 type Row = { kind: 'group'; key: string; label: string; depth: number; count: number; kids: Row[] } | { kind: 'task'; task: Task; start: string; end: string }
 
-export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
+export function Timeline({ onOpen, project }: { onOpen: (t: Task) => void; project?: string }) {
   const t = useT()
-  const tasks = useVisible()
+  const all = useVisible()
+  const tasks = useMemo(() => (project === undefined ? all : all.filter((x) => x.project === project)), [all, project])
   const now = getToday()
-  const [byProject, setByProject] = useState(true)
+  const [byProject, setByProject] = useState(project === undefined)
+  const [byEpic, setByEpic] = useState(project !== undefined)
   const [byEnv, setByEnv] = useState(false)
   const [zoom, setZoom] = useState<Zoom>('month')
   const [closed, setClosed] = useState<Set<string>>(new Set())
@@ -37,7 +39,7 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
     const spans = dated.flatMap((d) => (d.s ? [d.s.start, d.s.end] : [])).concat(now).sort()
     const min = format(addDays(parseISO(spans[0]), -7), 'yyyy-MM-dd')
     const days = differenceInCalendarDays(parseISO(spans.at(-1)!), parseISO(min)) + 15
-    const keys = [byProject && ((t: Task) => t.project || 'No project'), byEnv && ((t: Task) => t.env || 'No environment')].filter(Boolean) as ((t: Task) => string)[]
+    const keys = [byProject && ((t: Task) => t.project || 'No project'), byEpic && ((t: Task) => t.epic || 'No epic'), byEnv && ((t: Task) => t.env || 'No environment')].filter(Boolean) as ((t: Task) => string)[]
     const rows: Row[] = []
     const walk = (items: typeof dated, depth: number, path: string, out: Row[]) => {
       const key = keys[depth]
@@ -61,7 +63,7 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
       rows.push({ kind: 'group', key: '/unscheduled', label: 'Unscheduled', depth: 0, count: none.length, kids })
     }
     return { rows, min, days }
-  }, [tasks, now, byProject, byEnv, closed])
+  }, [tasks, now, byProject, byEpic, byEnv, closed])
 
   const x = (d: string) => differenceInCalendarDays(parseISO(d), parseISO(min)) * px
   useEffect(() => {
@@ -102,7 +104,8 @@ export function Timeline({ onOpen }: { onOpen: (t: Task) => void }) {
     <section className="grid gap-3">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <span className="text-sm text-muted-foreground">{t('Group by')}</span>
-        <Label className="gap-2"><Checkbox checked={byProject} onCheckedChange={(c) => transition(() => setByProject(!!c))} />{t('Project')}</Label>
+        {project === undefined && <Label className="gap-2"><Checkbox checked={byProject} onCheckedChange={(c) => transition(() => setByProject(!!c))} />{t('Project')}</Label>}
+        <Label className="gap-2"><Checkbox checked={byEpic} onCheckedChange={(c) => transition(() => setByEpic(!!c))} />{t('Epic')}</Label>
         <Label className="gap-2"><Checkbox checked={byEnv} onCheckedChange={(c) => transition(() => setByEnv(!!c))} />{t('Environment')}</Label>
         <Button variant="ghost" size="sm" className="h-8 rounded-lg" onClick={() => transition(() => setClosed(new Set(groupKeys(rows))))}><ChevronsDownUp />{t('Collapse all')}</Button>
         <Button variant="ghost" size="sm" className="h-8 rounded-lg" onClick={() => transition(() => setClosed(new Set()))}><ChevronsUpDown />{t('Expand all')}</Button>
