@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyStatus, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
+import { applyStatus, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle } from './tasks'
 import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
@@ -105,4 +105,10 @@ it('normalizeTask converts the old quadrant field', () => {
   expect(normalizeTask({ id: 'a', quadrant: 'q2' })).toMatchObject({ priority: 'high', urgent: false, startedAt: '' })
   expect(normalizeTask({ id: 'b', quadrant: 'q3' })).toMatchObject({ priority: 'low', urgent: true })
   expect(normalizeTask({ id: 'c', quadrant: null })).toMatchObject({ priority: '', urgent: null })
+})
+
+it('defaults: due is urgent window + 1 day, project and env come from the latest task that has them', () => {
+  const r = defaults([t('a', { project: 'Old', env: 'dev' }), t('b', { project: 'Payments' }), t('c')], 3, '2026-12-07')
+  expect(r).toEqual({ due: '2026-12-11', project: 'Payments', env: 'dev' })
+  expect(defaults([], 3, '2026-12-07')).toEqual({ due: '2026-12-11', project: '', env: '' })
 })

@@ -14,7 +14,7 @@ function LaneBox({ lane, onOpen, className }: { lane: Lane; onOpen: (t: Task) =>
   return (
     <section
       ref={setNodeRef}
-      className={cn('flex min-h-40 flex-col rounded-2xl border p-3 transition-colors', lane.bg ?? 'bg-secondary/50', isOver && 'border-foreground/40', className)}
+      className={cn('float flex min-h-40 flex-col rounded-2xl border p-3 transition-colors', lane.bg ?? 'bg-secondary/50', isOver && 'border-foreground/40', className)}
     >
       <header className="mb-3 flex items-center gap-2 px-1 text-sm">
         {lane.dot && <span className={cn('size-2 rounded-full', lane.dot)} />}

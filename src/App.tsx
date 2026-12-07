@@ -1,4 +1,4 @@
-import { CalendarDays, Download, LayoutGrid, ListTodo, Network, Plus, Upload } from 'lucide-react'
+import { CalendarDays, LayoutGrid, ListTodo, Network, Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { format } from 'date-fns'
@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CalendarView } from '@/components/CalendarView'
 import { Stats } from '@/components/Stats'
+import { ExportMenu } from '@/components/ExportMenu'
+import { ReportDialog } from '@/components/ReportDialog'
 import { SettingsPopover } from '@/components/SettingsPopover'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { DepGraph } from '@/components/DepGraph'
@@ -27,7 +29,7 @@ function FilterSelect({ k, label }: { k: keyof Filter; label: string }) {
   const opts = [...new Set(tasks.flatMap((t) => (k === 'tag' ? t.tags : [t[k]])).filter(Boolean))].sort()
   return (
     <Select value={value || 'all'} onValueChange={(v) => setFilter({ [k]: v === 'all' ? '' : v })}>
-      <SelectTrigger className="h-9 w-36 rounded-xl bg-card" aria-label={label}><SelectValue /></SelectTrigger>
+      <SelectTrigger className="float h-9 w-36 rounded-xl bg-card" aria-label={label}><SelectValue /></SelectTrigger>
       <SelectContent>
         <SelectItem value="all">All {label}</SelectItem>
         {opts.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
@@ -50,7 +52,8 @@ export default function App() {
     t.ready.catch(() => {}); t.finished.catch(() => {}); t.updateCallbackDone.catch(() => {})
   }
   const file = useRef<HTMLInputElement>(null)
-  const { tasks, replaceAll } = useStore()
+  const [reportOpen, setReportOpen] = useState(false)
+  const { tasks, replaceAll, settings } = useStore()
 
   const exportJson = () => {
     const a = document.createElement('a')
@@ -70,7 +73,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[256px_1fr]">
+    <>
+    <div className="app-shell min-h-screen lg:grid lg:grid-cols-[256px_1fr]">
       <aside style={{ viewTransitionName: 'sidebar' }} className="flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:p-4">
         <div className="flex items-center gap-2.5 px-3 py-2 lg:mb-4">
           <span className="grid size-7 place-items-center rounded-lg bg-primary text-sm text-primary-foreground">S</span>
@@ -90,8 +94,7 @@ export default function App() {
         <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:flex-col">
           <SettingsPopover />
           <ThemeToggle />
-          <button className={navRow} onClick={exportJson} aria-label="Export JSON"><Download className="size-4" /><span className="max-lg:hidden">Export</span></button>
-          <button className={navRow} onClick={() => file.current?.click()} aria-label="Import JSON"><Upload className="size-4" /><span className="max-lg:hidden">Import</span></button>
+          <ExportMenu onBackup={exportJson} onImport={() => file.current?.click()} onReport={() => setReportOpen(true)} />
           <input ref={file} type="file" accept="application/json" hidden onChange={(e) => { importJson(e.target.files?.[0]); e.target.value = '' }} />
         </div>
       </aside>
@@ -99,19 +102,19 @@ export default function App() {
       <main key={view} style={{ viewTransitionName: 'page' }} className={cn('mx-auto w-full max-w-[1400px] min-w-0 p-4 sm:p-6 lg:p-8', !supportsVT && 'animate-in fade-in slide-in-from-bottom-2 duration-300')}>
         <header className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-3">
           <h1 className="mr-auto text-4xl tracking-tight">{view}</h1>
-          <span className="inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'EEE, MMM d')}</span>
+          <span className="float inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'EEE, MMM d')}</span>
           <FilterSelect k="project" label="projects" />
           <FilterSelect k="env" label="envs" />
           <FilterSelect k="tag" label="tags" />
-          <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => setEditing(blank())}><Plus /> New task</Button>
+          <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => setEditing(blank(tasks, settings.urgentDays))}><Plus /> New task</Button>
         </header>
         {view === 'Overview' && (
           <div className="grid gap-8">
-            <Stats go={go} />
             <section id="calendar" className="scroll-mt-6">
-              <h2 className="mb-3 text-base font-medium">Calendar</h2>
+              <h2 className="mb-3 text-base font-medium">Calendar and upcoming</h2>
               <CalendarView onOpen={setEditing} />
             </section>
+            <Stats go={go} />
           </div>
         )}
         {view === 'Tasks' && (
@@ -127,5 +130,7 @@ export default function App() {
       </main>
       <TaskDialog task={editing} onClose={() => setEditing(null)} />
     </div>
+    <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} />
+    </>
   )
 }

@@ -122,3 +122,9 @@ export function normalizeTask(raw: Record<string, unknown>): Task {
     ...raw,
   } as Task
 }
+
+/** Prefill for a new task: due just after the urgent window, project/env from the latest task that has them. */
+export function defaults(tasks: Task[], urgentDays: number, today: string): Pick<Task, 'due' | 'project' | 'env'> {
+  const last = (k: 'project' | 'env') => [...tasks].reverse().find((t) => t[k])?.[k] ?? ''
+  return { due: ymd(addDays(parseISO(today), urgentDays + 1)), project: last('project'), env: last('env') }
+}

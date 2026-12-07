@@ -1,64 +1,119 @@
 import dagre from '@dagrejs/dagre'
-import { Background, Controls, MarkerType, Position, ReactFlow, type Edge, type Node } from '@xyflow/react'
+import { Background, Controls, Handle, MarkerType, Panel, Position, ReactFlow, type Edge, type Node, type NodeProps } from '@xyflow/react'
+import { Link2, Lock } from 'lucide-react'
 import { useMemo } from 'react'
-import { isBlocked } from '@/lib/tasks'
-import type { Task } from '@/lib/types'
+import { isBlocked, quadrantOf } from '@/lib/tasks'
+import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
+import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
+import { DueStamp, today } from './TaskCard'
 
-const W = 200, H = 52
+const W = 264, H = 104, GAP = 24
+
+type Data = { task: Task; blocked: boolean; quadrant: (typeof QUADRANTS)[number] | undefined }
+
+function TaskNode({ data }: NodeProps<Node<Data>>) {
+  const { task, blocked, quadrant } = data
+  const status = STATUSES.find((s) => s.id === task.status)!
+  return (
+    <div className="float flex h-[104px] w-[264px] cursor-pointer overflow-hidden rounded-xl border bg-card-raised text-left transition-colors hover:border-foreground/30">
+      <Handle type="target" position={Position.Left} />
+      <span className={cn('w-1.5 shrink-0', status.dot)} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span>{status.label}</span>
+          <span className="ml-auto"><DueStamp task={task} /></span>
+        </div>
+        <div className={cn('line-clamp-2 text-sm leading-snug font-medium', task.status === 'done' && 'text-muted-foreground line-through')}>{task.title}</div>
+        <div className="mt-auto flex items-center gap-2 text-xs text-muted-foreground">
+          {quadrant && <span className="flex shrink-0 items-center gap-1.5"><span className={cn('size-1.5 rounded-full', quadrant.dot)} />{quadrant.priority === 'high' ? 'High' : 'Low'}{quadrant.urgent ? ' · Urgent' : ''}</span>}
+          <span className="min-w-0 flex-1 truncate text-right">{[task.project, task.env].filter(Boolean).join(' · ')}</span>
+          {task.links.length > 0 && <Link2 className="size-3.5 shrink-0" aria-label={`${task.links.length} links`} />}
+          {blocked && <Lock className="size-3.5 shrink-0 text-primary" aria-label="Blocked by an open dependency" />}
+        </div>
+      </div>
+      <Handle type="source" position={Position.Right} />
+    </div>
+  )
+}
+
+function BandLabel({ data }: NodeProps<Node<{ text: string }>>) {
+  return <div className="w-72 text-xs text-muted-foreground">{data.text}</div>
+}
+
+const nodeTypes = { task: TaskNode, band: BandLabel }
 
 export function DepGraph({ onOpen }: { onOpen: (t: Task) => void }) {
   const all = useStore((s) => s.tasks)
+  const days = useStore((s) => s.settings.urgentDays)
   const tasks = useVisible()
-  const { nodes, edges } = useMemo(() => {
+  const now = today()
+
+  const { nodes, edges, linked, waiting } = useMemo(() => {
     const ids = new Set(tasks.map((t) => t.id))
+    const byId = new Map(tasks.map((t) => [t.id, t]))
     const edges: Edge[] = tasks.flatMap((t) =>
-      t.dependsOn.filter((d) => ids.has(d)).map((d) => ({
-        id: `${d}>${t.id}`, source: d, target: t.id, markerEnd: { type: MarkerType.ArrowClosed },
-        style: { stroke: 'var(--muted-foreground)' },
-      })),
+      t.dependsOn.filter((d) => ids.has(d)).map((d) => {
+        const open = byId.get(d)!.status !== 'done'
+        const color = open ? 'var(--primary)' : 'var(--muted-foreground)'
+        return {
+          id: `${d}>${t.id}`, source: d, target: t.id, type: 'smoothstep',
+          markerEnd: { type: MarkerType.ArrowClosed, color },
+          style: { stroke: color, strokeWidth: 1.5, strokeDasharray: open ? '6 4' : undefined },
+          label: open ? 'blocks' : undefined,
+          labelStyle: { fill: 'var(--primary)', fontSize: 11 },
+          labelBgStyle: { fill: 'var(--card)' }, labelBgPadding: [4, 2] as [number, number],
+        }
+      }),
     )
-    const linked = new Set(edges.flatMap((e) => [e.source, e.target]))
+    const linkedIds = new Set(edges.flatMap((e) => [e.source, e.target]))
+    const linked = tasks.filter((t) => linkedIds.has(t.id))
+    const alone = tasks.filter((t) => !linkedIds.has(t.id))
+
     const g = new dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}))
-    g.setGraph({ rankdir: 'LR', nodesep: 24, ranksep: 72 })
-    const shown = tasks.filter((t) => linked.has(t.id))
-    shown.forEach((t) => g.setNode(t.id, { width: W, height: H }))
+    g.setGraph({ rankdir: 'LR', nodesep: GAP, ranksep: 96 })
+    linked.forEach((t) => g.setNode(t.id, { width: W, height: H }))
     edges.forEach((e) => g.setEdge(e.source, e.target))
     dagre.layout(g)
-    const nodes: Node[] = shown.map((t) => {
-      const p = g.node(t.id)
-      const done = t.status === 'done'
-      const blocked = isBlocked(t, all)
-      return {
-        id: t.id,
-        position: { x: p.x - W / 2, y: p.y - H / 2 },
-        sourcePosition: Position.Right,
-        targetPosition: Position.Left,
-        data: { label: t.title + (blocked ? '  · blocked' : '') },
-        style: {
-          width: W, height: H, fontSize: 13, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: done ? 'var(--muted)' : 'var(--card)',
-          color: done ? 'var(--muted-foreground)' : 'var(--foreground)',
-          border: `1px solid ${blocked ? 'var(--primary)' : t.status === 'inprogress' ? 'var(--foreground)' : 'var(--input)'}`,
-          textDecoration: done ? 'line-through' : 'none',
-        },
-      }
-    })
-    return { nodes, edges }
-  }, [tasks, all])
 
-  if (!nodes.length)
-    return <p className="rounded-xl border p-10 text-center text-sm text-muted-foreground">No dependencies yet. Open a task and pick what it depends on.</p>
+    const make = (t: Task, x: number, y: number): Node<Data> => ({
+      id: t.id, type: 'task', position: { x, y }, draggable: false,
+      data: { task: t, blocked: isBlocked(t, all), quadrant: QUADRANTS.find((q) => q.id === quadrantOf(t, days, now)) },
+    })
+    const out: Node[] = []
+    let bottom = 0, width = 0
+    linked.forEach((t) => {
+      const p = g.node(t.id)
+      out.push(make(t, p.x - W / 2, p.y - H / 2))
+      bottom = Math.max(bottom, p.y + H / 2); width = Math.max(width, p.x + W / 2)
+    })
+    if (linked.length) out.push({ id: 'band-chain', type: 'band', position: { x: 0, y: -32 }, data: { text: 'Linked tasks' }, draggable: false, selectable: false })
+    const cols = Math.max(2, Math.min(5, Math.floor((width + GAP) / (W + GAP)) || 4))
+    const top = linked.length ? bottom + 72 : 0
+    if (alone.length) out.push({ id: 'band-alone', type: 'band', position: { x: 0, y: top - 32 }, data: { text: 'No dependencies' }, draggable: false, selectable: false })
+    alone.forEach((t, i) => out.push(make(t, (i % cols) * (W + GAP), top + Math.floor(i / cols) * (H + GAP))))
+    return { nodes: out, edges, linked, waiting: tasks.filter((t) => isBlocked(t, all)).length }
+  }, [tasks, all, days, now])
+
+  if (!nodes.length) return <p className="float rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">No tasks yet.</p>
   return (
-    <div className="h-[70vh] overflow-hidden rounded-2xl border bg-card">
-      <ReactFlow
-        nodes={nodes} edges={edges} fitView nodesDraggable={false} nodesConnectable={false}
-        onNodeClick={(_, n) => onOpen(all.find((t) => t.id === n.id)!)}
-      >
-        <Background gap={16} color="var(--border)" />
-        <Controls showInteractive={false} />
-      </ReactFlow>
-      <p className="border-t px-4 py-2 text-xs text-muted-foreground">Arrows point from a task to what it unblocks. Outlined in red when waiting on an open dependency.</p>
-    </div>
+    <figure className="float overflow-hidden rounded-2xl border bg-card">
+      <div className="h-[72vh]" role="img" aria-label={`${tasks.length} tasks, ${linked.length} linked by dependencies, ${waiting} waiting on an open dependency`}>
+        <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.15, maxZoom: 1 }} minZoom={0.3}
+          nodesDraggable={false} nodesConnectable={false} proOptions={{ hideAttribution: true }}
+          onNodeClick={(_, n) => n.type === 'task' && onOpen((n.data as Data).task)}>
+          <Background gap={20} color="var(--border)" />
+          <Controls showInteractive={false} />
+          <Panel position="top-right" className="float flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border bg-card-raised px-3 py-2 text-xs text-muted-foreground">
+            {STATUSES.map((s) => <span key={s.id} className="flex items-center gap-1.5"><span className={cn('h-3 w-1.5 rounded-sm', s.dot)} />{s.label}</span>)}
+            <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--primary)" strokeWidth="1.5" strokeDasharray="6 4" /></svg>Waiting</span>
+            <span className="flex items-center gap-1.5"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="var(--muted-foreground)" strokeWidth="1.5" /></svg>Satisfied</span>
+          </Panel>
+        </ReactFlow>
+      </div>
+      <figcaption className="border-t px-4 py-2.5 text-xs text-muted-foreground">
+        Arrows run from a task to what it unblocks. {waiting} of {tasks.length} tasks are waiting on an open dependency.
+      </figcaption>
+    </figure>
   )
 }

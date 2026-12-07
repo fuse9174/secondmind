@@ -12,7 +12,7 @@ const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 
 function Panel({ title, sub, children, className }: { title: string; sub?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn('rounded-2xl border bg-card p-5', className)}>
+    <section className={cn('float rounded-2xl border bg-card p-5', className)}>
       <h3 className="text-base font-medium">{title}</h3>
       {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
       <div className="mt-4">{children}</div>
@@ -109,7 +109,7 @@ export function Stats({ go }: { go: (v: 'Tasks' | 'Dependencies') => void }) {
         </Panel>
 
         {/* The one rich moment: pulls the number that needs action now */}
-        <section className="relative flex min-h-72 flex-col overflow-hidden rounded-2xl p-5 text-white" style={{ background: 'linear-gradient(160deg, #0d1b45 0%, #1f4f9c 38%, #8fa9c9 66%, #f3b27a 100%)' }}>
+        <section className="float relative flex min-h-72 flex-col overflow-hidden rounded-2xl p-5 text-white" style={{ background: 'linear-gradient(160deg, #0d1b45 0%, #1f4f9c 38%, #8fa9c9 66%, #f3b27a 100%)' }}>
           <span className="w-fit rounded-full bg-white/15 px-2.5 py-1 text-xs">Needs action</span>
           {top ? (
             <>

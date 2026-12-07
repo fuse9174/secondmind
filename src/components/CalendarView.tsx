@@ -11,7 +11,7 @@ function List({ title, tasks, onOpen }: { title: string; tasks: Task[]; onOpen: 
   return (
     <section>
       <h3 className="mb-2 text-sm font-medium">{title} <span className="font-mono text-xs text-muted-foreground">{tasks.length}</span></h3>
-      <ul className="divide-y rounded-2xl border bg-card">
+      <ul className="float divide-y overflow-hidden rounded-2xl border bg-card">
         {tasks.map((t) => (
           <li key={t.id}>
             <button onClick={() => onOpen(t)} className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors hover:bg-secondary">
@@ -39,7 +39,7 @@ export function CalendarView({ onOpen }: { onOpen: (t: Task) => void }) {
       <Calendar
         mode="single" selected={day} onSelect={setDay} modifiers={{ due: dueDates }}
         modifiersClassNames={{ due: 'font-semibold underline decoration-primary decoration-2 underline-offset-4' }}
-        className="h-fit rounded-2xl border bg-card [--cell-size:--spacing(10)]"
+        className="h-fit float rounded-2xl border bg-card [--cell-size:--spacing(10)]"
       />
       <div className="grid content-start gap-5">
         {day && picked !== today() && <List title={`Due ${format(day, 'EEE, MMM d')}`} tasks={onDay} onOpen={onOpen} />}
