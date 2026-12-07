@@ -27,6 +27,35 @@
   --input: rgb(28 28 30 / 0.14);
   --ring: #b93a0e;
   --radius: 0.625rem;
+  --q1: #f7e9e4; --q1-dot: #c2410c;
+  --q2: #e6edf5; --q2-dot: #2563a8;
+  --q3: #f4eddc; --q3-dot: #a16207;
+  --q4: #e9eee8; --q4-dot: #5c7a62;
+}
+
+.dark {
+  --background: #141416;
+  --foreground: #ececea;
+  --card: #1d1d20;
+  --card-foreground: #ececea;
+  --popover: #1d1d20;
+  --popover-foreground: #ececea;
+  --primary: #e8673a;
+  --primary-foreground: #141416;
+  --secondary: #26262a;
+  --secondary-foreground: #ececea;
+  --muted: #26262a;
+  --muted-foreground: #9b9ba2;
+  --accent: #2c2c31;
+  --accent-foreground: #ececea;
+  --destructive: #f26b5b;
+  --border: rgb(236 236 234 / 0.1);
+  --input: rgb(236 236 234 / 0.16);
+  --ring: #e8673a;
+  --q1: #2a1d19; --q1-dot: #e8673a;
+  --q2: #1a2330; --q2-dot: #6aa5e8;
+  --q3: #292317; --q3-dot: #d9a441;
+  --q4: #1b231d; --q4-dot: #7fae88;
 }
 
 @theme inline {
@@ -50,6 +79,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-q1: var(--q1); --color-q1-dot: var(--q1-dot);
+  --color-q2: var(--q2); --color-q2-dot: var(--q2-dot);
+  --color-q3: var(--q3); --color-q3-dot: var(--q3-dot);
+  --color-q4: var(--q4); --color-q4-dot: var(--q4-dot);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -63,3 +96,17 @@
 
 .react-flow__attribution { display: none; }
 .react-flow__handle { opacity: 0; }
+
+/* Page transition: short fade and rise */
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes vt-out { to { opacity: 0; } }
+::view-transition-old(root) { animation: vt-out 120ms ease-out both; }
+::view-transition-new(root) { animation: vt-in 220ms cubic-bezier(0.2, 0, 0, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+.react-flow__controls-button { background: var(--card); color: var(--foreground); border-color: var(--border); }
+.react-flow__controls-button svg { fill: currentColor; }
+.react-flow__controls-button:hover { background: var(--accent); }
+.react-flow__edge-path { stroke: var(--muted-foreground); }

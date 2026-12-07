@@ -1,12 +1,23 @@
 import { useDraggable } from '@dnd-kit/core'
 import { format, parseISO } from 'date-fns'
 import { Link2, Lock } from 'lucide-react'
+import { STATUSES } from '@/lib/types'
 import { isBlocked } from '@/lib/tasks'
 import type { Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/store'
 
 export const today = () => format(new Date(), 'yyyy-MM-dd')
+
+export function StatusChip({ status }: { status: Task['status'] }) {
+  const s = STATUSES.find((x) => x.id === status)!
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+      <span className={cn('size-1.5 rounded-full', s.dot)} />
+      {s.label}
+    </span>
+  )
+}
 
 export function DueStamp({ task }: { task: Task }) {
   if (!task.due) return null
@@ -39,6 +50,7 @@ export function TaskCard({ task, onOpen }: { task: Task; onOpen: (t: Task) => vo
     >
       <div className={cn('font-medium', task.status === 'done' && 'line-through')}>{task.title}</div>
       <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+        <StatusChip status={task.status} />
         <DueStamp task={task} />
         {blocked && <Lock className="size-3.5" aria-label="Blocked by an open dependency" />}
         {task.links.length > 0 && <Link2 className="size-3.5" aria-label={`${task.links.length} links`} />}

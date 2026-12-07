@@ -4,7 +4,7 @@ import { Calendar } from '@/components/ui/calendar'
 import { bucketByDue } from '@/lib/tasks'
 import type { Task } from '@/lib/types'
 import { useVisible } from '@/store'
-import { DueStamp, today } from './TaskCard'
+import { DueStamp, StatusChip, today } from './TaskCard'
 
 function List({ title, tasks, onOpen }: { title: string; tasks: Task[]; onOpen: (t: Task) => void }) {
   if (!tasks.length) return null
@@ -16,6 +16,7 @@ function List({ title, tasks, onOpen }: { title: string; tasks: Task[]; onOpen: 
           <li key={t.id}>
             <button onClick={() => onOpen(t)} className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors hover:bg-secondary">
               <span className="flex-1 truncate">{t.title}</span>
+              <StatusChip status={t.status} />
               <span className="truncate text-xs text-muted-foreground">{t.project}</span>
               <DueStamp task={t} />
             </button>

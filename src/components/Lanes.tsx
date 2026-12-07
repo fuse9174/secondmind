@@ -4,14 +4,14 @@ import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
 import { TaskCard } from './TaskCard'
 
-type Lane = { id: string; title: string; hint?: string; dot?: string; tasks: Task[] }
+type Lane = { id: string; title: string; hint?: string; dot?: string; bg?: string; tasks: Task[] }
 
 function LaneBox({ lane, onOpen, className }: { lane: Lane; onOpen: (t: Task) => void; className?: string }) {
   const { setNodeRef, isOver } = useDroppable({ id: lane.id })
   return (
     <section
       ref={setNodeRef}
-      className={cn('flex min-h-40 flex-col rounded-xl border bg-secondary/50 p-3 transition-colors', isOver && 'border-foreground/40 bg-secondary', className)}
+      className={cn('flex min-h-40 flex-col rounded-xl border p-3 transition-colors', lane.bg ?? 'bg-secondary/50', isOver && 'border-foreground/40', className)}
     >
       <header className="mb-3 flex items-center gap-2 px-1 text-sm">
         {lane.dot && <span className={cn('size-2 rounded-full', lane.dot)} />}
@@ -50,7 +50,7 @@ export function Matrix({ onOpen }: { onOpen: (t: Task) => void }) {
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr_18rem]">
         <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2">
           {QUADRANTS.map((q) => (
-            <LaneBox key={q.id} onOpen={onOpen} lane={lane(q.id, q.label, q.id, { hint: q.hint, dot: q.dot })} />
+            <LaneBox key={q.id} onOpen={onOpen} lane={lane(q.id, q.label, q.id, { hint: q.hint, dot: q.dot, bg: q.bg })} />
           ))}
         </div>
         <LaneBox onOpen={onOpen} lane={lane('none', 'Backlog', null)} />
@@ -66,7 +66,7 @@ export function Board({ onOpen }: { onOpen: (t: Task) => void }) {
     <Dnd onDrop={(id, l) => patch(id, { status: l as Task['status'] })}>
       <div className="grid gap-4 md:grid-cols-3">
         {STATUSES.map((s) => (
-          <LaneBox key={s.id} onOpen={onOpen} className="min-h-80" lane={{ id: s.id, title: s.label, tasks: tasks.filter((t) => t.status === s.id) }} />
+          <LaneBox key={s.id} onOpen={onOpen} className="min-h-60" lane={{ id: s.id, title: s.label, dot: s.dot, tasks: tasks.filter((t) => t.status === s.id) }} />
         ))}
       </div>
     </Dnd>

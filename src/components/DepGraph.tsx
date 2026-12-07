@@ -15,7 +15,7 @@ export function DepGraph({ onOpen }: { onOpen: (t: Task) => void }) {
     const edges: Edge[] = tasks.flatMap((t) =>
       t.dependsOn.filter((d) => ids.has(d)).map((d) => ({
         id: `${d}>${t.id}`, source: d, target: t.id, markerEnd: { type: MarkerType.ArrowClosed },
-        style: { stroke: '#6b6b70' },
+        style: { stroke: 'var(--muted-foreground)' },
       })),
     )
     const linked = new Set(edges.flatMap((e) => [e.source, e.target]))
@@ -37,9 +37,9 @@ export function DepGraph({ onOpen }: { onOpen: (t: Task) => void }) {
         data: { label: t.title + (blocked ? '  · blocked' : '') },
         style: {
           width: W, height: H, fontSize: 13, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: done ? '#ececea' : '#fff',
-          color: done ? '#6b6b70' : '#1c1c1e',
-          border: `1px solid ${blocked ? '#b93a0e' : t.status === 'inprogress' ? '#1c1c1e' : 'rgba(28,28,30,.2)'}`,
+          background: done ? 'var(--muted)' : 'var(--card)',
+          color: done ? 'var(--muted-foreground)' : 'var(--foreground)',
+          border: `1px solid ${blocked ? 'var(--primary)' : t.status === 'inprogress' ? 'var(--foreground)' : 'var(--input)'}`,
           textDecoration: done ? 'line-through' : 'none',
         },
       }
@@ -55,7 +55,7 @@ export function DepGraph({ onOpen }: { onOpen: (t: Task) => void }) {
         nodes={nodes} edges={edges} fitView nodesDraggable={false} nodesConnectable={false}
         onNodeClick={(_, n) => onOpen(all.find((t) => t.id === n.id)!)}
       >
-        <Background gap={16} color="rgba(28,28,30,.08)" />
+        <Background gap={16} color="var(--border)" />
         <Controls showInteractive={false} />
       </ReactFlow>
       <p className="border-t px-4 py-2 text-xs text-muted-foreground">Arrows point from a task to what it unblocks. Outlined in red when waiting on an open dependency.</p>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bucketByDue, isBlocked, wouldCycle } from './tasks'
+import { bucketByDue, computeStats, isBlocked, wouldCycle } from './tasks'
 import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
@@ -31,4 +31,18 @@ it('bucketByDue skips done and undated', () => {
     '2026-12-07',
   )
   expect([r.overdue, r.today, r.upcoming].map((l) => l.map((x) => x.id))).toEqual([['x'], ['y'], ['z']])
+})
+
+it('computeStats counts and groups', () => {
+  const r = computeStats(
+    [t('a', { quadrant: 'q1', status: 'done', project: 'P', tags: ['x', 'y'] }),
+     t('b', { quadrant: 'q1', project: 'P', due: '2026-12-09', dependsOn: ['c'] }),
+     t('c', { due: '2026-12-01' })],
+    '2026-12-07',
+  )
+  expect([r.total, r.done, r.overdue, r.blocked]).toEqual([3, 1, 1, 1])
+  expect(r.byQuadrant[0]).toEqual({ id: 'q1', total: 2, done: 1 })
+  expect(r.byProject).toEqual([{ name: 'P', total: 2, done: 1 }])
+  expect(r.byTag.map((g) => g.name)).toEqual(['x', 'y'])
+  expect(r.week[2]).toEqual({ date: '2026-12-09', count: 1 })
 })
