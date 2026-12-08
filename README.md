@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v60
+- Releases: in **Configure**, drag a period by its grip (or Space + arrow keys) to change the order; the schedule chart shows periods in that order.
+
 ## v59
 - Project page, Overview tab: every box follows **Opacity**.
 

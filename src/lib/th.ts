@@ -649,4 +649,5 @@ export const TH: Record<string, string> = {
   'Filters': 'ตัวกรอง',
   'Opacity': 'ความโปร่งใส',
   'Panels, popups, the clock and the minimap': 'แผง หน้าต่างป๊อปอัป นาฬิกา และแผนที่ย่อ',
+  'Drag to reorder period': 'ลากเพื่อเรียงช่วงเวลาใหม่',
 }
