@@ -1,4 +1,4 @@
-import { PanelLeftClose, PanelLeftOpen, CalendarCheck, CalendarDays, CalendarRange, ChartColumn, Contact, FolderKanban, GanttChart, LayoutGrid, BookOpen, ListTodo, ListFilter, Plus, Rocket, TriangleAlert, Wrench, X, Zap } from 'lucide-react'
+import { ChevronDown, PanelLeftClose, PanelLeftOpen, CalendarCheck, CalendarDays, CalendarRange, ChartColumn, Contact, FolderKanban, GanttChart, LayoutGrid, BookOpen, ListTodo, ListFilter, Plus, Rocket, TriangleAlert, Wrench, X, Zap } from 'lucide-react'
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
@@ -35,6 +35,9 @@ import { About } from '@/components/About'
 import { blank, TaskDialog, type Editing } from '@/components/TaskDialog'
 import { duplicateTask } from '@/lib/tasks'
 import { sidebarProjects } from '@/lib/projects'
+import { releaseNames } from '@/lib/releases'
+import { SideKid } from '@/components/SideKid'
+import { Glow } from '@/components/Glow'
 import { backupJson } from '@/lib/backup'
 import { backupStale, urgentCount } from '@/lib/live'
 import { useDay } from '@/lib/useDay'
@@ -77,7 +80,8 @@ export default function App() {
   const [project, setProject] = useState('') // project open on the Projects page
   const [creating, setCreating] = useState(false)
   const search = useRef<HTMLInputElement>(null)
-  const { tasks, replaceAll, settings, notify, markBackup, setClock, setSettings } = useStore()
+  const { tasks, replaceAll, settings, notify, markBackup, setClock, setSettings, setReleaseUi, togglePinRelease } = useStore()
+  const releaseUi = useStore((s) => s.releaseUi)
   const min = !!settings.sidebarMin
   const day = useDay() // new day: the page below is rebuilt so every "today" is fresh
   useReminders(day)
@@ -85,7 +89,12 @@ export default function App() {
   const backup = useAutoBackup()
   const urgent = urgentCount(tasks, day)
   const projectCfg = useStore((s) => s.projects)
-  const recent = sidebarProjects(projectCfg, tasks, 5)
+  const recent = sidebarProjects(projectCfg)
+  const pinnedRel = useStore((s) => s.pinnedReleases)
+  const relCfg = useStore((s) => s.releases)
+  const relNames = useMemo(() => releaseNames(Object.values(projectCfg).map((x) => x.release), relCfg), [projectCfg, relCfg])
+  const pinnedRels = pinnedRel.filter((n) => relNames.includes(n))
+  const { projectsOpen = true, releasesOpen = true, viewsOpen = true } = settings
   useEffect(() => { document.title = (urgent ? `(${urgent}) ` : '') + 'Tracker kits' }, [urgent])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -132,6 +141,7 @@ export default function App() {
   act.current = { go, newTask }
   const views = useStore((s) => s.views)
   const tasksUi = useStore((s) => s.tasksUi)
+  const table = useStore((s) => s.table)
   const filter = useStore((s) => s.filter)
   const display = useStore((s) => s.display)
   const applyView = (id: string) => { useStore.getState().applyView(id); go('Tasks') }
@@ -155,6 +165,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user"><LazyMotion features={domAnimation} strict>
     <>
+    <Glow />
     <div className={cn('app-shell min-h-screen lg:grid lg:transition-[grid-template-columns] lg:duration-300 lg:ease-out', min ? 'lg:grid-cols-[72px_1fr]' : 'lg:grid-cols-[256px_1fr]')}>
       <aside data-min={min} style={{ viewTransitionName: 'sidebar' }} className="group/side flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:overflow-x-hidden lg:p-4">
         <div className="flex items-center gap-2.5 py-2 pl-3 lg:mb-2 lg:h-10 lg:gap-3 lg:overflow-hidden lg:whitespace-nowrap lg:pl-1.5">
@@ -172,6 +183,17 @@ export default function App() {
             <div className={cn('flex gap-1 lg:flex-col', i > 0 && 'max-lg:ml-1 max-lg:border-l max-lg:pl-1 lg:mt-2 lg:border-t lg:pt-3')}>
               {g.map((v) => {
                 const Icon = ICONS[v]
+                if (v === 'Releases' && pinnedRels.length > 0) return (
+                  <Fragment key={v}>
+                    <div className="relative">
+                      <button onClick={() => go(v)} aria-current={v === view && !pinnedRels.includes(releaseUi.pick ?? '\0') ? 'page' : undefined} title={min ? t(v) : undefined} className={cn(navRow, v === view && navOn)}>
+                        <Icon className="size-4 shrink-0" /><span className={navLabel}>{t(v)}</span>
+                      </button>
+                      <button onClick={() => setSettings({ releasesOpen: !releasesOpen })} aria-expanded={releasesOpen} aria-label={t(releasesOpen ? 'Hide pinned releases' : 'Show pinned releases')} title={t(releasesOpen ? 'Hide pinned releases' : 'Show pinned releases')} className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground max-lg:hidden group-data-[min=true]/side:hidden"><ChevronDown className={cn('size-4 transition-transform', !releasesOpen && '-rotate-90')} /></button>
+                    </div>
+                    {releasesOpen && pinnedRels.map((n) => <SideKid key={n} label={n} on={view === 'Releases' && releaseUi.pick === n} onOpen={() => { setReleaseUi({ pick: n, mode: 'release' }); go('Releases') }} onUnpin={() => togglePinRelease(n)} />)}
+                  </Fragment>
+                )
                 return (
                   <button key={v} onClick={() => go(v)} aria-current={v === view ? 'page' : undefined} title={min ? t(v) : undefined}
                     className={cn(navRow, v === view && navOn)}>
@@ -188,24 +210,19 @@ export default function App() {
                     <FolderKanban className="size-4 shrink-0" /><span className={navLabel}>{t('Projects')}</span>
                   </button>
                   <button onClick={() => { setCreating(true); go('Projects') }} aria-label={t('New project')} title={t('New project')} className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground max-lg:hidden group-data-[min=true]/side:hidden"><Plus className="size-4" /></button>
+                  {recent.length > 0 && <button onClick={() => setSettings({ projectsOpen: !projectsOpen })} aria-expanded={projectsOpen} aria-label={t(projectsOpen ? 'Hide projects' : 'Show projects')} title={t(projectsOpen ? 'Hide projects' : 'Show projects')} className="absolute top-1/2 right-9 grid size-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground max-lg:hidden group-data-[min=true]/side:hidden"><ChevronDown className={cn('size-4 transition-transform', !projectsOpen && '-rotate-90')} /></button>}
                 </div>
-                {recent.map((n) => {
-                  const on = view === 'Projects' && project === n
-                  return (
-                    <button key={n} onClick={() => { setProject(n); go('Projects') }} aria-current={on ? 'page' : undefined} title={n}
-                      className={cn('flex h-8 w-full shrink-0 items-center gap-2.5 overflow-hidden rounded-full px-3 text-sm whitespace-nowrap text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none max-lg:hidden group-data-[min=true]/side:lg:justify-center group-data-[min=true]/side:lg:px-0', on && 'bg-secondary text-foreground')}>
-                      <span className="size-2.5 shrink-0 rounded-full bg-muted-foreground/40" style={projectCfg[n] ? { background: projectCfg[n].color } : undefined} />
-                      <span className={cn('truncate', navLabel)}>{n}</span>
-                    </button>
-                  )
-                })}
+                {projectsOpen && recent.map((n) => <SideKid key={n} label={n} dot={projectCfg[n]?.color} on={view === 'Projects' && project === n} onOpen={() => { setProject(n); go('Projects') }} onUnpin={() => useStore.getState().saveProject(n, { ...projectCfg[n], pinned: false })} />)}
                 {views.length > 0 && (
                   <>
-                    <p className={cn('mt-2 px-3 text-xs text-muted-foreground', navLabel)}>{t('Views')}</p>
-                    {views.map((v) => {
-                      const on = view === 'Tasks' && isActiveView(v, { tasksUi, filter, display })
+                    <div className={cn('relative mt-2', navLabel)}>
+                      <p className="px-3 text-xs text-muted-foreground">{t('Views')}</p>
+                      <button onClick={() => setSettings({ viewsOpen: !viewsOpen })} aria-expanded={viewsOpen} aria-label={t(viewsOpen ? 'Hide views' : 'Show views')} title={t(viewsOpen ? 'Hide views' : 'Show views')} className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground max-lg:hidden"><ChevronDown className={cn('size-4 transition-transform', !viewsOpen && '-rotate-90')} /></button>
+                    </div>
+                    {viewsOpen && views.map((v) => {
+                      const on = view === 'Tasks' && isActiveView(v, { tasksUi, filter, display, table })
                       return (
-                        <div key={v.id} className="group/view relative">
+                        <div key={v.id} className="group/view relative lg:ml-3 group-data-[min=true]/side:lg:ml-0">
                           <button onClick={() => applyView(v.id)} aria-current={on ? 'page' : undefined} title={v.name}
                             className={cn('flex h-8 w-full shrink-0 items-center gap-2.5 overflow-hidden rounded-full px-3 text-sm whitespace-nowrap text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none', on && 'bg-hover text-foreground')}>
                             <ListFilter className="size-3.5 shrink-0" /><span className={cn('truncate', navLabel)}>{v.name}</span>

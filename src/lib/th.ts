@@ -634,4 +634,13 @@ export const TH: Record<string, string> = {
   'Linked from': 'ลิงก์มาจาก',
   'Go to Today': 'ไปที่วันนี้',
   'No task with this title': 'ไม่มีงานชื่อนี้',
+  'Reset display and columns': 'รีเซ็ตการแสดงผลและคอลัมน์',
+  'Acceptance criteria': 'เกณฑ์การยอมรับ',
+  'Hide pinned releases': 'ซ่อนรีลีสที่ปักหมุด',
+  'Show pinned releases': 'แสดงรีลีสที่ปักหมุด',
+  'Hide projects': 'ซ่อนโปรเจกต์',
+  'Show projects': 'แสดงโปรเจกต์',
+  'Hide views': 'ซ่อนมุมมอง',
+  'Show views': 'แสดงมุมมอง',
+  'Requested by and approver': 'ผู้ขอและผู้อนุมัติ',
 }

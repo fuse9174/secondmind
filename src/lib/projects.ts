@@ -56,9 +56,5 @@ export function recentProjects(tasks: Task[], n: number): string[] {
   return [...last].sort((a, b) => b[1].localeCompare(a[1]) || a[0].localeCompare(b[0])).slice(0, n).map(([p]) => p)
 }
 
-/** Sidebar shortcuts: every pinned project (A–Z), then the most recently active others until there are n. */
-export function sidebarProjects(projects: Record<string, ProjectConfig>, tasks: Task[], n: number): string[] {
-  const pinned = Object.keys(projects).filter((p) => projects[p].pinned).sort((a, b) => a.localeCompare(b))
-  const rest = recentProjects(tasks, tasks.length).filter((p) => !projects[p]?.pinned)
-  return [...pinned, ...rest].slice(0, Math.max(n, pinned.length))
-}
+/** Sidebar shortcuts: the pinned projects only, A–Z. */
+export const sidebarProjects = (projects: Record<string, ProjectConfig>): string[] => Object.keys(projects).filter((p) => projects[p].pinned).sort((a, b) => a.localeCompare(b))

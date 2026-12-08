@@ -18,10 +18,11 @@ const NONE = '(none)'
 /** One column per environment: how far each is, and whether prod can go. */
 export function Releases({ onOpen }: { onOpen: (t: Task) => void }) {
   const t = useT()
-  const [mode, setMode] = useState<'release' | 'env'>('release')
+  const { mode } = useStore((s) => s.releaseUi)
+  const setReleaseUi = useStore((s) => s.setReleaseUi)
   return (
     <section className="grid gap-4">
-      <Tabs value={mode} onValueChange={(v) => transition(() => setMode(v as 'release' | 'env'))} className="justify-self-start">
+      <Tabs value={mode} onValueChange={(v) => transition(() => setReleaseUi({ mode: v as 'release' | 'env' }))} className="justify-self-start">
         <TabsList><TabsTrigger value="release">{t('By release')}</TabsTrigger><TabsTrigger value="env">{t('By environment')}</TabsTrigger></TabsList>
       </Tabs>
       {mode === 'release' ? <ReleasePanel onOpen={onOpen} /> : <EnvView onOpen={onOpen} />}

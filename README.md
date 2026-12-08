@@ -74,6 +74,13 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v52
+- **Releases** remembers the selected release and the By release / By environment tab while you visit other pages. A **Pin** button on a release shows it under Releases in the sidebar (hide or show with the chevron, unpin on hover).
+- **Table columns**: drag a header to move the column, drag its right edge to resize; long text wraps. The layout is part of saved views; Display > Reset display and columns restores the default.
+- Sidebar **Projects** now lists only pinned projects (no more recent ones), can be hidden with a chevron, and each has an unpin button on hover. Child rows are indented.
+- Names are the same in the side panel, details and form: Due date, Requested by, Acceptance criteria. The task side panel slides in slower.
+- Overview upcoming list: dividers between Overdue / Today / Upcoming and bolder headers. Calendar heat map and selected day are blue in dark mode. A soft glow follows the cursor behind every page (still with reduced motion).
+
 ## v51
 - **Task links**: in a task's notes type `[[` to pick another task (arrows and Enter; the last row creates a new backlog task). The note stores plain `[[Task title]]`. The target task shows **Linked from (n)** with the words around the link. Links match by title, ignoring case, open tasks first; rename a task and old links to it go dim.
 - **Today** page (sidebar, `G` then `D`): Due today, Carried over (overdue, not done) and a **Journal** per day (links show as chips, earlier entries listed). The journal is added to the daily summary (dialog and Ctrl/Cmd+Shift+Y). It is kept in this browser (persist version 13) and is not part of the JSON backup.

@@ -133,7 +133,7 @@ export function TaskDetail({ task: t, onEdit, onDuplicate, onOpen }: { task: Tas
         <Section title="Details"><dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
           <Item label="Priority">{t.priority === 'high' ? 'High' : t.priority === 'low' ? 'Low' : ''}</Item>
           <Item label="Urgent">{urgent ? 'Yes' : 'No'}{t.urgent === null && ` (auto, ${settings.urgentDays}d)`}</Item>
-          <Item label="Due">{t.due && fd(t.due)}</Item>
+          <Item label="Due date">{t.due && fd(t.due)}</Item>
           <Item label="Estimate">{t.estimate !== null && `${t.estimate}h`}</Item>
           <Item label="Assignee">{t.assignee}</Item>
           <Item label="Project">{t.project}</Item>

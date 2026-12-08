@@ -1,3 +1,5 @@
+import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
+import { arrayMove, horizontalListSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
 import { ChevronDown, ExternalLink, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Swap } from '@/components/ui/swap'
@@ -11,6 +13,7 @@ import { releaseOf } from '@/lib/projects'
 import { checklistProgress, quadrantOf } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Status, type Task } from '@/lib/types'
 import { cn, fd, transition } from '@/lib/utils'
+import { MIN_COL, type ColId } from '@/lib/views'
 import { useStore } from '@/store'
 import { Count } from './Count'
 import { DateField } from './DateField'
@@ -31,11 +34,11 @@ function Panel({ id, onClose, onOpen }: { id: string; onClose: () => void; onOpe
   if (!task) return null
   const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))].sort()
   const people = uniq([...Object.keys(contacts), ...all.flatMap((x) => [x.stakeholder, x.approver, x.assignee])])
-  const pick = (key: 'assignee' | 'stakeholder' | 'approver' | 'env', options: string[]) => <Combobox className="h-8" label={t(key === 'env' ? 'Environment' : key === 'stakeholder' ? 'Stakeholder' : key === 'assignee' ? 'Assignee' : 'Approver')} value={task[key]} options={options} onChange={(v) => patch(task.id, { [key]: v })} placeholder="—" />
+  const pick = (key: 'assignee' | 'stakeholder' | 'approver' | 'env', options: string[]) => <Combobox className="h-8" label={t(key === 'env' ? 'Environment' : key === 'stakeholder' ? 'Requested by' : key === 'assignee' ? 'Assignee' : 'Approver')} value={task[key]} options={options} onChange={(v) => patch(task.id, { [key]: v })} placeholder="—" />
   const { done, total } = checklistProgress(task)
   const row = (label: string, v: React.ReactNode) => <div className="grid grid-cols-[6rem_1fr] items-center gap-2 text-sm"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="min-w-0">{v || <span className="text-muted-foreground">—</span>}</dd></div>
   return (
-    <aside aria-label={t('Task details')} className="float animate-in rounded-2xl border border-section bg-card p-4 duration-200 fade-in slide-in-from-right-2 max-lg:fixed max-lg:inset-x-2 max-lg:bottom-2 max-lg:z-40 max-lg:max-h-[70vh] max-lg:overflow-y-auto lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:w-96 lg:shrink-0 lg:overflow-y-auto">
+    <aside aria-label={t('Task details')} className="float animate-in rounded-2xl border border-section bg-card p-4 duration-500 ease-out fade-in slide-in-from-right-6 motion-reduce:animate-none max-lg:fixed max-lg:inset-x-2 max-lg:bottom-2 max-lg:z-40 max-lg:max-h-[70vh] max-lg:overflow-y-auto lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:w-96 lg:shrink-0 lg:overflow-y-auto">
       <div className="mb-3 flex items-start gap-2">
         <h3 className="min-w-0 flex-1 text-base font-medium">{task.title}</h3>
         <Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label={t('Close')} onClick={onClose}><X className="size-4" /></Button>
@@ -53,16 +56,16 @@ function Panel({ id, onClose, onOpen }: { id: string; onClose: () => void; onOpe
             <SelectContent><SelectItem value="high">{t('High')}</SelectItem><SelectItem value="low">{t('Low')}</SelectItem><SelectItem value="none">{t('None')}</SelectItem></SelectContent>
           </Select>
         ))}
-        {row(t('Due'), <DateField className="h-8" label={t('Due')} value={task.due} onChange={(v) => patch(task.id, { due: v })} />)}
+        {row(t('Due date'), <DateField className="h-8" label={t('Due date')} value={task.due} onChange={(v) => patch(task.id, { due: v })} />)}
         {row(t('Estimate'), <Input type="number" min={0} step={0.5} className="h-8 font-mono" aria-label={t('Estimate in hours')} placeholder="—" value={task.estimate ?? ''} onChange={(e) => patch(task.id, { estimate: e.target.value === '' ? null : Math.max(0, +e.target.value) })} />)}
         {row(t('Assignee'), pick('assignee', people))}
         {row(t('Project'), <Combobox className="h-8" label={t('Project')} value={task.project} options={uniq([...Object.keys(projects), ...all.map((x) => x.project)])} placeholder="—" onChange={(v) => patch(task.id, { project: v, dependsOn: task.dependsOn.filter((id) => (all.find((x) => x.id === id)?.project ?? v) === v) })} />)}
         {row(t('Release'), releaseOf(task, projects))}
         {row(t('Environment'), pick('env', uniq(all.map((x) => x.env))))}
-        {row(t('Stakeholder'), pick('stakeholder', people))}
+        {row(t('Requested by'), pick('stakeholder', people))}
         {row(t('Approver'), pick('approver', people))}
         {row(t('Tags'), task.tags.length > 0 && <span className="flex flex-wrap gap-1">{task.tags.map((g) => <TagChip key={g} tag={g} />)}</span>)}
-        {row(t('Criteria'), total > 0 && <span className="font-mono text-xs">{done}/{total}</span>)}
+        {row(t('Acceptance criteria'), total > 0 && <span className="font-mono text-xs">{done}/{total}</span>)}
       </dl>
       {task.notes && <p className="mt-3 line-clamp-4 text-sm text-muted-foreground">{task.notes}</p>}
       {task.links.length > 0 && (
@@ -108,6 +111,44 @@ function BulkBar({ ids, clear }: { ids: string[]; clear: () => void }) {
   )
 }
 
+const DEFAULT_W: Record<ColId, number> = { title: 280, status: 120, priority: 140, due: 150, project: 150, assignee: 130, est: 72, tags: 220 }
+
+/** Width of the table box (not the window), so columns drop out when the side panel takes room. */
+function useBoxWidth() {
+  const [w, setW] = useState(1200)
+  const [el, setEl] = useState<HTMLElement | null>(null)
+  useEffect(() => {
+    if (!el) return
+    const o = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)))
+    o.observe(el)
+    return () => o.disconnect()
+  }, [el])
+  return [w, setEl] as const
+}
+
+/** A column header: drag it to move the column, drag its right edge to resize (saved when released). */
+function Head({ id, label, right, width, onResize }: { id: ColId; label: string; right?: boolean; width?: number; onResize: (w: number) => void }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
+  const [live, setLive] = useState<number | null>(null)
+  const th = useRef<HTMLTableCellElement | null>(null)
+  const start = (e: React.PointerEvent) => {
+    e.stopPropagation(); e.preventDefault()
+    const x0 = e.clientX, w0 = th.current?.offsetWidth ?? width ?? DEFAULT_W[id]
+    let w = w0
+    const move = (m: PointerEvent) => { w = Math.max(MIN_COL, Math.round(w0 + m.clientX - x0)); setLive(w) }
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); setLive(null); if (w !== w0) onResize(w) }
+    addEventListener('pointermove', move); addEventListener('pointerup', up)
+  }
+  return (
+    <th ref={(el) => { th.current = el; setNodeRef(el) }} {...attributes} {...listeners} aria-label={label} style={{ transform: transform ? `translate3d(${transform.x}px, 0, 0)` : undefined, transition, width: live ?? undefined }}
+      className={cn('relative cursor-grab px-3 py-2 text-xs font-normal text-muted-foreground select-none', right ? 'text-right' : 'text-left', isDragging && 'z-20 bg-secondary opacity-80')}>
+      {label}
+      <span role="separator" aria-orientation="vertical" aria-label={label} onPointerDown={start} onClick={(e) => e.stopPropagation()}
+        className="absolute inset-y-1 right-0 w-2 cursor-col-resize touch-none after:absolute after:inset-y-0 after:right-0.5 after:w-px after:bg-border hover:after:bg-foreground/60" />
+    </th>
+  )
+}
+
 /** Grouped task table with row selection (shift-click ranges), bulk actions and, optionally, a side panel. */
 export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup[]; onOpen: (t: Task) => void; panel?: boolean; empty?: string }) {
   const t = useT()
@@ -143,20 +184,43 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
     })
   const toggleGroup = (g: TableGroup) => setSel((s) => { const n = new Set(s); const all = g.tasks.every((x) => n.has(x.id)); g.tasks.forEach((x) => (all ? n.delete(x.id) : n.add(x.id))); return n })
   const open = (x: Task) => (panel ? setActive(x.id) : onOpen(x))
-  const th = 'px-3 py-2 text-left text-xs font-normal text-muted-foreground'
   const total = groups.reduce((n, g) => n + g.tasks.length, 0)
   const allSel = total > 0 && ids.length === total
+  const table = useStore((s) => s.table)
+  const setTable = useStore((s) => s.setTable)
+  const [vw, boxRef] = useBoxWidth()
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
+  const defs: Record<ColId, { label: string; show: boolean; right?: boolean; cell: (x: Task) => React.ReactNode }> = {
+    title: { label: t('Title'), show: true, cell: (x) => <span className={cn(x.status === 'done' && 'text-muted-foreground line-through')}>{x.title}</span> },
+    status: { label: t('Status'), show: dp.status, cell: (x) => <StatusChip status={x.status} /> },
+    priority: { label: t('Priority'), show: dp.priority && vw >= 760, cell: (x) => { const q = QUADRANTS.find((y) => y.id === quadrantOf(x, urgentDays, now)); return q ? <span className="flex items-center gap-1.5 text-xs"><span className={cn('size-2 shrink-0 rounded-full', q.dot)} />{t(q.hint)}</span> : <span className="text-xs text-muted-foreground">{t('To sort')}</span> } },
+    due: { label: t('Due date'), show: dp.due, cell: (x) => <DueStamp task={x} /> },
+    project: { label: t('Project'), show: dp.project && vw >= 900, cell: (x) => x.project && <span className="flex items-center gap-1.5 text-xs"><span className="size-2 shrink-0 rounded-full bg-muted-foreground/40" style={projects[x.project]?.color ? { background: projects[x.project].color } : undefined} />{x.project}</span> },
+    assignee: { label: t('Assignee'), show: dp.assignee && vw >= 1040, cell: (x) => <span className="text-xs">{x.assignee}</span> },
+    est: { label: t('Est.'), show: vw >= 1320, right: true, cell: (x) => <span className="font-mono text-xs text-muted-foreground">{x.estimate !== null && `${x.estimate}h`}</span> },
+    tags: { label: t('Tags'), show: dp.tags && vw >= 1180, cell: (x) => <span className="flex flex-wrap gap-1">{x.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}</span> },
+  }
+  const cols = table.order.filter((id) => defs[id].show).map((id) => ({ id, ...defs[id] }))
+  const width = (id: ColId) => table.widths[id] ?? (id === 'title' ? undefined : DEFAULT_W[id])
+  const reorder = (e: DragEndEvent) => {
+    if (!e.over || e.active.id === e.over.id) return
+    setTable({ order: arrayMove(table.order, table.order.indexOf(e.active.id as ColId), table.order.indexOf(e.over.id as ColId)) })
+  }
 
   return (
     <div className="flex items-start gap-4">
       <div className="min-w-0 flex-1">
-        <div className="float overflow-x-auto rounded-2xl border border-section bg-card">
-          <table className="w-full min-w-[40rem] border-collapse text-sm">
+        <div ref={boxRef} className="float overflow-x-auto rounded-2xl border border-section bg-card">
+          <table className="w-full table-fixed border-collapse text-sm" style={{ minWidth: 40 + cols.reduce((n, c) => n + (width(c.id) ?? 240), 0) }}>
+            <colgroup><col style={{ width: 40 }} />{cols.map((c) => <col key={c.id} style={width(c.id) ? { width: width(c.id) } : undefined} />)}</colgroup>
             <thead className="sticky top-0 z-10 bg-card">
               <tr className="border-b">
                 <th className="w-10 px-3 py-2"><Checkbox className="rounded-[4px] border-2 border-foreground/50" aria-label={t('Select all')} checked={allSel ? true : ids.length > 0 ? 'indeterminate' : false} onCheckedChange={() => setSel(allSel ? new Set() : new Set(order))} /></th>
-                <th className={cn(th, 'w-[38%] min-w-[12rem]')}>{t('Title')}</th>{dp.status && <th className={cn(th, 'w-28')}>{t('Status')}</th>}{dp.priority && <th className={cn(th, 'w-36 max-md:hidden')}>{t('Priority')}</th>}
-                {dp.due && <th className={cn(th, 'w-20')}>{t('Due')}</th>}{dp.project && <th className={cn(th, 'w-36 max-lg:hidden')}>{t('Project')}</th>}{dp.assignee && <th className={cn(th, 'w-32 max-xl:hidden')}>{t('Assignee')}</th>}<th className={cn(th, 'w-16 text-right max-2xl:hidden')}>{t('Est.')}</th>{dp.tags && <th className={cn(th, 'max-xl:hidden')}>{t('Tags')}</th>}
+                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={reorder}>
+                  <SortableContext items={cols.map((c) => c.id)} strategy={horizontalListSortingStrategy}>
+                    {cols.map((c) => <Head key={c.id} id={c.id} label={c.label} right={c.right} width={width(c.id)} onResize={(w) => setTable({ widths: { ...table.widths, [c.id]: w } })} />)}
+                  </SortableContext>
+                </DndContext>
               </tr>
             </thead>
             {groups.map((g) => {
@@ -166,32 +230,21 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
                 <tbody key={g.key}>
                   <tr className="border-b bg-secondary/60">
                     <td className="px-3 py-1.5"><Checkbox className="rounded-[4px] border-2 border-foreground/50" aria-label={`${t('Select all')} ${t(g.label)}`} checked={all ? true : some ? 'indeterminate' : false} onCheckedChange={() => toggleGroup(g)} /></td>
-                    <td colSpan={8} className="py-1.5">
+                    <td colSpan={cols.length} className="py-1.5">
                       <button onClick={() => transition(() => setClosed((c) => { const n = new Set(c); n.has(g.key) ? n.delete(g.key) : n.add(g.key); return n }))} aria-expanded={!closed.has(g.key)} className="flex items-center gap-2 font-medium">
                         <ChevronDown className={cn('size-4 text-muted-foreground transition-transform', closed.has(g.key) && '-rotate-90')} />
                         {t(g.label)}{g.current && <span className="rounded-md bg-foreground px-1.5 py-0.5 text-xs font-normal text-background">{t('This week')}</span>}<Count n={g.tasks.length} />
                       </button>
                     </td>
                   </tr>
-                  {!closed.has(g.key) && g.tasks.map((x) => {
-                    const q = QUADRANTS.find((y) => y.id === quadrantOf(x, urgentDays, now))
-                    const color = projects[x.project]?.color
-                    return (
-                      <tr key={x.id} tabIndex={0} aria-selected={sel.has(x.id)} data-active={active === x.id} onClick={() => open(x)}
-                        onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter') open(x); if (e.key === ' ') { e.preventDefault(); toggle(x.id, e.shiftKey) } }}
-                        className={cn('cursor-pointer border-b last:border-0 hover-row focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring', sel.has(x.id) && 'bg-secondary/50', active === x.id && 'bg-secondary')}>
-                        <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}><Checkbox className="rounded-full" aria-label={`${t('Select')} ${x.title}`} checked={sel.has(x.id)} onClick={(e) => { e.stopPropagation(); toggle(x.id, e.shiftKey) }} /></td>
-                        <td className="max-w-0 px-3 py-2"><span className={cn('block truncate', x.status === 'done' && 'text-muted-foreground line-through')}>{x.title}</span></td>
-                        {dp.status && <td className="px-3 py-2"><StatusChip status={x.status} /></td>}
-                        {dp.priority && <td className="px-3 py-2 max-md:hidden">{q ? <span className="flex items-center gap-1.5 text-xs"><span className={cn('size-2 rounded-full', q.dot)} />{t(q.hint)}</span> : <span className="text-xs text-muted-foreground">{t('To sort')}</span>}</td>}
-                        {dp.due && <td className="px-3 py-2"><DueStamp task={x} /></td>}
-                        {dp.project && <td className="px-3 py-2 max-lg:hidden">{x.project && <span className="flex items-center gap-1.5 text-xs"><span className="size-2 shrink-0 rounded-full bg-muted-foreground/40" style={color ? { background: color } : undefined} /><span className="truncate">{x.project}</span></span>}</td>}
-                        {dp.assignee && <td className="max-w-0 px-3 py-2 max-xl:hidden"><span className="block truncate text-xs">{x.assignee}</span></td>}
-                        <td className="px-3 py-2 text-right font-mono text-xs text-muted-foreground max-2xl:hidden">{x.estimate !== null && `${x.estimate}h`}</td>
-                        {dp.tags && <td className="px-3 py-2 max-xl:hidden"><span className="flex flex-wrap gap-1">{x.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}</span></td>}
-                      </tr>
-                    )
-                  })}
+                  {!closed.has(g.key) && g.tasks.map((x) => (
+                    <tr key={x.id} tabIndex={0} aria-selected={sel.has(x.id)} data-active={active === x.id} onClick={() => open(x)}
+                      onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter') open(x); if (e.key === ' ') { e.preventDefault(); toggle(x.id, e.shiftKey) } }}
+                      className={cn('cursor-pointer border-b align-top last:border-0 hover-row focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring', sel.has(x.id) && 'bg-secondary/50', active === x.id && 'bg-secondary')}>
+                      <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}><Checkbox className="rounded-full" aria-label={`${t('Select')} ${x.title}`} checked={sel.has(x.id)} onClick={(e) => { e.stopPropagation(); toggle(x.id, e.shiftKey) }} /></td>
+                      {cols.map((c) => <td key={c.id} className={cn('px-3 py-2 break-words whitespace-normal', c.right && 'text-right')}>{c.cell(x)}</td>)}
+                    </tr>
+                  ))}
                 </tbody>
               )
             })}

@@ -173,6 +173,10 @@ html { scrollbar-gutter: stable; }
 @utility hover-lift { transition: transform 150ms, box-shadow 150ms, border-color 150ms; &:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--foreground) 40%, transparent); box-shadow: 0 2px 4px rgb(0 0 0 / 0.1), 0 16px 28px -8px rgb(0 0 0 / 0.32); } }
 @media (prefers-reduced-motion: reduce) { .hover-lift:hover { transform: none; } }
 
+/* Page glow that follows the pointer: a warm tint in light mode, a calm blue in dark mode, never bright */
+.glow { background: radial-gradient(38rem circle at var(--mx, 70%) var(--my, 25%), color-mix(in oklab, var(--primary) 13%, transparent), transparent 70%); }
+.dark .glow { background: radial-gradient(40rem circle at var(--mx, 70%) var(--my, 25%), color-mix(in oklab, var(--q2-dot) 12%, transparent), transparent 70%); }
+
 /* Calendar: busier days are a deeper accent, so the load reads at a glance */
 .heat { border-radius: 0.5rem; }
 .heat-1 { background: color-mix(in oklab, var(--primary) 18%, transparent); }
@@ -180,6 +184,12 @@ html { scrollbar-gutter: stable; }
 .heat-3 { background: color-mix(in oklab, var(--primary) 58%, transparent); color: #fff; }
 .heat-4 { background: color-mix(in oklab, var(--primary) 85%, transparent); color: #fff; }
 .heat-3 button, .heat-4 button { color: #fff; }
+/* dark mode: calm blue instead of the vermilion accent */
+.dark .heat-1 { background: color-mix(in oklab, var(--q2-dot) 14%, transparent); }
+.dark .heat-2 { background: color-mix(in oklab, var(--q2-dot) 28%, transparent); }
+.dark .heat-3 { background: color-mix(in oklab, var(--q2-dot) 46%, transparent); }
+.dark .heat-4 { background: color-mix(in oklab, var(--q2-dot) 66%, transparent); }
+.dark [data-selected-single=true] { background: var(--q2-dot); color: #0f1722; }
 
 /* Themed scrollbars: thin, no white corner */
 ::-webkit-scrollbar { width: 10px; height: 10px; }

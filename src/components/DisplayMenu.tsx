@@ -6,17 +6,17 @@ import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useT } from '@/lib/i18n'
 import { transition } from '@/lib/utils'
-import { DEFAULT_DISPLAY, DISPLAY_LABELS, isActiveView } from '@/lib/views'
+import { DEFAULT_DISPLAY, DEFAULT_TABLE, DISPLAY_LABELS, isActiveView } from '@/lib/views'
 import { useStore } from '@/store'
 
 /** Which fields cards and table rows show, and a place to save the page as a named view. */
 export function DisplayMenu() {
   const t = useT()
-  const { display, setDisplay, views, tasksUi, filter, saveView, updateView } = useStore()
+  const { display, setDisplay, table, setTable, views, tasksUi, filter, saveView, updateView } = useStore()
   const [name, setName] = useState('')
   const cur = views.find((v) => v.id === tasksUi.view)
-  const dirty = !!cur && !isActiveView(cur, { tasksUi, filter, display })
-  const changed = JSON.stringify(display) !== JSON.stringify(DEFAULT_DISPLAY)
+  const dirty = !!cur && !isActiveView(cur, { tasksUi, filter, display, table })
+  const changed = JSON.stringify(display) !== JSON.stringify(DEFAULT_DISPLAY) || JSON.stringify(table) !== JSON.stringify(DEFAULT_TABLE)
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -38,7 +38,7 @@ export function DisplayMenu() {
             <Button type="submit" size="sm" className="h-8 rounded-lg bg-foreground text-background hover:bg-foreground/90" disabled={!name.trim()}>{t('Save')}</Button>
           </div>
           {dirty && <Button type="button" variant="outline" size="sm" className="h-8 rounded-lg" onClick={() => updateView(cur!.id)}>{t('Update view')} “{cur!.name}”</Button>}
-          {changed && <Button type="button" variant="ghost" size="sm" className="h-8 justify-self-start rounded-lg" onClick={() => transition(() => setDisplay(DEFAULT_DISPLAY))}>{t('Reset display')}</Button>}
+          {changed && <Button type="button" variant="ghost" size="sm" className="h-8 justify-self-start rounded-lg" onClick={() => transition(() => { setDisplay(DEFAULT_DISPLAY); setTable(DEFAULT_TABLE) })}>{t('Reset display and columns')}</Button>}
         </form>
       </PopoverContent>
     </Popover>

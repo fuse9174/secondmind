@@ -11,7 +11,7 @@ import { Count } from './Count'
 import { DueStamp, ProjectBadge, StatusText, today } from './TaskCard'
 import { useT } from '@/lib/i18n'
 
-const DOT = { Overdue: 'bg-destructive', Today: 'bg-primary', Upcoming: 'bg-muted-foreground/50', Due: 'bg-foreground/60' } as const
+const DOT = { Overdue: 'bg-destructive', Today: 'bg-primary dark:bg-[var(--q2-dot)]', Upcoming: 'bg-muted-foreground/50', Due: 'bg-foreground/60' } as const
 
 /** One task: project badge and title, status, due date. */
 function Row({ task, onOpen }: { task: Task; onOpen: (t: Task) => void }) {
@@ -29,8 +29,8 @@ function Row({ task, onOpen }: { task: Task; onOpen: (t: Task) => void }) {
 function List({ title, kind, tasks, onOpen }: { title: string; kind: keyof typeof DOT; tasks: Task[]; onOpen: (t: Task) => void }) {
   if (!tasks.length) return null
   return (
-    <section>
-      <h3 className="mb-1 flex items-center gap-2 px-2 text-xs font-medium text-muted-foreground"><span className={cn('size-2 rounded-full', DOT[kind])} />{title}<Count n={tasks.length} /></h3>
+    <section className="border-section not-first:border-t not-first:pt-3">
+      <h3 className="mb-1.5 flex items-center gap-2 rounded-lg bg-secondary/70 px-2 py-1.5 text-sm font-medium text-foreground"><span className={cn('size-2 rounded-full', DOT[kind])} />{title}<Count n={tasks.length} /></h3>
       <ul>{tasks.map((x) => <Row key={x.id} task={x} onOpen={onOpen} />)}</ul>
     </section>
   )

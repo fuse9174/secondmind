@@ -12,7 +12,7 @@ describe('saved views and display (v50)', () => {
     s.saveView('Billing by priority')
     const v = useStore.getState().views[0]
     expect(v).toMatchObject({ name: 'Billing by priority', tab: 'Table', mode: 'priority', filter: { project: 'Billing', q: '' }, display: { tags: false } })
-    const cur = () => { const x = useStore.getState(); return { tasksUi: x.tasksUi, filter: x.filter, display: x.display } }
+    const cur = () => { const x = useStore.getState(); return { tasksUi: x.tasksUi, filter: x.filter, display: x.display, table: x.table } }
     expect(isActiveView(v, cur())).toBe(true)
     useStore.getState().setFilter({ q: 'typed in the search box' })
     expect(isActiveView(v, cur())).toBe(true) // search text is not part of a view

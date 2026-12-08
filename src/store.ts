@@ -6,7 +6,7 @@ import { commit, pruneCross } from '@/lib/tasks'
 import { DEFAULT_SETTINGS, migrateState, type Settings } from '@/lib/migrate'
 import { releaseOf } from '@/lib/projects'
 import { TEMPLATES, type Template } from '@/lib/templates'
-import { DEFAULT_DISPLAY, DEFAULT_TASKS_UI, type Display, type SavedView, type TasksUi } from '@/lib/views'
+import { DEFAULT_DISPLAY, DEFAULT_TABLE, DEFAULT_TASKS_UI, type Display, type TableLayout, type SavedView, type TasksUi } from '@/lib/views'
 import { DEFAULT_DASH, type Dash } from '@/lib/dashboard'
 import type { ChangeEntry, ChangeKind, Contact, Doc, LogKind, ProjectConfig, ReleaseConfig, Status, Task } from '@/lib/types'
 
@@ -46,6 +46,12 @@ type S = {
   changelog: ChangeEntry[]
   templates: Template[]
   display: Display
+  table: TableLayout
+  setTable: (t: Partial<TableLayout>) => void
+  releaseUi: { mode: 'release' | 'env'; pick: string | null }
+  setReleaseUi: (u: Partial<{ mode: 'release' | 'env'; pick: string | null }>) => void
+  pinnedReleases: string[]
+  togglePinRelease: (name: string) => void
   views: SavedView[]
   tasksUi: TasksUi
   journal: Record<string, string>
@@ -118,17 +124,23 @@ export const useStore = create<S>()(
       changelog: [],
       templates: TEMPLATES,
       display: DEFAULT_DISPLAY,
+      table: DEFAULT_TABLE,
+      setTable: (t) => set((s) => ({ table: { ...s.table, ...t } })),
+      releaseUi: { mode: 'release', pick: null },
+      setReleaseUi: (u) => set((s) => ({ releaseUi: { ...s.releaseUi, ...u } })),
+      pinnedReleases: [],
+      togglePinRelease: (name) => set((s) => ({ pinnedReleases: s.pinnedReleases.includes(name) ? s.pinnedReleases.filter((x) => x !== name) : [...s.pinnedReleases, name] })),
       views: [],
       tasksUi: DEFAULT_TASKS_UI,
       journal: {},
       setJournal: (day, text) => set((s) => { const { [day]: _, ...rest } = s.journal; return { journal: text.trim() ? { ...rest, [day]: text } : rest } }),
       setDisplay: (d) => set((s) => ({ display: { ...s.display, ...d } })),
       setTasksUi: (u) => set((s) => ({ tasksUi: { ...s.tasksUi, ...u } })),
-      saveView: (name) => set((s) => { const id = crypto.randomUUID(); return { views: [...s.views, { id, name: name.trim(), tab: s.tasksUi.tab, mode: s.tasksUi.mode, filter: { ...s.filter, q: '' }, display: s.display }], tasksUi: { ...s.tasksUi, view: id } } }),
-      updateView: (id) => set((s) => ({ views: s.views.map((v) => (v.id === id ? { ...v, tab: s.tasksUi.tab, mode: s.tasksUi.mode, filter: { ...s.filter, q: '' }, display: s.display } : v)) })),
+      saveView: (name) => set((s) => { const id = crypto.randomUUID(); return { views: [...s.views, { id, name: name.trim(), tab: s.tasksUi.tab, mode: s.tasksUi.mode, filter: { ...s.filter, q: '' }, display: s.display, table: s.table }], tasksUi: { ...s.tasksUi, view: id } } }),
+      updateView: (id) => set((s) => ({ views: s.views.map((v) => (v.id === id ? { ...v, tab: s.tasksUi.tab, mode: s.tasksUi.mode, filter: { ...s.filter, q: '' }, display: s.display, table: s.table } : v)) })),
       renameView: (id, name) => set((s) => ({ views: s.views.map((v) => (v.id === id && name.trim() ? { ...v, name: name.trim() } : v)) })),
       removeView: (id) => set((s) => ({ views: s.views.filter((v) => v.id !== id) })),
-      applyView: (id) => set((s) => { const v = s.views.find((x) => x.id === id); return v ? { filter: { ...v.filter }, tasksUi: { tab: v.tab, mode: v.mode, view: id }, display: { ...v.display } } : {} }),
+      applyView: (id) => set((s) => { const v = s.views.find((x) => x.id === id); return v ? { filter: { ...v.filter }, tasksUi: { tab: v.tab, mode: v.mode, view: id }, display: { ...v.display }, table: { ...v.table, order: [...v.table.order], widths: { ...v.table.widths } } } : {} }),
       notes: [],
       notesSeenAt: '',
       filter: EMPTY,
@@ -238,14 +250,14 @@ export const useStore = create<S>()(
       setFilter: (f) => set((s) => ({ filter: { ...s.filter, ...f } })),
       replaceAll: (tasks, extra) => set((s) => { const d = undoable(s, done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)])); return { ...d, ...(extra?.releases && { releases: extra.releases }), ...(extra?.projects && { projects: extra.projects }), ...(extra?.contacts && { contacts: extra.contacts }), ...(extra?.docs && { docs: extra.docs }) } }),
       reset: () => {
-        set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, contacts: {}, docs: {}, changelog: [], templates: TEMPLATES, display: DEFAULT_DISPLAY, views: [], tasksUi: DEFAULT_TASKS_UI, journal: {}, notes: [], notesSeenAt: '', filter: EMPTY })
+        set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, contacts: {}, docs: {}, changelog: [], templates: TEMPLATES, display: DEFAULT_DISPLAY, table: DEFAULT_TABLE, pinnedReleases: [], releaseUi: { mode: 'release', pick: null }, views: [], tasksUi: DEFAULT_TASKS_UI, journal: {}, notes: [], notesSeenAt: '', filter: EMPTY })
         useStore.persist?.clearStorage() // absent when there is no localStorage (tests, private modes)
       },
     }),
     {
       name: 'secondmind-tasks',
-      version: 13,
-      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, docs: s.docs, changelog: s.changelog, templates: s.templates, display: s.display, views: s.views, tasksUi: s.tasksUi, journal: s.journal, notes: s.notes, notesSeenAt: s.notesSeenAt }),
+      version: 14,
+      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, docs: s.docs, changelog: s.changelog, templates: s.templates, display: s.display, table: s.table, pinnedReleases: s.pinnedReleases, views: s.views, tasksUi: s.tasksUi, journal: s.journal, notes: s.notes, notesSeenAt: s.notesSeenAt }),
       migrate: (state) => migrateState(state) as never,
     },
   ),

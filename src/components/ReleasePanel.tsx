@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { Check, Copy, Plus, RotateCcw, Settings2, X } from 'lucide-react'
+import { Check, Copy, Pin, PinOff, Plus, RotateCcw, Settings2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -104,8 +104,11 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
   const noneCount = tasks.filter((x) => !relOf(x)).length
   const hasNone = noneCount > 0
   const counts = useMemo(() => { const m: Record<string, number> = {}; for (const x of tasks) { const r = relOf(x); m[r] = (m[r] ?? 0) + 1 } return m }, [tasks, relOf])
-  const [pick, setPick] = useState<string | null>(null)
+  const pick = useStore((s) => s.releaseUi.pick)
+  const setPick = (p: string | null) => useStore.getState().setReleaseUi({ pick: p })
   const sel = pick !== null && (pick === '' ? hasNone : names.includes(pick)) ? pick : names[0] ?? (hasNone ? '' : null)
+  const pinned = useStore((s) => sel !== null && s.pinnedReleases.includes(sel))
+  const togglePin = useStore((s) => s.togglePinRelease)
   const [cfg, setCfg] = useState(false)
   const [adding, setAdding] = useState(false)
   const [newName, setNewName] = useState('')
@@ -149,7 +152,7 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
 
       {sel !== null && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <Section card className="lg:col-span-2" title={<span className="inline-flex items-center gap-2">{sel || t('No release')}<GoBadge go={c?.go} /></span>} count={mine.length} action={sel ? <span className="flex gap-2">{(closed ? <Button variant="outline" size="sm" className="h-8 rounded-lg" onClick={() => { setPick(sel); closeRelease(sel, false) }}><RotateCcw />{t('Reopen')}</Button> : <Button variant="outline" size="sm" className="h-8 rounded-lg" onClick={close}><Check />{t('Close release')}</Button>)}<Button variant="outline" size="sm" className="h-8 rounded-lg" disabled={closed} onClick={() => setCfg(true)}><Settings2 />{t('Configure')}</Button></span> : undefined}>
+          <Section card className="lg:col-span-2" title={<span className="inline-flex items-center gap-2">{sel || t('No release')}<GoBadge go={c?.go} /></span>} count={mine.length} action={sel ? <span className="flex gap-2"><Button variant="outline" size="sm" className="h-8 rounded-lg" aria-pressed={pinned} title={t(pinned ? 'Unpin from sidebar' : 'Pin to sidebar')} onClick={() => togglePin(sel)}>{pinned ? <PinOff /> : <Pin />}{t(pinned ? 'Unpin' : 'Pin')}</Button>{(closed ? <Button variant="outline" size="sm" className="h-8 rounded-lg" onClick={() => { setPick(sel); closeRelease(sel, false) }}><RotateCcw />{t('Reopen')}</Button> : <Button variant="outline" size="sm" className="h-8 rounded-lg" onClick={close}><Check />{t('Close release')}</Button>)}<Button variant="outline" size="sm" className="h-8 rounded-lg" disabled={closed} onClick={() => setCfg(true)}><Settings2 />{t('Configure')}</Button></span> : undefined}>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
               <div><dt className="text-xs text-muted-foreground">{t('Deployment')}</dt><dd className="mt-0.5 font-medium">{c?.deployDate ? day(c.deployDate) : t('No deployment date')}{!closed && left !== null && <span className={cn('block font-mono text-xs font-normal', left < 0 ? 'text-muted-foreground' : left <= 3 ? 'text-destructive' : 'text-muted-foreground')}>{left < 0 ? t('deployed {n} days ago', { n: -left }) : left === 0 ? t('deploys today') : t('deploys in {n} days', { n: left })}</span>}</dd></div>
               <div><dt className="text-xs text-muted-foreground">{closed ? t('Released') : t('Now')}</dt><dd className="mt-0.5 font-medium">{closed ? day(c!.closedAt) : phase ? phase.name : '—'}</dd></div>

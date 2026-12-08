@@ -69,7 +69,7 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
   const chips = (c: (typeof found)[number]) => [
     c.priority && (c.urgent ? t('High') + ' · ' + t('Urgent') : c.priority === 'high' ? t('High') : t('Low')), c.due && t('Due') + ' ' + c.due,
     c.status && t(STATUSES.find((x) => x.id === c.status)!.label), c.project && '@' + c.project, c.env && c.env,
-    c.stakeholder && t('Stakeholder') + ' ' + c.stakeholder, c.approver && t('Approver') + ' ' + c.approver, c.assignee && t('Assignee') + ' ' + c.assignee,
+    c.stakeholder && t('Requested by') + ' ' + c.stakeholder, c.approver && t('Approver') + ' ' + c.approver, c.assignee && t('Assignee') + ' ' + c.assignee,
     c.estimate !== null && `${c.estimate}h`, ...c.tags.map((g) => '#' + g), ...c.links.map(() => t('Link')),
   ].filter(Boolean) as string[]
   return (
@@ -143,7 +143,7 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
 
 const SYNTAX: [string, string][] = [
   ['#tag', 'Tag'], ['@Project_name', 'Project'], ['!  !high  !low  !!', 'Priority (!! is high and urgent)'], ['due fri', 'Due: today, tomorrow, fri, next mon, in 3d or 2026-12-31'],
-  ['to:Ann', 'Assignee'], ['~3h', 'Estimate in hours'], ['env:dev', 'Environment'], ['status:progress', 'Status: backlog, progress, waiting, done'], ['ask:Ann  ok:Bob', 'Stakeholder and approver'], ['link:https://…', 'Link (repeat for more)'],
+  ['to:Ann', 'Assignee'], ['~3h', 'Estimate in hours'], ['env:dev', 'Environment'], ['status:progress', 'Status: backlog, progress, waiting, done'], ['ask:Ann  ok:Bob', 'Requested by and approver'], ['link:https://…', 'Link (repeat for more)'],
 ]
 
 /** Same box for the textarea and the chip layer behind it, so the text lines up exactly. */

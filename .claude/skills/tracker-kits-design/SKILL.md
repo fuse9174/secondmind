@@ -196,3 +196,8 @@ Environments are shown in pipeline order (dev, staging, prod) as filled cards wi
 
 ## Links and journal (v51)
 - Task links are plain `[[Title]]` text; shown as small `bg-hover` rounded chips (dim and struck through when the target is missing). The `[[` picker is a small popover list under the notes box with a muted "Create ..." last row. The Today page is two floating cards (due, carried over) beside one Journal card.
+
+## Glow, columns and pinned nav (v52)
+- The page background carries one radial glow that eases toward the pointer (warm tint in light, calm blue at about 12% in dark, never bright); cards stay opaque. Dark mode swaps the vermilion heat map for the blue `--q2-dot` ramp.
+- Table headers are draggable and resizable (right edge), text wraps instead of truncating, and the layout belongs to saved views.
+- Sidebar groups collapse with a chevron; children (pinned projects or releases) are indented and show an unpin button on hover. Use the same field names in panel, details and form.
