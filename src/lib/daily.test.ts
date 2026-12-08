@@ -22,8 +22,16 @@ describe('dailySummary', () => {
     expect(dailySummary([task('A', '', [[9, 'Created']])], '2026-01-07').count).toBe(0)
     expect(dailyText(dailySummary([], '2026-01-07'), 'X')).toBe('X\n- Nothing changed')
   })
-  it('lists decisions and answers', () => {
+  it('keeps only the latest note, decision or answer per task', () => {
     const t = { ...task('T', ''), history: [{ at: at(9), text: 'Why?', kind: 'question' as const, resolved: true, answer: 'Because', answeredAt: at(15) }, { at: at(11), text: 'Use REST', kind: 'decision' as const }] }
-    expect(dailySummary([t], '2026-01-06').groups[0].lines).toEqual(['Ask about T: Why?', 'Decide on T: Use REST', 'Get an answer on T: Because'])
+    expect(dailySummary([t], '2026-01-06').groups[0].lines).toEqual(['Get an answer on T: Because'])
+  })
+  it('writes one sentence per task, first state of the day to the last', () => {
+    const l = (ts: ReturnType<typeof task>[]) => dailySummary(ts, '2026-01-06').groups.flatMap((g) => g.lines)
+    expect(l([task('T', '', [[8, 'Created'], [9, 'Backlog → In progress'], [10, 'In progress → Done']])])).toEqual(['Add T and finish it'])
+    expect(l([task('T', '', [[9, 'Backlog → In progress'], [10, 'In progress → Waiting'], [11, 'Waiting → Done']])])).toEqual(['Finish T'])
+    expect(l([task('T', '', [[9, 'Backlog → In progress'], [10, 'In progress → Backlog']])])).toEqual([])
+    expect(l([task('T', '', [[9, 'Priority None → High'], [10, 'Due Jan 2 → Jan 9']])])).toEqual(['Update T: priority, due date'])
+    expect(l([task('T', '', [[9, 'Backlog → In progress'], [10, 'Due Jan 2 → Jan 9']])])).toEqual(['Start working on T (also due date)'])
   })
 })

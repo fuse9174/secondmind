@@ -201,7 +201,7 @@ export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCr
   const now = today()
   return (
     <div className="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside aria-label={t('Projects')} className="grid content-start gap-1">
+      <aside aria-label={t('Projects')} className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-1">
         <Button variant="outline" className="mb-1 justify-start rounded-xl" onClick={() => setCfg('')}><Plus />{t('New project')}</Button>
         {names.map((n) => {
           const st = projectStats(every.filter((x) => x.project === n))

@@ -136,3 +136,9 @@ Tokens (in tokens.css): `--ease-out: cubic-bezier(.2,0,0,1)`, `--t-fast 120ms` (
 3. Every new string has Thai. Every icon button has a label.
 4. Hover states are tint-only. Exactly one accent use per region. No new colours outside the tokens.
 5. Counts are `(n)`, dates are `yyyy/MM/dd`, and numbers are tabular.
+
+## Sidebar updates (v31)
+- Group nav items with a hairline + gap (primary views | reference views); no group labels in the rail.
+- The collapse toggle is a small round icon-only outline button (`size-8`), never a nav row, so it is not clicked by accident.
+- Bottom group order: Changelog, Settings, About. Long settings lists drill in to a sub page (back row `‹ Settings`), not accordions. About = app, credit, last 3 versions.
+- Grids that hold long text use `grid-cols-[minmax(0,1fr)]`; popups wrap text instead of scrolling sideways.

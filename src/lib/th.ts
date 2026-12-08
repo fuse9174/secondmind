@@ -431,4 +431,10 @@ export const TH: Record<string, string> = {
   'Add existing tasks': 'เพิ่มงานที่มีอยู่',
   'Select all shown': 'เลือกทั้งหมดที่แสดง',
   'No unassigned tasks': 'ไม่มีงานที่ยังไม่มีโปรเจกต์',
+  'Overlap fixes in Projects and Changelog, one-sentence Daily summary per task, Timeline cards take the project colour, grouped sidebar with a round collapse button, Reports & backup inside Settings, About replaces Version history': 'แก้การทับกันในโปรเจกต์และบันทึกการเปลี่ยนแปลง สรุปประจำวันเป็นหนึ่งประโยคต่องาน การ์ดไทม์ไลน์ใช้สีโปรเจกต์ เมนูแบ่งกลุ่มพร้อมปุ่มย่อกลม รายงานและสำรองข้อมูลอยู่ในการตั้งค่า และ About แทนประวัติเวอร์ชัน',
+  'About': 'เกี่ยวกับ',
+  'Recent changes': 'การเปลี่ยนแปลงล่าสุด',
+  'Made by Orange Cat': 'สร้างโดย Orange Cat',
+  'A single-user task tracker. Everything stays in this browser.': 'ตัวติดตามงานสำหรับคนเดียว ข้อมูลทั้งหมดอยู่ในเบราว์เซอร์นี้',
+  'Card colour: its project': 'สีการ์ด: สีของโปรเจกต์',
 }

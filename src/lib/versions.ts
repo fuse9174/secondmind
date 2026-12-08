@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v31', date: '2026/12/20', note: 'Overlap fixes in Projects and Changelog, one-sentence Daily summary per task, Timeline cards take the project colour, grouped sidebar with a round collapse button, Reports & backup inside Settings, About replaces Version history' },
   { v: 'v30', date: '2026/12/19', note: 'Projects page lists tasks with no project and can add them to a project, instant tab and project switching, Timeline keeps No project last and animates Group by and Week/Month' },
   { v: 'v29', date: '2026/12/18', note: 'Smoother transitions: sliding tab and status pills, blur-and-rise text swaps, rolling KPI numbers, animated lane height, toast exit, cards glide between Board columns' },
   { v: 'v28', date: '2026/12/17', note: 'Round icon rail with smooth switching, Quick add suggests projects, tags and more as you type and shows tokens as chips, no orange hover bar, Timeline titles stay clear of avatars' },

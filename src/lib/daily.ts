@@ -32,19 +32,37 @@ function phrase(t: Task, text: string): string {
   return to === 'Yes' ? `Mark ${x} as urgent` : to === 'No' ? `Mark ${x} as not urgent` : ''
 }
 
-/** What changed on `day` (yyyy-MM-dd, local time), grouped by project, read from the task histories. */
+const FIELD: Record<string, string> = { Priority: 'priority', Due: 'due date', Project: 'project', Environment: 'environment', Stakeholder: 'requester', Approver: 'approver', Urgent: 'urgent flag' }
+
+/** What changed on `day` (yyyy-MM-dd, local time), one sentence per task (first state of the day to the last), grouped by project. */
 export function dailySummary(tasks: Task[], day: string): Daily {
   const rows: { at: string; project: string; line: string }[] = []
   for (const t of tasks) {
+    let created = false
+    let first = '', last = ''
+    const fields: { at: string; text: string }[] = []
+    const notes: { at: string; line: string }[] = []
     for (const h of t.history) {
       if (ymd(h.at) === day) {
-        const line = h.kind
-          ? `${h.kind === 'decision' ? 'Decide on' : h.kind === 'question' ? 'Ask about' : 'Note on'} ${t.title}: ${h.text}`
-          : phrase(t, h.text)
-        if (line) rows.push({ at: h.at, project: t.project || 'No project', line })
+        if (h.kind) notes.push({ at: h.at, line: `${h.kind === 'decision' ? 'Decide on' : h.kind === 'question' ? 'Ask about' : 'Note on'} ${t.title}: ${h.text}` })
+        else if (h.text === 'Created') created = true
+        else {
+          const st = /^(.+) → (.+)$/.exec(h.text)
+          if (st && ids[st[1]] && ids[st[2]]) { first ||= ids[st[1]]; last = ids[st[2]] }
+          else if (phrase(t, h.text)) fields.push(h)
+        }
       }
-      if (h.answeredAt && ymd(h.answeredAt) === day) rows.push({ at: h.answeredAt, project: t.project || 'No project', line: `Get an answer on ${t.title}: ${h.answer}` })
+      if (h.answeredAt && ymd(h.answeredAt) === day) notes.push({ at: h.answeredAt, line: `Get an answer on ${t.title}: ${h.answer}` })
     }
+    const at = [...fields, ...notes].map((x) => x.at).concat(t.history.filter((h) => ymd(h.at) === day).map((h) => h.at)).sort().pop()
+    const also = [...new Set(fields.map((f) => FIELD[f.text.split(' ')[0]]))].concat(notes.length ? ['notes'] : [])
+    let line = ''
+    if (created) line = `Add ${t.title}${last === 'done' ? ' and finish it' : ''}`
+    else if (first && first !== last) line = phrase(t, `${STATUSES.find((x) => x.id === first)!.label} → ${STATUSES.find((x) => x.id === last)!.label}`) + (also.length ? ` (also ${also.join(', ')})` : '')
+    else if (fields.length === 1 && !notes.length) line = phrase(t, fields[0].text)
+    else if (fields.length) line = `Update ${t.title}: ${also.join(', ')}`
+    else if (notes.length) line = notes.sort((a, b) => a.at.localeCompare(b.at)).pop()!.line
+    if (line) rows.push({ at: at!, project: t.project || 'No project', line })
   }
   rows.sort((a, b) => a.at.localeCompare(b.at))
   const projects = [...new Set(rows.map((r) => r.project))].sort()

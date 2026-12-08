@@ -1,4 +1,4 @@
-import { Download, LayoutTemplate, Settings, Trash2 } from 'lucide-react'
+import { Archive, ChevronLeft, ChevronRight, Download, LayoutTemplate, Settings, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -13,9 +13,12 @@ import { clearWeather } from '@/lib/weather'
 import { useT } from '@/lib/i18n'
 import { cn, navLabel, navRow } from '@/lib/utils'
 import { useStore } from '@/store'
+import { Swap } from '@/components/ui/swap'
+import { ReportsList, type ReportActions } from './ExportMenu'
 import { TemplatesDialog } from './TemplatesDialog'
 
-export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
+export function SettingsPopover(a: ReportActions) {
+  const onBackup = a.onBackup
   const days = useStore((s) => s.settings.urgentDays)
   const setDays = useStore((s) => s.setUrgentDays)
   const staleDays = useStore((s) => s.settings.staleDays)
@@ -41,15 +44,24 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
     try { const h = await pickFile(); await writeBackup(h, backupJson(useStore.getState())); setSettings({ autoBackup: true }); useStore.getState().markBackup() } catch { /* picker cancelled */ }
   }
   const [pop, setPop] = useState(false)
+  const [sub, setSub] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [tpl, setTpl] = useState(false)
   return (
     <>
-      <Popover open={pop} onOpenChange={setPop}>
+      <Popover open={pop} onOpenChange={(o) => { setPop(o); if (!o) setSub(false) }}>
         <PopoverTrigger asChild>
           <button className={navRow} aria-label={t('Settings')} title={t('Settings')}><Settings className="size-4 shrink-0" /><span className={navLabel}>{t('Settings')}</span></button>
         </PopoverTrigger>
-        <PopoverContent side="right" align="end" className="grid w-80 gap-2 p-2">
+        <PopoverContent side="right" align="end" className="max-h-[85vh] w-80 overflow-y-auto p-2">
+          <div className="[&>span]:block"><Swap value={String(sub)}>
+          {sub ? (
+            <div className="grid gap-2">
+              <button className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-medium hover-row" onClick={() => setSub(false)}><ChevronLeft className="size-4 text-muted-foreground" />{t('Settings')}<span className="ml-auto text-muted-foreground">{t('Reports & backup')}</span></button>
+              <ReportsList a={a} done={() => { setPop(false); setSub(false) }} />
+            </div>
+          ) : (
+          <div className="grid gap-2">
           <Section>
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm font-medium">{t('Language')}</span>
@@ -90,6 +102,9 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
               <span><span className="font-medium">{t('Auto-backup to a file')}</span><span className="block text-xs text-muted-foreground">{t('Rewrites a JSON file you choose when data changes. Tasks, releases and projects.')}</span></span></label>}
           </Section>
           <Section className="gap-0.5">
+            <Button variant="ghost" className="h-9 w-full justify-start rounded-lg" onClick={() => setSub(true)}>
+              <Archive /> {t('Reports & backup')}<ChevronRight className="ml-auto text-muted-foreground" />
+            </Button>
             <Button variant="ghost" className="h-9 w-full justify-start rounded-lg" onClick={() => { setPop(false); setTpl(true) }}>
               <LayoutTemplate /> {t('Task templates')}
             </Button>
@@ -97,6 +112,9 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
               <Trash2 /> {t('Clear all data')}
             </Button>
           </Section>
+          </div>
+          )}
+          </Swap></div>
         </PopoverContent>
       </Popover>
       <TemplatesDialog open={tpl} onClose={() => setTpl(false)} />

@@ -1,7 +1,6 @@
 import { PanelLeftClose, PanelLeftOpen, CalendarDays, Contact, FolderKanban, GanttChart, LayoutGrid, Link2, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
-import { Swap } from '@/components/ui/swap'
 import { Button } from '@/components/ui/button'
 import { SearchBox } from '@/components/SearchBox'
 import { Bell } from '@/components/Bell'
@@ -11,7 +10,6 @@ import { ProjectReportDialog } from '@/components/ProjectReportDialog'
 import { Toaster } from '@/components/Toaster'
 import { dailySummary, dailyText } from '@/lib/daily'
 import { Overview } from '@/components/Overview'
-import { ExportMenu } from '@/components/ExportMenu'
 import { ReportDialog } from '@/components/ReportDialog'
 import { SettingsPopover } from '@/components/SettingsPopover'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -26,7 +24,7 @@ import { Weather } from '@/components/Weather'
 import { WeeklyDialog } from '@/components/WeeklyDialog'
 import { QuickAdd } from '@/components/QuickAdd'
 import { TasksPage } from '@/components/TasksPage'
-import { VersionHistory } from '@/components/VersionHistory'
+import { About } from '@/components/About'
 import { blank, TaskDialog, type Editing } from '@/components/TaskDialog'
 import { duplicateTask } from '@/lib/tasks'
 import { backupJson } from '@/lib/backup'
@@ -42,7 +40,8 @@ import { useHtmlLang, useT } from '@/lib/i18n'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
 const Tools = lazy(() => import('@/components/Tools'))
-const VIEWS = ['Overview', 'Tasks', 'Timeline', 'Projects', 'Releases', 'Contacts', 'Links', 'Tools'] as const
+const GROUPS = [['Overview', 'Tasks', 'Timeline', 'Projects', 'Releases'], ['Contacts', 'Links', 'Tools']] as const
+const VIEWS = GROUPS.flat()
 const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Projects: FolderKanban, Timeline: GanttChart, Releases: Rocket, Contacts: Contact, Links: Link2, Tools: Wrench }
 
 export default function App() {
@@ -77,7 +76,7 @@ export default function App() {
         e.preventDefault()
         const d = dailySummary(useStore.getState().tasks, yesterday())
         navigator.clipboard?.writeText(dailyText(d, dayHeading(yesterday())))
-        notify(d.count ? `Copied yesterday's summary (${d.count} ${d.count === 1 ? 'line' : 'lines'})` : "Copied yesterday's summary: nothing changed")
+        notify(d.count ? `Copied yesterday's summary (${d.count} ${d.count === 1 ? 'task' : 'tasks'})` : "Copied yesterday's summary: nothing changed")
       } else if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); setQuick(true) }
       else if (e.key === '/' && !mod && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) && !(e.target as HTMLElement).isContentEditable) { e.preventDefault(); search.current?.focus() }
     }
@@ -112,25 +111,30 @@ export default function App() {
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary text-sm text-primary-foreground">T</span>
           <span className={cn('text-lg', navLabel)}>{t('Tracker kits')}</span>
         </div>
-        <button onClick={() => setSettings({ sidebarMin: !min })} aria-pressed={min} title={min ? t('Expand menu') : t('Collapse menu')} className={cn(navRow, 'max-lg:hidden lg:mb-1')}>
-          {min ? <PanelLeftOpen className="size-4 shrink-0" /> : <PanelLeftClose className="size-4 shrink-0" />}<span className={navLabel}><Swap value={String(min)}>{min ? t('Expand menu') : t('Collapse menu')}</Swap></span>
+        {/* a small round icon button, unlike the nav rows, so it is not hit by accident */}
+        <button onClick={() => setSettings({ sidebarMin: !min })} aria-pressed={min} aria-label={min ? t('Expand menu') : t('Collapse menu')} title={min ? t('Expand menu') : t('Collapse menu')}
+          className="float max-lg:hidden mb-1 size-8 self-end rounded-full border bg-card text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none group-data-[min=true]/side:self-center lg:grid lg:place-items-center">
+          {min ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
         </button>
         <nav className="flex w-full gap-1 overflow-x-auto lg:flex-col lg:overflow-visible" aria-label={t('Views')}>
-          {VIEWS.map((v) => {
-            const Icon = ICONS[v]
-            return (
-              <button key={v} onClick={() => go(v)} aria-current={v === view ? 'page' : undefined} title={min ? t(v) : undefined}
-                className={cn(navRow, v === view && 'bg-foreground text-background shadow-sm hover:bg-foreground hover:text-background group-data-[min=true]/side:lg:bg-foreground group-data-[min=true]/side:lg:text-background')}>
-                <Icon className="size-4 shrink-0" /><span className={navLabel}>{t(v)}</span>
-              </button>
-            )
-          })}
+          {GROUPS.map((g, i) => (
+            <div key={i} className={cn('flex gap-1 lg:flex-col', i > 0 && 'max-lg:ml-1 max-lg:border-l max-lg:pl-1 lg:mt-2 lg:border-t lg:pt-3')}>
+              {g.map((v) => {
+                const Icon = ICONS[v]
+                return (
+                  <button key={v} onClick={() => go(v)} aria-current={v === view ? 'page' : undefined} title={min ? t(v) : undefined}
+                    className={cn(navRow, v === view && 'bg-foreground text-background shadow-sm hover:bg-foreground hover:text-background group-data-[min=true]/side:lg:bg-foreground group-data-[min=true]/side:lg:text-background')}>
+                    <Icon className="size-4 shrink-0" /><span className={navLabel}>{t(v)}</span>
+                  </button>
+                )
+              })}
+            </div>
+          ))}
         </nav>
         <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:w-full lg:flex-col">
-          <SettingsPopover onBackup={exportJson} />
           <Changelog onOpen={open} />
-          <VersionHistory />
-          <ExportMenu onBackup={exportJson} onImport={() => file.current?.click()} onReport={() => setReportOpen(true)} onWeekly={() => setWeeklyOpen(true)} onProject={() => setProjectOpen(true)} onDaily={() => setDailyOpen(true)} />
+          <SettingsPopover onBackup={exportJson} onImport={() => file.current?.click()} onReport={() => setReportOpen(true)} onWeekly={() => setWeeklyOpen(true)} onProject={() => setProjectOpen(true)} onDaily={() => setDailyOpen(true)} />
+          <About />
           <input ref={file} type="file" accept="application/json" hidden onChange={(e) => { importJson(e.target.files?.[0]); e.target.value = '' }} />
         </div>
       </aside>

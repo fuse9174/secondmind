@@ -23,7 +23,7 @@ export function Changelog({ onOpen }: { onOpen: (t: Task) => void }) {
       <PopoverTrigger asChild>
         <button className={navRow} aria-label={t('Changelog')} title={t('Changelog')}><History className="size-4 shrink-0" /><span className={navLabel}>{t('Changelog')}</span></button>
       </PopoverTrigger>
-      <PopoverContent side="right" align="end" className="grid max-h-[70vh] w-[26rem] max-w-[calc(100vw-2rem)] gap-3 overflow-y-auto p-3">
+      <PopoverContent side="right" align="end" className="grid max-h-[70vh] w-[26rem] max-w-[calc(100vw-2rem)] grid-cols-[minmax(0,1fr)] gap-3 overflow-x-hidden overflow-y-auto p-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <h2 className="mr-auto text-sm font-medium">{t('Changelog')}<Count n={changelog.length} /></h2>
           <Button variant="outline" size="sm" className="h-8 rounded-lg" disabled={!changelog.length} onClick={() => download('changelog.md', changelogMarkdown(changelog), 'text/markdown')}>.md</Button>
@@ -39,10 +39,10 @@ export function Changelog({ onOpen }: { onOpen: (t: Task) => void }) {
                 const Icon = ICON[e.kind] ?? ListTodo
                 const task = e.taskId ? tasks.find((x) => x.id === e.taskId) : undefined
                 return (
-                  <li key={e.id} className="flex items-center gap-2 border-b px-2 py-1.5 text-sm last:border-0">
-                    <span className="w-10 shrink-0 font-mono text-xs text-muted-foreground">{format(new Date(e.at), 'HH:mm')}</span>
-                    <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    {task ? <button className="min-w-0 flex-1 truncate text-left underline-offset-4 hover:underline" onClick={() => { setPop(false); onOpen(task) }}>{e.text}</button> : <span className="min-w-0 flex-1 truncate">{e.text}</span>}
+                  <li key={e.id} className="flex items-start gap-2 border-b px-2 py-1.5 text-sm last:border-0">
+                    <span className="w-10 shrink-0 pt-0.5 font-mono text-xs text-muted-foreground">{format(new Date(e.at), 'HH:mm')}</span>
+                    <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    {task ? <button className="min-w-0 flex-1 text-left break-words underline-offset-4 hover:underline" onClick={() => { setPop(false); onOpen(task) }}>{e.text}</button> : <span className="min-w-0 flex-1 break-words">{e.text}</span>}
                     <Button variant="ghost" size="icon" className="size-7 shrink-0" aria-label={`${t('Remove')} ${e.text}`} onClick={() => removeChange(e.id)}><X className="size-4" /></Button>
                   </li>
                 )

@@ -74,6 +74,13 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v31
+- Projects list and Changelog popup no longer overflow (grid tracks use `minmax(0,1fr)`); Changelog entries wrap.
+- Daily summary: one sentence per task, first state of the day to the last (`lib/daily.ts`).
+- Timeline cards take the project colour (`useProjectCard`).
+- Sidebar: round collapse button, groups (Overview…Releases | Contacts, Links, Tools), bottom order Changelog, Settings, About.
+- Reports & backup is a drill-in page inside Settings; About shows the app, credit and the last 3 versions.
+
 ## v30
 - Projects page: a last "No project (n)" entry lists tasks with no project (Overview, Tasks, Links, Timeline work; no Configure).
 - Tasks tab: "Add existing tasks (n)" opens a searchable checklist of unassigned tasks and moves the chosen ones into the project (one Undo-able change).
