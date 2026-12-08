@@ -1,6 +1,6 @@
 import { blankProject, PALETTE } from './projects'
 import { normalizeTask } from './tasks'
-import type { ChangeEntry, Contact, ProjectConfig, ReleaseConfig, Task } from './types'
+import { DOC_TYPES, type ChangeEntry, type Contact, type Doc, type ProjectConfig, type ReleaseConfig, type Task } from './types'
 import type { Template } from './templates'
 import { normalizeDash } from './dashboard'
 
@@ -9,7 +9,7 @@ export const DEFAULT_SETTINGS: Settings = { urgentDays: 3, staleDays: 7, lang: '
 const OLD_TEMPLATES: Record<string, string> = { analysis: 'Feature analysis', uat: 'UAT support', incident: 'Incident review', followup: 'Meeting follow-up' }
 const OLD_APPROVALS = 'Product owner|QA sign-off|Security'
 
-type Raw = Record<string, unknown> & { tasks?: Record<string, unknown>[]; settings?: object; releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact>; templates?: Template[]; changelog?: ChangeEntry[] }
+type Raw = Record<string, unknown> & { tasks?: Record<string, unknown>[]; settings?: object; releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact>; templates?: Template[]; changelog?: ChangeEntry[]; docs?: Record<string, Partial<Doc>> }
 
 /** Brings stored state (any older version) up to date: release moves from tasks to projects, preset templates and sign-offs go away. */
 export function migrateState(raw: unknown) {
@@ -32,5 +32,6 @@ export function migrateState(raw: unknown) {
     templates: (s.templates ?? []).filter((t) => OLD_TEMPLATES[t.id] !== t.label),
     notes: s.notes ?? [], notesSeenAt: s.notesSeenAt ?? '',
     changelog: s.changelog ?? [],
-  } as { tasks: Task[]; settings: Settings; dash: ReturnType<typeof normalizeDash>; releases: Record<string, ReleaseConfig>; projects: Record<string, ProjectConfig>; contacts: Record<string, Contact>; templates: Template[]; notes: unknown[]; notesSeenAt: string; changelog: ChangeEntry[] }
+    docs: Object.fromEntries(Object.entries(s.docs ?? {}).map(([url, d]) => [url, { title: d.title ?? '', type: DOC_TYPES.some((x) => x.id === d.type) ? d.type : 'other', project: d.project ?? '', pinned: !!d.pinned, addedAt: d.addedAt ?? '' }])),
+  } as { tasks: Task[]; settings: Settings; dash: ReturnType<typeof normalizeDash>; releases: Record<string, ReleaseConfig>; projects: Record<string, ProjectConfig>; contacts: Record<string, Contact>; templates: Template[]; notes: unknown[]; notesSeenAt: string; changelog: ChangeEntry[]; docs: Record<string, Doc> }
 }

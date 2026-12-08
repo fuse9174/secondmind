@@ -74,13 +74,17 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v38
+
+**Links is now Docs** (sidebar Resources, and the Docs tab inside a project). Rows are every URL on a task plus the docs you add yourself, so a doc no longer needs a task. **Add doc** takes a URL, title, type (Spec, Design, Pull request, Meeting notes, Other) and project; the pencil edits them, Remove details drops the extra info but leaves task links alone. **Pin** floats a doc to the top; the project overview shows its pinned docs. Group by Project, Type or App. The app stores links only, never files: keep files in your own drive. Docs are part of Backup and Restore (stored data version 10).
+
 ## v37
 
 **Reporting** (sidebar, after Releases) is the landing for reports. Top: a period switch (Week, Month, Quarter, Year, or a custom range) with the previous period of the same length as the comparison. **Delivery**: a burn-up chart (tasks that existed vs tasks finished, stopping at today) and four numbers: finished, on-time rate, median cycle time, hours finished (with hours still open). **Portfolio status**: one row per project with health (same rule as the project overview), progress, open, overdue, next due and release date; click a row to open the project. **Workload**: open hours and task count per assignee. **Risks and decisions**: overdue, blocked, open questions, decisions logged in the period. **Reports**: Daily summary, Weekly status, Project report and Yearly report open from here; Settings keeps Backup and Restore only (Ctrl+Shift+Y still copies yesterday's summary). Global filters apply to every number. The chart has no table view yet, only an aria-label with the end values. Maths lives in `src/lib/reporting.ts`.
 
 ## v36
 
-**Calendar** (sidebar, after Tasks): a Monday-first month grid (always 6 weeks) or a week grid. Tasks are bars from the planned start to the due date (one day when only one is set), coloured by project; the month grid shows 3 bars per week and `+N` for the rest. Release deploy dates show a rocket. Click a day for its list and an Add task button; drag a bar to move its dates by the same number of days (the day you grab is the day that lands under the pointer; Undo is in the toast). **Sidebar**: Essentials, then a Projects row (opens the Projects page, with `+` for a new project) and the 5 most recently active projects as shortcuts (dots only in the collapsed rail; one Projects icon on mobile), then Contacts, Links, Tools. Not done yet: release phase strips on the calendar.
+**Calendar** (sidebar, after Tasks): a Monday-first month grid (always 6 weeks) or a week grid. Tasks are bars from the planned start to the due date (one day when only one is set), coloured by project; the month grid shows 3 bars per week and `+N` for the rest. Release deploy dates show a rocket. Click a day for its list and an Add task button; drag a bar to move its dates by the same number of days (the day you grab is the day that lands under the pointer; Undo is in the toast). **Sidebar**: Essentials, then a Projects row (opens the Projects page, with `+` for a new project) and the 5 most recently active projects as shortcuts (dots only in the collapsed rail; one Projects icon on mobile), then Contacts, Docs, Tools. Not done yet: release phase strips on the calendar.
 
 ## v35
 
@@ -103,7 +107,7 @@ Motion (`motion` package) added with `MotionConfig reducedMotion="user"` and `La
 - Projects list and Changelog popup no longer overflow (grid tracks use `minmax(0,1fr)`); Changelog entries wrap.
 - Daily summary: one sentence per task, first state of the day to the last (`lib/daily.ts`).
 - Timeline cards take the project colour (`useProjectCard`).
-- Sidebar: round collapse button, groups (Overview…Releases | Contacts, Links, Tools), bottom order Changelog, Settings, About.
+- Sidebar: round collapse button, groups (Overview…Releases | Contacts, Docs, Tools), bottom order Changelog, Settings, About.
 - Reports & backup is a drill-in page inside Settings; About shows the app, credit and the last 3 versions.
 
 ## v30

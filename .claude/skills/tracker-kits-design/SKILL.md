@@ -158,7 +158,10 @@ Use the `motion` package through `LazyMotion` + `m`, under `MotionConfig reduced
 Property chips in the task form, in this order: Priority, Start, Due, Project, Environment, Type, Estimate, Assignee. An empty chip is muted and shows its name. Estimates are hours, shown as mono `5h`. Type is a plain word (Feature, Bug, Chore, Research): no coloured badge, since status already owns colour.
 
 ## Sidebar sections and calendar (v36)
-Sidebar order: Essentials (Overview, Tasks, Calendar, Timeline, Releases), Projects (heading row with `+`, then up to 5 recent projects as colour-dot rows, h-8), then Resources (Contacts, Links, Tools). Calendar grid: 6 fixed weeks, 1.5rem bars packed with `packRows`, project colour via `.proj-card`, `+N` after 3 rows, today as a filled accent circle, one drop target per day. Moving by drag always shows an Undo toast.
+Sidebar order: Essentials (Overview, Tasks, Calendar, Timeline, Releases), Projects (heading row with `+`, then up to 5 recent projects as colour-dot rows, h-8), then Resources (Contacts, Docs, Tools). Calendar grid: 6 fixed weeks, 1.5rem bars packed with `packRows`, project colour via `.proj-card`, `+N` after 3 rows, today as a filled accent circle, one drop target per day. Moving by drag always shows an Undo toast.
 
 ## Reporting page anatomy (v37)
 Order: period switch; delivery card (one main chart, two series with legend and end labels, hover crosshair + tooltip; four number tiles beside it); portfolio table (health dot + word, thin progress bar, mono numbers right-aligned); workload as ranked thin bars; risks and decisions as short lists capped at 4 with `+N`; a row of report cards. Series colour: done is the status green, scope stays neutral grey. Use `grid-cols-[minmax(0,1fr)]` on every grid so the page never scrolls sideways.
+
+## Docs list (v38)
+One bordered card per group (Pinned first), rows `divide-y`: app icon, title with the short URL under it, type pill, task chips, then 32px icon buttons Pin / Edit / Copy. Links only; say so once in a muted line under the toolbar.

@@ -13,14 +13,14 @@ import { newRelease } from '@/lib/releases'
 import type { ProjectConfig, Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
-import { Links } from './Links'
+import { Docs } from './Docs'
 import { ProjectOverview } from './ProjectOverview'
 import { TaskTable } from './TaskTable'
 import { StatusChip, today } from './TaskCard'
 import { Timeline } from './Timeline'
 import { groupByWeek } from '@/lib/weeks'
 
-type Tab = 'overview' | 'tasks' | 'links' | 'timeline'
+type Tab = 'overview' | 'tasks' | 'docs' | 'timeline'
 const NONE = '__none__' // pseudo project: tasks without a project
 
 /** Planned / Active / Done as one click each. */
@@ -195,12 +195,12 @@ export function Projects({ onOpen, onCreate, sel, onSel, creating, onCreating }:
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="flex items-center gap-2 text-lg font-medium"><span className="size-3 rounded-full" style={{ background: projects[cur]?.color ?? 'var(--muted-foreground)' }} />{none ? t('No project') : cur}</h2>
             <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
-              <TabsList>{(['overview', 'tasks', 'links', 'timeline'] as Tab[]).map((k) => <TabsTrigger key={k} value={k} className="capitalize">{t(k[0].toUpperCase() + k.slice(1))}</TabsTrigger>)}</TabsList>
+              <TabsList>{(['overview', 'tasks', 'docs', 'timeline'] as Tab[]).map((k) => <TabsTrigger key={k} value={k} className="capitalize">{t(k[0].toUpperCase() + k.slice(1))}</TabsTrigger>)}</TabsList>
             </Tabs>
             {!none && <Button variant="outline" size="sm" className="ml-auto rounded-xl" onClick={() => setCfg(cur)}><Settings2 />{t('Configure')}</Button>}
           </div>
           <div key={cur + tab} className="no-enter grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
-          {tab === 'overview' && <ProjectOverview tasks={mine} all={every} cfg={projects[cur]} onOpen={onOpen} onTab={setTab} status={none ? undefined : <StatusSeg value={projects[cur]?.status ?? 'active'} onChange={(v) => saveProject(cur, { ...(projects[cur] ?? blankProject()), status: v })} />} />}
+          {tab === 'overview' && <ProjectOverview tasks={mine} all={every} cfg={projects[cur]} project={cur} onOpen={onOpen} onTab={setTab} status={none ? undefined : <StatusSeg value={projects[cur]?.status ?? 'active'} onChange={(v) => saveProject(cur, { ...(projects[cur] ?? blankProject()), status: v })} />} />}
           {tab === 'tasks' && (
             <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
               <div className="flex flex-wrap gap-2">
@@ -210,7 +210,7 @@ export function Projects({ onOpen, onCreate, sel, onSel, creating, onCreating }:
               <TaskTable panel onOpen={onOpen} groups={groupByWeek(mine, now)} empty={t('No tasks in this project yet')} />
             </div>
           )}
-          {tab === 'links' && <Links onOpen={onOpen} project={proj} />}
+          {tab === 'docs' && <Docs onOpen={onOpen} project={proj} />}
           {tab === 'timeline' && <Timeline onOpen={onOpen} project={proj} />}
           </div>
         </div>

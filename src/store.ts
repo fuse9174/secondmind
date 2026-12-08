@@ -7,7 +7,7 @@ import { DEFAULT_SETTINGS, migrateState, type Settings } from '@/lib/migrate'
 import { releaseOf } from '@/lib/projects'
 import { TEMPLATES, type Template } from '@/lib/templates'
 import { DEFAULT_DASH, type Dash } from '@/lib/dashboard'
-import type { ChangeEntry, ChangeKind, Contact, LogKind, ProjectConfig, ReleaseConfig, Status, Task } from '@/lib/types'
+import type { ChangeEntry, ChangeKind, Contact, Doc, LogKind, ProjectConfig, ReleaseConfig, Status, Task } from '@/lib/types'
 
 export type Filter = { project: string; env: string; tag: string; release: string; assignee: string; type: string; q: string } // '' = all / no search
 export type Note = { id: string; at: string; text: string; taskId?: string }
@@ -39,6 +39,9 @@ type S = {
   releases: Record<string, ReleaseConfig>
   projects: Record<string, ProjectConfig>
   contacts: Record<string, Contact>
+  docs: Record<string, Doc>
+  saveDoc: (url: string, d: Doc) => void
+  removeDoc: (url: string) => void
   changelog: ChangeEntry[]
   templates: Template[]
   notes: Note[]
@@ -81,7 +84,7 @@ type S = {
   clearNotes: () => void
   remove: (id: string) => void
   setFilter: (f: Partial<Filter>) => void
-  replaceAll: (t: Task[], extra?: { releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact> }) => void
+  replaceAll: (t: Task[], extra?: { releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact>; docs?: Record<string, Doc> }) => void
   reset: () => void
 }
 
@@ -96,6 +99,9 @@ export const useStore = create<S>()(
       releases: {},
       projects: {},
       contacts: {},
+      docs: {},
+      saveDoc: (url, d) => set((s) => ({ docs: { ...s.docs, [url]: d }, changelog: [...s.changelog, entry('data', `Doc ${s.docs[url] ? 'updated' : 'added'}: ${d.title || url}`)].slice(-CAP) })),
+      removeDoc: (url) => set((s) => { const { [url]: gone, ...rest } = s.docs; return { docs: rest, changelog: [...s.changelog, entry('data', `Doc removed: ${gone?.title || url}`)].slice(-CAP) } }),
       changelog: [],
       templates: TEMPLATES,
       notes: [],
@@ -205,16 +211,16 @@ export const useStore = create<S>()(
           return undoable(s, done(s, s.tasks.filter((x) => x.id !== id).map((x) => ({ ...x, dependsOn: x.dependsOn.filter((d) => d !== id) })), t ? [note(`Deleted ${t.title}`)] : []))
         }),
       setFilter: (f) => set((s) => ({ filter: { ...s.filter, ...f } })),
-      replaceAll: (tasks, extra) => set((s) => { const d = undoable(s, done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)])); return { ...d, ...(extra?.releases && { releases: extra.releases }), ...(extra?.projects && { projects: extra.projects }), ...(extra?.contacts && { contacts: extra.contacts }) } }),
+      replaceAll: (tasks, extra) => set((s) => { const d = undoable(s, done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)])); return { ...d, ...(extra?.releases && { releases: extra.releases }), ...(extra?.projects && { projects: extra.projects }), ...(extra?.contacts && { contacts: extra.contacts }), ...(extra?.docs && { docs: extra.docs }) } }),
       reset: () => {
-        set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, contacts: {}, changelog: [], templates: TEMPLATES, notes: [], notesSeenAt: '', filter: EMPTY })
+        set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, contacts: {}, docs: {}, changelog: [], templates: TEMPLATES, notes: [], notesSeenAt: '', filter: EMPTY })
         useStore.persist?.clearStorage() // absent when there is no localStorage (tests, private modes)
       },
     }),
     {
       name: 'secondmind-tasks',
-      version: 9,
-      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, changelog: s.changelog, templates: s.templates, notes: s.notes, notesSeenAt: s.notesSeenAt }),
+      version: 10,
+      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, docs: s.docs, changelog: s.changelog, templates: s.templates, notes: s.notes, notesSeenAt: s.notesSeenAt }),
       migrate: (state) => migrateState(state) as never,
     },
   ),

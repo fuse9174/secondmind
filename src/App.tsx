@@ -1,4 +1,4 @@
-import { PanelLeftClose, PanelLeftOpen, CalendarDays, CalendarRange, ChartColumn, Contact, FolderKanban, GanttChart, LayoutGrid, Link2, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, CalendarDays, CalendarRange, ChartColumn, Contact, FolderKanban, GanttChart, LayoutGrid, BookOpen, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
@@ -16,7 +16,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { Timeline } from '@/components/Timeline'
 import { Releases } from '@/components/Releases'
 import { Contacts } from '@/components/Contacts'
-import { Links } from '@/components/Links'
+import { Docs } from '@/components/Docs'
 import { Projects } from '@/components/Projects'
 import { CalendarPage } from '@/components/CalendarPage'
 import { ReportingPage } from '@/components/ReportingPage'
@@ -44,10 +44,10 @@ import { useHtmlLang, useT } from '@/lib/i18n'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
 const Tools = lazy(() => import('@/components/Tools'))
-const GROUPS = [['Overview', 'Tasks', 'Calendar', 'Timeline', 'Releases', 'Reporting'], ['Contacts', 'Links', 'Tools']] as const
+const GROUPS = [['Overview', 'Tasks', 'Calendar', 'Timeline', 'Releases', 'Reporting'], ['Contacts', 'Docs', 'Tools']] as const
 const navOn = 'bg-foreground text-background shadow-sm hover:bg-foreground hover:text-background group-data-[min=true]/side:lg:bg-foreground group-data-[min=true]/side:lg:text-background'
 const VIEWS = [...GROUPS.flat(), 'Projects'] as const
-const ICONS = { Reporting: ChartColumn, Calendar: CalendarRange, Overview: LayoutGrid, Tasks: ListTodo, Projects: FolderKanban, Timeline: GanttChart, Releases: Rocket, Contacts: Contact, Links: Link2, Tools: Wrench }
+const ICONS = { Reporting: ChartColumn, Calendar: CalendarRange, Overview: LayoutGrid, Tasks: ListTodo, Projects: FolderKanban, Timeline: GanttChart, Releases: Rocket, Contacts: Contact, Docs: BookOpen, Tools: Wrench }
 
 export default function App() {
   const t = useT()
@@ -103,8 +103,8 @@ export default function App() {
       const raw = JSON.parse(await f.text())
       const data = Array.isArray(raw) ? raw : raw?.tasks // older backups are a bare task list
       if (!Array.isArray(data) || !data.every((t) => t && typeof t.id === 'string' && typeof t.title === 'string')) throw 0
-      const m = migrateState({ tasks: data, ...(Array.isArray(raw) ? {} : { releases: raw.releases, projects: raw.projects, contacts: raw.contacts }) })
-      if (confirm(`Replace ${tasks.length} current tasks with ${data.length} imported?`)) replaceAll(m.tasks, { releases: m.releases, projects: m.projects, contacts: m.contacts })
+      const m = migrateState({ tasks: data, ...(Array.isArray(raw) ? {} : { releases: raw.releases, projects: raw.projects, contacts: raw.contacts, docs: raw.docs }) })
+      if (confirm(`Replace ${tasks.length} current tasks with ${data.length} imported?`)) replaceAll(m.tasks, { releases: m.releases, projects: m.projects, contacts: m.contacts, docs: m.docs })
     } catch {
       alert('Not a valid tasks.json')
     }
@@ -198,7 +198,7 @@ export default function App() {
         {view === 'Timeline' && <Timeline onOpen={open} />}
         {view === 'Releases' && <Releases onOpen={open} />}
         {view === 'Contacts' && <Contacts onOpen={open} />}
-        {view === 'Links' && <Links onOpen={open} />}
+        {view === 'Docs' && <Docs onOpen={open} />}
         {view === 'Tools' && <Suspense fallback={<p className="text-sm text-muted-foreground">{t('Loading')}</p>}><Tools /></Suspense>}
         <footer role="note" className="mt-12 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-amber-600/40 pt-3 text-xs text-muted-foreground">
           <TriangleAlert className="size-4 shrink-0 text-amber-600" aria-hidden />

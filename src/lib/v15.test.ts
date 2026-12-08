@@ -137,7 +137,7 @@ describe('changelog csv and backup', () => {
     expect(changelogCsv([])).toBe('﻿date,time,kind,text,task\r\n')
   })
   it('backup json has no changelog', () => {
-    expect(Object.keys(JSON.parse(backupJson({ tasks: [], releases: {}, projects: {}, changelog: [1] } as never)))).toEqual(['tasks', 'releases', 'projects', 'contacts'])
+    expect(Object.keys(JSON.parse(backupJson({ tasks: [], releases: {}, projects: {}, changelog: [1] } as never)))).toEqual(['tasks', 'releases', 'projects', 'contacts', 'docs'])
   })
   it('import keeps the current changelog', () => {
     _s.getState().logChange('data', 'keep me')

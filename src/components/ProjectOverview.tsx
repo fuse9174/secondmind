@@ -6,7 +6,7 @@ import { daysToDeploy } from '@/lib/releases'
 import { projectHealth, projectSpan, projectStats } from '@/lib/projects'
 import { isBlocked, isStale } from '@/lib/tasks'
 import { hue, initials, people } from '@/lib/timeline'
-import { STATUSES, type ProjectConfig, type Task } from '@/lib/types'
+import { DOC_TYPES, STATUSES, type ProjectConfig, type Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
 import { useStore } from '@/store'
 import { today } from './TaskCard'
@@ -31,10 +31,12 @@ const Row = ({ onClick, children }: { onClick: () => void; children: React.React
 const Empty = ({ children }: { children: React.ReactNode }) => <p className="px-2 py-1 text-sm text-muted-foreground">{children}</p>
 
 /** What you want to know about a project at a glance: health, progress, what is next and stuck, dates, people, recent changes. */
-export function ProjectOverview({ tasks, all, cfg, status, onOpen, onTab }: { tasks: Task[]; all: Task[]; cfg?: ProjectConfig; status?: React.ReactNode; onOpen: (t: Task) => void; onTab: (tab: 'tasks') => void }) {
+export function ProjectOverview({ tasks, all, cfg, project, status, onOpen, onTab }: { tasks: Task[]; all: Task[]; cfg?: ProjectConfig; project: string; status?: React.ReactNode; onOpen: (t: Task) => void; onTab: (tab: 'tasks' | 'docs') => void }) {
   const t = useT()
   const releases = useStore((s) => s.releases)
   const staleDays = useStore((s) => s.settings.staleDays)
+  const docs = useStore((s) => s.docs)
+  const pinned = Object.entries(docs).filter(([, d]) => d.pinned && d.project === project)
   const now = today()
   const st = projectStats(tasks)
   const h = projectHealth(tasks, all, now, staleDays)
@@ -161,6 +163,16 @@ export function ProjectOverview({ tasks, all, cfg, status, onOpen, onTab }: { ta
           </>
         )}
       </Card>
+      {pinned.length > 0 && (
+        <Card title={t('Pinned docs')} count={pinned.length} className="min-[1400px]:col-span-12">
+          {pinned.map(([url, d]) => (
+            <a key={url} href={/^https?:/i.test(url) ? url : undefined} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm hover-row">
+              <span className="min-w-0 flex-1 truncate">{d.title || url.replace(/^https?:\/\//i, '')}</span>
+              <span className="text-xs text-muted-foreground">{t(DOC_TYPES.find((x) => x.id === d.type)!.label)}</span>
+            </a>
+          ))}
+        </Card>
+      )}
       <Card title={t('Recent activity')} className="min-[1400px]:col-span-5">
         {recent.length === 0 ? <Empty>{t('No changes yet')}</Empty> : recent.map((r, i) => (
           <Row key={i} onClick={() => onOpen(r.task)}>
