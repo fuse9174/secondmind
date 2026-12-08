@@ -52,9 +52,12 @@ import { useHtmlLang, useT } from '@/lib/i18n'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
 const Tools = lazy(() => import('@/components/Tools'))
-const GROUPS = [['Overview', 'Today', 'Tasks', 'Calendar', 'Timeline', 'Releases', 'Reporting'], ['Contacts', 'Docs', 'Tools']] as const
+const GROUPS = [['Overview', 'Today', 'Tasks', 'Calendar', 'Timeline', 'Reporting'], ['Contacts', 'Docs', 'Tools']] as const
 const navOn = 'bg-foreground text-background shadow-sm hover:bg-foreground hover:text-background group-data-[min=true]/side:lg:bg-foreground group-data-[min=true]/side:lg:text-background'
-const VIEWS = [...GROUPS.flat(), 'Projects'] as const
+/** Dot colour (and words) of a pinned release: Go, No-go, or not set. */
+const GO_DOT: Record<string, string> = { go: '#047857', nogo: 'var(--destructive)', '': '' }
+const GO_HINT: Record<string, string> = { go: 'Go', nogo: 'No-go', '': 'Not set' }
+const VIEWS = [...GROUPS.flat(), 'Projects', 'Releases'] as const
 const ICONS = { Reporting: ChartColumn, Calendar: CalendarRange, Overview: LayoutGrid, Today: CalendarCheck, Tasks: ListTodo, Projects: FolderKanban, Timeline: GanttChart, Releases: Rocket, Contacts: Contact, Docs: BookOpen, Tools: Wrench }
 
 export default function App() {
@@ -183,17 +186,6 @@ export default function App() {
             <div className={cn('flex gap-1 lg:flex-col', i > 0 && 'max-lg:ml-1 max-lg:border-l max-lg:pl-1 lg:mt-2 lg:border-t lg:pt-3')}>
               {g.map((v) => {
                 const Icon = ICONS[v]
-                if (v === 'Releases' && pinnedRels.length > 0) return (
-                  <Fragment key={v}>
-                    <div className="relative">
-                      <button onClick={() => go(v)} aria-current={v === view && !pinnedRels.includes(releaseUi.pick ?? '\0') ? 'page' : undefined} title={min ? t(v) : undefined} className={cn(navRow, v === view && navOn)}>
-                        <Icon className="size-4 shrink-0" /><span className={navLabel}>{t(v)}</span>
-                      </button>
-                      <button onClick={() => setSettings({ releasesOpen: !releasesOpen })} aria-expanded={releasesOpen} aria-label={t(releasesOpen ? 'Hide pinned releases' : 'Show pinned releases')} title={t(releasesOpen ? 'Hide pinned releases' : 'Show pinned releases')} className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground max-lg:hidden group-data-[min=true]/side:hidden"><ChevronDown className={cn('size-4 transition-transform', !releasesOpen && '-rotate-90')} /></button>
-                    </div>
-                    {releasesOpen && pinnedRels.map((n) => <SideKid key={n} label={n} on={view === 'Releases' && releaseUi.pick === n} onOpen={() => { setReleaseUi({ pick: n, mode: 'release' }); go('Releases') }} onUnpin={() => togglePinRelease(n)} />)}
-                  </Fragment>
-                )
                 return (
                   <button key={v} onClick={() => go(v)} aria-current={v === view ? 'page' : undefined} title={min ? t(v) : undefined}
                     className={cn(navRow, v === view && navOn)}>
@@ -204,18 +196,9 @@ export default function App() {
             </div>
             {i === 0 && (
               <div className="flex gap-1 max-lg:ml-1 max-lg:border-l max-lg:pl-1 lg:mt-2 lg:flex-col lg:border-t lg:pt-3">
-                {/* the Projects page itself, with a shortcut to each recently active project below */}
-                <div className="relative">
-                  <button onClick={() => go('Projects')} aria-current={view === 'Projects' && !recent.includes(project) ? 'page' : undefined} title={t('All projects')} className={cn(navRow, view === 'Projects' && !recent.includes(project) && navOn)}>
-                    <FolderKanban className="size-4 shrink-0" /><span className={navLabel}>{t('Projects')}</span>
-                  </button>
-                  <button onClick={() => { setCreating(true); go('Projects') }} aria-label={t('New project')} title={t('New project')} className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground max-lg:hidden group-data-[min=true]/side:hidden"><Plus className="size-4" /></button>
-                  {recent.length > 0 && <button onClick={() => setSettings({ projectsOpen: !projectsOpen })} aria-expanded={projectsOpen} aria-label={t(projectsOpen ? 'Hide projects' : 'Show projects')} title={t(projectsOpen ? 'Hide projects' : 'Show projects')} className="absolute top-1/2 right-9 grid size-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground max-lg:hidden group-data-[min=true]/side:hidden"><ChevronDown className={cn('size-4 transition-transform', !projectsOpen && '-rotate-90')} /></button>}
-                </div>
-                {projectsOpen && recent.map((n) => <SideKid key={n} label={n} dot={projectCfg[n]?.color} on={view === 'Projects' && project === n} onOpen={() => { setProject(n); go('Projects') }} onUnpin={() => useStore.getState().saveProject(n, { ...projectCfg[n], pinned: false })} />)}
                 {views.length > 0 && (
                   <>
-                    <div className={cn('relative mt-2', navLabel)}>
+                    <div className={cn('relative', navLabel)}>
                       <p className="px-3 text-xs text-muted-foreground">{t('Views')}</p>
                       <button onClick={() => setSettings({ viewsOpen: !viewsOpen })} aria-expanded={viewsOpen} aria-label={t(viewsOpen ? 'Hide views' : 'Show views')} title={t(viewsOpen ? 'Hide views' : 'Show views')} className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground max-lg:hidden"><ChevronDown className={cn('size-4 transition-transform', !viewsOpen && '-rotate-90')} /></button>
                     </div>
@@ -233,6 +216,23 @@ export default function App() {
                     })}
                   </>
                 )}
+                {/* the Projects page itself, with a shortcut to each recently active project below */}
+                <div className="relative">
+                  <button onClick={() => go('Projects')} aria-current={view === 'Projects' && !recent.includes(project) ? 'page' : undefined} title={t('All projects')} className={cn(navRow, view === 'Projects' && !recent.includes(project) && navOn)}>
+                    <FolderKanban className="size-4 shrink-0" /><span className={navLabel}>{t('Projects')}</span>
+                  </button>
+                  {recent.length > 0 && <button onClick={() => setSettings({ projectsOpen: !projectsOpen })} aria-expanded={projectsOpen} aria-label={t(projectsOpen ? 'Hide projects' : 'Show projects')} title={t(projectsOpen ? 'Hide projects' : 'Show projects')} className="absolute top-1/2 right-9 grid size-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground max-lg:hidden group-data-[min=true]/side:hidden"><ChevronDown className={cn('size-4 transition-transform', !projectsOpen && '-rotate-90')} /></button>}
+                </div>
+                {projectsOpen && recent.map((n) => <SideKid key={n} label={n} dot={projectCfg[n]?.color} on={view === 'Projects' && project === n} onOpen={() => { setProject(n); go('Projects') }} onUnpin={() => useStore.getState().saveProject(n, { ...projectCfg[n], pinned: false })} />)}
+                <>
+                    <div className="relative">
+                      <button onClick={() => go('Releases')} aria-current={view === 'Releases' && !pinnedRels.includes(releaseUi.pick ?? '\0') ? 'page' : undefined} title={min ? t('Releases') : undefined} className={cn(navRow, view === 'Releases' && navOn)}>
+                        <Rocket className="size-4 shrink-0" /><span className={navLabel}>{t('Releases')}</span>
+                      </button>
+                      {pinnedRels.length > 0 && <button onClick={() => setSettings({ releasesOpen: !releasesOpen })} aria-expanded={releasesOpen} aria-label={t(releasesOpen ? 'Hide pinned releases' : 'Show pinned releases')} title={t(releasesOpen ? 'Hide pinned releases' : 'Show pinned releases')} className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground max-lg:hidden group-data-[min=true]/side:hidden"><ChevronDown className={cn('size-4 transition-transform', !releasesOpen && '-rotate-90')} /></button>}
+                    </div>
+                    {releasesOpen && pinnedRels.map((n) => <SideKid key={n} label={n} dot={GO_DOT[relCfg[n]?.go ?? '']} hint={t(GO_HINT[relCfg[n]?.go ?? ''])} on={view === 'Releases' && releaseUi.pick === n} onOpen={() => { setReleaseUi({ pick: n, mode: 'release' }); go('Releases') }} onUnpin={() => togglePinRelease(n)} />)}
+                                  </>
               </div>
             )}
             </Fragment>

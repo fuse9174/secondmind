@@ -201,3 +201,4 @@ Environments are shown in pipeline order (dev, staging, prod) as filled cards wi
 - The page background carries one radial glow that eases toward the pointer (warm tint in light, calm blue at about 12% in dark, never bright); cards stay opaque. Dark mode swaps the vermilion heat map for the blue `--q2-dot` ramp.
 - Table headers are draggable and resizable (right edge), text wraps instead of truncating, and the layout belongs to saved views.
 - Sidebar groups collapse with a chevron; children (pinned projects or releases) are indented and show an unpin button on hover. Use the same field names in panel, details and form.
+- Table cells never wrap or widen a column: one line, ellipsis at the end, full text in a tooltip; all columns align left. The glow eases slowly (about 3% per frame). A pinned release dot uses Go green, No-go red, grey when unset.

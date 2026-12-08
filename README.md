@@ -74,6 +74,11 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v53
+- Sidebar: **Views**, **Projects** and **Releases** sit together in one section, in that order; the "+" on Projects is removed (use New project on the Projects page). The dot of a pinned release is green for Go, red for No-go and grey when not set.
+- Table: every column aligns left; long text is cut with an ellipsis and never widens a column (the full title shows on hover). Drag the right edge of a header to make a column wider.
+- The cursor glow follows the pointer slowly.
+
 ## v52
 - **Releases** remembers the selected release and the By release / By environment tab while you visit other pages. A **Pin** button on a release shows it under Releases in the sidebar (hide or show with the chevron, unpin on hover).
 - **Table columns**: drag a header to move the column, drag its right edge to resize; long text wraps. The layout is part of saved views; Display > Reset display and columns restores the default.

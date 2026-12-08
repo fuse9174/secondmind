@@ -127,7 +127,7 @@ function useBoxWidth() {
 }
 
 /** A column header: drag it to move the column, drag its right edge to resize (saved when released). */
-function Head({ id, label, right, width, onResize }: { id: ColId; label: string; right?: boolean; width?: number; onResize: (w: number) => void }) {
+function Head({ id, label, width, onResize }: { id: ColId; label: string; width?: number; onResize: (w: number) => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
   const [live, setLive] = useState<number | null>(null)
   const th = useRef<HTMLTableCellElement | null>(null)
@@ -141,7 +141,7 @@ function Head({ id, label, right, width, onResize }: { id: ColId; label: string;
   }
   return (
     <th ref={(el) => { th.current = el; setNodeRef(el) }} {...attributes} {...listeners} aria-label={label} style={{ transform: transform ? `translate3d(${transform.x}px, 0, 0)` : undefined, transition, width: live ?? undefined }}
-      className={cn('relative cursor-grab px-3 py-2 text-xs font-normal text-muted-foreground select-none', right ? 'text-right' : 'text-left', isDragging && 'z-20 bg-secondary opacity-80')}>
+      className={cn('relative cursor-grab overflow-hidden px-3 py-2 text-left text-xs font-normal text-ellipsis whitespace-nowrap text-muted-foreground select-none', isDragging && 'z-20 bg-secondary opacity-80')}>
       {label}
       <span role="separator" aria-orientation="vertical" aria-label={label} onPointerDown={start} onClick={(e) => e.stopPropagation()}
         className="absolute inset-y-1 right-0 w-2 cursor-col-resize touch-none after:absolute after:inset-y-0 after:right-0.5 after:w-px after:bg-border hover:after:bg-foreground/60" />
@@ -190,15 +190,15 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
   const setTable = useStore((s) => s.setTable)
   const [vw, boxRef] = useBoxWidth()
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
-  const defs: Record<ColId, { label: string; show: boolean; right?: boolean; cell: (x: Task) => React.ReactNode }> = {
-    title: { label: t('Title'), show: true, cell: (x) => <span className={cn(x.status === 'done' && 'text-muted-foreground line-through')}>{x.title}</span> },
+  const defs: Record<ColId, { label: string; show: boolean; cell: (x: Task) => React.ReactNode }> = {
+    title: { label: t('Title'), show: true, cell: (x) => <span title={x.title} className={cn(x.status === 'done' && 'text-muted-foreground line-through')}>{x.title}</span> },
     status: { label: t('Status'), show: dp.status, cell: (x) => <StatusChip status={x.status} /> },
-    priority: { label: t('Priority'), show: dp.priority && vw >= 760, cell: (x) => { const q = QUADRANTS.find((y) => y.id === quadrantOf(x, urgentDays, now)); return q ? <span className="flex items-center gap-1.5 text-xs"><span className={cn('size-2 shrink-0 rounded-full', q.dot)} />{t(q.hint)}</span> : <span className="text-xs text-muted-foreground">{t('To sort')}</span> } },
+    priority: { label: t('Priority'), show: dp.priority && vw >= 760, cell: (x) => { const q = QUADRANTS.find((y) => y.id === quadrantOf(x, urgentDays, now)); return q ? <span className="flex min-w-0 items-center gap-1.5 text-xs"><span className={cn('size-2 shrink-0 rounded-full', q.dot)} /><span className="truncate">{t(q.hint)}</span></span> : <span className="text-xs text-muted-foreground">{t('To sort')}</span> } },
     due: { label: t('Due date'), show: dp.due, cell: (x) => <DueStamp task={x} /> },
-    project: { label: t('Project'), show: dp.project && vw >= 900, cell: (x) => x.project && <span className="flex items-center gap-1.5 text-xs"><span className="size-2 shrink-0 rounded-full bg-muted-foreground/40" style={projects[x.project]?.color ? { background: projects[x.project].color } : undefined} />{x.project}</span> },
+    project: { label: t('Project'), show: dp.project && vw >= 900, cell: (x) => x.project && <span className="flex min-w-0 items-center gap-1.5 text-xs"><span className="size-2 shrink-0 rounded-full bg-muted-foreground/40" style={projects[x.project]?.color ? { background: projects[x.project].color } : undefined} /><span className="truncate">{x.project}</span></span> },
     assignee: { label: t('Assignee'), show: dp.assignee && vw >= 1040, cell: (x) => <span className="text-xs">{x.assignee}</span> },
-    est: { label: t('Est.'), show: vw >= 1320, right: true, cell: (x) => <span className="font-mono text-xs text-muted-foreground">{x.estimate !== null && `${x.estimate}h`}</span> },
-    tags: { label: t('Tags'), show: dp.tags && vw >= 1180, cell: (x) => <span className="flex flex-wrap gap-1">{x.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}</span> },
+    est: { label: t('Est.'), show: vw >= 1320, cell: (x) => <span className="font-mono text-xs text-muted-foreground">{x.estimate !== null && `${x.estimate}h`}</span> },
+    tags: { label: t('Tags'), show: dp.tags && vw >= 1180, cell: (x) => <span className="flex gap-1 overflow-hidden">{x.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}</span> },
   }
   const cols = table.order.filter((id) => defs[id].show).map((id) => ({ id, ...defs[id] }))
   const width = (id: ColId) => table.widths[id] ?? (id === 'title' ? undefined : DEFAULT_W[id])
@@ -218,7 +218,7 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
                 <th className="w-10 px-3 py-2"><Checkbox className="rounded-[4px] border-2 border-foreground/50" aria-label={t('Select all')} checked={allSel ? true : ids.length > 0 ? 'indeterminate' : false} onCheckedChange={() => setSel(allSel ? new Set() : new Set(order))} /></th>
                 <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={reorder}>
                   <SortableContext items={cols.map((c) => c.id)} strategy={horizontalListSortingStrategy}>
-                    {cols.map((c) => <Head key={c.id} id={c.id} label={c.label} right={c.right} width={width(c.id)} onResize={(w) => setTable({ widths: { ...table.widths, [c.id]: w } })} />)}
+                    {cols.map((c) => <Head key={c.id} id={c.id} label={c.label} width={width(c.id)} onResize={(w) => setTable({ widths: { ...table.widths, [c.id]: w } })} />)}
                   </SortableContext>
                 </DndContext>
               </tr>
@@ -240,9 +240,9 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
                   {!closed.has(g.key) && g.tasks.map((x) => (
                     <tr key={x.id} tabIndex={0} aria-selected={sel.has(x.id)} data-active={active === x.id} onClick={() => open(x)}
                       onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter') open(x); if (e.key === ' ') { e.preventDefault(); toggle(x.id, e.shiftKey) } }}
-                      className={cn('cursor-pointer border-b align-top last:border-0 hover-row focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring', sel.has(x.id) && 'bg-secondary/50', active === x.id && 'bg-secondary')}>
+                      className={cn('cursor-pointer border-b last:border-0 hover-row focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring', sel.has(x.id) && 'bg-secondary/50', active === x.id && 'bg-secondary')}>
                       <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}><Checkbox className="rounded-full" aria-label={`${t('Select')} ${x.title}`} checked={sel.has(x.id)} onClick={(e) => { e.stopPropagation(); toggle(x.id, e.shiftKey) }} /></td>
-                      {cols.map((c) => <td key={c.id} className={cn('px-3 py-2 break-words whitespace-normal', c.right && 'text-right')}>{c.cell(x)}</td>)}
+                      {cols.map((c) => <td key={c.id} className="overflow-hidden px-3 py-2 text-ellipsis whitespace-nowrap">{c.cell(x)}</td>)}
                     </tr>
                   ))}
                 </tbody>

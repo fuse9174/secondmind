@@ -643,4 +643,5 @@ export const TH: Record<string, string> = {
   'Hide views': 'ซ่อนมุมมอง',
   'Show views': 'แสดงมุมมอง',
   'Requested by and approver': 'ผู้ขอและผู้อนุมัติ',
+  'Not set': 'ยังไม่ตั้งค่า',
 }
