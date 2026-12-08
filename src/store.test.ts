@@ -46,7 +46,7 @@ describe('reset', () => {
     ;(globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }
   })
   it('empties tasks, settings and filter', () => {
-    useStore.setState({ tasks: [{ id: 'a' } as never], settings: { urgentDays: 9, staleDays: 7, lang: 'en' as const, mapOpacity: 0.8, lastBackup: '', notify: false, notified: [], autoBackup: false, clock: { x: -1, y: -1, min: false, hidden: false } }, filter: { project: 'P', env: '', tag: '', release: '', q: '' } })
+    useStore.setState({ tasks: [{ id: 'a' } as never], settings: { urgentDays: 9, staleDays: 7, lang: 'en' as const, mapOpacity: 0.8, lastBackup: '', notify: false, notified: [], autoBackup: false, clock: { x: -1, y: -1, min: false, hidden: false } }, filter: { project: 'P', env: '', tag: '', release: '', assignee: '', type: '', q: '' } })
     useStore.getState().reset()
     const s = useStore.getState()
     expect(s.tasks).toEqual([])
@@ -79,12 +79,12 @@ describe('notifications and dependency rule', () => {
     expect(useStore.getState().notes.at(-1)!.text).toBe('Removed 1 dependency on other projects')
   })
   it('search matches title, notes, tags and links', () => {
-    const f = { project: '', env: '', tag: '', release: '', q: 'figma' }
+    const f = { project: '', env: '', tag: '', release: '', assignee: '', type: '', q: 'figma' }
     expect(matches({ ...t('a', ''), links: ['https://figma.com/x'] }, f)).toBe(true)
     expect(matches({ ...t('a', '') }, f)).toBe(false)
   })
   it('filters by release, keeps release configs, and clamps minimap opacity', () => {
-    const f = { project: '', env: '', tag: '', release: 'v2', q: '' }
+    const f = { project: '', env: '', tag: '', release: 'v2', assignee: '', type: '', q: '' }
     const pr = { P: { color: '#000', description: '', owner: '', status: 'active' as const, start: '', end: '', release: 'v2' } }
     expect(matches(t('a', 'P'), f, pr)).toBe(true) // task -> project -> release
     expect(matches(t('a', 'Q'), f, pr)).toBe(false)

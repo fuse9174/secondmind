@@ -19,7 +19,7 @@ function phrase(t: Task, text: string): string {
     return from === 'waiting' ? `Resume ${x}` : `Start working on ${x}`
   }
   if (text === 'Created') return `Add ${x}`
-  const ch = /^(Priority|Due|Project|Environment|Stakeholder|Approver|Urgent) (.+) → (.+)$/.exec(text)
+  const ch = /^(Priority|Due|Start|Project|Environment|Stakeholder|Approver|Assignee|Type|Estimate|Urgent) (.+) → (.+)$/.exec(text)
   if (!ch) return ''
   const [, what, , to] = ch
   const none = to === 'none' || to === 'None'
@@ -29,10 +29,14 @@ function phrase(t: Task, text: string): string {
   if (what === 'Environment') return `Move ${x} to environment ${to}`
   if (what === 'Stakeholder') return `Set requester of ${x} to ${to}`
   if (what === 'Approver') return `Set approver of ${x} to ${to}`
+  if (what === 'Assignee') return none ? `Unassign ${x}` : `Assign ${x} to ${to}`
+  if (what === 'Start') return none ? `Remove start date of ${x}` : `Plan ${x} to start ${to}`
+  if (what === 'Type') return `Set type of ${x} to ${to}`
+  if (what === 'Estimate') return none ? `Clear estimate of ${x}` : `Estimate ${x} at ${to}`
   return to === 'Yes' ? `Mark ${x} as urgent` : to === 'No' ? `Mark ${x} as not urgent` : ''
 }
 
-const FIELD: Record<string, string> = { Priority: 'priority', Due: 'due date', Project: 'project', Environment: 'environment', Stakeholder: 'requester', Approver: 'approver', Urgent: 'urgent flag' }
+const FIELD: Record<string, string> = { Priority: 'priority', Due: 'due date', Project: 'project', Environment: 'environment', Stakeholder: 'requester', Approver: 'approver', Assignee: 'assignee', Start: 'start date', Type: 'type', Estimate: 'estimate', Urgent: 'urgent flag' }
 
 /** What changed on `day` (yyyy-MM-dd, local time), one sentence per task (first state of the day to the last), grouped by project. */
 export function dailySummary(tasks: Task[], day: string): Daily {

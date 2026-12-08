@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useT } from '@/lib/i18n'
 import { releaseOf } from '@/lib/projects'
 import { checklistProgress, quadrantOf } from '@/lib/tasks'
-import { QUADRANTS, STATUSES, type Status, type Task } from '@/lib/types'
+import { QUADRANTS, STATUSES, TYPES, type Status, type Task } from '@/lib/types'
 import { cn, fd, transition } from '@/lib/utils'
 import { useStore } from '@/store'
 import { Count } from './Count'
@@ -47,7 +47,16 @@ function Panel({ id, onClose, onOpen }: { id: string; onClose: () => void; onOpe
             <SelectContent><SelectItem value="high">{t('High')}</SelectItem><SelectItem value="low">{t('Low')}</SelectItem><SelectItem value="none">{t('None')}</SelectItem></SelectContent>
           </Select>
         ))}
+        {row(t('Start'), <DateField className="h-8" label={t('Start')} value={task.start} onChange={(v) => patch(task.id, { start: v })} />)}
         {row(t('Due'), <DateField className="h-8" label={t('Due')} value={task.due} onChange={(v) => patch(task.id, { due: v })} />)}
+        {row(t('Type'), (
+          <Select value={task.type || 'none'} onValueChange={(v) => patch(task.id, { type: v === 'none' ? '' : (v as Task['type']) })}>
+            <SelectTrigger className="h-8 w-full" aria-label={t('Type')}><SelectValue /></SelectTrigger>
+            <SelectContent>{TYPES.map((x) => <SelectItem key={x.id} value={x.id}>{t(x.label)}</SelectItem>)}<SelectItem value="none">{t('None')}</SelectItem></SelectContent>
+          </Select>
+        ))}
+        {row(t('Estimate'), task.estimate !== null && <span className="font-mono text-xs">{task.estimate}h</span>)}
+        {row(t('Assignee'), task.assignee)}
         {row(t('Project'), task.project)}
         {row(t('Release'), releaseOf(task, projects))}
         {row(t('Environment'), task.env)}
@@ -147,7 +156,7 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
               <tr className="border-b">
                 <th className="w-10 px-3 py-2"><Checkbox className="rounded-[4px] border-2 border-foreground/50" aria-label={t('Select all')} checked={allSel ? true : ids.length > 0 ? 'indeterminate' : false} onCheckedChange={() => setSel(allSel ? new Set() : new Set(order))} /></th>
                 <th className={cn(th, 'w-[38%] min-w-[12rem]')}>{t('Title')}</th><th className={cn(th, 'w-28')}>{t('Status')}</th><th className={cn(th, 'w-36 max-md:hidden')}>{t('Priority')}</th>
-                <th className={cn(th, 'w-20')}>{t('Due')}</th><th className={cn(th, 'w-36 max-lg:hidden')}>{t('Project')}</th><th className={cn(th, 'max-xl:hidden')}>{t('Tags')}</th>
+                <th className={cn(th, 'w-20')}>{t('Due')}</th><th className={cn(th, 'w-36 max-lg:hidden')}>{t('Project')}</th><th className={cn(th, 'w-32 max-xl:hidden')}>{t('Assignee')}</th><th className={cn(th, 'w-16 text-right max-2xl:hidden')}>{t('Est.')}</th><th className={cn(th, 'max-xl:hidden')}>{t('Tags')}</th>
               </tr>
             </thead>
             {groups.map((g) => {
@@ -157,7 +166,7 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
                 <tbody key={g.key}>
                   <tr className="border-b bg-secondary/60">
                     <td className="px-3 py-1.5"><Checkbox className="rounded-[4px] border-2 border-foreground/50" aria-label={`${t('Select all')} ${t(g.label)}`} checked={all ? true : some ? 'indeterminate' : false} onCheckedChange={() => toggleGroup(g)} /></td>
-                    <td colSpan={6} className="py-1.5">
+                    <td colSpan={8} className="py-1.5">
                       <button onClick={() => transition(() => setClosed((c) => { const n = new Set(c); n.has(g.key) ? n.delete(g.key) : n.add(g.key); return n }))} aria-expanded={!closed.has(g.key)} className="flex items-center gap-2 font-medium">
                         <ChevronDown className={cn('size-4 text-muted-foreground transition-transform', closed.has(g.key) && '-rotate-90')} />
                         {t(g.label)}{g.current && <span className="rounded-md bg-foreground px-1.5 py-0.5 text-xs font-normal text-background">{t('This week')}</span>}<Count n={g.tasks.length} />
@@ -177,6 +186,8 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
                         <td className="px-3 py-2 max-md:hidden">{q ? <span className="flex items-center gap-1.5 text-xs"><span className={cn('size-2 rounded-full', q.dot)} />{t(q.hint)}</span> : <span className="text-xs text-muted-foreground">{t('To sort')}</span>}</td>
                         <td className="px-3 py-2"><DueStamp task={x} /></td>
                         <td className="px-3 py-2 max-lg:hidden">{x.project && <span className="flex items-center gap-1.5 text-xs"><span className="size-2 shrink-0 rounded-full bg-muted-foreground/40" style={color ? { background: color } : undefined} /><span className="truncate">{x.project}</span></span>}</td>
+                        <td className="max-w-0 px-3 py-2 max-xl:hidden"><span className="block truncate text-xs">{x.assignee}</span></td>
+                        <td className="px-3 py-2 text-right font-mono text-xs text-muted-foreground max-2xl:hidden">{x.estimate !== null && `${x.estimate}h`}</td>
                         <td className="px-3 py-2 max-xl:hidden"><span className="flex flex-wrap gap-1">{x.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}</span></td>
                       </tr>
                     )

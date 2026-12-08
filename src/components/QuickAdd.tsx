@@ -10,7 +10,7 @@ import { useStore } from '@/store'
 import { blank } from './TaskDialog'
 import { today } from './TaskCard'
 import { useT } from '@/lib/i18n'
-import { STATUSES } from '@/lib/types'
+import { STATUSES, TYPES } from '@/lib/types'
 
 export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useT()
@@ -28,7 +28,7 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
   const src = useMemo(() => ({
     projects: [...new Set([...Object.keys(projects), ...tasks.map((x) => x.project)].filter(Boolean))],
     tags: [...new Set(tasks.flatMap((x) => x.tags))], envs: [...new Set(tasks.map((x) => x.env).filter(Boolean))],
-    people: [...new Set([...Object.keys(contacts), ...tasks.flatMap((x) => [x.stakeholder, x.approver])].filter(Boolean))],
+    people: [...new Set([...Object.keys(contacts), ...tasks.flatMap((x) => [x.stakeholder, x.approver, x.assignee])].filter(Boolean))],
   }), [projects, tasks, contacts])
   const sug = shut ? null : suggest(text, caret, src)
   const items = sug?.items ?? []
@@ -45,13 +45,15 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
       ...blank(tasks, settings.urgentDays), project: '', env: '', title: c.title, tags: c.tags, priority: c.priority, links: c.links,
       ...(c.urgent !== null && { urgent: c.urgent }), ...(c.project && { project: c.project }), ...(c.due && { due: c.due }), ...(c.env && { env: c.env }),
       ...(c.status && { status: c.status }), ...(c.stakeholder && { stakeholder: c.stakeholder }), ...(c.approver && { approver: c.approver }),
+      ...(c.assignee && { assignee: c.assignee }), ...(c.type && { type: c.type }), ...(c.estimate !== null && { estimate: c.estimate }),
     }))
     setText(''); onClose()
   }
   const chips = (c: (typeof found)[number]) => [
     c.priority && (c.urgent ? t('High') + ' · ' + t('Urgent') : c.priority === 'high' ? t('High') : t('Low')), c.due && t('Due') + ' ' + c.due,
     c.status && t(STATUSES.find((x) => x.id === c.status)!.label), c.project && '@' + c.project, c.env && c.env,
-    c.stakeholder && t('Stakeholder') + ' ' + c.stakeholder, c.approver && t('Approver') + ' ' + c.approver, ...c.tags.map((g) => '#' + g), ...c.links.map(() => t('Link')),
+    c.stakeholder && t('Stakeholder') + ' ' + c.stakeholder, c.approver && t('Approver') + ' ' + c.approver, c.assignee && t('Assignee') + ' ' + c.assignee,
+    c.type && t(TYPES.find((x) => x.id === c.type)!.label), c.estimate !== null && `${c.estimate}h`, ...c.tags.map((g) => '#' + g), ...c.links.map(() => t('Link')),
   ].filter(Boolean) as string[]
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -129,7 +131,7 @@ const SYNTAX: [string, string][] = [
 
 /** Same box for the textarea and the chip layer behind it, so the text lines up exactly. */
 const box = 'col-start-1 row-start-1 min-h-36 w-full px-3 py-2 text-base leading-normal whitespace-pre-wrap break-words md:text-sm'
-const KIND_LABEL: Record<TokenKind | 'new', string> = { project: 'Project', tag: 'Tag', env: 'Environment', status: 'Status', person: 'Person', due: 'Due', priority: 'Priority', link: 'Link', new: 'Project' }
+const KIND_LABEL: Record<TokenKind | 'new', string> = { project: 'Project', tag: 'Tag', env: 'Environment', status: 'Status', person: 'Person', due: 'Due', priority: 'Priority', link: 'Link', type: 'Type', estimate: 'Estimate', new: 'Project' }
 const kindColor = (k: TokenKind, v = '') =>
   k === 'status' ? STATUSES.find((s) => s.id === v)?.hex ?? '#7b8794' : k === 'tag' ? `hsl(${tagColor(v).hue} 55% 45%)`
-  : { project: '#c2410c', env: '#0e7490', person: '#7c3aed', due: '#b7791f', priority: '#b91c1c', link: '#2563eb', tag: '', status: '' }[k]
+  : { project: '#c2410c', env: '#0e7490', person: '#7c3aed', due: '#b7791f', priority: '#b91c1c', link: '#2563eb', type: '#475569', estimate: '#475569', tag: '', status: '' }[k]

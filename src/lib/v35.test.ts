@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest'
+import { parseCapture, tokenize } from './capture'
+import { byPerson } from './contacts'
+import { dailySummary } from './daily'
+import { groupTasks } from './groups'
+import { migrateState } from './migrate'
+import { commit, normalizeTask, span } from './tasks'
+import type { Task } from './types'
+
+const t = (id: string, o: Partial<Task> = {}): Task => normalizeTask({ id, title: id, ...o })
+
+describe('v35 task fields', () => {
+  it('old tasks get blank start, estimate, type and assignee', () => {
+    const s = migrateState({ tasks: [{ id: 'a', title: 'Old', status: 'backlog' }] })
+    expect(s.tasks[0]).toMatchObject({ start: '', estimate: null, type: '', assignee: '' })
+  })
+  it('groups by assignee (Unassigned last) and by type (empty groups dropped)', () => {
+    const ts = [t('a', { assignee: 'Bob' }), t('b', { assignee: 'Ann' }), t('c'), t('d', { type: 'bug' })]
+    expect(groupTasks(ts, 'assignee', '2026-12-08', 3).map((g) => [g.label, g.tasks.length])).toEqual([['Ann', 1], ['Bob', 1], ['Unassigned', 2]])
+    expect(groupTasks(ts, 'type', '2026-12-08', 3).map((g) => [g.label, g.tasks.length])).toEqual([['Bug', 1], ['No type', 3]])
+  })
+  it('quick add reads to:, type: and ~Nh', () => {
+    const [c] = parseCapture('Fix login to:Cid_Lee type:bug ~2.5h', '2026-12-08')
+    expect(c).toMatchObject({ title: 'Fix login', assignee: 'Cid Lee', type: 'bug', estimate: 2.5 })
+    const [d] = parseCapture('Note type:nonsense ~h', '2026-12-08')
+    expect(d).toMatchObject({ title: 'Note type:nonsense ~h', type: '', estimate: null })
+    expect(tokenize('a type:bug ~3h to:Ann', '2026-12-08').filter((x) => x.kind).map((x) => x.kind)).toEqual(['type', 'estimate', 'person'])
+  })
+  it('a planned start moves the timeline bar start', () => {
+    expect(span(t('a', { start: '2026-12-01', due: '2026-12-10', createdAt: '2026-11-20T09:00:00Z' }), '2026-12-08')).toEqual({ start: '2026-12-01', end: '2026-12-10' })
+  })
+  it('history and the daily sentence cover the new fields', () => {
+    const prev = t('a', { history: [], createdAt: '2026-12-01T00:00:00Z' })
+    const next = commit(prev, { ...prev, assignee: 'Ann', estimate: 4 }, '2026-12-08T10:00:00')
+    expect(next.history.map((h) => h.text)).toEqual(['Assignee none → Ann', 'Estimate none → 4h'])
+    expect(dailySummary([next], '2026-12-08').groups[0].lines[0]).toBe('Update a: assignee, estimate')
+  })
+  it('people tied to a task include the assignee', () => {
+    const w = byPerson([t('a', { assignee: 'Ann' }), t('b', { assignee: 'Ann', status: 'done' })], 'Ann')
+    expect([w.assigned.length, w.done.length]).toEqual([1, 1])
+  })
+})

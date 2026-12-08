@@ -1,9 +1,9 @@
 import { format, parseISO } from 'date-fns'
-import { CalendarDays, Flag, Folder, Plus, Server, X, type LucideIcon } from 'lucide-react'
+import { CalendarClock, CalendarDays, Flag, Folder, Plus, Server, Shapes, Timer, UserRound, X, type LucideIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { defaults, wouldCycle } from '@/lib/tasks'
 import { GWT } from '@/lib/templates'
-import type { Task } from '@/lib/types'
+import { TYPES, type Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
 import { useStore } from '@/store'
 import { Button } from '@/components/ui/button'
@@ -22,7 +22,7 @@ import { TaskDetail } from './TaskDetail'
 /** New task with the due date, project and environment already filled in. */
 export const blank = (tasks: Task[], urgentDays: number): Task => ({
   id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', priority: '', urgent: null, createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
-  dependsOn: [], links: [], tags: [], ...defaults(tasks, urgentDays, today()),
+  dependsOn: [], links: [], tags: [], start: '', estimate: null, type: '', assignee: '', ...defaults(tasks, urgentDays, today()),
 })
 
 const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean)
@@ -113,7 +113,8 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
   const pickable = others
     .filter((o) => `${o.project} ${o.title}`.toLowerCase().includes(dep.toLowerCase()) || t.dependsOn.includes(o.id))
     .sort((x, y) => x.project.localeCompare(y.project) || x.title.localeCompare(y.title))
-  const people = [...new Set(tasks.flatMap((x) => [x.stakeholder, x.approver]).filter(Boolean))].sort()
+  const contacts = useStore((s) => s.contacts)
+  const people = [...new Set([...Object.keys(contacts), ...tasks.flatMap((x) => [x.stakeholder, x.approver, x.assignee])].filter(Boolean))].sort()
   const projectCfg = useStore((s) => s.projects)
   const uniq = (k: 'project' | 'env') => [...new Set([...(k === 'project' ? Object.keys(projectCfg) : []), ...tasks.map((x) => x[k])].filter(Boolean))].sort()
 
@@ -125,7 +126,7 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
     if (exists) return onSaved()
     if (!more) return onClose()
     // Create more: keep where the next task belongs, clear what is specific to this one
-    setT({ ...blank(useStore.getState().tasks, settings.urgentDays), project: t.project, env: t.env, priority: t.priority, due: t.due })
+    setT({ ...blank(useStore.getState().tasks, settings.urgentDays), project: t.project, env: t.env, priority: t.priority, due: t.due, start: t.start, type: t.type, assignee: t.assignee })
     setLinks(''); setShown((x) => x.filter((k) => k === 'tags')); setDep('')
     title.current?.focus()
   }
@@ -167,8 +168,12 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
                 ))}
               </div>
             </Chip>
+            <Chip icon={CalendarClock} label="Start date" value={fd(t.start)}>
+              <Calendar mode="single" selected={t.start ? parseISO(t.start) : undefined} defaultMonth={t.start ? parseISO(t.start) : t.due ? parseISO(t.due) : undefined} disabled={t.due ? { after: parseISO(t.due) } : undefined} onSelect={(d) => set({ start: d ? format(d, 'yyyy-MM-dd') : '' })} />
+              {t.start && <div className="mt-1 border-t pt-2"><Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => set({ start: '' })}>Clear</Button></div>}
+            </Chip>
             <Chip icon={CalendarDays} label="Due date" value={fd(t.due)}>
-              <Calendar mode="single" selected={t.due ? parseISO(t.due) : undefined} defaultMonth={t.due ? parseISO(t.due) : undefined} onSelect={(d) => set({ due: d ? format(d, 'yyyy-MM-dd') : '' })} />
+              <Calendar mode="single" selected={t.due ? parseISO(t.due) : undefined} defaultMonth={t.due ? parseISO(t.due) : t.start ? parseISO(t.start) : undefined} disabled={t.start ? { before: parseISO(t.start) } : undefined} onSelect={(d) => set({ due: d ? format(d, 'yyyy-MM-dd') : '' })} />
               <div className="mt-1 flex items-center gap-2 border-t pt-2">
                 <Select value={t.urgent === null ? 'auto' : t.urgent ? 'yes' : 'no'} onValueChange={(v) => set({ urgent: v === 'auto' ? null : v === 'yes' })}>
                   <SelectTrigger size="sm" className="h-8 flex-1" aria-label="Urgent"><SelectValue>{urgentLabel}</SelectValue></SelectTrigger>
@@ -183,6 +188,19 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
             </Chip>
             <Chip icon={Folder} label="Project" value={t.project}><Suggest value={t.project} options={uniq('project')} onChange={(v) => set({ project: v, dependsOn: t.dependsOn.filter((id) => (tasks.find((x) => x.id === id)?.project ?? v) === v) })} /></Chip>
             <Chip icon={Server} label="Environment" value={t.env}><Suggest value={t.env} options={uniq('env')} onChange={(v) => set({ env: v })} /></Chip>
+            <Chip icon={Shapes} label="Type" value={TYPES.find((x) => x.id === t.type)?.label ?? ''}>
+              <div className="grid w-36 gap-1">
+                {[...TYPES, { id: '' as const, label: 'None' }].map((x) => (
+                  <button key={x.label} type="button" onClick={() => set({ type: x.id })} className={cn('rounded-md px-2 py-1 text-left text-sm hover:bg-hover', t.type === x.id && 'bg-secondary')}>{x.label}</button>
+                ))}
+              </div>
+            </Chip>
+            <Chip icon={Timer} label="Estimate" value={t.estimate === null ? '' : `${t.estimate}h`}>
+              <label className="flex w-40 items-center gap-2 text-sm">
+                <Input autoFocus type="number" min={0} step={0.5} className="h-8" aria-label="Estimate in hours" value={t.estimate ?? ''} onChange={(e) => set({ estimate: e.target.value === '' ? null : Math.max(0, +e.target.value) })} />hours
+              </label>
+            </Chip>
+            <Chip icon={UserRound} label="Assignee" value={t.assignee}><Suggest value={t.assignee} options={people} onChange={(v) => set({ assignee: v })} /></Chip>
           </div></Section>
 
           {shown.includes('criteria') && (

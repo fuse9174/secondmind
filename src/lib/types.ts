@@ -1,6 +1,8 @@
 export type Status = 'backlog' | 'inprogress' | 'waiting' | 'done'
 export type Quadrant = 'q1' | 'q2' | 'q3' | 'q4'
 export type Priority = 'high' | 'low' | ''
+export type TaskType = 'feature' | 'bug' | 'chore' | 'research' | ''
+export const TYPES: { id: Exclude<TaskType, ''>; label: string }[] = [{ id: 'feature', label: 'Feature' }, { id: 'bug', label: 'Bug' }, { id: 'chore', label: 'Chore' }, { id: 'research', label: 'Research' }]
 
 export type Task = {
   id: string
@@ -14,6 +16,10 @@ export type Task = {
   waitingAt: string // ISO datetime, set when moved to Waiting, cleared when it leaves
   finishedAt: string // ISO datetime, set when moved to Done
   due: string // yyyy-MM-dd or ''
+  start: string // planned start, yyyy-MM-dd or ''
+  estimate: number | null // hours
+  type: TaskType
+  assignee: string // who does it
   dependsOn: string[]
   links: string[]
   project: string

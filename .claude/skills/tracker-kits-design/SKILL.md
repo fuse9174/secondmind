@@ -153,3 +153,6 @@ Header card tinted with the project colour (stripe + 8% mix) holding description
 
 ## Motion (v34)
 Use the `motion` package through `LazyMotion` + `m`, under `MotionConfig reducedMotion="user"`. One spring everywhere: stiffness 520, damping 38 (`SPRING`). Use it for sliding pills (animate x/y/width/height) and for enter/exit of toasts via `AnimatePresence`. Keep CSS for hover, colour and sticky layouts; keep View Transitions for page changes and drag drops. Skip layout animation inside dnd-kit lists.
+
+## Task properties (v35)
+Property chips in the task form, in this order: Priority, Start, Due, Project, Environment, Type, Estimate, Assignee. An empty chip is muted and shows its name. Estimates are hours, shown as mono `5h`. Type is a plain word (Feature, Bug, Chore, Research): no coloured badge, since status already owns colour.

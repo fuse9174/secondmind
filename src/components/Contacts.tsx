@@ -25,7 +25,7 @@ function ContactDialog({ name, onClose }: { name: string | null; onClose: () => 
   const set = (k: keyof Contact, v: string) => setC((x) => ({ ...x, [k]: v }))
   const teams = useMemo(() => [...new Set(Object.values(contacts).map((x) => x.team).filter(Boolean))].sort(), [contacts])
   const n = title.trim()
-  const named = tasks.some((x) => x.stakeholder.trim() === n || x.approver.trim() === n)
+  const named = tasks.some((x) => x.assignee.trim() === n || x.stakeholder.trim() === n || x.approver.trim() === n)
   const taken = n !== name && (!!contacts[n] || named)
   const ok = n !== '' && !taken
   const save = () => {
@@ -59,7 +59,8 @@ function ContactDialog({ name, onClose }: { name: string | null; onClose: () => 
   )
 }
 
-type Tab = 'requested' | 'approves' | 'done'
+type Tab = 'assigned' | 'requested' | 'approves' | 'done'
+const TAB_LABEL: Record<Tab, string> = { assigned: 'Assigned', requested: 'Requested', approves: 'Approves', done: 'Done' }
 
 /** Read-only card for one person: contact info, then the tasks tied to them. */
 function PersonDialog({ name, tab: first, onClose, onEdit, onOpen }: { name: string; tab: Tab; onClose: () => void; onEdit: () => void; onOpen: (t: Task) => void }) {
@@ -85,7 +86,7 @@ function PersonDialog({ name, tab: first, onClose, onEdit, onOpen }: { name: str
         </div>
         <section aria-label={t('Related tasks')} className="grid gap-2">
           <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
-            <TabsList>{(['requested', 'approves', 'done'] as Tab[]).map((k) => <TabsTrigger key={k} value={k}>{t(k === 'requested' ? 'Requested' : k === 'approves' ? 'Approves' : 'Done')}<Count n={w[k].length} /></TabsTrigger>)}</TabsList>
+            <TabsList>{(Object.keys(TAB_LABEL) as Tab[]).map((k) => <TabsTrigger key={k} value={k}>{t(TAB_LABEL[k])}<Count n={w[k].length} /></TabsTrigger>)}</TabsList>
           </Tabs>
           {list.length === 0 ? <p className="rounded-xl border border-section p-4 text-center text-sm text-muted-foreground">{t('No tasks here')}</p> : (
             <ul className="grid max-h-80 gap-1 overflow-y-auto">
@@ -127,12 +128,13 @@ export function Contacts({ onOpen }: { onOpen: (t: Task) => void }) {
           <ul>
             {g.people.map((p) => (
               <li key={p.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-lg px-3 py-2 text-sm hover-row sm:grid-cols-[12rem_minmax(0,1fr)_auto_auto]">
-                <span className="min-w-0"><button type="button" className="block max-w-full truncate text-left font-medium underline-offset-4 hover:underline" onClick={() => setShow({ name: p.name, tab: p.requested || !p.approves ? 'requested' : 'approves' })}>{p.name}</button>{p.cfg?.role && <span className="block truncate text-xs text-muted-foreground">{p.cfg.role}</span>}{!p.cfg && <span className="block text-xs text-muted-foreground">{t('Not configured')}</span>}</span>
+                <span className="min-w-0"><button type="button" className="block max-w-full truncate text-left font-medium underline-offset-4 hover:underline" onClick={() => setShow({ name: p.name, tab: p.assigned ? 'assigned' : p.requested || !p.approves ? 'requested' : 'approves' })}>{p.name}</button>{p.cfg?.role && <span className="block truncate text-xs text-muted-foreground">{p.cfg.role}</span>}{!p.cfg && <span className="block text-xs text-muted-foreground">{t('Not configured')}</span>}</span>
                 <span className="order-last col-span-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground sm:order-none sm:col-span-1">
                   {p.cfg?.email && <a className="inline-flex min-w-0 items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline" href={`mailto:${p.cfg.email}`}><Mail className="size-4 shrink-0" /><span className="truncate">{p.cfg.email}</span></a>}
                   {p.cfg?.phone && <a className="inline-flex items-center gap-1.5 font-mono text-xs underline-offset-4 hover:text-foreground hover:underline" href={`tel:${p.cfg.phone.replace(/[^\d+]/g, '')}`}><Phone className="size-4 shrink-0" />{p.cfg.phone}</a>}
                 </span>
                 <span className="flex gap-1.5">
+                  {p.assigned > 0 && <button type="button" onClick={() => setShow({ name: p.name, tab: 'assigned' })} className="rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"><Badge variant="secondary" className="hover:bg-hover">{t('Assigned')} ({p.assigned})</Badge></button>}
                   {p.requested > 0 && <button type="button" onClick={() => setShow({ name: p.name, tab: 'requested' })} className="rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"><Badge variant="secondary" className="hover:bg-hover">{t('Requested')} ({p.requested})</Badge></button>}
                   {p.approves > 0 && <button type="button" onClick={() => setShow({ name: p.name, tab: 'approves' })} className="rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"><Badge variant="secondary" className="hover:bg-hover">{t('Approves')} ({p.approves})</Badge></button>}
                 </span>

@@ -9,9 +9,9 @@ import { TEMPLATES, type Template } from '@/lib/templates'
 import { DEFAULT_DASH, type Dash } from '@/lib/dashboard'
 import type { ChangeEntry, ChangeKind, Contact, LogKind, ProjectConfig, ReleaseConfig, Status, Task } from '@/lib/types'
 
-export type Filter = { project: string; env: string; tag: string; release: string; q: string } // '' = all / no search
+export type Filter = { project: string; env: string; tag: string; release: string; assignee: string; type: string; q: string } // '' = all / no search
 export type Note = { id: string; at: string; text: string; taskId?: string }
-const EMPTY: Filter = { project: '', env: '', tag: '', release: '', q: '' }
+export const EMPTY: Filter = { project: '', env: '', tag: '', release: '', assignee: '', type: '', q: '' }
 const note = (text: string, taskId?: string): Note => ({ id: crypto.randomUUID(), at: new Date().toISOString(), text, taskId })
 const entry = (kind: ChangeKind, text: string, taskId?: string): ChangeEntry => ({ id: crypto.randomUUID(), at: new Date().toISOString(), kind, text, taskId })
 const CAP = 5000
@@ -145,7 +145,7 @@ export const useStore = create<S>()(
         set((s) => {
           const { [from]: cfg, ...rest } = s.contacts
           const swap = (v: string) => (v.trim() === from ? to : v)
-          return { contacts: cfg ? { ...rest, [to]: cfg } : rest, tasks: s.tasks.map((t) => ({ ...t, stakeholder: swap(t.stakeholder), approver: swap(t.approver) })), changelog: [...s.changelog, entry('contact', `Contact renamed: ${from} → ${to}`)].slice(-CAP) }
+          return { contacts: cfg ? { ...rest, [to]: cfg } : rest, tasks: s.tasks.map((t) => ({ ...t, assignee: swap(t.assignee), stakeholder: swap(t.stakeholder), approver: swap(t.approver) })), changelog: [...s.changelog, entry('contact', `Contact renamed: ${from} → ${to}`)].slice(-CAP) }
         }),
       removeContact: (name) => set((s) => { const { [name]: _, ...rest } = s.contacts; return { contacts: rest, changelog: [...s.changelog, entry('contact', `Contact ${name}: details removed`)].slice(-CAP) } }),
       patchMany: (ids, p, label) =>
@@ -213,7 +213,7 @@ export const useStore = create<S>()(
     }),
     {
       name: 'secondmind-tasks',
-      version: 8,
+      version: 9,
       partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, changelog: s.changelog, templates: s.templates, notes: s.notes, notesSeenAt: s.notesSeenAt }),
       migrate: (state) => migrateState(state) as never,
     },
@@ -221,8 +221,8 @@ export const useStore = create<S>()(
 )
 
 export const matches = (t: Task, f: Filter, projects: Record<string, ProjectConfig> = {}) =>
-  (!f.project || t.project === f.project) && (!f.env || t.env === f.env) && (!f.tag || t.tags.includes(f.tag)) && (!f.release || releaseOf(t, projects) === f.release) &&
-  (!f.q.trim() || [t.title, t.notes, t.project, t.env, releaseOf(t, projects), t.stakeholder, t.approver, ...t.tags, ...t.links].join('\n').toLowerCase().includes(f.q.trim().toLowerCase()))
+  (!f.project || t.project === f.project) && (!f.env || t.env === f.env) && (!f.tag || t.tags.includes(f.tag)) && (!f.release || releaseOf(t, projects) === f.release) && (!f.assignee || t.assignee === f.assignee) && (!f.type || t.type === f.type) &&
+  (!f.q.trim() || [t.title, t.notes, t.project, t.env, releaseOf(t, projects), t.stakeholder, t.approver, t.assignee, ...t.tags, ...t.links].join('\n').toLowerCase().includes(f.q.trim().toLowerCase()))
 
 export const useVisible = () => {
   const tasks = useStore((s) => s.tasks)

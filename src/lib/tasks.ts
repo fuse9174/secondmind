@@ -117,10 +117,14 @@ export function commit(prev: Task | null, next: Task, now = new Date().toISOStri
   if (next.priority !== prev.priority) lines.push(`Priority ${pri(prev.priority)} → ${pri(next.priority)}`)
   if (next.urgent !== prev.urgent) lines.push(`Urgent ${urg(prev.urgent)} → ${urg(next.urgent)}`)
   if (next.due !== prev.due) lines.push(`Due ${dd(prev.due)} → ${dd(next.due)}`)
+  if (next.start !== prev.start) lines.push(`Start ${dd(prev.start)} → ${dd(next.start)}`)
   if (next.project !== prev.project) lines.push(`Project ${prev.project || 'none'} → ${next.project || 'none'}`)
   if (next.env !== prev.env) lines.push(`Environment ${prev.env || 'none'} → ${next.env || 'none'}`)
   if (next.stakeholder !== prev.stakeholder) lines.push(`Stakeholder ${prev.stakeholder || 'none'} → ${next.stakeholder || 'none'}`)
   if (next.approver !== prev.approver) lines.push(`Approver ${prev.approver || 'none'} → ${next.approver || 'none'}`)
+  if (next.assignee !== prev.assignee) lines.push(`Assignee ${prev.assignee || 'none'} → ${next.assignee || 'none'}`)
+  if (next.type !== prev.type) lines.push(`Type ${prev.type || 'none'} → ${next.type || 'none'}`)
+  if (next.estimate !== prev.estimate) lines.push(`Estimate ${prev.estimate === null ? 'none' : prev.estimate + 'h'} → ${next.estimate === null ? 'none' : next.estimate + 'h'}`)
   return { ...t, history: [...prev.history, ...lines.map((text) => ({ at: now, text }))] }
 }
 
@@ -148,7 +152,7 @@ export function normalizeTask(raw: Record<string, unknown>): Task {
   const legacy = q ? { priority: q === 'q1' || q === 'q2' ? 'high' : 'low', urgent: q === 'q1' || q === 'q3' } : {}
   const t = {
     id: '', title: '', notes: '', status: 'backlog', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
-    dependsOn: [], links: [], project: '', env: '', tags: [],
+    dependsOn: [], links: [], project: '', env: '', tags: [], start: '', estimate: null, type: '', assignee: '',
     ...legacy,
     ...raw,
   } as Task
@@ -180,7 +184,7 @@ export function hideLoneDone(tasks: Task[]): Task[] {
 /** Timeline bar as yyyy-MM-dd start/end, or null when the task has no usable date. */
 export function span(t: Task, today: string): { start: string; end: string } | null {
   const day = (iso: string) => (iso.length > 10 ? ymd(new Date(iso)) : iso)
-  const start = day(t.startedAt || t.createdAt || t.due || '')
+  const start = day(t.start || t.startedAt || t.createdAt || t.due || '')
   if (!start) return null
   const end = t.status === 'done' ? day(t.finishedAt || t.due || start) : [t.due, today, start].filter(Boolean).sort().at(-1)!
   return { start, end: end < start ? start : end }

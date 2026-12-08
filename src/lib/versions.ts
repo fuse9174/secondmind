@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v35', date: '2026/12/24', note: 'New task fields: planned start, estimate in hours, type and assignee, with Group by and filters for assignee and type, Assigned counts on Contacts, and quick add tokens to:, type: and ~3h' },
   { v: 'v34', date: '2026/12/23', note: 'Motion springs: tab and status pills glide with a spring, toasts spring in and out, motion respects reduced-motion' },
   { v: 'v33', date: '2026/12/22', note: 'Project Overview redesigned: health, progress ring and status bar, key numbers, next up, needs attention, schedule with release countdown, people, environments, tags and recent activity' },
   { v: 'v32', date: '2026/12/21', note: 'Release schedule redrawn as a readable timeline with dates beside each period, fixed-size calendar (always 6 weeks), one range calendar for period from/to dates' },

@@ -74,6 +74,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v35
+
+Tasks gain four fields: planned **start** date, **estimate** (hours), **type** (Feature, Bug, Chore, Research) and **assignee**. They show as chips in the task form, rows in the task panel and details, and Assignee / Est. columns in the table. Tasks can be grouped and filtered by assignee and type; Contacts shows an Assigned count; the Timeline bar starts at the planned start when set. Quick add understands `to:Name`, `type:bug` and `~3h`. Stored data moves to version 9 (older tasks get blank values). The health-app sample includes the new fields.
+
 ## v34
 
 Motion (`motion` package) added with `MotionConfig reducedMotion="user"` and `LazyMotion` (domAnimation) at the root. Tab and status pills animate with one shared spring (`SPRING` in `lib/utils.ts`); toasts use `AnimatePresence`. Board card glide stays on View Transitions and the Timeline stays on CSS. Main bundle grew about 35 kB gzip.

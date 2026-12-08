@@ -1,9 +1,9 @@
 import { releaseOf } from './projects'
 import { quadrantOf } from './tasks'
-import { QUADRANTS, STATUSES, type ProjectConfig, type Task } from './types'
+import { QUADRANTS, STATUSES, TYPES, type ProjectConfig, type Task } from './types'
 import { groupByWeek } from './weeks'
 
-export type GroupMode = 'week' | 'priority' | 'status' | 'project' | 'release'
+export type GroupMode = 'week' | 'priority' | 'status' | 'project' | 'release' | 'assignee' | 'type'
 export type Group = { key: string; label: string; current?: boolean; tasks: Task[] }
 
 /** Labels are English keys: the table translates them. Callers pass only the tasks to show. */
@@ -19,6 +19,8 @@ export function groupTasks(tasks: Task[], mode: GroupMode, today: string, urgent
     const names = [...new Set(tasks.map(of).filter(Boolean))].sort((a, b) => a.localeCompare(b))
     return [...names.map((n) => ({ key: n, label: n, tasks: tasks.filter((t) => of(t) === n) })), ...(tasks.some((t) => !of(t)) ? [{ key: '', label: none, tasks: tasks.filter((t) => !of(t)) }] : [])]
   }
+  if (mode === 'type') return [...TYPES.map((x) => ({ key: x.id, label: x.label, tasks: tasks.filter((t) => t.type === x.id) })), { key: '', label: 'No type', tasks: tasks.filter((t) => !t.type) }].filter((g) => g.tasks.length)
+  if (mode === 'assignee') return by((t) => t.assignee, 'Unassigned')
   return mode === 'release' ? by((t) => releaseOf(t, projects), 'No release') : by((t) => t.project, 'No project')
 }
 
