@@ -12,7 +12,7 @@ import { useStore } from '@/store'
 import { today } from './TaskCard'
 
 const SEG = (['done', 'inprogress', 'waiting', 'backlog'] as const).map((id) => STATUSES.find((s) => s.id === id)!)
-const HEALTH = {
+export const HEALTH = {
   empty: { label: 'No tasks yet', dot: 'bg-muted-foreground/50' }, done: { label: 'Complete', dot: 'bg-emerald-600' }, ok: { label: 'On track', dot: 'bg-emerald-600' },
   risk: { label: 'At risk', dot: 'bg-q3-dot' }, off: { label: 'Off track', dot: 'bg-destructive' },
 } as const

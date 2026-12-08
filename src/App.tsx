@@ -1,4 +1,4 @@
-import { PanelLeftClose, PanelLeftOpen, CalendarDays, CalendarRange, Contact, FolderKanban, GanttChart, LayoutGrid, Link2, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, CalendarDays, CalendarRange, ChartColumn, Contact, FolderKanban, GanttChart, LayoutGrid, Link2, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
@@ -19,6 +19,7 @@ import { Contacts } from '@/components/Contacts'
 import { Links } from '@/components/Links'
 import { Projects } from '@/components/Projects'
 import { CalendarPage } from '@/components/CalendarPage'
+import { ReportingPage } from '@/components/ReportingPage'
 import { Changelog } from '@/components/Changelog'
 import { FloatingClock } from '@/components/FloatingClock'
 import { Weather } from '@/components/Weather'
@@ -43,10 +44,10 @@ import { useHtmlLang, useT } from '@/lib/i18n'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
 const Tools = lazy(() => import('@/components/Tools'))
-const GROUPS = [['Overview', 'Tasks', 'Calendar', 'Timeline', 'Releases'], ['Contacts', 'Links', 'Tools']] as const
+const GROUPS = [['Overview', 'Tasks', 'Calendar', 'Timeline', 'Releases', 'Reporting'], ['Contacts', 'Links', 'Tools']] as const
 const navOn = 'bg-foreground text-background shadow-sm hover:bg-foreground hover:text-background group-data-[min=true]/side:lg:bg-foreground group-data-[min=true]/side:lg:text-background'
 const VIEWS = [...GROUPS.flat(), 'Projects'] as const
-const ICONS = { Calendar: CalendarRange, Overview: LayoutGrid, Tasks: ListTodo, Projects: FolderKanban, Timeline: GanttChart, Releases: Rocket, Contacts: Contact, Links: Link2, Tools: Wrench }
+const ICONS = { Reporting: ChartColumn, Calendar: CalendarRange, Overview: LayoutGrid, Tasks: ListTodo, Projects: FolderKanban, Timeline: GanttChart, Releases: Rocket, Contacts: Contact, Links: Link2, Tools: Wrench }
 
 export default function App() {
   const t = useT()
@@ -165,7 +166,7 @@ export default function App() {
         </nav>
         <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:w-full lg:flex-col">
           <Changelog onOpen={open} />
-          <SettingsPopover onBackup={exportJson} onImport={() => file.current?.click()} onReport={() => setReportOpen(true)} onWeekly={() => setWeeklyOpen(true)} onProject={() => setProjectOpen(true)} onDaily={() => setDailyOpen(true)} />
+          <SettingsPopover onBackup={exportJson} onImport={() => file.current?.click()} />
           <About />
           <input ref={file} type="file" accept="application/json" hidden onChange={(e) => { importJson(e.target.files?.[0]); e.target.value = '' }} />
         </div>
@@ -192,6 +193,7 @@ export default function App() {
           <TasksPage onOpen={open} onCreate={(priority, urgent) => setEditing({ task: { ...blank(tasks, settings.urgentDays), priority, urgent }, edit: true })} />
         )}
         {view === 'Projects' && <Projects sel={project} onSel={setProject} creating={creating} onCreating={() => setCreating(false)} onOpen={open} onCreate={(project) => setEditing({ task: { ...blank(tasks, settings.urgentDays), project }, edit: true })} />}
+        {view === 'Reporting' && <ReportingPage onOpen={open} onProject={(n) => { setProject(n); go('Projects') }} reports={{ daily: () => setDailyOpen(true), weekly: () => setWeeklyOpen(true), project: () => setProjectOpen(true), yearly: () => setReportOpen(true) }} />}
         {view === 'Calendar' && <CalendarPage onOpen={open} onCreate={(due) => setEditing({ task: { ...blank(tasks, settings.urgentDays), due }, edit: true })} />}
         {view === 'Timeline' && <Timeline onOpen={open} />}
         {view === 'Releases' && <Releases onOpen={open} />}

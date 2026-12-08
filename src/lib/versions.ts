@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v37', date: '2026/12/26', note: 'Reporting page: delivery burn-up with finished, on-time, cycle-time and hours numbers for a week, month, quarter, year or custom period, a project status table, workload by assignee, risks and decisions, and the four reports in one place (Settings now keeps only Backup and Restore)' },
   { v: 'v36', date: '2026/12/25', note: 'Calendar page with month and week grids (task bars from planned start to due, coloured by project, release deploy dates, drag a bar to move it with Undo) and a sidebar Projects section with shortcuts to the 5 most recently active projects' },
   { v: 'v35', date: '2026/12/24', note: 'New task fields: planned start, estimate in hours, type and assignee, with Group by and filters for assignee and type, Assigned counts on Contacts, and quick add tokens to:, type: and ~3h' },
   { v: 'v34', date: '2026/12/23', note: 'Motion springs: tab and status pills glide with a spring, toasts spring in and out, motion respects reduced-motion' },
