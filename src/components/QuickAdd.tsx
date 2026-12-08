@@ -19,7 +19,7 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
   const add = () => {
     if (!found.length) return
     found.forEach((c) => save({
-      ...blank(tasks, settings.urgentDays), title: c.title, tags: c.tags, priority: c.priority, links: c.links,
+      ...blank(tasks, settings.urgentDays), project: '', env: '', title: c.title, tags: c.tags, priority: c.priority, links: c.links,
       ...(c.urgent !== null && { urgent: c.urgent }), ...(c.project && { project: c.project }), ...(c.due && { due: c.due }), ...(c.env && { env: c.env }),
       ...(c.status && { status: c.status }), ...(c.stakeholder && { stakeholder: c.stakeholder }), ...(c.approver && { approver: c.approver }),
     }))

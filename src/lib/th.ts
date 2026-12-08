@@ -411,4 +411,5 @@ export const TH: Record<string, string> = {
   'Related tasks': 'งานที่เกี่ยวข้อง',
   'No tasks here': 'ไม่มีงานในส่วนนี้',
   'Shadcn month and year pickers, contact roles and details popup, no duplicate project title': 'ตัวเลือกเดือนและปีแบบ shadcn บทบาทของผู้ติดต่อและหน้าต่างรายละเอียด ไม่แสดงชื่อโปรเจกต์ซ้ำ',
+  'Quick add leaves project and environment blank unless the line names them': 'เพิ่มด่วนจะเว้นโปรเจกต์และสภาพแวดล้อมว่าง เว้นแต่ระบุในบรรทัด',
 }

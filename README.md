@@ -74,6 +74,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v25
+
+Quick add no longer copies the latest project and environment: a line without `@Project` or `env:` is saved with both blank. The New task dialog still prefills them.
+
 ## v24
 
 Date picker month and year use the shadcn Select. Contacts get a Role; click a name for a details popup with the related tasks (Requested, Approves, Done), or click the "Requested (n)" / "Approves (n)" badges. The project overview no longer repeats the project name. Both sample files now carry roles.
