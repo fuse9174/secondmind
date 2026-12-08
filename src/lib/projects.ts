@@ -44,3 +44,14 @@ export function projectHealth(tasks: Task[], all: Task[], now: string, staleDays
   const level = !tasks.length ? 'empty' : !open.length ? 'done' : overdue >= Math.max(3, open.length * 0.2) || (!!last && last < now) ? 'off' : overdue || blocked || stale ? 'risk' : 'ok'
   return { level, overdue, blocked, stale, dueWeek }
 }
+
+/** Projects with the newest activity first (latest created, started, waiting, finished or history entry among their tasks). Tasks with no project are left out. */
+export function recentProjects(tasks: Task[], n: number): string[] {
+  const last = new Map<string, string>()
+  for (const t of tasks) {
+    if (!t.project) continue
+    const at = [t.createdAt, t.startedAt, t.waitingAt, t.finishedAt, ...t.history.map((h) => h.at)].filter(Boolean).sort().at(-1) ?? ''
+    if (at >= (last.get(t.project) ?? '')) last.set(t.project, at)
+  }
+  return [...last].sort((a, b) => b[1].localeCompare(a[1]) || a[0].localeCompare(b[0])).slice(0, n).map(([p]) => p)
+}

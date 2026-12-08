@@ -478,4 +478,13 @@ export const TH: Record<string, string> = {
   'No type': 'ไม่มีประเภท',
   'Unassigned': 'ยังไม่มีผู้รับผิดชอบ',
   'New task fields: planned start, estimate in hours, type and assignee, with Group by and filters for assignee and type, Assigned counts on Contacts, and quick add tokens to:, type: and ~3h': 'ฟิลด์งานใหม่: วันเริ่มตามแผน ชั่วโมงประมาณการ ประเภท และผู้รับผิดชอบ พร้อมจัดกลุ่มและกรองตามผู้รับผิดชอบและประเภท จำนวนงานที่ได้รับมอบหมายในหน้าผู้ติดต่อ และคำสั่งเพิ่มด่วน to:, type: และ ~3h',
+  'All projects': 'โปรเจกต์ทั้งหมด',
+  'Previous': 'ก่อนหน้า',
+  'Next': 'ถัดไป',
+  'Month': 'เดือน',
+  'Selected day': 'วันที่เลือก',
+  'Deploy': 'ดีพลอย',
+  'Nothing planned on this day': 'ไม่มีงานที่วางแผนไว้ในวันนี้',
+  'Calendar': 'ปฏิทิน',
+  'Calendar page with month and week grids (task bars from planned start to due, coloured by project, release deploy dates, drag a bar to move it with Undo) and a sidebar Projects section with shortcuts to the 5 most recently active projects': 'หน้าปฏิทินแบบเดือนและสัปดาห์ (แถบงานตั้งแต่วันเริ่มถึงกำหนดส่ง สีตามโปรเจกต์ วันดีพลอยของรุ่น ลากแถบเพื่อย้ายและย้อนกลับได้) และส่วนโปรเจกต์ในแถบด้านข้างพร้อมทางลัดไปยัง 5 โปรเจกต์ที่เคลื่อนไหวล่าสุด',
 }

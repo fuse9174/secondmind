@@ -1,5 +1,5 @@
 import { Plus, Settings2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -150,15 +150,15 @@ function AddExisting({ project, open, onClose }: { project: string; open: boolea
 }
 
 /** Projects: configure each one (colour, release), then see its tasks, links and timeline. Like a Jira epic, it summarises its tasks: progress and first/last date.. */
-export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCreate: (project: string) => void }) {
+export function Projects({ onOpen, onCreate, sel, onSel, creating, onCreating }: { onOpen: (t: Task) => void; onCreate: (project: string) => void; sel: string; onSel: (p: string) => void; creating: boolean; onCreating: () => void }) {
   const t = useT()
   const { projects, saveProject } = useStore()
   const all = useVisible()
   const every = useStore((s) => s.tasks)
-  const [sel, setSel] = useState('')
   const [tab, setTab] = useState<Tab>('overview')
   const [cfg, setCfg] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
+  useEffect(() => { if (creating) { setCfg(''); onCreating() } }, [creating]) // eslint-disable-line react-hooks/exhaustive-deps -- the sidebar's + opens the New project dialog once
   const loose = every.filter((x) => !x.project).length
   const names = useMemo(() => [...new Set([...Object.keys(projects), ...every.map((x) => x.project).filter(Boolean)])].sort(), [projects, every])
   const cur = names.includes(sel) || (sel === NONE && loose > 0) ? sel : names[0] ?? (loose > 0 ? NONE : '')
@@ -173,7 +173,7 @@ export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCr
         {names.map((n) => {
           const st = projectStats(every.filter((x) => x.project === n))
           return (
-            <button key={n} onClick={() => setSel(n)} aria-current={n === cur} className={cn('flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover-row', n === cur && 'bg-secondary')}>
+            <button key={n} onClick={() => onSel(n)} aria-current={n === cur} className={cn('flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover-row', n === cur && 'bg-secondary')}>
               <span className="size-2.5 shrink-0 rounded-full bg-muted-foreground/40" style={projects[n] ? { background: projects[n].color } : undefined} />
               <span className="min-w-0 flex-1 truncate">{n}{!projects[n] && <span className="block text-xs text-muted-foreground">{t('Not configured')}</span>}</span>
               {projects[n] && <span className="size-1.5 shrink-0 rounded-full" title={t(PROJECT_STATUSES.find((x) => x.id === projects[n].status)!.label)} style={{ background: PROJECT_STATUSES.find((x) => x.id === projects[n].status)!.hex }} />}
@@ -182,7 +182,7 @@ export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCr
           )
         })}
         {loose > 0 && (
-          <button onClick={() => setSel(NONE)} aria-current={none} className={cn('mt-1 flex items-center gap-2 rounded-xl border-t px-3 py-2 text-left text-sm hover-row', none && 'bg-secondary')}>
+          <button onClick={() => onSel(NONE)} aria-current={none} className={cn('mt-1 flex items-center gap-2 rounded-xl border-t px-3 py-2 text-left text-sm hover-row', none && 'bg-secondary')}>
             <span className="size-2.5 shrink-0 rounded-full bg-muted-foreground/40" />
             <span className="min-w-0 flex-1 truncate">{t('No project')}</span>
             <span className="font-mono text-xs text-muted-foreground">{loose}</span>
@@ -216,7 +216,7 @@ export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCr
         </div>
       )}
       {!none && <AddExisting project={cur} open={adding} onClose={() => setAdding(false)} />}
-      {cfg !== null && <ConfigDialog key={cfg} name={cfg} onClose={() => setCfg(null)} onSaved={setSel} />}
+      {cfg !== null && <ConfigDialog key={cfg} name={cfg} onClose={() => setCfg(null)} onSaved={onSel} />}
     </div>
   )
 }

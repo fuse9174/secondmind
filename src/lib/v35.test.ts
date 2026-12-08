@@ -40,3 +40,12 @@ describe('v35 task fields', () => {
     expect([w.assigned.length, w.done.length]).toEqual([1, 1])
   })
 })
+
+import { recentProjects } from './projects'
+describe('recent projects', () => {
+  it('newest activity first, no-project tasks left out, capped', () => {
+    const ts = [t('a', { project: 'Old', createdAt: '2026-01-01T00:00:00Z' }), t('b', { project: 'New', createdAt: '2026-02-01T00:00:00Z' }), t('c', { project: 'Old', history: [{ at: '2026-03-01T00:00:00Z', text: 'x' }] }), t('d', { createdAt: '2026-04-01T00:00:00Z' })]
+    expect(recentProjects(ts, 5)).toEqual(['Old', 'New'])
+    expect(recentProjects(ts, 1)).toEqual(['Old'])
+  })
+})

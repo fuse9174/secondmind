@@ -1,5 +1,5 @@
-import { PanelLeftClose, PanelLeftOpen, CalendarDays, Contact, FolderKanban, GanttChart, LayoutGrid, Link2, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { PanelLeftClose, PanelLeftOpen, CalendarDays, CalendarRange, Contact, FolderKanban, GanttChart, LayoutGrid, Link2, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
+import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
 import { SearchBox } from '@/components/SearchBox'
@@ -18,6 +18,7 @@ import { Releases } from '@/components/Releases'
 import { Contacts } from '@/components/Contacts'
 import { Links } from '@/components/Links'
 import { Projects } from '@/components/Projects'
+import { CalendarPage } from '@/components/CalendarPage'
 import { Changelog } from '@/components/Changelog'
 import { FloatingClock } from '@/components/FloatingClock'
 import { Weather } from '@/components/Weather'
@@ -27,6 +28,7 @@ import { TasksPage } from '@/components/TasksPage'
 import { About } from '@/components/About'
 import { blank, TaskDialog, type Editing } from '@/components/TaskDialog'
 import { duplicateTask } from '@/lib/tasks'
+import { recentProjects } from '@/lib/projects'
 import { backupJson } from '@/lib/backup'
 import { backupStale, urgentCount } from '@/lib/live'
 import { useDay } from '@/lib/useDay'
@@ -41,9 +43,10 @@ import { useHtmlLang, useT } from '@/lib/i18n'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
 const Tools = lazy(() => import('@/components/Tools'))
-const GROUPS = [['Overview', 'Tasks', 'Timeline', 'Projects', 'Releases'], ['Contacts', 'Links', 'Tools']] as const
-const VIEWS = GROUPS.flat()
-const ICONS = { Overview: LayoutGrid, Tasks: ListTodo, Projects: FolderKanban, Timeline: GanttChart, Releases: Rocket, Contacts: Contact, Links: Link2, Tools: Wrench }
+const GROUPS = [['Overview', 'Tasks', 'Calendar', 'Timeline', 'Releases'], ['Contacts', 'Links', 'Tools']] as const
+const navOn = 'bg-foreground text-background shadow-sm hover:bg-foreground hover:text-background group-data-[min=true]/side:lg:bg-foreground group-data-[min=true]/side:lg:text-background'
+const VIEWS = [...GROUPS.flat(), 'Projects'] as const
+const ICONS = { Calendar: CalendarRange, Overview: LayoutGrid, Tasks: ListTodo, Projects: FolderKanban, Timeline: GanttChart, Releases: Rocket, Contacts: Contact, Links: Link2, Tools: Wrench }
 
 export default function App() {
   const t = useT()
@@ -61,6 +64,8 @@ export default function App() {
   const [projectOpen, setProjectOpen] = useState(false)
   const [dailyOpen, setDailyOpen] = useState(false)
   const [quick, setQuick] = useState(false)
+  const [project, setProject] = useState('') // project open on the Projects page
+  const [creating, setCreating] = useState(false)
   const search = useRef<HTMLInputElement>(null)
   const { tasks, replaceAll, settings, notify, markBackup, setClock, setSettings } = useStore()
   const min = !!settings.sidebarMin
@@ -69,6 +74,8 @@ export default function App() {
   useWakeLock()
   const backup = useAutoBackup()
   const urgent = urgentCount(tasks, day)
+  const projectCfg = useStore((s) => s.projects)
+  const recent = recentProjects(tasks, 5)
   useEffect(() => { document.title = (urgent ? `(${urgent}) ` : '') + 'Tracker kits' }, [urgent])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -120,17 +127,40 @@ export default function App() {
         </button>
         <nav className="flex w-full gap-1 overflow-x-auto lg:flex-col lg:overflow-visible" aria-label={t('Views')}>
           {GROUPS.map((g, i) => (
-            <div key={i} className={cn('flex gap-1 lg:flex-col', i > 0 && 'max-lg:ml-1 max-lg:border-l max-lg:pl-1 lg:mt-2 lg:border-t lg:pt-3')}>
+            <Fragment key={i}>
+            <div className={cn('flex gap-1 lg:flex-col', i > 0 && 'max-lg:ml-1 max-lg:border-l max-lg:pl-1 lg:mt-2 lg:border-t lg:pt-3')}>
               {g.map((v) => {
                 const Icon = ICONS[v]
                 return (
                   <button key={v} onClick={() => go(v)} aria-current={v === view ? 'page' : undefined} title={min ? t(v) : undefined}
-                    className={cn(navRow, v === view && 'bg-foreground text-background shadow-sm hover:bg-foreground hover:text-background group-data-[min=true]/side:lg:bg-foreground group-data-[min=true]/side:lg:text-background')}>
+                    className={cn(navRow, v === view && navOn)}>
                     <Icon className="size-4 shrink-0" /><span className={navLabel}>{t(v)}</span>
                   </button>
                 )
               })}
             </div>
+            {i === 0 && (
+              <div className="flex gap-1 max-lg:ml-1 max-lg:border-l max-lg:pl-1 lg:mt-2 lg:flex-col lg:border-t lg:pt-3">
+                {/* the Projects page itself, with a shortcut to each recently active project below */}
+                <div className="relative">
+                  <button onClick={() => go('Projects')} aria-current={view === 'Projects' && !recent.includes(project) ? 'page' : undefined} title={t('All projects')} className={cn(navRow, view === 'Projects' && !recent.includes(project) && navOn)}>
+                    <FolderKanban className="size-4 shrink-0" /><span className={navLabel}>{t('Projects')}</span>
+                  </button>
+                  <button onClick={() => { setCreating(true); go('Projects') }} aria-label={t('New project')} title={t('New project')} className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground max-lg:hidden group-data-[min=true]/side:hidden"><Plus className="size-4" /></button>
+                </div>
+                {recent.map((n) => {
+                  const on = view === 'Projects' && project === n
+                  return (
+                    <button key={n} onClick={() => { setProject(n); go('Projects') }} aria-current={on ? 'page' : undefined} title={n}
+                      className={cn('flex h-8 w-full shrink-0 items-center gap-2.5 overflow-hidden rounded-full px-3 text-sm whitespace-nowrap text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none max-lg:hidden group-data-[min=true]/side:lg:justify-center group-data-[min=true]/side:lg:px-0', on && 'bg-secondary text-foreground')}>
+                      <span className="size-2.5 shrink-0 rounded-full bg-muted-foreground/40" style={projectCfg[n] ? { background: projectCfg[n].color } : undefined} />
+                      <span className={cn('truncate', navLabel)}>{n}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+            </Fragment>
           ))}
         </nav>
         <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:w-full lg:flex-col">
@@ -161,7 +191,8 @@ export default function App() {
         {view === 'Tasks' && (
           <TasksPage onOpen={open} onCreate={(priority, urgent) => setEditing({ task: { ...blank(tasks, settings.urgentDays), priority, urgent }, edit: true })} />
         )}
-        {view === 'Projects' && <Projects onOpen={open} onCreate={(project) => setEditing({ task: { ...blank(tasks, settings.urgentDays), project }, edit: true })} />}
+        {view === 'Projects' && <Projects sel={project} onSel={setProject} creating={creating} onCreating={() => setCreating(false)} onOpen={open} onCreate={(project) => setEditing({ task: { ...blank(tasks, settings.urgentDays), project }, edit: true })} />}
+        {view === 'Calendar' && <CalendarPage onOpen={open} onCreate={(due) => setEditing({ task: { ...blank(tasks, settings.urgentDays), due }, edit: true })} />}
         {view === 'Timeline' && <Timeline onOpen={open} />}
         {view === 'Releases' && <Releases onOpen={open} />}
         {view === 'Contacts' && <Contacts onOpen={open} />}

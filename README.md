@@ -74,6 +74,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v36
+
+**Calendar** (sidebar, after Tasks): a Monday-first month grid (always 6 weeks) or a week grid. Tasks are bars from the planned start to the due date (one day when only one is set), coloured by project; the month grid shows 3 bars per week and `+N` for the rest. Release deploy dates show a rocket. Click a day for its list and an Add task button; drag a bar to move its dates by the same number of days (the day you grab is the day that lands under the pointer; Undo is in the toast). **Sidebar**: Essentials, then a Projects row (opens the Projects page, with `+` for a new project) and the 5 most recently active projects as shortcuts (dots only in the collapsed rail; one Projects icon on mobile), then Contacts, Links, Tools. Not done yet: release phase strips on the calendar.
+
 ## v35
 
 Tasks gain four fields: planned **start** date, **estimate** (hours), **type** (Feature, Bug, Chore, Research) and **assignee**. They show as chips in the task form, rows in the task panel and details, and Assignee / Est. columns in the table. Tasks can be grouped and filtered by assignee and type; Contacts shows an Assigned count; the Timeline bar starts at the planned start when set. Quick add understands `to:Name`, `type:bug` and `~3h`. Stored data moves to version 9 (older tasks get blank values). The health-app sample includes the new fields.
