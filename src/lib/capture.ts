@@ -51,3 +51,72 @@ export function parseCapture(text: string, today: string): Captured[] {
     return c.title ? [c] : []
   })
 }
+
+export type TokenKind = 'project' | 'tag' | 'env' | 'status' | 'person' | 'due' | 'priority' | 'link'
+export type Seg = { text: string; kind?: TokenKind; value?: string }
+
+/** Splits text into plain and token pieces (same rules as parseCapture) so the box can show tokens as chips. */
+export function tokenize(text: string, today: string): Seg[] {
+  const re = /(?<=^|\s)(due[ \t]+(?:next[ \t]+|in[ \t]+)?\S+|#\S+|@\S+|link:\S+|env:\S+|status:\S+|ask:\S+|ok:\S+|!!|!low|!high|!)(?=\s|$)/gi
+  const out: Seg[] = []
+  let at = 0
+  for (const m of text.matchAll(re)) {
+    const w = m[1], l = w.toLowerCase()
+    let kind: TokenKind | undefined, value = ''
+    if (l.startsWith('due')) { value = w.replace(/^due\s+/i, ''); if (dueFrom(value, today)) kind = 'due' }
+    else if (l[0] === '#') { kind = 'tag'; value = w.slice(1) }
+    else if (l[0] === '@') { kind = 'project'; value = w.slice(1) }
+    else if (l.startsWith('link:')) kind = 'link'
+    else if (l.startsWith('env:')) { kind = 'env'; value = w.slice(4) }
+    else if (l.startsWith('status:')) { if (STATUS[l.slice(7)]) { kind = 'status'; value = STATUS[l.slice(7)] } }
+    else if (l.startsWith('ask:') || l.startsWith('ok:')) kind = 'person'
+    else kind = 'priority'
+    if (!kind) continue
+    if (m.index! > at) out.push({ text: text.slice(at, m.index) })
+    out.push({ text: w, kind, value })
+    at = m.index! + w.length
+  }
+  if (at < text.length) out.push({ text: text.slice(at) })
+  return out
+}
+
+export type Sources = { projects: string[]; tags: string[]; envs: string[]; people: string[] }
+export type Suggestion = { label: string; insert: string; kind: TokenKind | 'new'; value?: string }
+const DUE_WORDS = ['today', 'tomorrow', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun', 'next mon', 'next fri', 'in 3d', 'in 7d']
+
+/** What to offer for the word being typed before `caret`: the range to replace and the matching items; null when nothing applies. */
+export function suggest(text: string, caret: number, src: Sources): { from: number; items: Suggestion[] } | null {
+  const before = text.slice(0, caret)
+  const us = (s: string) => s.replace(/\s+/g, '_')
+  const pick = (all: string[], q: string) => {
+    const l = q.toLowerCase(), uniq = [...new Set(all.filter(Boolean))]
+    return [...uniq.filter((x) => x.toLowerCase().startsWith(l)), ...uniq.filter((x) => !x.toLowerCase().startsWith(l) && x.toLowerCase().includes(l))].slice(0, 6)
+  }
+  const due = before.match(/(?:^|\s)due[ \t]+((?:next[ \t]+|in[ \t]+)?\S*)$/i)
+  if (due) {
+    const q = due[1], items = DUE_WORDS.filter((w) => w.startsWith(q.toLowerCase()) && w !== q.toLowerCase()).slice(0, 6).map((w) => ({ label: w, insert: w, kind: 'due' as const, value: w }))
+    return items.length ? { from: caret - q.length, items } : null
+  }
+  const w = before.match(/(?:^|\s)(\S*)$/)![1]
+  const from = caret - w.length
+  const at = (prefix: string, kind: TokenKind, all: string[], mk: (x: string) => string = us) => {
+    const q = w.slice(prefix.length), hits = pick(all.map(mk), q.replace(/ /g, '_'))
+    return hits.map((x) => ({ label: x.replace(/_/g, ' '), insert: prefix + x, kind, value: x }))
+  }
+  const lw = w.toLowerCase()
+  if (w[0] === '@') {
+    const items: Suggestion[] = at('@', 'project', src.projects)
+    if (w.length > 1 && !items.length) items.push({ label: w.slice(1).replace(/_/g, ' '), insert: w, kind: 'new' })
+    return { from, items }
+  }
+  if (w[0] === '#') return { from, items: at('#', 'tag', src.tags, (x) => x) }
+  if (lw.startsWith('env:')) return { from, items: at(w.slice(0, 4), 'env', src.envs, (x) => x) }
+  if (lw.startsWith('ask:')) return { from, items: at(w.slice(0, 4), 'person', src.people) }
+  if (lw.startsWith('ok:')) return { from, items: at(w.slice(0, 3), 'person', src.people) }
+  if (lw.startsWith('status:')) {
+    const items = ['backlog', 'progress', 'waiting', 'done'].filter((s) => s.startsWith(lw.slice(7))).map((s) => ({ label: s, insert: w.slice(0, 7) + s, kind: 'status' as const, value: STATUS[s] }))
+    return { from, items }
+  }
+  if (w[0] === '!') return { from, items: ['!!', '!high', '!low', '!'].filter((s) => s.startsWith(lw) && s !== lw).map((s) => ({ label: s, insert: s, kind: 'priority' as const })) }
+  return null
+}

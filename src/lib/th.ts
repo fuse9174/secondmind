@@ -423,4 +423,7 @@ export const TH: Record<string, string> = {
   'Expand menu': 'ขยายเมนู',
   'Duplicate': 'ทำซ้ำ',
   'Duplicate a task, minimal sidebar, green done check, status-coloured Breakdown bars, dependency rows stay inside the panel': 'ทำซ้ำงาน เมนูข้างแบบย่อ เครื่องหมายเสร็จสีเขียว แถบสรุปแยกสีตามสถานะ และแถวงานที่ต้องทำก่อนไม่ล้นกรอบ',
+  'Suggestions': 'คำแนะนำ',
+  'Person': 'บุคคล',
+  'Round icon rail with smooth switching, Quick add suggests projects, tags and more as you type and shows tokens as chips, no orange hover bar, Timeline titles stay clear of avatars': 'แถบเมนูไอคอนทรงกลมที่สลับลื่นขึ้น เพิ่มด่วนแนะนำโปรเจกต์ แท็ก และอื่น ๆ ขณะพิมพ์พร้อมแสดงเป็นชิป ไม่มีแถบสีส้มตอนชี้ และชื่อบนไทม์ไลน์ไม่ทับรูปคน',
 }

@@ -156,14 +156,17 @@ function CardView({ c, left, width, top, now, onOpen, showProject, flow }: { c: 
       className={cn('float z-[6] flex items-center justify-between gap-3 rounded-[22px] border bg-card-raised px-3.5 text-left transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[var(--shadow-float-lg)] motion-reduce:transition-none motion-reduce:hover:translate-y-0', !flow && 'absolute', overdue && 'border-destructive/50')}
       style={{ height: CARD_H, width, ...(!flow && { left, top }) }}>
       {/* the ring and title stick to the left edge while the card's start is scrolled out of view */}
-      <span className="sticky left-8 z-[1] flex min-w-0 max-w-72 items-center gap-3">
-        <Ring status={k.status} pct={pct} />
-        {width >= 90 && (
-          <span className="min-w-0">
-            <span className={cn('block truncate text-[15px] font-medium', k.status === 'done' && 'text-muted-foreground')}>{k.title}</span>
-            {width >= 150 && <span className="block truncate text-xs text-muted-foreground">{line}</span>}
-          </span>
-        )}
+      {/* sticky stays inside this wrapper, so the title can never slide under the avatars */}
+      <span className="flex min-w-0 flex-1">
+        <span className="sticky left-8 z-[1] flex min-w-0 max-w-72 items-center gap-3">
+          <Ring status={k.status} pct={pct} />
+          {width >= 90 && (
+            <span className="min-w-0">
+              <span className={cn('block truncate text-[15px] font-medium', k.status === 'done' && 'text-muted-foreground')}>{k.title}</span>
+              {width >= 150 && <span className="block truncate text-xs text-muted-foreground">{line}</span>}
+            </span>
+          )}
+        </span>
       </span>
       {width >= 340 && who.length > 0 && (
         <span className="ml-auto flex shrink-0">{who.map((n) => <i key={n} title={n} style={{ background: `hsl(${hue(n)} 38% 46%)` }} className="-ml-2 grid size-[26px] place-items-center rounded-full border-2 border-card-raised text-[10px] font-semibold text-white not-italic first:ml-0">{initials(n)}</i>)}</span>

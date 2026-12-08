@@ -74,6 +74,12 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v28
+
+- Minimal sidebar is a rail of round icons; the width animates and the toggle stays put.
+- **Quick add** suggests while you type (`@` projects, `#` tags, `env:`, `status:`, `ask:`/`ok:`, `due `, `!`), filtered as you go; Up/Down, Enter or Tab to pick, Esc to close. Tokens show as coloured chips inside the text box.
+- The orange bar on hover is gone. Timeline card titles no longer slide under the avatars.
+
 ## v27
 
 - **Duplicate** button in task details opens a pre-filled new task (backlog, unticked checklist, no history or dependencies).

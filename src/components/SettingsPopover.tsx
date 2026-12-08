@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { wakeLockSupported } from '@/lib/useWakeLock'
 import { clearWeather } from '@/lib/weather'
 import { useT } from '@/lib/i18n'
-import { cn, navRow } from '@/lib/utils'
+import { cn, navLabel, navRow } from '@/lib/utils'
 import { useStore } from '@/store'
 import { TemplatesDialog } from './TemplatesDialog'
 
@@ -47,7 +47,7 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
     <>
       <Popover open={pop} onOpenChange={setPop}>
         <PopoverTrigger asChild>
-          <button className={navRow} aria-label={t('Settings')} title={t('Settings')}><Settings className="size-4" /><span className="max-lg:hidden group-data-[min=true]/side:lg:hidden">{t('Settings')}</span></button>
+          <button className={navRow} aria-label={t('Settings')} title={t('Settings')}><Settings className="size-4 shrink-0" /><span className={navLabel}>{t('Settings')}</span></button>
         </PopoverTrigger>
         <PopoverContent side="right" align="end" className="grid w-80 gap-2 p-2">
           <Section>

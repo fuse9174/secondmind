@@ -155,7 +155,9 @@ html { scrollbar-gutter: stable; }
 /* Hover that can be seen: tinted row with an accent stripe, and a lift for cards */
 /* Status pill: tint and text derive from one colour, so it reads on light, dark and near-white cards. */
 .st-chip { background: color-mix(in oklab, var(--c) 20%, transparent); border-color: color-mix(in oklab, var(--c) 40%, transparent); color: color-mix(in oklab, var(--c) 62%, var(--foreground)); }
-@utility hover-row { transition: background-color 150ms, box-shadow 150ms; &:hover { background-color: var(--hover); box-shadow: inset 3px 0 0 var(--primary); } }
+/* Quick add: a recognised token shown as a chip; no padding or border, so it never shifts the text */
+.tok { border-radius: 0.375rem; color: color-mix(in oklab, var(--c) 62%, var(--foreground)); background: color-mix(in oklab, var(--c) 18%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--c) 38%, transparent); }
+@utility hover-row { transition: background-color 150ms; &:hover { background-color: var(--hover); } }
 @utility hover-lift { transition: transform 150ms, box-shadow 150ms, border-color 150ms; &:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--foreground) 40%, transparent); box-shadow: 0 2px 4px rgb(0 0 0 / 0.1), 0 16px 28px -8px rgb(0 0 0 / 0.32); } }
 @media (prefers-reduced-motion: reduce) { .hover-lift:hover { transform: none; } }
 

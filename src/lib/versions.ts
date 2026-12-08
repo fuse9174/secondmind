@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v28', date: '2026/12/17', note: 'Round icon rail with smooth switching, Quick add suggests projects, tags and more as you type and shows tokens as chips, no orange hover bar, Timeline titles stay clear of avatars' },
   { v: 'v27', date: '2026/12/16', note: 'Duplicate a task, minimal sidebar, green done check, status-coloured Breakdown bars, dependency rows stay inside the panel' },
   { v: 'v26', date: '2026/12/15', note: 'Timeline in the vessel style: day strip, status lanes and pill cards with progress rings' },
   { v: 'v25', date: '2026/12/14', note: 'Quick add leaves project and environment blank unless the line names them' },

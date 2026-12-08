@@ -1,6 +1,6 @@
 import { Archive, CalendarClock, CalendarRange, Download, FileText, FolderKanban, Upload } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { navRow } from '@/lib/utils'
+import { navLabel, navRow } from '@/lib/utils'
 import { useT } from '@/lib/i18n'
 
 const item = 'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm hover-row focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
@@ -13,7 +13,7 @@ export function ExportMenu({ onBackup, onImport, onReport, onWeekly, onProject, 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button className={navRow} aria-label={t('Reports and backup')} title={t('Reports and backup')}><Archive className="size-4" /><span className="max-lg:hidden group-data-[min=true]/side:lg:hidden">{t('Reports & backup')}</span></button>
+        <button className={navRow} aria-label={t('Reports and backup')} title={t('Reports and backup')}><Archive className="size-4 shrink-0" /><span className={navLabel}>{t('Reports & backup')}</span></button>
       </PopoverTrigger>
       <PopoverContent side="right" align="end" className="w-64 p-1.5">
         <button className={item} onClick={onDaily}><CalendarClock className={icon} />{t('Daily summary')}<kbd className="ml-auto rounded border px-1 font-mono text-[11px] text-muted-foreground">Ctrl+Shift+Y</kbd></button>

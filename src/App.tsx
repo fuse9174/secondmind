@@ -34,7 +34,7 @@ import { useDay } from '@/lib/useDay'
 import { useAutoBackup, useReminders } from '@/lib/useAlwaysOn'
 import { useWakeLock } from '@/lib/useWakeLock'
 import { migrateState } from '@/lib/migrate'
-import { cn, download, navRow, transition } from '@/lib/utils'
+import { cn, download, navLabel, navRow, transition } from '@/lib/utils'
 import type { Task } from '@/lib/types'
 import { useStore } from '@/store'
 import { useHtmlLang, useT } from '@/lib/i18n'
@@ -105,28 +105,27 @@ export default function App() {
 
   return (
     <>
-    <div className={cn('app-shell min-h-screen lg:grid lg:transition-[grid-template-columns] lg:duration-200', min ? 'lg:grid-cols-[72px_1fr]' : 'lg:grid-cols-[256px_1fr]')}>
-      <aside data-min={min} style={{ viewTransitionName: 'sidebar' }} className="group/side flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:p-4 lg:data-[min=true]:p-2 lg:data-[min=true]:items-center">
-        <div className="flex items-center gap-2.5 px-3 py-2 lg:mb-4 group-data-[min=true]/side:lg:flex-col group-data-[min=true]/side:lg:gap-3 group-data-[min=true]/side:lg:px-0">
-          <span className="grid size-7 place-items-center rounded-lg bg-primary text-sm text-primary-foreground">T</span>
-          <span className="text-lg group-data-[min=true]/side:lg:hidden">{t('Tracker kits')}</span>
-          <button onClick={() => setSettings({ sidebarMin: !min })} aria-pressed={min} title={min ? t('Expand menu') : t('Collapse menu')} aria-label={min ? t('Expand menu') : t('Collapse menu')}
-            className="ml-auto grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none group-data-[min=true]/side:lg:ml-0 max-lg:hidden">
-            {min ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
-          </button>
+    <div className={cn('app-shell min-h-screen lg:grid lg:transition-[grid-template-columns] lg:duration-300 lg:ease-out', min ? 'lg:grid-cols-[72px_1fr]' : 'lg:grid-cols-[256px_1fr]')}>
+      <aside data-min={min} style={{ viewTransitionName: 'sidebar' }} className="group/side flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:overflow-x-hidden lg:p-4">
+        <div className="flex items-center gap-2.5 py-2 pl-3 lg:mb-2 lg:h-10 lg:gap-3 lg:overflow-hidden lg:whitespace-nowrap lg:pl-1.5">
+          <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary text-sm text-primary-foreground">T</span>
+          <span className={cn('text-lg', navLabel)}>{t('Tracker kits')}</span>
         </div>
-        <nav className="flex w-full gap-1 overflow-x-auto lg:w-auto lg:flex-col lg:overflow-visible" aria-label={t('Views')}>
+        <button onClick={() => setSettings({ sidebarMin: !min })} aria-pressed={min} title={min ? t('Expand menu') : t('Collapse menu')} className={cn(navRow, 'max-lg:hidden lg:mb-1')}>
+          {min ? <PanelLeftOpen className="size-4 shrink-0" /> : <PanelLeftClose className="size-4 shrink-0" />}<span className={navLabel}>{min ? t('Expand menu') : t('Collapse menu')}</span>
+        </button>
+        <nav className="flex w-full gap-1 overflow-x-auto lg:flex-col lg:overflow-visible" aria-label={t('Views')}>
           {VIEWS.map((v) => {
             const Icon = ICONS[v]
             return (
               <button key={v} onClick={() => go(v)} aria-current={v === view ? 'page' : undefined} title={min ? t(v) : undefined}
-                className={cn(navRow, v === view && 'bg-foreground text-background hover:bg-foreground hover:text-background')}>
-                <Icon className="size-4" /><span className="group-data-[min=true]/side:lg:sr-only">{t(v)}</span>
+                className={cn(navRow, v === view && 'bg-foreground text-background shadow-sm hover:bg-foreground hover:text-background group-data-[min=true]/side:lg:bg-foreground group-data-[min=true]/side:lg:text-background')}>
+                <Icon className="size-4 shrink-0" /><span className={navLabel}>{t(v)}</span>
               </button>
             )
           })}
         </nav>
-        <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:flex-col group-data-[min=true]/side:lg:w-full">
+        <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:w-full lg:flex-col">
           <SettingsPopover onBackup={exportJson} />
           <Changelog onOpen={open} />
           <VersionHistory />
