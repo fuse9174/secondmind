@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v59
+- Project page, Overview tab: every box follows **Opacity**.
+
 ## v58
 - Dark mode: task cards (Matrix, Board), timeline bars and dependency nodes use the dark card colour instead of near white.
 

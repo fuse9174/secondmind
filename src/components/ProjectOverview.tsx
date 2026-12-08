@@ -19,7 +19,7 @@ export const HEALTH = {
 
 function Card({ title, count, className, children }: { title: string; count?: number; className?: string; children: React.ReactNode }) {
   return (
-    <section className={cn('min-w-0 rounded-2xl border border-section bg-card p-4', className)}>
+    <section className={cn('min-w-0 panel rounded-2xl border border-section p-4', className)}>
       <h3 className="mb-3 text-sm font-medium">{title}{count !== undefined && <span className="ml-1 font-mono text-xs font-normal text-muted-foreground">({count})</span>}</h3>
       {children}
     </section>
@@ -64,14 +64,14 @@ export function ProjectOverview({ tasks, all, cfg, project, status, onOpen, onTa
   const reasons = [h.overdue && t('{n} overdue', { n: h.overdue }), h.blocked && t('{n} blocked', { n: h.blocked }), h.stale && t('{n} waiting too long', { n: h.stale })].filter(Boolean).join(' · ')
   const C = 2 * Math.PI * 30
   const kpi = (label: string, n: number, bad = false) => (
-    <button onClick={() => onTab('tasks')} className="rounded-2xl border border-section bg-card px-4 py-3 text-left hover-row">
+    <button onClick={() => onTab('tasks')} className="panel rounded-2xl border border-section px-4 py-3 text-left hover-row">
       <span className="block text-sm text-muted-foreground">{label}</span>
       <span className={cn('mt-1 block font-mono text-3xl tabular-nums', bad && n > 0 && 'text-destructive')}>{n}</span>
     </button>
   )
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[1400px]:grid-cols-12">
-      <section className="relative overflow-hidden rounded-2xl border border-section p-5 pl-6 min-[1400px]:col-span-12" style={{ background: `color-mix(in oklab, ${color} 8%, var(--card))` }}>
+      <section className="relative overflow-hidden rounded-2xl border border-section p-5 pl-6 min-[1400px]:col-span-12" style={{ background: `color-mix(in oklab, ${color} 8%, color-mix(in oklab, var(--card) calc(max(var(--panel-a, 1), var(--panel-floor, 0)) * 100%), transparent))` }}>
         <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: color }} />
         <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
           <p className={cn('min-w-0 flex-1 basis-64 text-sm', cfg?.description ? '' : 'text-muted-foreground')}>{cfg?.description || (cfg ? t('Add a description in Configure') : t('Tasks that belong to no project yet'))}</p>

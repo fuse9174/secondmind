@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v59', date: '2027/01/17', note: 'The boxes on the project Overview tab (header, counts, next up, needs attention, schedule, people) now follow the Opacity setting too' },
   { v: 'v58', date: '2027/01/16', note: 'Dark mode task cards, timeline bars and dependency nodes are now dark instead of near white, so they sit calmly with the rest of the page' },
   { v: 'v57', date: '2027/01/15', note: 'The Projects row is highlighted when a pinned project is open, like Releases; new project colour set (Coral, Amber, Lime, Emerald, Cyan, Blue, Indigo, Violet, Pink, Slate) that suits both themes; dashboard widget cards follow the Opacity setting; in light mode panels never go below 60 percent solid so text stays readable' },
   { v: 'v56', date: '2027/01/14', note: 'Scrollbars no longer touch rounded corners or borders; popovers, select lists, search results and every dialog (Quick add, New task, Command menu and more) now follow the Opacity setting with a soft blur, like the floating clock' },
