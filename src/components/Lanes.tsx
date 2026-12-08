@@ -28,7 +28,7 @@ function LaneBox({ lane, onOpen, className }: { lane: Lane; onOpen: (t: Task) =>
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1 pr-2 pb-3">
         {lane.tasks.map((t) => (
-          <TaskCard key={t.id} task={t} onOpen={onOpen} />
+          <TaskCard key={t.id} task={t} onOpen={onOpen} glide={lane.tasks.length <= 40} />
         ))}
         {lane.tasks.length === 0 && <p className="m-auto text-xs text-muted-foreground">Drop tasks here</p>}
       </div>
@@ -108,7 +108,7 @@ export function Matrix({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCrea
   const unsorted = open.filter((x) => !x.priority)
   const drop = (id: string, l: string) => {
     const q = QUADRANTS.find((x) => x.id === l)
-    patch(id, q ? { priority: q.priority, urgent: q.urgent } : { priority: '', urgent: null })
+    transition(() => patch(id, q ? { priority: q.priority, urgent: q.urgent } : { priority: '', urgent: null }), true)
   }
   const axis = 'text-xs text-muted-foreground'
   return (
@@ -185,7 +185,7 @@ export function Board({ onOpen }: { onOpen: (t: Task) => void }) {
           <TabsList>{RANGES.map((r) => <TabsTrigger key={r.id} value={r.id}>{tt(r.label)}</TabsTrigger>)}</TabsList>
         </Tabs>
       </div>
-      <Dnd tasks={tasks} onDrop={(id, l) => setStatus(id, l as Task['status'])}>
+      <Dnd tasks={tasks} onDrop={(id, l) => transition(() => setStatus(id, l as Task['status']), true)}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-4">
           {STATUSES.map((s) => (
             <LaneBox key={s.id} onOpen={onOpen} className="h-[36rem]" lane={{ id: s.id, title: tt(s.label), dot: s.dot, tasks: tasks.filter((t) => t.status === s.id) }} />

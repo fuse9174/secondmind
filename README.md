@@ -74,6 +74,12 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v29
+
+- Tabs and the status control share one pill that slides to the chosen option (and takes the status colour).
+- Text swaps (Copy → Copied, menu label, "n selected") blur and rise; KPI numbers roll from the old value; timeline lanes animate their height; toasts slide out; Quick add's preview grows in.
+- Board and Matrix cards glide to their new column (View Transitions, off above 40 cards per column). All of it is off with reduced motion.
+
 ## Design skill
 
 The app's design language is saved as a Claude skill in `.claude/skills/tracker-kits-design/` (rules, tokens, component code, screen anatomy). To use it in other apps, upload `tracker-kits-design.zip` once on claude.ai (Settings → Capabilities → Skills), or copy the folder into a new repo's `.claude/skills/`.

@@ -5,6 +5,7 @@ import { STATUSES } from '@/lib/types'
 import { checklistProgress, isBlocked, isStale, waitingDays } from '@/lib/tasks'
 import type { Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
+import { useSlider } from '@/lib/useSlider'
 import { useStore } from '@/store'
 import { useT } from '@/lib/i18n'
 import { tagColor } from '@/lib/tags'
@@ -15,13 +16,16 @@ export const fmt = (iso: string) => format(new Date(iso), 'yyyy/MM/dd HH:mm')
 /** All four statuses as one-click options; the current one is a tinted pill. */
 export function StatusSeg({ status, onChange }: { status: Task['status']; onChange: (s: Task['status']) => void }) {
   const t = useT()
+  const { ref, style, ready } = useSlider<HTMLDivElement>('[aria-checked=true]')
   return (
-    <div role="radiogroup" aria-label={t('Status')} className="inline-flex flex-wrap gap-0.5 rounded-xl border p-0.5">
+    <div ref={ref} role="radiogroup" aria-label={t('Status')} className="relative inline-flex flex-wrap gap-0.5 rounded-xl border p-0.5">
+      {/* one tinted pill slides to the chosen status and takes its colour */}
+      <span aria-hidden style={{ ...style, '--c': STATUSES.find((s) => s.id === status)!.hex } as React.CSSProperties} className={cn('st-chip pointer-events-none absolute top-0 left-0 rounded-lg border', ready && 'transition-[transform,width,height,background-color,border-color] duration-300 ease-out motion-reduce:transition-none')} />
       {STATUSES.map((s) => {
         const on = s.id === status
         return (
           <button key={s.id} type="button" role="radio" aria-checked={on} onClick={() => !on && onChange(s.id)} style={{ '--c': s.hex } as React.CSSProperties}
-            className={cn('inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-sm', on ? 'st-chip font-medium' : 'border-transparent text-muted-foreground hover:bg-hover')}>
+            className={cn('relative z-[1] inline-flex h-8 items-center gap-1.5 rounded-lg border border-transparent px-3 text-sm transition-colors', on ? 'seg-on' : 'text-muted-foreground hover:bg-hover')}>
             <span className="size-2 rounded-full" style={{ background: s.hex }} />{t(s.label)}
           </button>
         )
@@ -111,11 +115,12 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
   )
 }
 
-export function TaskCard({ task, onOpen }: { task: Task; onOpen: (t: Task) => void }) {
+/** `glide`: name the card so it animates between columns (the caller turns it off for very long columns). */
+export function TaskCard({ task, onOpen, glide = true }: { task: Task; onOpen: (t: Task) => void; glide?: boolean }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: task.id })
   return (
     <CardBody
-      task={task} ref={setNodeRef} {...listeners} {...attributes} onClick={() => onOpen(task)}
+      task={task} ref={setNodeRef} {...listeners} {...attributes} onClick={() => onOpen(task)} style={{ viewTransitionName: glide ? `t-${task.id}` : undefined }}
       className={cn('shrink-0 cursor-grab touch-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none', isDragging && 'opacity-40')}
     />
   )

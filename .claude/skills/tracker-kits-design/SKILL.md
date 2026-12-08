@@ -99,11 +99,14 @@ Reference files (read them when building):
 - **Empty states:** one muted line ("None yet", "Nothing late"). No illustrations.
 
 ## 7. Motion
-- Durations 150–300ms, `ease-out`.
-  - Hover is a background tint only (`hover-row`); cards may lift 2px (`hover-lift`).
-  - Dashboard entry: cards `.rise` with a 30ms stagger, bars `.grow-x` and columns `.grow-y` (700ms), lines `.draw`.
-- Everything is off under `prefers-reduced-motion`.
-- No pulsing, no bouncing, no infinite animations. No orange or coloured stripes on hover (the user explicitly removed them).
+Tokens (in tokens.css): `--ease-out: cubic-bezier(.2,0,0,1)`, `--t-fast 120ms` (press, hover), `--t-base 200ms` (swap, enter), `--t-slow 300ms` (slide, height). Only transform, opacity and blur animate. Exits are ~75% of the enter time. Nothing bounces. Everything is off under `prefers-reduced-motion`.
+- **Selection slides, it does not swap:** tabs and segmented controls use ONE absolutely-positioned pill that moves to the selected option (`useSlider` measures `offsetLeft/Top/Width/Height` with a MutationObserver + ResizeObserver; no slide on first paint). The status control's pill also takes the status colour (`st-chip`).
+- **Text and number swaps** play `.swap` (opacity 0→1, blur 3px→0, rise 4px) through `<Swap value>`, which skips the first render: Copy → Copied with a popping check (`.pop`), menu labels, "n selected". KPI numbers roll from the previous value (`useCountUp` keeps the last number).
+- **Height animates:** `<Collapse open>` uses `grid-template-rows` 0fr↔1fr + opacity (works in every browser; `interpolate-size` is Chrome-only). Absolutely-sized blocks (timeline lanes) use `transition: height 300ms` with `overflow-clip` (not `hidden`, which breaks sticky children).
+- **Things that leave get an exit:** toasts play `animate-out slide-out-to-right` for 150ms before unmounting. Bulk bars slide up (`animate-in slide-in-from-bottom-2`).
+- **Moves glide with View Transitions, locally:** give draggable cards `view-transition-name: t-<id>` (valid ident, so prefix the uuid; cap named cards per column) and run the change inside `transition(fn, true)`. The root and `page` groups stay `animation: none` and named groups use `--t-slow`/`--ease-out`. Never morph the whole page height (it shakes).
+- Dashboard entry: cards `.rise` with a 30ms stagger, bars `.grow-x`, columns `.grow-y` (700ms), lines `.draw`. Press feedback `active:scale-[.97]`; errors `.shake`.
+- Hover is a background tint only (`hover-row`), cards may lift 2px (`hover-lift`). No pulsing, bouncing or infinite animations, and no orange or coloured stripes on hover (the user explicitly removed them).
 
 ## 8. The one "moment" per screen
 - Each screen may have **one** rich element; everything else stays quiet. On the Overview it is the "Needs action" card: a deep blue-to-peach dusk gradient (`linear-gradient(160deg, #0d1b45 0%, #1f4f9c 38%, #8fa9c9 66%, #f3b27a 100%)`), white text, a giant number and a "Next up" line.

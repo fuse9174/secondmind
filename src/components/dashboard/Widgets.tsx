@@ -1,6 +1,6 @@
 import { addDays, format, parseISO } from 'date-fns'
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, ChevronRight, Clock, Hourglass, Lock } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Hint } from '@/components/ui/tooltip'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -30,13 +30,15 @@ const stagger = (i: number) => ({ '--i': i }) as React.CSSProperties
 
 function useCountUp(to: number) {
   const [v, setV] = useState(0)
+  const from = useRef(0) // a changed value rolls from the old number, not from zero
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(to); return }
-    const t0 = performance.now()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(to); from.current = to; return }
+    const t0 = performance.now(), a = from.current
     let raf = 0
     const step = (t: number) => {
       const p = Math.min(1, (t - t0) / 600)
-      setV(Math.round(to * (1 - (1 - p) ** 3)))
+      from.current = Math.round(a + (to - a) * (1 - (1 - p) ** 3))
+      setV(from.current)
       if (p < 1) raf = requestAnimationFrame(step)
     }
     raf = requestAnimationFrame(step)

@@ -1,6 +1,7 @@
 import { PanelLeftClose, PanelLeftOpen, CalendarDays, Contact, FolderKanban, GanttChart, LayoutGrid, Link2, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
+import { Swap } from '@/components/ui/swap'
 import { Button } from '@/components/ui/button'
 import { SearchBox } from '@/components/SearchBox'
 import { Bell } from '@/components/Bell'
@@ -112,7 +113,7 @@ export default function App() {
           <span className={cn('text-lg', navLabel)}>{t('Tracker kits')}</span>
         </div>
         <button onClick={() => setSettings({ sidebarMin: !min })} aria-pressed={min} title={min ? t('Expand menu') : t('Collapse menu')} className={cn(navRow, 'max-lg:hidden lg:mb-1')}>
-          {min ? <PanelLeftOpen className="size-4 shrink-0" /> : <PanelLeftClose className="size-4 shrink-0" />}<span className={navLabel}>{min ? t('Expand menu') : t('Collapse menu')}</span>
+          {min ? <PanelLeftOpen className="size-4 shrink-0" /> : <PanelLeftClose className="size-4 shrink-0" />}<span className={navLabel}><Swap value={String(min)}>{min ? t('Expand menu') : t('Collapse menu')}</Swap></span>
         </button>
         <nav className="flex w-full gap-1 overflow-x-auto lg:flex-col lg:overflow-visible" aria-label={t('Views')}>
           {VIEWS.map((v) => {

@@ -1,6 +1,7 @@
 import { addDays, format, parseISO } from 'date-fns'
-import { ChevronLeft, ChevronRight, Copy } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Copy } from 'lucide-react'
 import { useState } from 'react'
+import { Swap } from '@/components/ui/swap'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Section } from '@/components/ui/section'
@@ -33,7 +34,7 @@ export function DailyDialog({ open, onClose }: { open: boolean; onClose: () => v
             <Button variant="outline" size="icon" className="size-9 rounded-xl" aria-label="Previous day" onClick={() => step(-1)}><ChevronLeft /></Button>
             <span className="w-44 text-center text-sm" aria-live="polite">{dayHeading(day)}</span>
             <Button variant="outline" size="icon" className="size-9 rounded-xl" aria-label="Next day" onClick={() => step(1)}><ChevronRight /></Button>
-            <Button variant="outline" className="ml-auto h-9 rounded-xl" onClick={() => { navigator.clipboard.writeText(text); setCopied(true) }}><Copy /> {copied ? 'Copied' : 'Copy'}</Button>
+            <Button variant="outline" className="ml-auto h-9 rounded-xl" onClick={() => { navigator.clipboard.writeText(text); setCopied(true) }}>{copied ? <Check className="pop" /> : <Copy />} <Swap value={String(copied)}>{copied ? 'Copied' : 'Copy'}</Swap></Button>
           </div>
         </Section>
         <Section title="Changes" count={d.count} className="min-h-0 flex-1 overflow-y-auto">

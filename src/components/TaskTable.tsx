@@ -1,5 +1,6 @@
 import { ChevronDown, ExternalLink, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Swap } from '@/components/ui/swap'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -75,8 +76,8 @@ function BulkBar({ ids, clear }: { ids: string[]; clear: () => void }) {
   const n = ids.length
   const sel = 'h-8 w-36'
   return (
-    <div role="toolbar" aria-label={t('Bulk actions')} className="float fixed inset-x-4 bottom-4 z-40 flex flex-wrap lg:left-[504px] items-center gap-2 rounded-2xl border border-section bg-card-raised p-2 shadow-lg">
-      <span className="px-2 text-sm font-medium">{t('{n} selected', { n })}</span>
+    <div role="toolbar" aria-label={t('Bulk actions')} className="float fixed inset-x-4 bottom-4 z-40 flex flex-wrap lg:left-[504px] items-center gap-2 rounded-2xl border border-section bg-card-raised p-2 shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none">
+      <span className="px-2 text-sm font-medium"><Swap value={n}>{t('{n} selected', { n })}</Swap></span>
       <Select value="" onValueChange={(v) => patchMany(ids, { status: v as Status }, `${t('Status')} → ${t(STATUSES.find((s) => s.id === v)!.label)}`)}>
         <SelectTrigger className={sel} aria-label={t('Set status')}><SelectValue placeholder={t('Set status')} /></SelectTrigger>
         <SelectContent>{STATUSES.map((s) => <SelectItem key={s.id} value={s.id}><span className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ background: s.hex }} />{t(s.label)}</span></SelectItem>)}</SelectContent>

@@ -128,7 +128,7 @@ function LaneView({ lane, n, open, onToggle, x, px, now, onOpen, showProject }: 
   const height = !open ? 44 : LANE_TOP + (dated.length ? nRows * PITCH : 0) + (undated.length ? PITCH * Math.ceil(undated.length / 3) + 8 : 0)
   const label = t(lane.label)
   return (
-    <section aria-label={label} className="relative border-t first:border-t-0" style={{ height }}>
+    <section aria-label={label} className="relative overflow-clip border-t transition-[height] duration-300 ease-out first:border-t-0 motion-reduce:transition-none" style={{ height }}>
       <button onClick={onToggle} aria-expanded={open} className="sticky left-6 z-10 mt-3 ml-6 inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-0.5 font-mono text-[11px] tracking-wider text-muted-foreground uppercase hover:text-foreground">
         {label}<span className="opacity-55">{String(n).padStart(2, '0')}</span><Count n={lane.cards.length} />
       </button>

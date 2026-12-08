@@ -345,3 +345,52 @@ The parser, `tokenize()` and `suggest()` are in `src/lib/capture.ts`, and the UI
         </Section>
 const box = 'col-start-1 row-start-1 min-h-36 w-full px-3 py-2 text-base leading-normal whitespace-pre-wrap break-words md:text-sm'
 ```
+
+## Motion helpers (`lib/useSlider.ts`, `components/ui/swap.tsx`, `components/ui/collapse.tsx`)
+```tsx
+import { useLayoutEffect, useRef, useState } from 'react'
+
+/** Position of the element matching `sel` inside the ref'd container, so one pill can slide to the selected option. */
+export function useSlider<T extends HTMLElement>(sel: string) {
+  const ref = useRef<T>(null)
+  const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
+  const [ready, setReady] = useState(false)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const measure = () => {
+      const a = el.querySelector<HTMLElement>(sel)
+      if (a) setBox((b) => (b && b.x === a.offsetLeft && b.y === a.offsetTop && b.w === a.offsetWidth && b.h === a.offsetHeight ? b : { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight }))
+    }
+    measure()
+    const mo = new MutationObserver(measure)
+    mo.observe(el, { subtree: true, attributes: true, attributeFilter: ['data-state', 'aria-checked'] })
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    const id = requestAnimationFrame(() => setReady(true)) // no slide on the first paint
+    return () => { mo.disconnect(); ro.disconnect(); cancelAnimationFrame(id) }
+  }, [sel])
+  const style = box ? ({ transform: `translate(${box.x}px, ${box.y}px)`, width: box.w, height: box.h } as React.CSSProperties) : { opacity: 0 }
+  return { ref, style, ready }
+}
+import { useRef } from 'react'
+
+/** Re-plays a short blur-and-rise when `value` changes after the first render (Copy → Copied, 3 → 4 selected). */
+export function Swap({ value, children }: { value: React.Key; children: React.ReactNode }) {
+  const first = useRef(true)
+  const animate = !first.current
+  first.current = false
+  return <span key={value} className={animate ? 'swap inline-block' : 'inline-block'}>{children}</span>
+}
+import { cn } from '@/lib/utils'
+
+/** Height that grows and shrinks (grid rows 0fr ↔ 1fr), so content below moves with it instead of jumping. */
+export function Collapse({ open, className, children }: { open: boolean; className?: string; children: React.ReactNode }) {
+  return (
+    <div className={cn('grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none', open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0', className)} aria-hidden={!open} inert={!open}>
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  )
+}
+```
+Tabs: `TabsList` renders `<span aria-hidden style={style} className="absolute top-0 left-0 rounded-md bg-background shadow-sm ... transition-[transform,width,height] duration-300 ease-out"/>` first, and triggers are `relative z-[1] data-[state=active]:bg-transparent`.

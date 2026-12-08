@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v29', date: '2026/12/18', note: 'Smoother transitions: sliding tab and status pills, blur-and-rise text swaps, rolling KPI numbers, animated lane height, toast exit, cards glide between Board columns' },
   { v: 'v28', date: '2026/12/17', note: 'Round icon rail with smooth switching, Quick add suggests projects, tags and more as you type and shows tokens as chips, no orange hover bar, Timeline titles stay clear of avatars' },
   { v: 'v27', date: '2026/12/16', note: 'Duplicate a task, minimal sidebar, green done check, status-coloured Breakdown bars, dependency rows stay inside the panel' },
   { v: 'v26', date: '2026/12/15', note: 'Timeline in the vessel style: day strip, status lanes and pill cards with progress rings' },

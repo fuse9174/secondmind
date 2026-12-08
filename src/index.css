@@ -130,8 +130,21 @@
 .react-flow__handle { opacity: 0; transition: opacity 120ms; }
 .react-flow__node:hover .react-flow__handle { opacity: 1; width: 10px; height: 10px; background: var(--primary); border: 2px solid var(--card); }
 
+/* Motion tokens: enter 200ms ease-out, slides and height 300ms, press 120ms. Only transform, opacity and blur move. */
+:root { --ease-out: cubic-bezier(0.2, 0, 0, 1); --t-fast: 120ms; --t-base: 200ms; --t-slow: 300ms; }
+@keyframes swap-in { from { opacity: 0; filter: blur(3px); transform: translateY(4px); } }
+@keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+.swap { animation: swap-in var(--t-base) var(--ease-out) both; }
+.pop { animation: pop 320ms var(--ease-out) both; }
+.shake { animation: shake 320ms ease-in-out; }
+.seg-on { color: color-mix(in oklab, var(--c) 62%, var(--foreground)); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .swap, .pop, .shake { animation: none; } }
+
 /* Page change: a plain crossfade. No size morph and no movement, so nothing shakes. */
 html { scrollbar-gutter: stable; }
+/* cards that move between columns glide; the page itself only crossfades */
+::view-transition-group(*) { animation-duration: var(--t-slow); animation-timing-function: var(--ease-out); }
 ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-group(page) { animation: none; }
 ::view-transition-old(page) { animation: vt-out 120ms ease-out both; }

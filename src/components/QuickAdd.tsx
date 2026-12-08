@@ -1,6 +1,7 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Collapse } from '@/components/ui/collapse'
 import { Section } from '@/components/ui/section'
 import { parseCapture, suggest, tokenize, type Suggestion, type TokenKind } from '@/lib/capture'
 import { cn } from '@/lib/utils'
@@ -98,7 +99,8 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
             {SYNTAX.map(([k, v]) => <Fragment key={k}><dt className="font-mono">{k}</dt><dd className="text-muted-foreground">{t(v)}</dd></Fragment>)}
           </dl>
         </details>
-        {found.length > 0 && (
+        <Collapse open={found.length > 0}>
+         {found.length > 0 && (
           <Section title={t('Preview')} count={found.length}><ul className="max-h-52 overflow-y-auto text-sm" aria-label={t('Preview')}>
             {found.map((c, i) => (
               <li key={i} className="grid gap-1 rounded-lg px-2 py-1.5">
@@ -111,6 +113,7 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
             ))}
           </ul></Section>
         )}
+        </Collapse>
         <DialogFooter>
           <Button className="rounded-xl bg-foreground text-background hover:bg-foreground/90" disabled={!found.length} onClick={add}>{found.length === 1 ? t('Add 1 task') : t('Add {n} tasks', { n: found.length || '' })}</Button>
         </DialogFooter>

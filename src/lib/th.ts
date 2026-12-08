@@ -426,4 +426,5 @@ export const TH: Record<string, string> = {
   'Suggestions': 'คำแนะนำ',
   'Person': 'บุคคล',
   'Round icon rail with smooth switching, Quick add suggests projects, tags and more as you type and shows tokens as chips, no orange hover bar, Timeline titles stay clear of avatars': 'แถบเมนูไอคอนทรงกลมที่สลับลื่นขึ้น เพิ่มด่วนแนะนำโปรเจกต์ แท็ก และอื่น ๆ ขณะพิมพ์พร้อมแสดงเป็นชิป ไม่มีแถบสีส้มตอนชี้ และชื่อบนไทม์ไลน์ไม่ทับรูปคน',
+  'Smoother transitions: sliding tab and status pills, blur-and-rise text swaps, rolling KPI numbers, animated lane height, toast exit, cards glide between Board columns': 'การเปลี่ยนที่ลื่นขึ้น: แถบแท็บและสถานะที่เลื่อนตามกัน ข้อความที่เปลี่ยนแบบเบลอแล้วเลื่อนขึ้น ตัวเลขที่วิ่งตามค่าใหม่ ความสูงเลนที่ขยับนุ่ม ป้ายแจ้งเตือนที่เลื่อนออก และการ์ดที่ไหลไปอีกคอลัมน์บน Board',
 }
