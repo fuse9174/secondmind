@@ -1,4 +1,4 @@
-import { Mail, Pencil, Phone, Plus, Settings2, Trash2 } from 'lucide-react'
+import { Mail, Pencil, Phone, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -117,7 +117,7 @@ export function Contacts({ onOpen }: { onOpen: (t: Task) => void }) {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" className="rounded-xl" onClick={() => setEdit('')}><Plus />{t('New contact')}</Button>
-        <span className="text-sm text-muted-foreground">{t('People named as requester or approver on a task are added here automatically.')}</span>
+        <span className="text-sm text-muted-foreground">{t('People named on tasks are added here.')}</span>
       </div>
       {groups.length === 0 && <p className="rounded-2xl border border-section p-8 text-center text-sm text-muted-foreground">{t('No contacts yet. Name someone in Requested by or Approver on a task, or add one here.')}</p>}
       {groups.map((g) => (
@@ -131,12 +131,12 @@ export function Contacts({ onOpen }: { onOpen: (t: Task) => void }) {
                   {p.cfg?.email && <a className="inline-flex min-w-0 items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline" href={`mailto:${p.cfg.email}`}><Mail className="size-4 shrink-0" /><span className="truncate">{p.cfg.email}</span></a>}
                   {p.cfg?.phone && <a className="inline-flex items-center gap-1.5 font-mono text-xs underline-offset-4 hover:text-foreground hover:underline" href={`tel:${p.cfg.phone.replace(/[^\d+]/g, '')}`}><Phone className="size-4 shrink-0" />{p.cfg.phone}</a>}
                 </span>
-                <span className="flex gap-1.5">
+                <span className="flex flex-wrap gap-1.5 max-sm:col-span-2">
                   {p.assigned > 0 && <button type="button" onClick={() => setShow({ name: p.name, tab: 'assigned' })} className="rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"><Badge variant="secondary" className="hover:bg-hover">{t('Assigned')} ({p.assigned})</Badge></button>}
                   {p.requested > 0 && <button type="button" onClick={() => setShow({ name: p.name, tab: 'requested' })} className="rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"><Badge variant="secondary" className="hover:bg-hover">{t('Requested')} ({p.requested})</Badge></button>}
                   {p.approves > 0 && <button type="button" onClick={() => setShow({ name: p.name, tab: 'approves' })} className="rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"><Badge variant="secondary" className="hover:bg-hover">{t('Approves')} ({p.approves})</Badge></button>}
                 </span>
-                <Button variant="ghost" size="icon" className="size-8" aria-label={`${t('Edit contact')} ${p.name}`} onClick={() => setEdit(p.name)}><Settings2 className="size-4" /></Button>
+                <Button variant="ghost" size="icon" className="size-8 max-sm:col-start-2 max-sm:row-start-1" aria-label={`${t('Edit contact')} ${p.name}`} onClick={() => setEdit(p.name)}><Pencil className="size-4" /></Button>
               </li>
             ))}
           </ul>

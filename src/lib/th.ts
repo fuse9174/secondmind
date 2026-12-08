@@ -551,4 +551,11 @@ export const TH: Record<string, string> = {
   'Type: feature, bug, chore, research': 'ประเภท: feature, bug, chore, research',
   'Quick add redesigned: property chips (project, due, start, priority, type, assignee, estimate, environment, tags) set tokens on the current line, new start: token, keycap cheatsheet, and the wrapped-text caret drift fixed by sizing the box in code instead of field-sizing': 'Quick add ใหม่: ปุ่มคุณสมบัติ (โปรเจกต์ กำหนดส่ง วันเริ่ม ความสำคัญ ประเภท ผู้รับผิดชอบ ประมาณการ สภาพแวดล้อม แท็ก) ใส่โทเคนที่บรรทัดปัจจุบัน โทเคน start: ใหม่ สูตรย่อแบบคีย์แคป และแก้เคอร์เซอร์เลื่อนเมื่อข้อความขึ้นบรรทัดใหม่โดยปรับความสูงช่องด้วยโค้ดแทน field-sizing',
   'Form clean-up: shared Field, Combobox, TagInput and ListInput replace datalists, comma-separated tags and one-per-line boxes; task dialog groups properties into Schedule, Classification and People (Requested by and Approver are now pickers); the table side panel edits every field in place; board cards show project and tags on their own line; number-field spinners removed': 'จัดระเบียบฟอร์ม: Field, Combobox, TagInput และ ListInput ใช้ร่วมกันแทน datalist แท็กคั่นด้วยจุลภาค และช่องหนึ่งบรรทัดต่อรายการ กล่องงานจัดกลุ่มเป็นกำหนดการ การจัดหมวด และผู้เกี่ยวข้อง (ผู้ขอและผู้อนุมัติเป็นตัวเลือกแล้ว) แผงข้างตารางแก้ได้ทุกช่อง การ์ดบนบอร์ดแสดงโปรเจกต์และแท็กแยกบรรทัด และเอาลูกศรปรับตัวเลขออก',
+  'Urgent window': 'ช่วงด่วน',
+  'Days before due, for Urgent set to Auto': 'จำนวนวันก่อนกำหนด สำหรับงานที่ตั้งความด่วนเป็นอัตโนมัติ',
+  'Waiting flag': 'เตือนงานรอ',
+  'Days without an update': 'จำนวนวันที่ไม่มีความคืบหน้า',
+  'Rewrites a JSON file you choose when data changes.': 'เขียนทับไฟล์ JSON ที่คุณเลือกทุกครั้งที่ข้อมูลเปลี่ยน',
+  'People named on tasks are added here.': 'คนที่ระบุในงานจะถูกเพิ่มที่นี่',
+  "Page polish: Settings regrouped into one list with unit-aware steppers and a full-width slider, Contacts edit icon is a pencil and rows no longer squeeze names on phones, Overview upcoming list keeps titles readable on phones and the burn chart's last date is no longer cut off": 'ปรับแต่งหน้า: การตั้งค่าจัดเป็นรายการเดียวพร้อมตัวปรับตามหน่วยและแถบเลื่อนเต็มความกว้าง ไอคอนแก้ไขในรายชื่อเป็นดินสอและชื่อไม่ถูกบีบบนมือถือ รายการงานที่ใกล้ถึงในภาพรวมอ่านชื่อได้บนมือถือ และวันที่สุดท้ายของกราฟไม่ถูกตัด',
 }

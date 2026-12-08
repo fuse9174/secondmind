@@ -96,7 +96,7 @@ function Flow({ c }: { c: Ctx }) {
   const step = Math.ceil(n / 8)
   // end labels: keep at least 12px apart
   const ends = on.map((s) => ({ s, y: y(data[n - 1][s]) })).sort((a, b) => a.y - b.y)
-  ends.forEach((e, i) => { if (i && e.y - ends[i - 1].y < 12) e.y = ends[i - 1].y + 12 })
+  ends.forEach((e, i) => { if (i && e.y - ends[i - 1].y < 14) e.y = ends[i - 1].y + 14 })
   const w = hi === null ? null : data[hi]
   const toggle = (s: Series) => c.setDash({ chart: { ...c.dash.chart, series: series.includes(s) ? (series.length > 1 ? series.filter((x) => x !== s) : series) : [...series, s] } })
   return (
@@ -119,7 +119,7 @@ function Flow({ c }: { c: Ctx }) {
         {[0, max / 4, max / 2, (max * 3) / 4, max].map((v) => (
           <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--border)" /><text x={L - 8} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground font-mono text-[10px]">{v}</text></g>
         ))}
-        {data.map((wk, i) => (n - 1 - i) % step === 0 && <text key={wk.start} x={x(i)} y={H - 8} textAnchor="middle" className="fill-muted-foreground font-mono text-[10px]">{wk.label}</text>)}
+        {data.map((wk, i) => (n - 1 - i) % step === 0 && <text key={wk.start} x={x(i)} y={H - 8} textAnchor={i === n - 1 ? 'end' : 'middle'} className="fill-muted-foreground font-mono text-[10px]">{wk.label}</text>)}
         {series.length === 1 && on[0] === 'done' && <path d={`${path('done')}L${x(n - 1)} ${y(0)}L${x(0)} ${y(0)}z`} fill="var(--primary)" opacity="0.1" />}
         {on.map((s) => <path key={s + weeks} d={path(s)} pathLength={1} className="draw" fill="none" stroke={META[s].color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />)}
         {ends.map((e) => (

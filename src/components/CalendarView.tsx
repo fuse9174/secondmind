@@ -16,9 +16,9 @@ function List({ title, tasks, onOpen }: { title: string; tasks: Task[]; onOpen: 
       <ul>
         {tasks.map((t) => (
           <li key={t.id}>
-            <button onClick={() => onOpen(t)} className="grid w-full grid-cols-[1fr_6.5rem_5.5rem] items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover-row sm:grid-cols-[1fr_6.5rem_7rem_5.5rem]">
+            <button onClick={() => onOpen(t)} className="grid w-full grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover-row sm:grid-cols-[minmax(0,1fr)_6.5rem_7rem_5.5rem]">
               <span className="truncate">{t.title}</span>
-              <StatusChip status={t.status} />
+              <span className="hidden sm:block"><StatusChip status={t.status} /></span>
               <span className="hidden truncate text-xs text-muted-foreground sm:block">{t.project}</span>
               <DueStamp task={t} />
             </button>

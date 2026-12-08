@@ -51,7 +51,7 @@ export function SettingsPopover({ onBackup, onImport }: { onBackup: () => void; 
         </PopoverTrigger>
         <PopoverContent side="right" align="end" className="max-h-[85vh] w-80 overflow-y-auto p-2">
           <div className="grid gap-2">
-          <Section>
+          <Section className="gap-0 divide-y py-0 [&>div]:py-2.5">
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm font-medium">{t('Language')}</span>
               <div role="radiogroup" aria-label={t('Language')} className="inline-flex rounded-xl border p-0.5">
@@ -60,26 +60,17 @@ export function SettingsPopover({ onBackup, onImport }: { onBackup: () => void; 
                 ))}
               </div>
             </div>
-          </Section>
-          <Section>
             <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0"><h3 className="text-sm font-medium">{t('Urgent when due within')}</h3><p className="text-xs text-muted-foreground">{t('days. Applies to tasks with Urgent set to Auto.')}</p></div>
+              <div className="min-w-0"><h3 className="text-sm font-medium">{t('Urgent window')}</h3><p className="text-xs text-muted-foreground">{t('Days before due, for Urgent set to Auto')}</p></div>
               <Stepper label={t('Urgent when due within (days)')} min={1} max={30} value={days} onChange={setDays} />
             </div>
-          </Section>
-          <Section>
             <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0"><h3 className="text-sm font-medium">{t('Flag Waiting after')}</h3><p className="text-xs text-muted-foreground">{t('days without an update.')}</p></div>
+              <div className="min-w-0"><h3 className="text-sm font-medium">{t('Waiting flag')}</h3><p className="text-xs text-muted-foreground">{t('Days without an update')}</p></div>
               <Stepper label={t('Flag Waiting after (days)')} min={1} max={60} value={staleDays} onChange={setStale} />
             </div>
-          </Section>
-          <Section>
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0"><h3 className="text-sm font-medium">{t('Minimap opacity')}</h3><p className="text-xs text-muted-foreground">{t('Dependencies diagram')}</p></div>
-              <div className="flex items-center gap-2">
-                <input type="range" min={30} max={100} step={5} value={Math.round(mapOpacity * 100)} onChange={(e) => setMapOpacity(+e.target.value / 100)} aria-label={t('Minimap opacity')} className="h-1.5 w-24 accent-foreground" />
-                <span className="w-9 text-right font-mono text-xs text-muted-foreground">{Math.round(mapOpacity * 100)}%</span>
-              </div>
+            <div className="grid gap-1.5">
+              <div className="flex items-baseline justify-between gap-3"><h3 className="text-sm font-medium">{t('Minimap opacity')}</h3><span className="font-mono text-xs text-muted-foreground">{Math.round(mapOpacity * 100)}%</span></div>
+              <input type="range" min={30} max={100} step={5} value={Math.round(mapOpacity * 100)} onChange={(e) => setMapOpacity(+e.target.value / 100)} aria-label={t('Minimap opacity')} className="h-1.5 w-full accent-foreground" />
             </div>
           </Section>
           <Section>
@@ -88,7 +79,7 @@ export function SettingsPopover({ onBackup, onImport }: { onBackup: () => void; 
             {wakeLockSupported() && <label className="flex items-start gap-2 text-sm"><Checkbox className="mt-0.5" checked={!!awake} onCheckedChange={(v) => setSettings({ awake: !!v })} />
               <span><span className="font-medium">{t('Keep screen awake')}</span><span className="block text-xs text-muted-foreground">{t('Stops the screen from sleeping while this tab is visible.')}</span></span></label>}
             {autoBackupSupported() && <label className="flex items-start gap-2 text-sm"><Checkbox className="mt-0.5" checked={autoBackup} onCheckedChange={(v) => toggleBackup(!!v)} />
-              <span><span className="font-medium">{t('Auto-backup to a file')}</span><span className="block text-xs text-muted-foreground">{t('Rewrites a JSON file you choose when data changes. Tasks, releases and projects.')}</span></span></label>}
+              <span><span className="font-medium">{t('Auto-backup to a file')}</span><span className="block text-xs text-muted-foreground">{t('Rewrites a JSON file you choose when data changes.')}</span></span></label>}
           </Section>
           <Section className="gap-0.5">
             <Button variant="ghost" className="h-9 w-full justify-start rounded-lg" onClick={() => { setPop(false); onBackup() }}><Download /> {t('Backup as JSON')}</Button>
