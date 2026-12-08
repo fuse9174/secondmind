@@ -100,6 +100,7 @@ Reference files (read them when building):
 
 ## 7. Motion
 Tokens (in tokens.css): `--ease-out: cubic-bezier(.2,0,0,1)`, `--t-fast 120ms` (press, hover), `--t-base 200ms` (swap, enter), `--t-slow 300ms` (slide, height). Only transform, opacity and blur animate. Exits are ~75% of the enter time. Nothing bounces. Everything is off under `prefers-reduced-motion`.
+- **Settings-like pages switch instantly:** wrap tab content in `.no-enter` (keyed by selection) so mount animations don't replay when switching tabs or items; keep the sliding pill. Layout toggles (Group by, zoom) do get one `.swap`.
 - **Selection slides, it does not swap:** tabs and segmented controls use ONE absolutely-positioned pill that moves to the selected option (`useSlider` measures `offsetLeft/Top/Width/Height` with a MutationObserver + ResizeObserver; no slide on first paint). The status control's pill also takes the status colour (`st-chip`).
 - **Text and number swaps** play `.swap` (opacity 0→1, blur 3px→0, rise 4px) through `<Swap value>`, which skips the first render: Copy → Copied with a popping check (`.pop`), menu labels, "n selected". KPI numbers roll from the previous value (`useCountUp` keeps the last number).
 - **Height animates:** `<Collapse open>` uses `grid-template-rows` 0fr↔1fr + opacity (works in every browser; `interpolate-size` is Chrome-only). Absolutely-sized blocks (timeline lanes) use `transition: height 300ms` with `overflow-clip` (not `hidden`, which breaks sticky children).

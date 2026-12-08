@@ -74,6 +74,12 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v30
+- Projects page: a last "No project (n)" entry lists tasks with no project (Overview, Tasks, Links, Timeline work; no Configure).
+- Tasks tab: "Add existing tasks (n)" opens a searchable checklist of unassigned tasks and moves the chosen ones into the project (one Undo-able change).
+- Tabs and projects switch with no content animation (`.no-enter`); the sliding pill stays.
+- Timeline: "No project" / "No environment" lanes stay last (`laneOrder`); Group by and Week/Month changes fade in with `.swap`.
+
 ## v29
 
 - Tabs and the status control share one pill that slides to the chosen option (and takes the status colour).

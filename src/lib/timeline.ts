@@ -27,3 +27,8 @@ export const people = (t: Task): string[] => [...new Set([t.stakeholder, t.appro
 export const initials = (name: string) => name.replace(/^Dr\.?\s+/i, '').split(/\s+/).map((w) => [...w][0]).join('').slice(0, 2).toUpperCase()
 /** Stable hue 0-359 from a name. */
 export const hue = (name: string) => [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)
+
+/** Lane order for Group by project / environment: alphabetical, with the "none" lane last. */
+export function laneOrder(keys: string[], none: string): string[] {
+  return [...keys].sort((a, b) => (a === none ? 1 : b === none ? -1 : a.localeCompare(b)))
+}

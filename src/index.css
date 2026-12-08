@@ -141,6 +141,9 @@
 .seg-on { color: color-mix(in oklab, var(--c) 62%, var(--foreground)); font-weight: 500; }
 @media (prefers-reduced-motion: reduce) { .swap, .pop, .shake { animation: none; } }
 
+/* Settings-like pages switch tabs with no enter animation */
+.no-enter [class*="animate-in"] { animation: none; }
+
 /* Page change: a plain crossfade. No size morph and no movement, so nothing shakes. */
 html { scrollbar-gutter: stable; }
 /* cards that move between columns glide; the page itself only crossfades */

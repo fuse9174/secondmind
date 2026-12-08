@@ -1,6 +1,7 @@
 import { differenceInCalendarDays, parseISO } from 'date-fns'
 import { ArrowRight, CalendarDays, Plus, Settings2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -12,15 +13,16 @@ import { useT } from '@/lib/i18n'
 import { blankProject, PALETTE, PALETTE_NAMES, PROJECT_STATUSES, projectSpan, projectStats, tint } from '@/lib/projects'
 import { newRelease } from '@/lib/releases'
 import { STATUSES, type ProjectConfig, type Task } from '@/lib/types'
-import { cn, fd, transition } from '@/lib/utils'
+import { cn, fd } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
 import { Links } from './Links'
 import { TaskTable } from './TaskTable'
-import { today } from './TaskCard'
+import { StatusChip, today } from './TaskCard'
 import { Timeline } from './Timeline'
 import { groupByWeek } from '@/lib/weeks'
 
 type Tab = 'overview' | 'tasks' | 'links' | 'timeline'
+const NONE = '__none__' // pseudo project: tasks without a project
 
 /** Planned / Active / Done as one click each. */
 function StatusSeg({ value, onChange }: { value: ProjectConfig['status']; onChange: (v: ProjectConfig['status']) => void }) {
@@ -109,7 +111,7 @@ function ConfigDialog({ name, onClose, onSaved }: { name: string | null; onClose
   )
 }
 
-function Overview({ name, tasks, cfg }: { name: string; tasks: Task[]; cfg?: ProjectConfig }) {
+function Overview({ name, tasks, cfg, readOnly }: { name: string; tasks: Task[]; cfg?: ProjectConfig; readOnly?: boolean }) {
   const t = useT()
   const releases = useStore((s) => s.releases)
   const saveProject = useStore((s) => s.saveProject)
@@ -125,7 +127,7 @@ function Overview({ name, tasks, cfg }: { name: string; tasks: Task[]; cfg?: Pro
       <section className="rounded-2xl border border-section bg-card p-4">
         {cfg?.description && <p className="text-sm text-muted-foreground">{cfg.description}</p>}
         <dl className={cn('grid gap-2', cfg?.description && 'mt-3')}>
-          {row(t('Status'), <StatusSeg value={cfg?.status ?? 'active'} onChange={(v) => saveProject(name, { ...(cfg ?? blankProject()), status: v })} />)}
+          {!readOnly && row(t('Status'), <StatusSeg value={cfg?.status ?? 'active'} onChange={(v) => saveProject(name, { ...(cfg ?? blankProject()), status: v })} />)}
           {row(t('Task dates'), span.start && <span className="flex flex-wrap items-center gap-1.5"><Badge variant="outline" className="font-mono"><CalendarDays />{fd(span.start)}</Badge><ArrowRight className="size-3.5 text-muted-foreground" aria-hidden /><Badge variant="outline" className="font-mono"><CalendarDays />{fd(span.end)}</Badge><span className="text-xs text-muted-foreground">{t('{n} days', { n: differenceInCalendarDays(parseISO(span.end), parseISO(span.start)) + 1 })}</span></span>)}
           {row(t('Release'), cfg?.release && <>{cfg.release}{rel?.closedAt ? <span className="text-muted-foreground"> · {t('Released')} {fd(rel.closedAt)}</span> : left !== null && <span className="text-muted-foreground"> · {left >= 0 ? t('in {n} days', { n: left }) : t('{n} days ago', { n: -left })}</span>}</>)}
           {row(t('Due next'), next && `${fd(next.due)} · ${next.title}`)}
@@ -141,6 +143,45 @@ function Overview({ name, tasks, cfg }: { name: string; tasks: Task[]; cfg?: Pro
   )
 }
 
+/** Pick existing tasks that have no project and move them into this one. */
+function AddExisting({ project, open, onClose }: { project: string; open: boolean; onClose: () => void }) {
+  const t = useT()
+  const tasks = useStore((s) => s.tasks)
+  const patchMany = useStore((s) => s.patchMany)
+  const [q, setQ] = useState('')
+  const [pick, setPick] = useState<Set<string>>(new Set())
+  const shown = tasks.filter((x) => !x.project && x.title.toLowerCase().includes(q.toLowerCase())).sort((a, b) => +(a.status === 'done') - +(b.status === 'done'))
+  const allOn = shown.length > 0 && shown.every((x) => pick.has(x.id))
+  const toggle = (id: string) => setPick((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n })
+  const close = () => { setQ(''); setPick(new Set()); onClose() }
+  const add = () => { patchMany([...pick], (x) => ({ project, dependsOn: x.dependsOn }), `Project → ${project}`); close() }
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && close()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader><DialogTitle>{t('Add existing tasks')}</DialogTitle></DialogHeader>
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search tasks')} aria-label={t('Search tasks')} />
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Checkbox checked={allOn} onCheckedChange={() => setPick(allOn ? new Set() : new Set(shown.map((x) => x.id)))} />{t('Select all shown')}
+        </label>
+        <ul className="grid max-h-80 gap-1 overflow-y-auto">
+          {shown.map((x) => (
+            <li key={x.id}>
+              <label className="flex min-w-0 items-center gap-2 rounded-xl px-2 py-2 text-sm hover-row">
+                <Checkbox checked={pick.has(x.id)} onCheckedChange={() => toggle(x.id)} />
+                <span className="min-w-0 flex-1 truncate">{x.title}</span>
+                <StatusChip status={x.status} />
+                {x.due && <span className="font-mono text-xs text-muted-foreground">{fd(x.due)}</span>}
+              </label>
+            </li>
+          ))}
+          {shown.length === 0 && <li className="px-2 py-4 text-sm text-muted-foreground">{t('No unassigned tasks')}</li>}
+        </ul>
+        <DialogFooter><Button disabled={pick.size === 0} onClick={add} className="rounded-xl bg-foreground text-background hover:bg-foreground/90">{t('Add {n} tasks', { n: pick.size })}</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 /** Projects: configure each one (colour, release), then see its tasks, links and timeline. Like a Jira epic, it summarises its tasks: progress and first/last date.. */
 export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCreate: (project: string) => void }) {
   const t = useT()
@@ -150,9 +191,13 @@ export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCr
   const [sel, setSel] = useState('')
   const [tab, setTab] = useState<Tab>('overview')
   const [cfg, setCfg] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+  const loose = every.filter((x) => !x.project).length
   const names = useMemo(() => [...new Set([...Object.keys(projects), ...every.map((x) => x.project).filter(Boolean)])].sort(), [projects, every])
-  const cur = names.includes(sel) ? sel : names[0] ?? ''
-  const mine = all.filter((x) => x.project === cur)
+  const cur = names.includes(sel) || (sel === NONE && loose > 0) ? sel : names[0] ?? (loose > 0 ? NONE : '')
+  const none = cur === NONE
+  const proj = none ? '' : cur
+  const mine = all.filter((x) => x.project === proj)
   const now = today()
   return (
     <div className="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -161,7 +206,7 @@ export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCr
         {names.map((n) => {
           const st = projectStats(every.filter((x) => x.project === n))
           return (
-            <button key={n} onClick={() => transition(() => setSel(n))} aria-current={n === cur} className={cn('flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover-row', n === cur && 'bg-secondary')}>
+            <button key={n} onClick={() => setSel(n)} aria-current={n === cur} className={cn('flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover-row', n === cur && 'bg-secondary')}>
               <span className="size-2.5 shrink-0 rounded-full bg-muted-foreground/40" style={projects[n] ? { background: projects[n].color } : undefined} />
               <span className="min-w-0 flex-1 truncate">{n}{!projects[n] && <span className="block text-xs text-muted-foreground">{t('Not configured')}</span>}</span>
               {projects[n] && <span className="size-1.5 shrink-0 rounded-full" title={t(PROJECT_STATUSES.find((x) => x.id === projects[n].status)!.label)} style={{ background: PROJECT_STATUSES.find((x) => x.id === projects[n].status)!.hex }} />}
@@ -169,28 +214,41 @@ export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCr
             </button>
           )
         })}
-        {names.length === 0 && <p className="px-3 text-sm text-muted-foreground">{t('No projects yet. Create one, or add @Project to a task.')}</p>}
+        {loose > 0 && (
+          <button onClick={() => setSel(NONE)} aria-current={none} className={cn('mt-1 flex items-center gap-2 rounded-xl border-t px-3 py-2 text-left text-sm hover-row', none && 'bg-secondary')}>
+            <span className="size-2.5 shrink-0 rounded-full bg-muted-foreground/40" />
+            <span className="min-w-0 flex-1 truncate">{t('No project')}</span>
+            <span className="font-mono text-xs text-muted-foreground">{loose}</span>
+          </button>
+        )}
+        {names.length === 0 && loose === 0 && <p className="px-3 text-sm text-muted-foreground">{t('No projects yet. Create one, or add @Project to a task.')}</p>}
       </aside>
       {cur && (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="flex items-center gap-2 text-lg font-medium"><span className="size-3 rounded-full" style={{ background: projects[cur]?.color ?? 'var(--muted-foreground)' }} />{cur}</h2>
-            <Tabs value={tab} onValueChange={(v) => transition(() => setTab(v as Tab))}>
+            <h2 className="flex items-center gap-2 text-lg font-medium"><span className="size-3 rounded-full" style={{ background: projects[cur]?.color ?? 'var(--muted-foreground)' }} />{none ? t('No project') : cur}</h2>
+            <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
               <TabsList>{(['overview', 'tasks', 'links', 'timeline'] as Tab[]).map((k) => <TabsTrigger key={k} value={k} className="capitalize">{t(k[0].toUpperCase() + k.slice(1))}</TabsTrigger>)}</TabsList>
             </Tabs>
-            <Button variant="outline" size="sm" className="ml-auto rounded-xl" onClick={() => setCfg(cur)}><Settings2 />{t('Configure')}</Button>
+            {!none && <Button variant="outline" size="sm" className="ml-auto rounded-xl" onClick={() => setCfg(cur)}><Settings2 />{t('Configure')}</Button>}
           </div>
-          {tab === 'overview' && <Overview name={cur} tasks={mine} cfg={projects[cur]} />}
+          <div key={cur + tab} className="no-enter grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
+          {tab === 'overview' && <Overview name={cur} tasks={mine} cfg={projects[cur]} readOnly={none} />}
           {tab === 'tasks' && (
             <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
-              <div><Button size="sm" className="rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => onCreate(cur)}><Plus />{t('Add task')}</Button></div>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" className="rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => onCreate(proj)}><Plus />{t('Add task')}</Button>
+                {!none && loose > 0 && <Button variant="outline" size="sm" className="rounded-xl" onClick={() => setAdding(true)}>{t('Add existing tasks')} ({loose})</Button>}
+              </div>
               <TaskTable panel onOpen={onOpen} groups={groupByWeek(mine, now)} empty={t('No tasks in this project yet')} />
             </div>
           )}
-          {tab === 'links' && <Links onOpen={onOpen} project={cur} />}
-          {tab === 'timeline' && <Timeline onOpen={onOpen} project={cur} />}
+          {tab === 'links' && <Links onOpen={onOpen} project={proj} />}
+          {tab === 'timeline' && <Timeline onOpen={onOpen} project={proj} />}
+          </div>
         </div>
       )}
+      {!none && <AddExisting project={cur} open={adding} onClose={() => setAdding(false)} />}
       {cfg !== null && <ConfigDialog key={cfg} name={cfg} onClose={() => setCfg(null)} onSaved={setSel} />}
     </div>
   )

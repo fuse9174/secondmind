@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { span } from '@/lib/tasks'
-import { hue, initials, packRows, people, ringPercent } from '@/lib/timeline'
+import { hue, initials, packRows, people, ringPercent, laneOrder } from '@/lib/timeline'
 import { STATUSES, type Task } from '@/lib/types'
 import { cn, transition } from '@/lib/utils'
 import { useVisible } from '@/store'
@@ -33,6 +33,7 @@ export function Timeline({ onOpen, project }: { onOpen: (t: Task) => void; proje
   const [zoom, setZoom] = useState<Zoom>('week')
   const [sel, setSel] = useState(now) // the day the spine stands on
   const [closed, setClosed] = useState<Set<string>>(new Set())
+  const [gen, setGen] = useState(0) // bumps when Group by or zoom changes, so the new layout fades in (not on first show)
   const box = useRef<HTMLDivElement>(null)
   const label = useRef<HTMLSpanElement>(null)
   const px = ZOOMS[zoom]
@@ -43,7 +44,7 @@ export function Timeline({ onOpen, project }: { onOpen: (t: Task) => void; proje
     const min = format(addDays(parseISO(spans[0]), -7), 'yyyy-MM-dd')
     const days = differenceInCalendarDays(parseISO(spans.at(-1)!), parseISO(min)) + 15
     const keyOf = (x: Task) => (by === 'status' ? x.status : by === 'project' ? x.project || 'No project' : x.env || 'No environment')
-    const order = by === 'status' ? ['inprogress', 'waiting', 'backlog', 'done'] : [...new Set(tasks.map(keyOf))].sort((a, b) => a.localeCompare(b))
+    const order = by === 'status' ? ['inprogress', 'waiting', 'backlog', 'done'] : laneOrder([...new Set(tasks.map(keyOf))], by === 'project' ? 'No project' : 'No environment')
     const lanes: Lane[] = order.map((key) => ({ key, label: by === 'status' ? STATUSES.find((s) => s.id === key)!.label : key, cards: dated.filter((d) => keyOf(d.task) === key).map((d) => ({ task: d.task, start: d.s?.start ?? '', end: d.s?.end ?? '' })) })).filter((l) => l.cards.length > 0)
     lanes.forEach((l) => l.cards.sort((a, b) => a.start.localeCompare(b.start)))
     return { lanes, min, days }
@@ -72,12 +73,12 @@ export function Timeline({ onOpen, project }: { onOpen: (t: Task) => void; proje
     <section className="grid gap-3">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="text-sm text-muted-foreground">{t('Group by')}</span>
-        <Tabs value={by} onValueChange={(v) => transition(() => setBy(v as LaneBy))}>
+        <Tabs value={by} onValueChange={(v) => { setBy(v as LaneBy); setGen((g) => g + 1) }}>
           <TabsList>{options.map((o) => <TabsTrigger key={o} value={o}>{t(names[o])}</TabsTrigger>)}</TabsList>
         </Tabs>
         <Button variant="ghost" size="sm" className="h-8 rounded-lg" onClick={() => transition(() => setClosed(new Set(lanes.map((l) => l.key))))}><ChevronsDownUp />{t('Collapse all')}</Button>
         <Button variant="ghost" size="sm" className="h-8 rounded-lg" onClick={() => transition(() => setClosed(new Set()))}><ChevronsUpDown />{t('Expand all')}</Button>
-        <Tabs value={zoom} onValueChange={(v) => transition(() => setZoom(v as Zoom))} className="ml-auto">
+        <Tabs value={zoom} onValueChange={(v) => { setZoom(v as Zoom); setGen((g) => g + 1) }} className="ml-auto">
           <TabsList>{(Object.keys(ZOOMS) as Zoom[]).map((z) => <TabsTrigger key={z} value={z} className="capitalize">{t(z)}</TabsTrigger>)}</TabsList>
         </Tabs>
       </div>
@@ -88,7 +89,7 @@ export function Timeline({ onOpen, project }: { onOpen: (t: Task) => void; proje
               <span ref={label} className="sticky left-6 inline-block pt-2.5 text-base font-medium whitespace-nowrap"><span /><span className="text-muted-foreground" /></span>
             </div>
             {zoom !== 'quarter' && (
-              <div className="relative" style={{ height: DAYS_H }}>
+              <div key={gen} className={cn('relative', gen > 0 && 'swap')} style={{ height: DAYS_H }}>
                 {Array.from({ length: days }, (_, i) => {
                   const d = addDays(parseISO(min), i), iso = format(d, 'yyyy-MM-dd'), on = iso === sel
                   return (
@@ -106,8 +107,10 @@ export function Timeline({ onOpen, project }: { onOpen: (t: Task) => void; proje
           <div aria-hidden className="pointer-events-none absolute z-[5] w-px bg-section transition-[left] duration-300 motion-reduce:transition-none" style={{ left: x(sel) + px / 2 + 24, top: head - 2, bottom: 0 }}>
             <span className="absolute -top-0.5 -left-[3px] size-[7px] rounded-full bg-foreground" />
           </div>
+          <div key={gen} className={gen > 0 ? 'swap' : undefined}>
           {lanes.map((lane, i) => <LaneView key={lane.key} lane={lane} n={i + 1} open={!closed.has(lane.key)} onToggle={() => toggle(lane.key)} x={x} px={px} now={now} onOpen={onOpen} showProject={by !== 'project'} />)}
           {lanes.length === 0 && <p className="p-10 text-center text-sm text-muted-foreground">{t('No tasks yet.')}</p>}
+          </div>
         </div>
       </div>
       <Legend />

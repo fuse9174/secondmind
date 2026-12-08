@@ -1,3 +1,4 @@
+import { laneOrder } from './timeline'
 import { describe, expect, it } from 'vitest'
 import { applyStatus, commit, hideLoneDone, span, waitingDays, isStale, downstream, linkKind, pruneCross, statusTrail, fmtDuration, checklistProgress, defaults, bucketByDue, computeStats, inRange, isBlocked, isUrgent, normalizeTask, quadrantOf, wouldCycle, weeklyFlow } from './tasks'
 import type { Task } from './types'
@@ -290,5 +291,11 @@ describe('upstream', () => {
     const mk = (id: string, dependsOn: string[] = []): Task => ({ ...normalizeTask({ id, title: id }), dependsOn })
     expect(upstream([mk('a'), mk('b', ['a']), mk('c', ['b'])], 'c').map((t) => t.id).sort()).toEqual(['a', 'b'])
     expect(upstream([mk('a')], 'a')).toEqual([])
+  })
+})
+
+describe('laneOrder', () => {
+  it('puts the none lane last', () => {
+    expect(laneOrder(['No project', 'Alpha', 'Zed'], 'No project')).toEqual(['Alpha', 'Zed', 'No project'])
   })
 })
