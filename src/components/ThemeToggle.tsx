@@ -1,10 +1,15 @@
 import { Moon, Sun } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 /** Light / dark switch for the header. The choice is stored under `theme`. */
 export function ThemeToggle() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+  useEffect(() => { // the command menu can switch the theme too
+    const sync = () => setDark(document.documentElement.classList.contains('dark'))
+    addEventListener('themechange', sync)
+    return () => removeEventListener('themechange', sync)
+  }, [])
   const toggle = () => {
     const next = !dark
     document.documentElement.classList.toggle('dark', next)

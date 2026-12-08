@@ -1,0 +1,23 @@
+import type { Filter } from '@/store'
+import type { GroupMode } from './groups'
+
+/** What cards and table rows show. The project badge in front of a title is always shown. */
+export type Display = { status: boolean; due: boolean; env: boolean; tags: boolean; stamp: boolean; priority: boolean; project: boolean; assignee: boolean }
+export const DEFAULT_DISPLAY: Display = { status: true, due: true, env: true, tags: true, stamp: true, priority: true, project: true, assignee: true }
+export const DISPLAY_LABELS: [keyof Display, string][] = [
+  ['status', 'Status'], ['due', 'Due date'], ['env', 'Environment'], ['tags', 'Tags'], ['stamp', 'Started and finished times'],
+  ['priority', 'Priority column'], ['project', 'Project column'], ['assignee', 'Assignee column'],
+]
+
+export const TASK_TABS = ['Matrix', 'Table', 'Board', 'Dependencies', 'Done'] as const
+export type TasksUi = { tab: (typeof TASK_TABS)[number]; mode: GroupMode; view?: string } // view = the saved view last applied or saved
+export const DEFAULT_TASKS_UI: TasksUi = { tab: 'Matrix', mode: 'week' }
+
+export type SavedView = { id: string; name: string; tab: TasksUi['tab']; mode: GroupMode; filter: Filter; display: Display }
+
+/** True when the current Tasks page state is exactly this view (the search box text is not part of a view). */
+export const isActiveView = (v: SavedView, cur: { tasksUi: TasksUi; filter: Filter; display: Display }) =>
+  v.tab === cur.tasksUi.tab && v.mode === cur.tasksUi.mode && JSON.stringify({ ...v.filter, q: '' }) === JSON.stringify({ ...cur.filter, q: '' }) && JSON.stringify(v.display) === JSON.stringify(cur.display)
+
+/** Old or partial stored data: unknown keys are dropped, missing ones come from the defaults. */
+export const normalizeDisplay = (d?: Partial<Display>): Display => Object.fromEntries(Object.entries(DEFAULT_DISPLAY).map(([k, v]) => [k, typeof d?.[k as keyof Display] === 'boolean' ? d[k as keyof Display] : v])) as Display

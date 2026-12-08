@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v50', date: '2027/01/08', note: 'Command menu on Ctrl or Cmd plus K (find a task, page, project or saved view, or run an action) with a shortcuts sheet on question mark, N for new task, C for Quick add and G then a page letter; Quick add moved from Ctrl+K to C. New Display menu picks which fields cards and table rows show, and the Tasks page can be saved as a named view (tab, Group by, filters, display) in the sidebar' },
   { v: 'v49', date: '2027/01/07', note: 'Planned Start and Type fields removed (Started stays: it is stamped automatically when a task moves to In progress), so Quick add start: and type:, the Type filter and Group by type are gone and old backups drop both fields on load; every date now reads like Tue, 8 Dec 2026 and date-times like Tue, 8 Dec 2026, 14:30, kept on one line' },
   { v: 'v48', date: '2027/01/06', note: 'New mock file health-app-full.json: the health-app story plus every edge case (153 tasks, 15 projects, 14 releases, 18 contacts, 14 docs, pinned projects), and restoring a backup now keeps pinned projects' },
   { v: 'v47', date: '2027/01/05', note: 'Release schedule: row separators now run as one continuous line across the label and bar columns' },

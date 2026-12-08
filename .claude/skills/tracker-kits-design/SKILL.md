@@ -189,3 +189,7 @@ Page panels are filled floating cards (`Section card`), never an outline on the 
 
 ## Environment pipeline view (v46)
 Environments are shown in pipeline order (dev, staging, prod) as filled cards with a state pill, a labelled done count and a stacked bar in the four status colours (never one green bar). A readiness card above lists exactly what blocks the last stage, capped in height and scrollable.
+
+## Keyboard and views (v50)
+- A command menu on Ctrl/Cmd+K is a centered dialog (top 16%), one search row, grouped rows (Tasks, Go to, Projects, Views, Actions) with `Kbd` caps on the right and a footer of hints; Enter runs, Esc closes. Single letters (`N`, `C`, `G` + letter, `?`) only work when no input or dialog has focus.
+- A **Display** popover (checkboxes) sits beside Filter; saved views are quiet rows under a "Views" label in the sidebar, shown only when at least one exists.

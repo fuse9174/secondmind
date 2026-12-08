@@ -1,11 +1,15 @@
-import { PanelLeftClose, PanelLeftOpen, CalendarDays, CalendarRange, ChartColumn, Contact, FolderKanban, GanttChart, LayoutGrid, BookOpen, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
-import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { PanelLeftClose, PanelLeftOpen, CalendarDays, CalendarRange, ChartColumn, Contact, FolderKanban, GanttChart, LayoutGrid, BookOpen, ListTodo, ListFilter, Plus, Rocket, TriangleAlert, Wrench, X, Zap } from 'lucide-react'
+import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
 import { SearchBox } from '@/components/SearchBox'
 import { Bell } from '@/components/Bell'
 import { DailyDialog, dayHeading, yesterday } from '@/components/DailyDialog'
 import { FilterMenu } from '@/components/FilterMenu'
+import { DisplayMenu } from '@/components/DisplayMenu'
+import { CommandMenu, ShortcutsDialog } from '@/components/CommandMenu'
+import { PAGES, viewCmds, type Cmd } from '@/lib/commands'
+import { isActiveView } from '@/lib/views'
 import { ProjectReportDialog } from '@/components/ProjectReportDialog'
 import { Toaster } from '@/components/Toaster'
 import { dailySummary, dailyText } from '@/lib/daily'
@@ -37,7 +41,7 @@ import { useAutoBackup, useReminders } from '@/lib/useAlwaysOn'
 import { useWakeLock } from '@/lib/useWakeLock'
 import { migrateState } from '@/lib/migrate'
 import { cn, download, navLabel, navRow, transition } from '@/lib/utils'
-import type { Task } from '@/lib/types'
+import { STATUSES, type Task } from '@/lib/types'
 import { useStore } from '@/store'
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react'
 import { useHtmlLang, useT } from '@/lib/i18n'
@@ -65,6 +69,10 @@ export default function App() {
   const [projectOpen, setProjectOpen] = useState(false)
   const [dailyOpen, setDailyOpen] = useState(false)
   const [quick, setQuick] = useState(false)
+  const [cmdOpen, setCmdOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const act = useRef({ go: (_: (typeof VIEWS)[number]) => {}, newTask: () => {} })
+  const gAt = useRef(0) // time of the last G press, for G then a page letter
   const [project, setProject] = useState('') // project open on the Projects page
   const [creating, setCreating] = useState(false)
   const search = useRef<HTMLInputElement>(null)
@@ -86,8 +94,18 @@ export default function App() {
         const d = dailySummary(useStore.getState().tasks, yesterday())
         navigator.clipboard?.writeText(dailyText(d, dayHeading(yesterday())))
         notify(d.count ? `Copied yesterday's summary (${d.count} ${d.count === 1 ? 'task' : 'tasks'})` : "Copied yesterday's summary: nothing changed")
-      } else if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); setQuick(true) }
-      else if (e.key === '/' && !mod && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) && !(e.target as HTMLElement).isContentEditable) { e.preventDefault(); search.current?.focus() }
+      } else if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); setCmdOpen(true) }
+      else if (!mod && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) && !(e.target as HTMLElement).isContentEditable && !document.querySelector('[role=dialog]')) {
+        const k = e.key.toLowerCase()
+        const page = Date.now() - gAt.current < 1200 ? PAGES.find(([, x]) => x.toLowerCase() === k) : undefined
+        gAt.current = 0
+        if (page) { e.preventDefault(); act.current.go(page[0] as (typeof VIEWS)[number]) }
+        else if (k === 'g') gAt.current = Date.now()
+        else if (k === 'n') { e.preventDefault(); act.current.newTask() }
+        else if (k === 'c') { e.preventDefault(); setQuick(true) }
+        else if (e.key === '?') { e.preventDefault(); setHelpOpen(true) }
+        else if (e.key === '/') { e.preventDefault(); search.current?.focus() }
+      }
     }
     addEventListener('keydown', k)
     return () => removeEventListener('keydown', k)
@@ -109,6 +127,27 @@ export default function App() {
       alert('Not a valid tasks.json')
     }
   }
+  const newTask = () => setEditing({ task: blank(tasks, settings.urgentDays), edit: true })
+  act.current = { go, newTask }
+  const views = useStore((s) => s.views)
+  const tasksUi = useStore((s) => s.tasksUi)
+  const filter = useStore((s) => s.filter)
+  const display = useStore((s) => s.display)
+  const applyView = (id: string) => { useStore.getState().applyView(id); go('Tasks') }
+  const cmds = useMemo<Cmd[]>(() => {
+    const A = (id: string, label: string, run: () => void, keys?: string[]): Cmd => ({ id: 'a:' + id, label, group: 'Actions', keys, run })
+    return [
+      ...tasks.map((x): Cmd => ({ id: 't:' + x.id, label: x.title, hint: x.project, dot: STATUSES.find((s) => s.id === x.status)?.hex, group: 'Tasks', run: () => open(x) })),
+      ...PAGES.map(([p, k]): Cmd => ({ id: 'p:' + p, label: t(p), group: 'Go to', keys: ['G', k], run: () => go(p as (typeof VIEWS)[number]) })),
+      ...(['Projects', 'Contacts', 'Docs', 'Tools'] as const).map((p): Cmd => ({ id: 'p:' + p, label: t(p), group: 'Go to', run: () => go(p) })),
+      ...Object.keys(projectCfg).sort().map((n): Cmd => ({ id: 'j:' + n, label: n, hint: t('Project'), group: 'Projects', run: () => { setProject(n); go('Projects') } })),
+      ...viewCmds(views, applyView),
+      A('new', t('New task'), newTask, ['N']), A('quick', t('Quick add'), () => setQuick(true), ['C']),
+      A('theme', t('Switch theme'), () => { const d = !document.documentElement.classList.contains('dark'); document.documentElement.classList.toggle('dark', d); localStorage.setItem('theme', d ? 'dark' : 'light'); dispatchEvent(new Event('themechange')) }),
+      A('backup', t('Download backup'), exportJson), A('daily', t('Daily summary'), () => setDailyOpen(true)), A('weekly', t('Weekly status'), () => setWeeklyOpen(true)), A('project', t('Project report'), () => setProjectOpen(true)),
+      A('menu', min ? t('Expand menu') : t('Collapse menu'), () => setSettings({ sidebarMin: !min })), A('keys', t('Keyboard shortcuts'), () => setHelpOpen(true), ['?']),
+    ]
+  }, [tasks, projectCfg, views, min, t]) // eslint-disable-line react-hooks/exhaustive-deps
   const stale = backupStale(settings.lastBackup, new Date())
   const lastBackup = settings.lastBackup ? format(new Date(settings.lastBackup), 'EEE, d MMM yyyy, HH:mm') : t('never')
 
@@ -159,6 +198,23 @@ export default function App() {
                     </button>
                   )
                 })}
+                {views.length > 0 && (
+                  <>
+                    <p className={cn('mt-2 px-3 text-xs text-muted-foreground', navLabel)}>{t('Views')}</p>
+                    {views.map((v) => {
+                      const on = view === 'Tasks' && isActiveView(v, { tasksUi, filter, display })
+                      return (
+                        <div key={v.id} className="group/view relative">
+                          <button onClick={() => applyView(v.id)} aria-current={on ? 'page' : undefined} title={v.name}
+                            className={cn('flex h-8 w-full shrink-0 items-center gap-2.5 overflow-hidden rounded-full px-3 text-sm whitespace-nowrap text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none', on && 'bg-hover text-foreground')}>
+                            <ListFilter className="size-3.5 shrink-0" /><span className={cn('truncate', navLabel)}>{v.name}</span>
+                          </button>
+                          <button onClick={() => useStore.getState().removeView(v.id)} aria-label={`${t('Delete view')} ${v.name}`} className="absolute top-1/2 right-2 hidden size-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground group-focus-within/view:grid group-hover/view:grid hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 lg:group-data-[min=true]/side:hidden"><X className="size-3.5" /></button>
+                        </div>
+                      )
+                    })}
+                  </>
+                )}
               </div>
             )}
             </Fragment>
@@ -183,8 +239,9 @@ export default function App() {
             <>
               <SearchBox inputRef={search} onOpen={open} />
               <FilterMenu />
-              <Button variant="outline" className="h-9 rounded-xl" onClick={() => setQuick(true)} title={t('Quick add') + ' (Ctrl+K)'}><Zap /> {t('Quick add')}</Button>
-              <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => setEditing({ task: blank(tasks, settings.urgentDays), edit: true })}><Plus /> {t('New task')}</Button>
+              {view === 'Tasks' && <DisplayMenu />}
+              <Button variant="outline" className="h-9 rounded-xl" onClick={() => setQuick(true)} title={t('Quick add') + ' (C)'}><Zap /> {t('Quick add')}</Button>
+              <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={newTask}><Plus /> {t('New task')}</Button>
             </>
           )}
         </header>
@@ -215,6 +272,8 @@ export default function App() {
     <DailyDialog open={dailyOpen} onClose={() => setDailyOpen(false)} />
     <FloatingClock />
     <QuickAdd open={quick} onClose={() => setQuick(false)} />
+    <CommandMenu open={cmdOpen} onClose={() => setCmdOpen(false)} cmds={cmds} />
+    <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
     <Toaster onOpen={(id) => { const t = useStore.getState().tasks.find((x) => x.id === id); if (t) open(t) }} />
     </>
     </LazyMotion></MotionConfig>

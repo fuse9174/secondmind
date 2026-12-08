@@ -2,6 +2,8 @@ import { blankProject, PALETTE } from './projects'
 import { normalizeTask } from './tasks'
 import { DOC_TYPES, type ChangeEntry, type Contact, type Doc, type ProjectConfig, type ReleaseConfig, type Task } from './types'
 import { tpl, type Template } from './templates'
+const EMPTY_FILTER = { project: '', env: '', tag: '', release: '', assignee: '', q: '' } // same as EMPTY in store.ts (not imported: store imports this file)
+import { DEFAULT_TASKS_UI, normalizeDisplay, TASK_TABS, type Display, type SavedView, type TasksUi } from './views'
 import { normalizeDash } from './dashboard'
 
 export type Settings = { urgentDays: number; staleDays: number; lang: 'en' | 'th'; mapOpacity: number; lastBackup: string; notify: boolean; notified: string[]; autoBackup: boolean; awake?: boolean; sidebarMin?: boolean; clock: { x: number; y: number; min: boolean; hidden: boolean } }
@@ -9,7 +11,7 @@ export const DEFAULT_SETTINGS: Settings = { urgentDays: 3, staleDays: 7, lang: '
 const OLD_TEMPLATES: Record<string, string> = { analysis: 'Feature analysis', uat: 'UAT support', incident: 'Incident review', followup: 'Meeting follow-up' }
 const OLD_APPROVALS = 'Product owner|QA sign-off|Security'
 
-type Raw = Record<string, unknown> & { tasks?: Record<string, unknown>[]; settings?: object; releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact>; templates?: Template[]; changelog?: ChangeEntry[]; docs?: Record<string, Partial<Doc>> }
+type Raw = Record<string, unknown> & { tasks?: Record<string, unknown>[]; settings?: object; releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact>; templates?: Template[]; display?: Partial<Display>; views?: Partial<SavedView>[]; tasksUi?: Partial<TasksUi>; changelog?: ChangeEntry[]; docs?: Record<string, Partial<Doc>> }
 
 /** Brings stored state (any older version) up to date: release moves from tasks to projects, preset templates and sign-offs go away. */
 export function migrateState(raw: unknown) {
@@ -30,8 +32,11 @@ export function migrateState(raw: unknown) {
     dash: normalizeDash(s.dash),
     releases, projects, contacts: Object.fromEntries(Object.entries(s.contacts ?? {}).map(([n, c]) => [n, { ...c, role: c.role ?? '' }])),
     templates: (s.templates ?? []).filter((t) => OLD_TEMPLATES[t.id] !== t.label).map(tpl),
+    display: normalizeDisplay(s.display),
+    views: (s.views ?? []).filter((v) => v.id && v.name).map((v) => ({ id: v.id!, name: v.name!, tab: TASK_TABS.includes(v.tab!) ? v.tab! : DEFAULT_TASKS_UI.tab, mode: v.mode ?? DEFAULT_TASKS_UI.mode, filter: { ...EMPTY_FILTER, ...v.filter, q: '' }, display: normalizeDisplay(v.display) })) as SavedView[],
+    tasksUi: { tab: TASK_TABS.includes(s.tasksUi?.tab as never) ? s.tasksUi!.tab! : DEFAULT_TASKS_UI.tab, mode: s.tasksUi?.mode ?? DEFAULT_TASKS_UI.mode, ...(s.tasksUi?.view && { view: s.tasksUi.view }) },
     notes: s.notes ?? [], notesSeenAt: s.notesSeenAt ?? '',
     changelog: s.changelog ?? [],
     docs: Object.fromEntries(Object.entries(s.docs ?? {}).map(([url, d]) => [url, { title: d.title ?? '', type: DOC_TYPES.some((x) => x.id === d.type) ? d.type : 'other', project: d.project ?? '', pinned: !!d.pinned, addedAt: d.addedAt ?? '' }])),
-  } as { tasks: Task[]; settings: Settings; dash: ReturnType<typeof normalizeDash>; releases: Record<string, ReleaseConfig>; projects: Record<string, ProjectConfig>; contacts: Record<string, Contact>; templates: Template[]; notes: unknown[]; notesSeenAt: string; changelog: ChangeEntry[]; docs: Record<string, Doc> }
+  } as { tasks: Task[]; settings: Settings; dash: ReturnType<typeof normalizeDash>; releases: Record<string, ReleaseConfig>; projects: Record<string, ProjectConfig>; contacts: Record<string, Contact>; templates: Template[]; display: Display; views: SavedView[]; tasksUi: TasksUi; notes: unknown[]; notesSeenAt: string; changelog: ChangeEntry[]; docs: Record<string, Doc> }
 }

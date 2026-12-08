@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useT } from '@/lib/i18n'
 import { groupDone, groupTasks, type GroupMode } from '@/lib/groups'
 import { cn } from '@/lib/utils'
+import { TASK_TABS, type TasksUi } from '@/lib/views'
 import { useStore, useVisible } from '@/store'
 import { DepGraph } from './DepGraph'
 import { Board, Matrix } from './Lanes'
@@ -10,7 +11,6 @@ import { TaskTable } from './TaskTable'
 import { today } from './TaskCard'
 import type { Task } from '@/lib/types'
 
-const VIEWS = ['Matrix', 'Table', 'Board', 'Dependencies', 'Done'] as const
 const MODES: [GroupMode, string][] = [['week', 'Due week'], ['priority', 'Priority'], ['status', 'Status'], ['project', 'Project'], ['release', 'Release'], ['assignee', 'Assignee']]
 
 function GroupedTable({ onOpen }: { onOpen: (t: Task) => void }) {
@@ -18,7 +18,8 @@ function GroupedTable({ onOpen }: { onOpen: (t: Task) => void }) {
   const tasks = useVisible()
   const days = useStore((s) => s.settings.urgentDays)
   const projects = useStore((s) => s.projects)
-  const [mode, setMode] = useState<GroupMode>('week')
+  const mode = useStore((s) => s.tasksUi.mode)
+  const setMode = (m: GroupMode) => useStore.getState().setTasksUi({ mode: m })
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <div role="radiogroup" aria-label={t('Group by')} className="flex flex-wrap items-center gap-2 text-sm">
@@ -42,11 +43,11 @@ function DoneTable({ onOpen }: { onOpen: (t: Task) => void }) {
 /** Five ways to look at the same tasks. */
 export function TasksPage({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCreate: (priority: 'high' | 'low', urgent: boolean) => void }) {
   const t = useT()
-  const [view, setView] = useState<(typeof VIEWS)[number]>('Matrix')
+  const view = useStore((s) => s.tasksUi.tab)
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 overflow-x-clip">
-      <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
-        <TabsList>{VIEWS.map((v) => <TabsTrigger key={v} value={v}>{t(v)}</TabsTrigger>)}</TabsList>
+      <Tabs value={view} onValueChange={(v) => useStore.getState().setTasksUi({ tab: v as TasksUi['tab'] })}>
+        <TabsList>{TASK_TABS.map((v) => <TabsTrigger key={v} value={v}>{t(v)}</TabsTrigger>)}</TabsList>
       </Tabs>
       {view === 'Matrix' && <Matrix onOpen={onOpen} onCreate={onCreate} />}
       {view === 'Table' && <GroupedTable onOpen={onOpen} />}

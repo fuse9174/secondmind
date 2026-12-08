@@ -111,6 +111,7 @@ function BulkBar({ ids, clear }: { ids: string[]; clear: () => void }) {
 /** Grouped task table with row selection (shift-click ranges), bulk actions and, optionally, a side panel. */
 export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup[]; onOpen: (t: Task) => void; panel?: boolean; empty?: string }) {
   const t = useT()
+  const dp = useStore((s) => s.display)
   const urgentDays = useStore((s) => s.settings.urgentDays)
   const projects = useStore((s) => s.projects)
   const now = today()
@@ -154,8 +155,8 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
             <thead className="sticky top-0 z-10 bg-card">
               <tr className="border-b">
                 <th className="w-10 px-3 py-2"><Checkbox className="rounded-[4px] border-2 border-foreground/50" aria-label={t('Select all')} checked={allSel ? true : ids.length > 0 ? 'indeterminate' : false} onCheckedChange={() => setSel(allSel ? new Set() : new Set(order))} /></th>
-                <th className={cn(th, 'w-[38%] min-w-[12rem]')}>{t('Title')}</th><th className={cn(th, 'w-28')}>{t('Status')}</th><th className={cn(th, 'w-36 max-md:hidden')}>{t('Priority')}</th>
-                <th className={cn(th, 'w-20')}>{t('Due')}</th><th className={cn(th, 'w-36 max-lg:hidden')}>{t('Project')}</th><th className={cn(th, 'w-32 max-xl:hidden')}>{t('Assignee')}</th><th className={cn(th, 'w-16 text-right max-2xl:hidden')}>{t('Est.')}</th><th className={cn(th, 'max-xl:hidden')}>{t('Tags')}</th>
+                <th className={cn(th, 'w-[38%] min-w-[12rem]')}>{t('Title')}</th>{dp.status && <th className={cn(th, 'w-28')}>{t('Status')}</th>}{dp.priority && <th className={cn(th, 'w-36 max-md:hidden')}>{t('Priority')}</th>}
+                {dp.due && <th className={cn(th, 'w-20')}>{t('Due')}</th>}{dp.project && <th className={cn(th, 'w-36 max-lg:hidden')}>{t('Project')}</th>}{dp.assignee && <th className={cn(th, 'w-32 max-xl:hidden')}>{t('Assignee')}</th>}<th className={cn(th, 'w-16 text-right max-2xl:hidden')}>{t('Est.')}</th>{dp.tags && <th className={cn(th, 'max-xl:hidden')}>{t('Tags')}</th>}
               </tr>
             </thead>
             {groups.map((g) => {
@@ -181,13 +182,13 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
                         className={cn('cursor-pointer border-b last:border-0 hover-row focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring', sel.has(x.id) && 'bg-secondary/50', active === x.id && 'bg-secondary')}>
                         <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}><Checkbox className="rounded-full" aria-label={`${t('Select')} ${x.title}`} checked={sel.has(x.id)} onClick={(e) => { e.stopPropagation(); toggle(x.id, e.shiftKey) }} /></td>
                         <td className="max-w-0 px-3 py-2"><span className={cn('block truncate', x.status === 'done' && 'text-muted-foreground line-through')}>{x.title}</span></td>
-                        <td className="px-3 py-2"><StatusChip status={x.status} /></td>
-                        <td className="px-3 py-2 max-md:hidden">{q ? <span className="flex items-center gap-1.5 text-xs"><span className={cn('size-2 rounded-full', q.dot)} />{t(q.hint)}</span> : <span className="text-xs text-muted-foreground">{t('To sort')}</span>}</td>
-                        <td className="px-3 py-2"><DueStamp task={x} /></td>
-                        <td className="px-3 py-2 max-lg:hidden">{x.project && <span className="flex items-center gap-1.5 text-xs"><span className="size-2 shrink-0 rounded-full bg-muted-foreground/40" style={color ? { background: color } : undefined} /><span className="truncate">{x.project}</span></span>}</td>
-                        <td className="max-w-0 px-3 py-2 max-xl:hidden"><span className="block truncate text-xs">{x.assignee}</span></td>
+                        {dp.status && <td className="px-3 py-2"><StatusChip status={x.status} /></td>}
+                        {dp.priority && <td className="px-3 py-2 max-md:hidden">{q ? <span className="flex items-center gap-1.5 text-xs"><span className={cn('size-2 rounded-full', q.dot)} />{t(q.hint)}</span> : <span className="text-xs text-muted-foreground">{t('To sort')}</span>}</td>}
+                        {dp.due && <td className="px-3 py-2"><DueStamp task={x} /></td>}
+                        {dp.project && <td className="px-3 py-2 max-lg:hidden">{x.project && <span className="flex items-center gap-1.5 text-xs"><span className="size-2 shrink-0 rounded-full bg-muted-foreground/40" style={color ? { background: color } : undefined} /><span className="truncate">{x.project}</span></span>}</td>}
+                        {dp.assignee && <td className="max-w-0 px-3 py-2 max-xl:hidden"><span className="block truncate text-xs">{x.assignee}</span></td>}
                         <td className="px-3 py-2 text-right font-mono text-xs text-muted-foreground max-2xl:hidden">{x.estimate !== null && `${x.estimate}h`}</td>
-                        <td className="px-3 py-2 max-xl:hidden"><span className="flex flex-wrap gap-1">{x.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}</span></td>
+                        {dp.tags && <td className="px-3 py-2 max-xl:hidden"><span className="flex flex-wrap gap-1">{x.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}</span></td>}
                       </tr>
                     )
                   })}

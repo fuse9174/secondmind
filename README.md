@@ -45,7 +45,7 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - **Projects**: configure colour, status and release. Cards of a project take its colour. A project works like a Jira epic: it summarises its tasks (progress = done ÷ all, first and last task date). Tabs: Overview, Tasks, Links (all links of the project's cards), Timeline.
 - **Changelog**: every change and break, grouped by day. Remove one entry, clear all, or export `changelog.md`.
 - **Clock**: floating, draggable, minimisable; click the date/temperature in the header to show or hide it. **Break** opens a full-screen timer; Esc or the cross saves the break to the changelog.
-- **Quick add** (Ctrl/Cmd+K, Ctrl/Cmd+Enter adds): one task per line: `#tag @Project_name !` `!low` `!!` (high+urgent) `due fri|next mon|in 3d|2026-12-31` `env:dev` `status:progress` `ask:Ann` `ok:Bob` `link:https://…`. A live preview shows what was understood.
+- **Quick add** (press `C`, Ctrl/Cmd+Enter adds): one task per line: `#tag @Project_name !` `!low` `!!` (high+urgent) `due fri|next mon|in 3d|2026-12-31` `env:dev` `status:progress` `ask:Ann` `ok:Bob` `link:https://…`. A live preview shows what was understood.
 - **Backup** JSON is `{ tasks, releases, projects }`; the changelog stays in the browser and is exported from its own page as `.md` or `.csv`. Old task lists and v14/v15 files still import (a changelog inside them is ignored). **All data lives only in this browser**: a footer reminds you to export regularly.
 
 - v16: dates are shown as `yyyy/MM/dd` (stored as ISO, so old backups still import); date pickers have month and year dropdowns; a release can be **closed** (Released badge, read-only) and reopened; Changelog sits under Settings in the sidebar.
@@ -73,6 +73,12 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Yearly report adds KPIs (on-time rate, cycle time, quarters, high-priority share, releases shipped), highlights, left-unfinished and review notes.
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
+
+## v50
+- **Command menu**: Ctrl/Cmd+K. Type to find a task, page, project or saved view, or run an action (new task, Quick add, switch theme, download backup, reports, collapse menu). Arrow keys move, Enter runs.
+- **Shortcuts** (when no text box has focus and no dialog is open): `?` sheet, `N` new task, `C` Quick add (it used to be Ctrl+K), `/` search, `G` then `O T C L R P` to go to Overview, Tasks, Calendar, Timeline, Releases, Reporting.
+- **Display** (Tasks page header): choose what cards and table rows show (status, due date, environment, tags, times, priority/project/assignee columns). The project badge before the title always stays.
+- **Saved views**: name the current Tasks tab, Group by, filters and display; they appear under Views in the sidebar (hover to delete). Update view saves changes to the one you applied last. Views are kept in this browser and are not part of the JSON backup (like templates).
 
 ## v49
 - Removed the planned **Start date** and **Type** fields. **Started** stays: it is stamped automatically when a task first moves to In progress (card stamp, timeline bar start, cycle time). Calendar bars now sit on the due day; the timeline bar starts at Started, else Created.

@@ -95,7 +95,8 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
   const { done, total } = checklistProgress(task)
   const stale = isStale(task, staleDays, today())
   const blocked = isBlocked(task, all)
-  const meta = task.env
+  const dp = useStore((s) => s.display)
+  const meta = dp.env ? task.env : ''
   const stamp =
     task.status === 'done' && task.finishedAt ? `${t('Finished')} ${fmt(task.finishedAt)}`
     : task.status === 'waiting' && task.waitingAt ? `${t('Waiting since')} ${fmt(task.waitingAt)}`
@@ -112,17 +113,17 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
     >
       <div className={cn('line-clamp-2 font-medium', task.status === 'done' && 'line-through')}><ProjectBadge project={task.project} className="mr-1.5" />{task.title}</div>
       <div className="mt-2 flex flex-wrap items-center gap-x-0 gap-y-0.5 text-xs text-muted-foreground">
-        <span className="w-[6.5rem] shrink-0"><StatusText status={task.status} /></span>
-        <span className="w-32 shrink-0"><DueStamp task={task} /></span>
+        {dp.status && <span className="w-[6.5rem] shrink-0"><StatusText status={task.status} /></span>}
+        {dp.due && <span className="w-32 shrink-0"><DueStamp task={task} /></span>}
         <span className="ml-auto flex min-w-0 items-center justify-end gap-1.5">
           {blocked && <Lock className="size-3.5 shrink-0" aria-label={t('Blocked by an open dependency')} />}
           {task.links.length > 0 && <Link2 className="size-3.5 shrink-0" aria-label={t('{n} links', { n: task.links.length })} />}
         </span>
       </div>
-      {(meta || task.tags.length > 0) && <div className="mt-1.5 flex flex-wrap items-center gap-1">{meta && <span className="mr-1 max-w-full truncate text-xs text-muted-foreground">{meta}</span>}{task.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}{task.tags.length > 3 && <span className="px-1 text-xs text-muted-foreground">+{task.tags.length - 3}</span>}</div>}
-      {(stamp || total > 0 || stale) && (
+      {(meta || (dp.tags && task.tags.length > 0)) && <div className="mt-1.5 flex flex-wrap items-center gap-1">{meta && <span className="mr-1 max-w-full truncate text-xs text-muted-foreground">{meta}</span>}{dp.tags && task.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}{task.tags.length > 3 && <span className="px-1 text-xs text-muted-foreground">+{task.tags.length - 3}</span>}</div>}
+      {((dp.stamp && stamp) || total > 0 || stale) && (
         <div className="mt-1.5 flex items-center gap-2 font-mono text-xs text-muted-foreground">
-          {stamp && <span className="min-w-0 truncate">{stamp}</span>}
+          {dp.stamp && stamp && <span className="min-w-0 truncate">{stamp}</span>}
           {stale && <span className="shrink-0 rounded-md bg-[var(--q3-dot)]/20 px-1.5 py-0.5 text-foreground">{t('Waiting')} {waitingDays(task, today())}{t('d')}</span>}
           {total > 0 && <span className="ml-auto shrink-0">{done}/{total}</span>}
         </div>
