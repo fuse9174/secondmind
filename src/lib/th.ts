@@ -412,4 +412,11 @@ export const TH: Record<string, string> = {
   'No tasks here': 'ไม่มีงานในส่วนนี้',
   'Shadcn month and year pickers, contact roles and details popup, no duplicate project title': 'ตัวเลือกเดือนและปีแบบ shadcn บทบาทของผู้ติดต่อและหน้าต่างรายละเอียด ไม่แสดงชื่อโปรเจกต์ซ้ำ',
   'Quick add leaves project and environment blank unless the line names them': 'เพิ่มด่วนจะเว้นโปรเจกต์และสภาพแวดล้อมว่าง เว้นแต่ระบุในบรรทัด',
+  'Ring: checklist progress, or time elapsed to the due date': 'วงแหวน: ความคืบหน้าของเช็กลิสต์ หรือเวลาที่ผ่านไปถึงวันครบกำหนด',
+  'Dashed amber ring: waiting': 'วงแหวนประสีเหลือง: รอ',
+  'Red outline: past the due date, still open': 'กรอบแดง: เลยกำหนดและยังไม่เสร็จ',
+  'Line: the selected day, starting on today': 'เส้นตั้ง: วันที่เลือก เริ่มต้นที่วันนี้',
+  'Initials: requested by and approver': 'ตัวอักษรย่อ: ผู้ขอและผู้อนุมัติ',
+  'A card runs from the start date (or creation date if never started) to the finish date, or to the due date for open tasks.': 'การ์ดเริ่มจากวันเริ่ม (หรือวันที่สร้างถ้ายังไม่เริ่ม) ถึงวันเสร็จ หรือถึงวันครบกำหนดสำหรับงานที่ยังไม่เสร็จ',
+  'Timeline in the vessel style: day strip, status lanes and pill cards with progress rings': 'ไทม์ไลน์สไตล์ vessel แถบวัน เลนตามสถานะ และการ์ดทรงแคปซูลพร้อมวงแหวนความคืบหน้า',
 }

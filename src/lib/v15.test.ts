@@ -235,6 +235,7 @@ describe('v20', () => {
 })
 
 import { byPerson, groupByTeam, peopleOf } from './contacts'
+import { hue, initials, packRows, people as cardPeople, ringPercent } from './timeline'
 describe('contacts', () => {
   const ts = [t({ id: '1', stakeholder: ' Ann ', approver: 'Bob' }), t({ id: '2', stakeholder: 'Ann', status: 'done' }), t({ id: '3', stakeholder: '' })]
   it('derives people from tasks, trimmed and deduped, with open counts', () => {
@@ -436,5 +437,31 @@ describe('contact roles and related tasks', () => {
       const c = JSON.parse(readFileSync(`examples/${f}.json`, 'utf8')).contacts as Record<string, { role: string }>
       for (const x of Object.values(c)) expect(x.role).toBeTruthy()
     }
+  })
+})
+
+describe('timeline cards', () => {
+  const mk = (o: Partial<Task>): Task => ({ ...normalizeTask({ id: 'x', title: 'x', status: 'inprogress' } as Task), ...o })
+  it('packs overlapping cards into rows and reuses a freed row', () => {
+    expect(packRows([{ start: 0, end: 100 }, { start: 50, end: 150 }, { start: 110, end: 200 }, { start: 160, end: 260 }], 8)).toEqual([0, 1, 0, 1])
+    expect(packRows([], 8)).toEqual([])
+  })
+  it('ring: checklist share, else time elapsed, none for waiting and backlog, full for done', () => {
+    const today = '2026-12-10'
+    expect(ringPercent(mk({ checklist: [{ id: 'a', text: 'a', done: true }, { id: 'b', text: 'b', done: false }] }), today)).toBe(50)
+    expect(ringPercent(mk({ startedAt: '2026-12-01T09:00:00.000Z', due: '2026-12-19' }), today)).toBe(50)
+    expect(ringPercent(mk({ startedAt: '2026-12-01T09:00:00.000Z', due: '2026-12-02' }), today)).toBe(95)
+    expect(ringPercent(mk({ startedAt: '2026-12-01T09:00:00.000Z' }), today)).toBeNull()
+    expect(ringPercent(mk({ status: 'waiting' }), today)).toBeNull()
+    expect(ringPercent(mk({ status: 'backlog' }), today)).toBeNull()
+    expect(ringPercent(mk({ status: 'done' }), today)).toBe(100)
+  })
+  it('avatars: unique trimmed names, initials, stable hue', () => {
+    expect(cardPeople(mk({ stakeholder: ' Ann Lee ', approver: 'Ann Lee' }))).toEqual(['Ann Lee'])
+    expect(cardPeople(mk({}))).toEqual([])
+    expect(initials('Dr. Amara Singh')).toBe('AS')
+    expect(initials('Bo')).toBe('B')
+    expect(hue('Ann Lee')).toBe(hue('Ann Lee'))
+    expect(hue('Ann Lee')).toBeLessThan(360)
   })
 })

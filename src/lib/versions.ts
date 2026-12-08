@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v26', date: '2026/12/15', note: 'Timeline in the vessel style: day strip, status lanes and pill cards with progress rings' },
   { v: 'v25', date: '2026/12/14', note: 'Quick add leaves project and environment blank unless the line names them' },
   { v: 'v24', date: '2026/12/13', note: 'Shadcn month and year pickers, contact roles and details popup, no duplicate project title' },
   { v: 'v23', date: '2026/12/12', note: 'Health-app project sample: March 2026 to App Store March 2027, as of 2026/12/08' },

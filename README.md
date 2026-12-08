@@ -74,6 +74,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v26
+
+Timeline redesigned after the "vessel" release screen: a day strip with a selected-day pill and spine line, lanes by status (or project, environment), and pill cards with a progress ring, status line and initials of the requester and approver. Week, Month and Quarter zoom; click a card to open the task.
+
 ## v25
 
 Quick add no longer copies the latest project and environment: a line without `@Project` or `env:` is saved with both blank. The New task dialog still prefills them.
