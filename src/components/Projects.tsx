@@ -1,8 +1,6 @@
-import { differenceInCalendarDays, parseISO } from 'date-fns'
-import { ArrowRight, CalendarDays, Plus, Settings2 } from 'lucide-react'
+import { Plus, Settings2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -10,12 +8,13 @@ import { Label } from '@/components/ui/label'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/lib/i18n'
-import { blankProject, PALETTE, PALETTE_NAMES, PROJECT_STATUSES, projectSpan, projectStats, tint } from '@/lib/projects'
+import { blankProject, PALETTE, PALETTE_NAMES, PROJECT_STATUSES, projectStats, tint } from '@/lib/projects'
 import { newRelease } from '@/lib/releases'
-import { STATUSES, type ProjectConfig, type Task } from '@/lib/types'
+import type { ProjectConfig, Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
 import { Links } from './Links'
+import { ProjectOverview } from './ProjectOverview'
 import { TaskTable } from './TaskTable'
 import { StatusChip, today } from './TaskCard'
 import { Timeline } from './Timeline'
@@ -111,38 +110,6 @@ function ConfigDialog({ name, onClose, onSaved }: { name: string | null; onClose
   )
 }
 
-function Overview({ name, tasks, cfg, readOnly }: { name: string; tasks: Task[]; cfg?: ProjectConfig; readOnly?: boolean }) {
-  const t = useT()
-  const releases = useStore((s) => s.releases)
-  const saveProject = useStore((s) => s.saveProject)
-  const st = projectStats(tasks)
-  const span = projectSpan(tasks)
-  const now = today()
-  const rel = cfg?.release ? releases[cfg.release] : undefined
-  const left = rel?.deployDate ? differenceInCalendarDays(parseISO(rel.deployDate), parseISO(now)) : null
-  const next = tasks.filter((x) => x.status !== 'done' && x.due).sort((a, b) => a.due.localeCompare(b.due))[0]
-  const row = (k: string, v: React.ReactNode) => <div className="grid gap-1 text-sm sm:grid-cols-[7rem_1fr] sm:gap-2"><dt className="text-muted-foreground">{k}</dt><dd>{v || '—'}</dd></div>
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <section className="rounded-2xl border border-section bg-card p-4">
-        {cfg?.description && <p className="text-sm text-muted-foreground">{cfg.description}</p>}
-        <dl className={cn('grid gap-2', cfg?.description && 'mt-3')}>
-          {!readOnly && row(t('Status'), <StatusSeg value={cfg?.status ?? 'active'} onChange={(v) => saveProject(name, { ...(cfg ?? blankProject()), status: v })} />)}
-          {row(t('Task dates'), span.start && <span className="flex flex-wrap items-center gap-1.5"><Badge variant="outline" className="font-mono"><CalendarDays />{fd(span.start)}</Badge><ArrowRight className="size-3.5 text-muted-foreground" aria-hidden /><Badge variant="outline" className="font-mono"><CalendarDays />{fd(span.end)}</Badge><span className="text-xs text-muted-foreground">{t('{n} days', { n: differenceInCalendarDays(parseISO(span.end), parseISO(span.start)) + 1 })}</span></span>)}
-          {row(t('Release'), cfg?.release && <>{cfg.release}{rel?.closedAt ? <span className="text-muted-foreground"> · {t('Released')} {fd(rel.closedAt)}</span> : left !== null && <span className="text-muted-foreground"> · {left >= 0 ? t('in {n} days', { n: left }) : t('{n} days ago', { n: -left })}</span>}</>)}
-          {row(t('Due next'), next && `${fd(next.due)} · ${next.title}`)}
-        </dl>
-      </section>
-      <section className="rounded-2xl border border-section bg-card p-4">
-        <p className="font-mono text-3xl tabular-nums">{st.pct}%</p>
-        <p className="text-sm text-muted-foreground">{t('{done} of {total} tasks done', { done: st.done, total: st.total })}</p>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={st.pct} aria-valuemin={0} aria-valuemax={100} aria-label={t('Progress')}><div className="h-full rounded-full bg-foreground/70" style={{ width: `${st.pct}%` }} /></div>
-        <ul className="mt-3 grid gap-1 text-sm">{STATUSES.map((s) => <li key={s.id} className="flex justify-between"><span>{t(s.label)}</span><span className="font-mono text-muted-foreground">{tasks.filter((x) => x.status === s.id).length}</span></li>)}</ul>
-      </section>
-    </div>
-  )
-}
-
 /** Pick existing tasks that have no project and move them into this one. */
 function AddExisting({ project, open, onClose }: { project: string; open: boolean; onClose: () => void }) {
   const t = useT()
@@ -185,7 +152,7 @@ function AddExisting({ project, open, onClose }: { project: string; open: boolea
 /** Projects: configure each one (colour, release), then see its tasks, links and timeline. Like a Jira epic, it summarises its tasks: progress and first/last date.. */
 export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCreate: (project: string) => void }) {
   const t = useT()
-  const { projects } = useStore()
+  const { projects, saveProject } = useStore()
   const all = useVisible()
   const every = useStore((s) => s.tasks)
   const [sel, setSel] = useState('')
@@ -233,7 +200,7 @@ export function Projects({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCr
             {!none && <Button variant="outline" size="sm" className="ml-auto rounded-xl" onClick={() => setCfg(cur)}><Settings2 />{t('Configure')}</Button>}
           </div>
           <div key={cur + tab} className="no-enter grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
-          {tab === 'overview' && <Overview name={cur} tasks={mine} cfg={projects[cur]} readOnly={none} />}
+          {tab === 'overview' && <ProjectOverview tasks={mine} all={every} cfg={projects[cur]} onOpen={onOpen} onTab={setTab} status={none ? undefined : <StatusSeg value={projects[cur]?.status ?? 'active'} onChange={(v) => saveProject(cur, { ...(projects[cur] ?? blankProject()), status: v })} />} />}
           {tab === 'tasks' && (
             <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
               <div className="flex flex-wrap gap-2">

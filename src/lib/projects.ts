@@ -1,4 +1,5 @@
-import { format } from 'date-fns'
+import { addDays, format, parseISO } from 'date-fns'
+import { isBlocked, isStale } from './tasks'
 import type { ProjectConfig, Task } from './types'
 
 /** Muted swatches: dark text (#1c1c1e) stays above 4.5:1 on a 22% tint of each. */
@@ -27,4 +28,19 @@ export function projectSpan(tasks: Task[]): { start: string; end: string } {
 export const projectStats = (tasks: Task[]) => {
   const done = tasks.filter((t) => t.status === 'done').length
   return { total: tasks.length, done, open: tasks.length - done, pct: tasks.length ? Math.round((done / tasks.length) * 100) : 0 }
+}
+
+export type Health = { level: 'empty' | 'done' | 'ok' | 'risk' | 'off'; overdue: number; blocked: number; stale: number; dueWeek: number }
+
+/** A rule of thumb, not a forecast: off track when overdue work piles up (3, or a fifth of what is open) or the last due date has passed; at risk with any overdue, blocked or long-waiting task. */
+export function projectHealth(tasks: Task[], all: Task[], now: string, staleDays: number): Health {
+  const open = tasks.filter((t) => t.status !== 'done')
+  const overdue = open.filter((t) => t.due && t.due < now).length
+  const blocked = open.filter((t) => isBlocked(t, all)).length
+  const stale = open.filter((t) => isStale(t, staleDays, now)).length
+  const week = format(addDays(parseISO(now), 7), 'yyyy-MM-dd')
+  const dueWeek = open.filter((t) => t.due && t.due >= now && t.due <= week).length
+  const last = tasks.map((t) => t.due).filter(Boolean).sort().at(-1)
+  const level = !tasks.length ? 'empty' : !open.length ? 'done' : overdue >= Math.max(3, open.length * 0.2) || (!!last && last < now) ? 'off' : overdue || blocked || stale ? 'risk' : 'ok'
+  return { level, overdue, blocked, stale, dueWeek }
 }

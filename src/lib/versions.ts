@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v33', date: '2026/12/22', note: 'Project Overview redesigned: health, progress ring and status bar, key numbers, next up, needs attention, schedule with release countdown, people, environments, tags and recent activity' },
   { v: 'v32', date: '2026/12/21', note: 'Release schedule redrawn as a readable timeline with dates beside each period, fixed-size calendar (always 6 weeks), one range calendar for period from/to dates' },
   { v: 'v31', date: '2026/12/20', note: 'Overlap fixes in Projects and Changelog, one-sentence Daily summary per task, Timeline cards take the project colour, grouped sidebar with a round collapse button, Reports & backup inside Settings, About replaces Version history' },
   { v: 'v30', date: '2026/12/19', note: 'Projects page lists tasks with no project and can add them to a project, instant tab and project switching, Timeline keeps No project last and animates Group by and Week/Month' },

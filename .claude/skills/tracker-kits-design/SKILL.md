@@ -147,3 +147,6 @@ Tokens (in tokens.css): `--ease-out: cubic-bezier(.2,0,0,1)`, `--t-fast 120ms` (
 - Calendars use `fixedWeeks` (always 6 rows) so a popup never changes height.
 - A from/to pair is ONE range field (`RangeField`: first click start, second click end, same day twice = one day), never two date fields.
 - Gantt/schedule rows keep text outside the bars: name + mono dates on the left, a time axis with dashed gridlines, a labelled Today line; bars are grey (past), accent (current), outlined (upcoming).
+
+## Project overview anatomy (v33)
+Header card tinted with the project colour (stripe + 8% mix) holding description, status control, progress ring, a health pill with its reason and the stacked status bar; then 4 KPI tiles; then paired panels (Next up | Needs attention, Schedule | People, Where the work sits | Recent activity) on a 12-col grid with `minmax(0,1fr)` tracks. Rows are h-9, dates mono right-aligned, one accent only.

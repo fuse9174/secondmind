@@ -488,3 +488,20 @@ describe('scheduleTicks', () => {
     expect(scheduleTicks('2026-12-20', '2027-03-10').map((k) => k.label)).toEqual(['Jan 2027', 'Feb', 'Mar'])
   })
 })
+
+import { projectHealth } from './projects'
+describe('projectHealth', () => {
+  const NOW = '2026-12-08'
+  const h = (ts: Partial<Task>[]) => { const all = ts.map((x, i) => t({ id: 'p' + i, ...x })); return projectHealth(all, all, NOW, 7) }
+  it('empty, done, ok, risk, off', () => {
+    expect(h([]).level).toBe('empty')
+    expect(h([{ status: 'done' }]).level).toBe('done')
+    expect(h([{ due: '2026-12-20' }, { status: 'done' }]).level).toBe('ok')
+    expect(h([{ due: '2026-12-01' }, { due: '2027-01-01' }, { due: '2027-01-02' }, { due: '2027-01-03' }, { due: '2027-01-04' }, { due: '2027-01-05' }]).level).toBe('risk')
+    expect(h([{ due: '2026-12-01' }, { due: '2026-12-02' }, { due: '2026-12-03' }, { due: '2027-01-03' }]).level).toBe('off')
+    expect(h([{ due: '2026-12-01' }]).level).toBe('off') // the last due date has passed
+  })
+  it('counts what is due in the next 7 days', () => {
+    expect(h([{ due: '2026-12-08' }, { due: '2026-12-15' }, { due: '2026-12-16' }]).dueWeek).toBe(2)
+  })
+})
