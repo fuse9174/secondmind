@@ -168,3 +168,6 @@ One bordered card per group (Pinned first), rows `divide-y`: app icon, title wit
 
 ## Quick add anatomy (v39)
 Smart text box (chips drawn behind a transparent textarea: both layers share one wrapping recipe, size the textarea in JS, never `field-sizing`), then a row of 32px property chips that show the current line's value and open a small picker, a collapsed cheatsheet with keycaps, a compact preview (one row per task, neutral chips), and a footer with the `Ctrl Enter` hint. Token colours use theme variables: accent = project, amber = dates, destructive = priority, muted = the rest.
+
+## Form controls by data type (v40)
+Free text: `Input`. One of a few fixed values: `Select`. Known values plus new ones (project, team, release, people): `Combobox` (never a browser datalist). Many short values: `TagInput` chips. Many lines: `ListInput`. Number: `Input type=number` (no spinner). Dates: `Calendar` in a popover. Every label + control + hint sits in `Field`. Property buttons are 32px chips grouped by meaning (Schedule, Classification, People). A form inside a popover that sits in a dialog must `stopPropagation` on submit, or it submits the dialog's form too.

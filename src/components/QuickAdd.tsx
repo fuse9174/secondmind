@@ -4,6 +4,7 @@ import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Input } from '@/components/ui/input'
+import { OptionList } from '@/components/ui/combobox'
 import { Kbd } from '@/components/ui/kbd'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -171,22 +172,6 @@ function Prop({ icon: Icon, label, value, children }: { icon: LucideIcon; label:
   )
 }
 
-/** Existing values first; whatever you type can also be used as it is. */
-function Pick({ options, onPick, onClear, current }: { options: string[]; onPick: (v: string) => void; onClear?: () => void; current: string }) {
-  const t = useT()
-  const [q, setQ] = useState('')
-  const hits = options.filter((o) => o.toLowerCase().includes(q.toLowerCase())).slice(0, 6)
-  const fresh = q.trim() && !options.some((o) => o.toLowerCase() === q.trim().toLowerCase())
-  return (
-    <form className="grid w-52 gap-1" onSubmit={(e) => { e.preventDefault(); const v = fresh ? q.trim() : hits[0]; if (v) onPick(v) }}>
-      <Input autoFocus className="h-8" value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('Search')} />
-      {hits.map((o) => <button key={o} type="button" onClick={() => onPick(o)} className={cn(rowCls, o === current && 'bg-secondary')}>{o}</button>)}
-      {fresh && <button type="submit" className={rowCls}>{t('Use')} “{q.trim()}”</button>}
-      {current && onClear && <button type="button" onClick={onClear} className={cn(rowCls, 'text-muted-foreground')}>{t('Clear')}</button>}
-    </form>
-  )
-}
-
 /** Clickable shortcuts for the tokens, so nobody has to remember the syntax. */
 function Chips({ cur, src, put }: { cur: Cur; src: { projects: string[]; tags: string[]; envs: string[]; people: string[] }; put: (slot: Slot, token: string) => void }) {
   const t = useT()
@@ -205,7 +190,7 @@ function Chips({ cur, src, put }: { cur: Cur; src: { projects: string[]; tags: s
   )
   const prio = cur?.priority ? (cur.urgent ? t('High') + ' · ' + t('Urgent') : cur.priority === 'high' ? t('High') : t('Low')) : ''
   const pick = (slot: Slot, prefix: string, options: string[], now: string) => (done: () => void) => (
-    <Pick options={options} current={now} onPick={(v) => { put(slot, prefix + us(v)); done() }} onClear={() => { put(slot, ''); done() }} />
+    <OptionList options={options} value={now} onPick={(v) => { put(slot, prefix + us(v)); done() }} onClear={() => { put(slot, ''); done() }} />
   )
   return (
     <div role="group" aria-label={t('Properties')} className="flex flex-wrap gap-1.5">
@@ -217,14 +202,14 @@ function Chips({ cur, src, put }: { cur: Cur; src: { projects: string[]; tags: s
       <Prop icon={UserRound} label={t('Assignee')} value={cur?.assignee ?? ''}>{pick('assignee', 'to:', src.people, cur?.assignee ?? '')}</Prop>
       <Prop icon={Timer} label={t('Estimate')} value={cur?.estimate != null ? `${cur.estimate}h` : ''}>
         {(done) => (
-          <form className="flex w-40 items-center gap-2 text-sm" onSubmit={(e) => { e.preventDefault(); const n = +(new FormData(e.currentTarget).get('h') ?? ''); put('estimate', n > 0 ? `~${n}h` : ''); done() }}>
+          <form className="flex w-40 items-center gap-2 text-sm" onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); const n = +(new FormData(e.currentTarget).get('h') ?? ''); put('estimate', n > 0 ? `~${n}h` : ''); done() }}>
             <Input autoFocus name="h" type="number" min={0} step={0.5} className="h-8" aria-label={t('Estimate in hours')} defaultValue={cur?.estimate ?? ''} />{t('hours')}
           </form>
         )}
       </Prop>
       <Prop icon={Server} label={t('Environment')} value={cur?.env ?? ''}>{pick('env', 'env:', src.envs, cur?.env ?? '')}</Prop>
       <Prop icon={Tag} label={t('Tags')} value={cur?.tags.length ? cur.tags.map((g) => '#' + g).join(' ') : ''}>
-        {(done) => <Pick options={src.tags.filter((g) => !cur?.tags.includes(g))} current="" onPick={(v) => { put('tag', '#' + us(v)); done() }} />}
+        {(done) => <OptionList options={src.tags.filter((g) => !cur?.tags.includes(g))} value="" onPick={(v) => { put('tag', '#' + us(v)); done() }} />}
       </Prop>
     </div>
   )

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Swap } from '@/components/ui/swap'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Combobox } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useT } from '@/lib/i18n'
@@ -25,7 +26,12 @@ function Panel({ id, onClose, onOpen }: { id: string; onClose: () => void; onOpe
   const patch = useStore((s) => s.patch)
   const setStatus = useStore((s) => s.setStatus)
   const projects = useStore((s) => s.projects)
+  const all = useStore((s) => s.tasks)
+  const contacts = useStore((s) => s.contacts)
   if (!task) return null
+  const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))].sort()
+  const people = uniq([...Object.keys(contacts), ...all.flatMap((x) => [x.stakeholder, x.approver, x.assignee])])
+  const pick = (key: 'assignee' | 'stakeholder' | 'approver' | 'env', options: string[]) => <Combobox className="h-8" label={t(key === 'env' ? 'Environment' : key === 'stakeholder' ? 'Stakeholder' : key === 'assignee' ? 'Assignee' : 'Approver')} value={task[key]} options={options} onChange={(v) => patch(task.id, { [key]: v })} placeholder="—" />
   const { done, total } = checklistProgress(task)
   const row = (label: string, v: React.ReactNode) => <div className="grid grid-cols-[6rem_1fr] items-center gap-2 text-sm"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="min-w-0">{v || <span className="text-muted-foreground">—</span>}</dd></div>
   return (
@@ -37,13 +43,13 @@ function Panel({ id, onClose, onOpen }: { id: string; onClose: () => void; onOpe
       <dl className="grid gap-2.5">
         {row(t('Status'), (
           <Select value={task.status} onValueChange={(v) => setStatus(task.id, v as Status)}>
-            <SelectTrigger className="h-8 w-full" aria-label={t('Status')}><SelectValue /></SelectTrigger>
+            <SelectTrigger size="sm" className="h-8 w-full" aria-label={t('Status')}><SelectValue /></SelectTrigger>
             <SelectContent>{STATUSES.map((s) => <SelectItem key={s.id} value={s.id}><span className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ background: s.hex }} />{t(s.label)}</span></SelectItem>)}</SelectContent>
           </Select>
         ))}
         {row(t('Priority'), (
           <Select value={task.priority || 'none'} onValueChange={(v) => patch(task.id, { priority: v === 'none' ? '' : (v as Task['priority']) })}>
-            <SelectTrigger className="h-8 w-full" aria-label={t('Priority')}><SelectValue /></SelectTrigger>
+            <SelectTrigger size="sm" className="h-8 w-full" aria-label={t('Priority')}><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="high">{t('High')}</SelectItem><SelectItem value="low">{t('Low')}</SelectItem><SelectItem value="none">{t('None')}</SelectItem></SelectContent>
           </Select>
         ))}
@@ -51,17 +57,17 @@ function Panel({ id, onClose, onOpen }: { id: string; onClose: () => void; onOpe
         {row(t('Due'), <DateField className="h-8" label={t('Due')} value={task.due} onChange={(v) => patch(task.id, { due: v })} />)}
         {row(t('Type'), (
           <Select value={task.type || 'none'} onValueChange={(v) => patch(task.id, { type: v === 'none' ? '' : (v as Task['type']) })}>
-            <SelectTrigger className="h-8 w-full" aria-label={t('Type')}><SelectValue /></SelectTrigger>
+            <SelectTrigger size="sm" className="h-8 w-full" aria-label={t('Type')}><SelectValue /></SelectTrigger>
             <SelectContent>{TYPES.map((x) => <SelectItem key={x.id} value={x.id}>{t(x.label)}</SelectItem>)}<SelectItem value="none">{t('None')}</SelectItem></SelectContent>
           </Select>
         ))}
-        {row(t('Estimate'), task.estimate !== null && <span className="font-mono text-xs">{task.estimate}h</span>)}
-        {row(t('Assignee'), task.assignee)}
-        {row(t('Project'), task.project)}
+        {row(t('Estimate'), <Input type="number" min={0} step={0.5} className="h-8 font-mono" aria-label={t('Estimate in hours')} placeholder="—" value={task.estimate ?? ''} onChange={(e) => patch(task.id, { estimate: e.target.value === '' ? null : Math.max(0, +e.target.value) })} />)}
+        {row(t('Assignee'), pick('assignee', people))}
+        {row(t('Project'), <Combobox className="h-8" label={t('Project')} value={task.project} options={uniq([...Object.keys(projects), ...all.map((x) => x.project)])} placeholder="—" onChange={(v) => patch(task.id, { project: v, dependsOn: task.dependsOn.filter((id) => (all.find((x) => x.id === id)?.project ?? v) === v) })} />)}
         {row(t('Release'), releaseOf(task, projects))}
-        {row(t('Environment'), task.env)}
-        {row(t('Stakeholder'), task.stakeholder)}
-        {row(t('Approver'), task.approver)}
+        {row(t('Environment'), pick('env', uniq(all.map((x) => x.env))))}
+        {row(t('Stakeholder'), pick('stakeholder', people))}
+        {row(t('Approver'), pick('approver', people))}
         {row(t('Tags'), task.tags.length > 0 && <span className="flex flex-wrap gap-1">{task.tags.map((g) => <TagChip key={g} tag={g} />)}</span>)}
         {row(t('Criteria'), total > 0 && <span className="font-mono text-xs">{done}/{total}</span>)}
       </dl>

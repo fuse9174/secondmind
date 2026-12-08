@@ -2,8 +2,9 @@ import { Check, Copy, Pencil, Pin, PinOff, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Combobox } from '@/components/ui/combobox'
+import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { docRows, groupDocs, type DocGroup, type DocRow } from '@/lib/docs'
 import { useT } from '@/lib/i18n'
@@ -38,12 +39,12 @@ function DocDialog({ row, project, onClose }: { row?: DocRow; project: string; o
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{row ? t('Edit doc') : t('Add doc')}</DialogTitle></DialogHeader>
         <form onSubmit={(e) => { e.preventDefault(); save() }} className="grid gap-3">
-          <div className="grid gap-1.5"><Label htmlFor="doc-url">{t('URL')}</Label><Input id="doc-url" autoFocus={!row} required readOnly={!!row} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" /></div>
-          <div className="grid gap-1.5"><Label htmlFor="doc-title">{t('Title')}</Label><Input id="doc-title" autoFocus={!!row} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={u ? shown(u) : ''} /></div>
+          <Field label={t('URL')} htmlFor="doc-url"><Input id="doc-url" autoFocus={!row} required readOnly={!!row} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" /></Field>
+          <Field label={t('Title')} htmlFor="doc-title"><Input id="doc-title" autoFocus={!!row} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={u ? shown(u) : ''} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5"><Label>{t('Type')}</Label>
-              <Select value={type} onValueChange={(v) => setType(v as DocType)}><SelectTrigger className="w-full" aria-label={t('Type')}><SelectValue /></SelectTrigger><SelectContent>{DOC_TYPES.map((x) => <SelectItem key={x.id} value={x.id}>{t(x.label)}</SelectItem>)}</SelectContent></Select></div>
-            <div className="grid gap-1.5"><Label htmlFor="doc-proj">{t('Project')}</Label><Input id="doc-proj" list="doc-projects" value={proj} onChange={(e) => setProj(e.target.value)} /><datalist id="doc-projects">{names.map((n) => <option key={n} value={n} />)}</datalist></div>
+            <Field label={t('Type')}>
+              <Select value={type} onValueChange={(v) => setType(v as DocType)}><SelectTrigger className="w-full" aria-label={t('Type')}><SelectValue /></SelectTrigger><SelectContent>{DOC_TYPES.map((x) => <SelectItem key={x.id} value={x.id}>{t(x.label)}</SelectItem>)}</SelectContent></Select></Field>
+            <Field label={t('Project')} htmlFor="doc-proj"><Combobox id="doc-proj" value={proj} options={names} onChange={setProj} placeholder={t('None')} /></Field>
           </div>
           <DialogFooter className="items-center sm:justify-between">
             {cur ? <Button type="button" variant="ghost" className="text-destructive" onClick={() => { removeDoc(row!.url); onClose() }}>{t('Remove details')}</Button> : <span />}

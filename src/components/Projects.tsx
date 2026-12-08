@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Combobox } from '@/components/ui/combobox'
+import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -86,11 +88,7 @@ function ConfigDialog({ name, onClose, onSaved }: { name: string | null; onClose
           <div className={field}><Label htmlFor="pj-name">{t('Name')}</Label><Input id="pj-name" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={taken} />{taken && <p className="text-xs text-destructive">{t('A project with this name exists')}</p>}</div>
           <div className={field}><Label htmlFor="pj-desc">{t('Description')}</Label><Textarea id="pj-desc" rows={2} value={c.description} onChange={(e) => set('description', e.target.value)} /></div>
           <div className={field}><Label>{t('Status')}</Label><StatusSeg value={c.status} onChange={(v) => set('status', v)} /></div>
-          <div className={field}>
-            <Label htmlFor="pj-rel">{t('Release')}</Label>
-            <Input id="pj-rel" list="pj-releases" value={c.release} onChange={(e) => set('release', e.target.value)} placeholder={t('Pick one or type a new version')} />
-            <datalist id="pj-releases">{releaseNames.map((r) => <option key={r} value={r} />)}</datalist>
-          </div>
+          <Field label={t('Release')} htmlFor="pj-rel"><Combobox id="pj-rel" value={c.release} options={releaseNames} onChange={(v) => set('release', v)} placeholder={t('Pick one or type a new version')} /></Field>
           <div className={field}>
             <Label>{t('Color')}</Label>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('Color')}>

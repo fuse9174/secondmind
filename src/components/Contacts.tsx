@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Combobox } from '@/components/ui/combobox'
+import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -42,11 +44,7 @@ function ContactDialog({ name, onClose }: { name: string | null; onClose: () => 
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); save() }}>
           <div className={field}><Label htmlFor="ct-name">{t('Name')}</Label><Input id="ct-name" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={taken} />{taken && <p className="text-xs text-destructive">{t('This person already exists')}</p>}</div>
           <div className={field}><Label htmlFor="ct-role">{t('Role')}</Label><Input id="ct-role" value={c.role} onChange={(e) => set('role', e.target.value)} placeholder={t('e.g. Product manager')} /></div>
-          <div className={field}>
-            <Label htmlFor="ct-team">{t('Team')}</Label>
-            <Input id="ct-team" list="ct-teams" value={c.team} onChange={(e) => set('team', e.target.value)} placeholder={t('Pick one or type a new team')} />
-            <datalist id="ct-teams">{teams.map((x) => <option key={x} value={x} />)}</datalist>
-          </div>
+          <Field label={t('Team')} htmlFor="ct-team"><Combobox id="ct-team" value={c.team} options={teams} onChange={(v) => set('team', v)} placeholder={t('Pick one or type a new team')} /></Field>
           <div className={field}><Label htmlFor="ct-mail">{t('Email')}</Label><Input id="ct-mail" type="email" value={c.email} onChange={(e) => set('email', e.target.value)} /></div>
           <div className={field}><Label htmlFor="ct-phone">{t('Phone')}</Label><Input id="ct-phone" type="tel" value={c.phone} onChange={(e) => set('phone', e.target.value)} /></div>
           <DialogFooter className="sm:justify-between">

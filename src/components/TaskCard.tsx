@@ -79,7 +79,7 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
   const { done, total } = checklistProgress(task)
   const stale = isStale(task, staleDays, today())
   const blocked = isBlocked(task, all)
-  const meta = [task.project, task.env, ...task.tags.map((t) => `#${t}`)].filter(Boolean).join(' · ')
+  const meta = [task.project, task.env].filter(Boolean).join(' · ')
   const stamp =
     task.status === 'done' && task.finishedAt ? `${t('Finished')} ${fmt(task.finishedAt)}`
     : task.status === 'waiting' && task.waitingAt ? `${t('Waiting since')} ${fmt(task.waitingAt)}`
@@ -103,9 +103,9 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
         <span className="flex min-w-0 items-center justify-end gap-1.5">
           {blocked && <Lock className="size-3.5 shrink-0" aria-label={t('Blocked by an open dependency')} />}
           {task.links.length > 0 && <Link2 className="size-3.5 shrink-0" aria-label={t('{n} links', { n: task.links.length })} />}
-          <span className="truncate">{meta}</span>
         </span>
       </div>
+      {(meta || task.tags.length > 0) && <div className="mt-1.5 flex flex-wrap items-center gap-1">{meta && <span className="mr-1 max-w-full truncate text-xs text-muted-foreground">{meta}</span>}{task.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}{task.tags.length > 3 && <span className="px-1 text-xs text-muted-foreground">+{task.tags.length - 3}</span>}</div>}
       {(stamp || total > 0 || stale) && (
         <div className="mt-1.5 flex items-center gap-2 font-mono text-xs text-muted-foreground">
           {stamp && <span className="min-w-0 truncate">{stamp}</span>}

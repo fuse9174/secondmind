@@ -1,5 +1,5 @@
 import { format, parseISO } from 'date-fns'
-import { CalendarClock, CalendarDays, Flag, Folder, Plus, Server, Shapes, Timer, UserRound, X, type LucideIcon } from 'lucide-react'
+import { CalendarClock, CalendarDays, Flag, Folder, Megaphone, Plus, Server, Shapes, Timer, UserRound, UserRoundCheck, X, type LucideIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { defaults, wouldCycle } from '@/lib/tasks'
 import { GWT } from '@/lib/templates'
@@ -9,9 +9,11 @@ import { useStore } from '@/store'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Checkbox } from '@/components/ui/checkbox'
+import { OptionList } from '@/components/ui/combobox'
+import { ListInput } from '@/components/ui/list-input'
+import { TagInput } from '@/components/ui/tag-input'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Section } from '@/components/ui/section'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -24,17 +26,6 @@ export const blank = (tasks: Task[], urgentDays: number): Task => ({
   id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', priority: '', urgent: null, createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
   dependsOn: [], links: [], tags: [], start: '', estimate: null, type: '', assignee: '', ...defaults(tasks, urgentDays, today()),
 })
-
-const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean)
-
-function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
-  return (
-    <div className={cn('grid min-w-0 gap-1.5', className)}>
-      <Label>{label}</Label>
-      {children}
-    </div>
-  )
-}
 
 export type Editing = { task: Task; edit: boolean } | null
 
@@ -53,37 +44,31 @@ function Body({ task, edit, onClose, onDuplicate }: { task: Task; edit: boolean;
   return <Form task={live ?? task} onClose={onClose} onSaved={() => (live ? setEditMode(false) : onClose())} />
 }
 
-const SECTIONS = ['criteria', 'links', 'tags', 'people', 'depends'] as const
+const SECTIONS = ['criteria', 'links', 'tags', 'depends'] as const
 type Section = (typeof SECTIONS)[number]
-const SECTION_LABEL: Record<Section, string> = { criteria: 'Acceptance criteria', links: 'Links', tags: 'Tags', people: 'People', depends: 'Depends on' }
+const SECTION_LABEL: Record<Section, string> = { criteria: 'Acceptance criteria', links: 'Links', tags: 'Tags', depends: 'Depends on' }
 
 const chipCls = 'inline-flex h-8 max-w-48 items-center gap-1.5 rounded-lg border px-2.5 text-sm transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
 
-/** A property button that opens a small popover. Muted while empty. */
-function Chip({ icon: Icon, label, value, children }: { icon: LucideIcon; label: string; value: string; children: React.ReactNode }) {
+/** A property button that opens a small popover. Muted while empty; a function child gets `done` to close it after a choice. */
+function Chip({ icon: Icon, label, value, children }: { icon: LucideIcon; label: string; value: string; children: React.ReactNode | ((done: () => void) => React.ReactNode) }) {
+  const [open, setOpen] = useState(false)
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button" aria-label={label} className={cn(chipCls, !value && 'text-muted-foreground')}>
           <Icon className="size-4 shrink-0" /><span className="truncate">{value || label}</span>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-2">{children}</PopoverContent>
+      <PopoverContent align="start" className="w-auto p-2">{typeof children === 'function' ? children(() => setOpen(false)) : children}</PopoverContent>
     </Popover>
   )
 }
 
-/** Free text with the values already used as one-click suggestions. */
-function Suggest({ value, options, onChange }: { value: string; options: string[]; onChange: (v: string) => void }) {
-  return (
-    <div className="grid w-52 gap-1">
-      <Input autoFocus className="h-8" value={value} onChange={(e) => onChange(e.target.value)} />
-      {options.filter((o) => o !== value && o.toLowerCase().includes(value.toLowerCase())).slice(0, 6).map((o) => (
-        <button key={o} type="button" onClick={() => onChange(o)} className="truncate rounded-md px-2 py-1 text-left text-sm hover:bg-hover">{o}</button>
-      ))}
-    </div>
-  )
-}
+/** Known values first, or a new one; picking closes the popover. */
+const Suggest = ({ value, options, onChange, done }: { value: string; options: string[]; onChange: (v: string) => void; done: () => void }) => (
+  <OptionList options={options} value={value} onPick={(v) => { onChange(v); done() }} onClear={() => { onChange(''); done() }} />
+)
 
 function Group({ title, onRemove, children }: { title: string; onRemove: () => void; children: React.ReactNode }) {
   return (
@@ -97,11 +82,11 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
   const { tasks, save, remove, settings, templates } = useStore()
   const [t, setT] = useState(task)
   const exists = tasks.some((x) => x.id === t.id) // t.id changes after Create more, so the form goes back to a new task
-  const [tags, setTags] = useState(task.tags.join(', '))
-  const [links, setLinks] = useState(task.links.join('\n'))
+  const [tags, setTags] = useState(task.tags)
+  const [links, setLinks] = useState(task.links)
   const [shown, setShown] = useState<Section[]>(() => SECTIONS.filter((k) => ({
     criteria: task.checklist.length > 0, links: task.links.length > 0, tags: task.tags.length > 0,
-    people: !!(task.stakeholder || task.approver), depends: task.dependsOn.length > 0,
+    depends: task.dependsOn.length > 0,
   })[k]))
   const [more, setMore] = useState(false) // "Create more"
   const title = useRef<HTMLInputElement>(null)
@@ -121,21 +106,20 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!t.title.trim()) return
-    const tagList = tags.split(',').map((s) => s.trim().replace(/^#/, '')).filter(Boolean)
-    save({ ...t, title: t.title.trim(), checklist: t.checklist.filter((c) => c.text.trim()), tags: tagList, links: lines(links) })
+    save({ ...t, title: t.title.trim(), checklist: t.checklist.filter((c) => c.text.trim()), tags, links: links.map((l) => l.trim()).filter(Boolean) })
     if (exists) return onSaved()
     if (!more) return onClose()
     // Create more: keep where the next task belongs, clear what is specific to this one
     setT({ ...blank(useStore.getState().tasks, settings.urgentDays), project: t.project, env: t.env, priority: t.priority, due: t.due, start: t.start, type: t.type, assignee: t.assignee })
-    setLinks(''); setShown((x) => x.filter((k) => k === 'tags')); setDep('')
+    setLinks([]); setTags([]); setShown((x) => x.filter((k) => k === 'tags')); setDep('')
     title.current?.focus()
   }
   const tpl = templates.length > 0 && !exists
   const apply = (id: string) => {
     const tp = templates.find((x) => x.id === id)
     if (!tp) return
-    set({ title: t.title || tp.title, notes: tp.notes, priority: tp.priority, checklist: tp.checklist.map((text) => ({ id: crypto.randomUUID(), text, done: false })) })
-    setTags(tp.tags.join(', '))
+    set({ title: t.title || tp.title, notes: tp.notes, priority: tp.priority, checklist: tp.checklist.filter(Boolean).map((text) => ({ id: crypto.randomUUID(), text, done: false })) })
+    setTags(tp.tags)
     setShown((x) => [...new Set<Section>([...x, ...(tp.checklist.length ? ['criteria' as const] : []), ...(tp.tags.length ? ['tags' as const] : [])])])
   }
   const urgentLabel = t.urgent === null ? `Auto (${settings.urgentDays}d)` : t.urgent ? 'Urgent' : 'Not urgent'
@@ -160,14 +144,8 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
             className="min-h-0 resize-none rounded-none border-0 bg-transparent px-0 py-1 shadow-none focus-visible:ring-0" />
           </Section>
 
-          <Section title="Details" className="gap-2.5"><div className="flex flex-wrap gap-2">
-            <Chip icon={Flag} label="Priority" value={t.priority === 'high' ? 'High' : t.priority === 'low' ? 'Low' : ''}>
-              <div className="grid w-36 gap-1">
-                {([['high', 'High'], ['low', 'Low'], ['', 'None (Backlog)']] as const).map(([v, l]) => (
-                  <button key={l} type="button" onClick={() => set({ priority: v })} className={cn('rounded-md px-2 py-1 text-left text-sm hover:bg-hover', t.priority === v && 'bg-secondary')}>{l}</button>
-                ))}
-              </div>
-            </Chip>
+          <Section title="Details" className="gap-2.5">
+            <div className="grid gap-1.5 sm:grid-cols-[6rem_1fr] sm:items-center"><span className="text-xs text-muted-foreground">Schedule</span><div className="flex flex-wrap gap-2">
             <Chip icon={CalendarClock} label="Start date" value={fd(t.start)}>
               <Calendar mode="single" selected={t.start ? parseISO(t.start) : undefined} defaultMonth={t.start ? parseISO(t.start) : t.due ? parseISO(t.due) : undefined} disabled={t.due ? { after: parseISO(t.due) } : undefined} onSelect={(d) => set({ start: d ? format(d, 'yyyy-MM-dd') : '' })} />
               {t.start && <div className="mt-1 border-t pt-2"><Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => set({ start: '' })}>Clear</Button></div>}
@@ -186,8 +164,20 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
                 {t.due && <Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => set({ due: '' })}>Clear</Button>}
               </div>
             </Chip>
-            <Chip icon={Folder} label="Project" value={t.project}><Suggest value={t.project} options={uniq('project')} onChange={(v) => set({ project: v, dependsOn: t.dependsOn.filter((id) => (tasks.find((x) => x.id === id)?.project ?? v) === v) })} /></Chip>
-            <Chip icon={Server} label="Environment" value={t.env}><Suggest value={t.env} options={uniq('env')} onChange={(v) => set({ env: v })} /></Chip>
+            <Chip icon={Timer} label="Estimate" value={t.estimate === null ? '' : `${t.estimate}h`}>
+              <label className="flex w-40 items-center gap-2 text-sm">
+                <Input autoFocus type="number" min={0} step={0.5} className="h-8" aria-label="Estimate in hours" value={t.estimate ?? ''} onChange={(e) => set({ estimate: e.target.value === '' ? null : Math.max(0, +e.target.value) })} />hours
+              </label>
+            </Chip>
+            </div></div>
+            <div className="grid gap-1.5 sm:grid-cols-[6rem_1fr] sm:items-center"><span className="text-xs text-muted-foreground">Classification</span><div className="flex flex-wrap gap-2">
+            <Chip icon={Flag} label="Priority" value={t.priority === 'high' ? 'High' : t.priority === 'low' ? 'Low' : ''}>
+              <div className="grid w-36 gap-1">
+                {([['high', 'High'], ['low', 'Low'], ['', 'None (Backlog)']] as const).map(([v, l]) => (
+                  <button key={l} type="button" onClick={() => set({ priority: v })} className={cn('rounded-md px-2 py-1 text-left text-sm hover:bg-hover', t.priority === v && 'bg-secondary')}>{l}</button>
+                ))}
+              </div>
+            </Chip>
             <Chip icon={Shapes} label="Type" value={TYPES.find((x) => x.id === t.type)?.label ?? ''}>
               <div className="grid w-36 gap-1">
                 {[...TYPES, { id: '' as const, label: 'None' }].map((x) => (
@@ -195,13 +185,15 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
                 ))}
               </div>
             </Chip>
-            <Chip icon={Timer} label="Estimate" value={t.estimate === null ? '' : `${t.estimate}h`}>
-              <label className="flex w-40 items-center gap-2 text-sm">
-                <Input autoFocus type="number" min={0} step={0.5} className="h-8" aria-label="Estimate in hours" value={t.estimate ?? ''} onChange={(e) => set({ estimate: e.target.value === '' ? null : Math.max(0, +e.target.value) })} />hours
-              </label>
-            </Chip>
-            <Chip icon={UserRound} label="Assignee" value={t.assignee}><Suggest value={t.assignee} options={people} onChange={(v) => set({ assignee: v })} /></Chip>
-          </div></Section>
+            <Chip icon={Folder} label="Project" value={t.project}>{(done) => <Suggest done={done} value={t.project} options={uniq('project')} onChange={(v) => set({ project: v, dependsOn: t.dependsOn.filter((id) => (tasks.find((x) => x.id === id)?.project ?? v) === v) })} />}</Chip>
+            <Chip icon={Server} label="Environment" value={t.env}>{(done) => <Suggest done={done} value={t.env} options={uniq('env')} onChange={(v) => set({ env: v })} />}</Chip>
+            </div></div>
+            <div className="grid gap-1.5 sm:grid-cols-[6rem_1fr] sm:items-center"><span className="text-xs text-muted-foreground">People</span><div className="flex flex-wrap gap-2">
+            <Chip icon={UserRound} label="Assignee" value={t.assignee}>{(done) => <Suggest done={done} value={t.assignee} options={people} onChange={(v) => set({ assignee: v })} />}</Chip>
+            <Chip icon={Megaphone} label="Requested by" value={t.stakeholder}>{(done) => <Suggest done={done} value={t.stakeholder} options={people} onChange={(v) => set({ stakeholder: v })} />}</Chip>
+            <Chip icon={UserRoundCheck} label="Approver" value={t.approver}>{(done) => <Suggest done={done} value={t.approver} options={people} onChange={(v) => set({ approver: v })} />}</Chip>
+            </div></div>
+          </Section>
 
           {shown.includes('criteria') && (
             <Group title="Acceptance criteria" onRemove={() => hide('criteria')}>
@@ -222,21 +214,12 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
           )}
           {shown.includes('links') && (
             <Group title="Links" onRemove={() => hide('links')}>
-              <Textarea aria-label="Links" rows={2} value={links} onChange={(e) => setLinks(e.target.value)} placeholder="One URL per line" />
+              <ListInput label="Link" value={links} onChange={setLinks} placeholder="https://" addLabel="Add link" />
             </Group>
           )}
           {shown.includes('tags') && (
             <Group title="Tags" onRemove={() => hide('tags')}>
-              <Input aria-label="Tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Comma separated" />
-            </Group>
-          )}
-          {shown.includes('people') && (
-            <Group title="People" onRemove={() => hide('people')}>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field label="Requested by"><Input list="people" value={t.stakeholder} onChange={(e) => set({ stakeholder: e.target.value })} /></Field>
-                <Field label="Approver"><Input list="people" value={t.approver} onChange={(e) => set({ approver: e.target.value })} /></Field>
-                <datalist id="people">{people.map((p) => <option key={p} value={p} />)}</datalist>
-              </div>
+              <TagInput label="Tags" value={tags} onChange={setTags} suggestions={[...new Set(tasks.flatMap((x) => x.tags))]} placeholder="Type a tag, press Enter" />
             </Group>
           )}
           {shown.includes('depends') && (
