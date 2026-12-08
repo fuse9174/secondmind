@@ -38,18 +38,18 @@ function Field({ label, children, className }: { label: string; children: React.
 
 export type Editing = { task: Task; edit: boolean } | null
 
-export function TaskDialog({ editing, onClose }: { editing: Editing; onClose: () => void }) {
+export function TaskDialog({ editing, onClose, onDuplicate }: { editing: Editing; onClose: () => void; onDuplicate: (t: Task) => void }) {
   return (
     <Dialog open={!!editing} onOpenChange={(o) => !o && onClose()}>
-      {editing && <Body key={editing.task.id} task={editing.task} edit={editing.edit} onClose={onClose} />}
+      {editing && <Body key={editing.task.id} task={editing.task} edit={editing.edit} onClose={onClose} onDuplicate={onDuplicate} />}
     </Dialog>
   )
 }
 
-function Body({ task, edit, onClose }: { task: Task; edit: boolean; onClose: () => void }) {
+function Body({ task, edit, onClose, onDuplicate }: { task: Task; edit: boolean; onClose: () => void; onDuplicate: (t: Task) => void }) {
   const [editMode, setEditMode] = useState(edit)
   const live = useStore((s) => s.tasks.find((x) => x.id === task.id))
-  if (!editMode && live) return <TaskDetail task={live} onEdit={() => setEditMode(true)} />
+  if (!editMode && live) return <TaskDetail task={live} onEdit={() => setEditMode(true)} onDuplicate={() => onDuplicate(live)} />
   return <Form task={live ?? task} onClose={onClose} onSaved={() => (live ? setEditMode(false) : onClose())} />
 }
 

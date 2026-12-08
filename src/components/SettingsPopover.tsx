@@ -47,7 +47,7 @@ export function SettingsPopover({ onBackup }: { onBackup: () => void }) {
     <>
       <Popover open={pop} onOpenChange={setPop}>
         <PopoverTrigger asChild>
-          <button className={navRow} aria-label={t('Settings')}><Settings className="size-4" /><span className="max-lg:hidden">{t('Settings')}</span></button>
+          <button className={navRow} aria-label={t('Settings')} title={t('Settings')}><Settings className="size-4" /><span className="max-lg:hidden group-data-[min=true]/side:lg:hidden">{t('Settings')}</span></button>
         </PopoverTrigger>
         <PopoverContent side="right" align="end" className="grid w-80 gap-2 p-2">
           <Section>

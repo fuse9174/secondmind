@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v27', date: '2026/12/16', note: 'Duplicate a task, minimal sidebar, green done check, status-coloured Breakdown bars, dependency rows stay inside the panel' },
   { v: 'v26', date: '2026/12/15', note: 'Timeline in the vessel style: day strip, status lanes and pill cards with progress rings' },
   { v: 'v25', date: '2026/12/14', note: 'Quick add leaves project and environment blank unless the line names them' },
   { v: 'v24', date: '2026/12/13', note: 'Shadcn month and year pickers, contact roles and details popup, no duplicate project title' },

@@ -4,7 +4,7 @@ import { changelogMarkdown, groupByDay } from './changelog'
 import { migrateState } from './migrate'
 import { blankProject, projectSpan, releaseOf } from './projects'
 import { tagColor } from './tags'
-import { normalizeTask } from './tasks'
+import { computeStats, duplicateTask, normalizeTask } from './tasks'
 import type { Task } from './types'
 import { newRelease } from './releases'
 import { groupByWeek } from './weeks'
@@ -463,5 +463,20 @@ describe('timeline cards', () => {
     expect(initials('Bo')).toBe('B')
     expect(hue('Ann Lee')).toBe(hue('Ann Lee'))
     expect(hue('Ann Lee')).toBeLessThan(360)
+  })
+})
+
+describe('v27 duplicate and breakdown', () => {
+  it('duplicates as a clean backlog task', () => {
+    const src = { ...t({}), id: 'a', title: 'X', status: 'done' as const, history: [{ at: 'z', text: 'h' }], dependsOn: ['b'], finishedAt: 'f', checklist: [{ id: 'c', text: 'c', done: true }], tags: ['t'] }
+    const d = duplicateTask(src)
+    expect(d.id).not.toBe('a'); expect(d.title).toBe('X (copy)'); expect(d.status).toBe('backlog')
+    expect(d.history).toEqual([]); expect(d.dependsOn).toEqual([]); expect(d.finishedAt).toBe('')
+    expect(d.checklist[0]).toMatchObject({ text: 'c', done: false }); expect(d.checklist[0].id).not.toBe('c'); expect(d.tags).toEqual(['t'])
+  })
+  it('counts statuses per group', () => {
+    const mk = (status: 'done' | 'waiting') => ({ ...t({}), project: 'P', status })
+    const g = computeStats([mk('done'), mk('waiting'), mk('waiting')], '2026-12-08', 3).byProject[0]
+    expect(g.by).toEqual({ backlog: 0, inprogress: 0, waiting: 2, done: 1 })
   })
 })

@@ -74,6 +74,13 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v27
+
+- **Duplicate** button in task details opens a pre-filled new task (backlog, unticked checklist, no history or dependencies).
+- **Minimal sidebar**: chevron at the top switches 256px / 72px icon rail (desktop); remembered.
+- Done check on Timeline cards is green; Overview **Breakdown** bars are split by status colour with a legend.
+- Dependency rows in task details no longer push the status chip out of the panel.
+
 ## v26
 
 Timeline redesigned after the "vessel" release screen: a day strip with a selected-day pill and spine line, lanes by status (or project, environment), and pill cards with a progress ring, status line and initials of the requester and approver. Week, Month and Quarter zoom; click a card to open the task.

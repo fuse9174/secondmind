@@ -13,7 +13,7 @@ export function ExportMenu({ onBackup, onImport, onReport, onWeekly, onProject, 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button className={navRow} aria-label={t('Reports and backup')}><Archive className="size-4" /><span className="max-lg:hidden">{t('Reports & backup')}</span></button>
+        <button className={navRow} aria-label={t('Reports and backup')} title={t('Reports and backup')}><Archive className="size-4" /><span className="max-lg:hidden group-data-[min=true]/side:lg:hidden">{t('Reports & backup')}</span></button>
       </PopoverTrigger>
       <PopoverContent side="right" align="end" className="w-64 p-1.5">
         <button className={item} onClick={onDaily}><CalendarClock className={icon} />{t('Daily summary')}<kbd className="ml-auto rounded border px-1 font-mono text-[11px] text-muted-foreground">Ctrl+Shift+Y</kbd></button>

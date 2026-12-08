@@ -21,7 +21,7 @@ export function Changelog({ onOpen }: { onOpen: (t: Task) => void }) {
   return (
     <Popover open={pop} onOpenChange={setPop}>
       <PopoverTrigger asChild>
-        <button className={navRow} aria-label={t('Changelog')}><History className="size-4" /><span className="max-lg:hidden">{t('Changelog')}</span></button>
+        <button className={navRow} aria-label={t('Changelog')} title={t('Changelog')}><History className="size-4" /><span className="max-lg:hidden group-data-[min=true]/side:lg:hidden">{t('Changelog')}</span></button>
       </PopoverTrigger>
       <PopoverContent side="right" align="end" className="grid max-h-[70vh] w-[26rem] max-w-[calc(100vw-2rem)] gap-3 overflow-y-auto p-3">
         <div className="flex flex-wrap items-center gap-1.5">

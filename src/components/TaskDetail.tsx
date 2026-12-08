@@ -1,4 +1,4 @@
-import { Hourglass, Pencil } from 'lucide-react'
+import { Copy, Hourglass, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -77,7 +77,7 @@ function LogForm({ id }: { id: string }) {
   )
 }
 
-export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void }) {
+export function TaskDetail({ task: t, onEdit, onDuplicate }: { task: Task; onEdit: () => void; onDuplicate: () => void }) {
   const { tasks, settings, setStatus, toggleResolved, projects } = useStore()
   const release = releaseOf(t, projects)
   const now = today()
@@ -96,11 +96,11 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
   const rel = (label: string, list: Task[]) =>
     list.length > 0 && (
       <Section title={label} count={list.length}>
-        <ul className="grid gap-1">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-1">
           {list.map((x) => (
-            <li key={x.id} className="flex items-center gap-2 text-sm">
+            <li key={x.id} className="flex min-w-0 items-center gap-2 text-sm">
               <span className="min-w-0 flex-1 truncate">{x.project && <span className="text-muted-foreground">{x.project} · </span>}{x.title}</span>
-              <StatusChip status={x.status} />
+              <span className="shrink-0"><StatusChip status={x.status} /></span>
             </li>
           ))}
         </ul>
@@ -114,10 +114,10 @@ export function TaskDetail({ task: t, onEdit }: { task: Task; onEdit: () => void
           <StatusSeg status={t.status} onChange={(v) => setStatus(t.id, v)} />
           {stale && <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--q3-dot)]/20 px-2 py-1 text-xs"><Hourglass className="size-3.5" />Waiting {waitingDays(t, now)}d</span>}
           {openQ > 0 && <span className="rounded-md bg-[var(--q3-dot)]/20 px-2 py-1 text-xs">{openQ} open {openQ === 1 ? 'question' : 'questions'}</span>}
-          <Button variant="outline" className="ml-auto h-9 rounded-xl" onClick={onEdit}><Pencil /> Edit</Button>
+          <span className="ml-auto flex gap-2"><Button variant="outline" className="h-9 rounded-xl" onClick={onDuplicate}><Copy /> Duplicate</Button><Button variant="outline" className="h-9 rounded-xl" onClick={onEdit}><Pencil /> Edit</Button></span>
         </div>
       </DialogHeader>
-      <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-6 pt-2 pb-6">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-3 overflow-y-auto px-6 pt-2 pb-6">
         <Section title="Details"><dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
           <Item label="Priority">{t.priority === 'high' ? 'High' : t.priority === 'low' ? 'Low' : ''}</Item>
           <Item label="Urgent">{urgent ? 'Yes' : 'No'}{t.urgent === null && ` (auto, ${settings.urgentDays}d)`}</Item>

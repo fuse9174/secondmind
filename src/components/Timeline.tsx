@@ -173,7 +173,7 @@ function CardView({ c, left, width, top, now, onOpen, showProject, flow }: { c: 
 }
 
 function Ring({ status, pct }: { status: Task['status']; pct: number | null }) {
-  if (status === 'done') return <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-foreground text-background"><Check className="size-3.5" strokeWidth={3} /></span>
+  if (status === 'done') return <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-emerald-600 text-white"><Check className="size-3.5" strokeWidth={3} /></span>
   const c = 2 * Math.PI * 9
   return (
     <svg viewBox="0 0 24 24" className="size-[30px] shrink-0" aria-hidden>

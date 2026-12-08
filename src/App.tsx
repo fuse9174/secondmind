@@ -1,4 +1,4 @@
-import { CalendarDays, Contact, FolderKanban, GanttChart, LayoutGrid, Link2, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, CalendarDays, Contact, FolderKanban, GanttChart, LayoutGrid, Link2, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
@@ -27,6 +27,7 @@ import { QuickAdd } from '@/components/QuickAdd'
 import { TasksPage } from '@/components/TasksPage'
 import { VersionHistory } from '@/components/VersionHistory'
 import { blank, TaskDialog, type Editing } from '@/components/TaskDialog'
+import { duplicateTask } from '@/lib/tasks'
 import { backupJson } from '@/lib/backup'
 import { backupStale, urgentCount } from '@/lib/live'
 import { useDay } from '@/lib/useDay'
@@ -60,7 +61,8 @@ export default function App() {
   const [dailyOpen, setDailyOpen] = useState(false)
   const [quick, setQuick] = useState(false)
   const search = useRef<HTMLInputElement>(null)
-  const { tasks, replaceAll, settings, notify, markBackup, setClock } = useStore()
+  const { tasks, replaceAll, settings, notify, markBackup, setClock, setSettings } = useStore()
+  const min = !!settings.sidebarMin
   const day = useDay() // new day: the page below is rebuilt so every "today" is fresh
   useReminders(day)
   useWakeLock()
@@ -103,24 +105,28 @@ export default function App() {
 
   return (
     <>
-    <div className="app-shell min-h-screen lg:grid lg:grid-cols-[256px_1fr]">
-      <aside style={{ viewTransitionName: 'sidebar' }} className="flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:p-4">
-        <div className="flex items-center gap-2.5 px-3 py-2 lg:mb-4">
+    <div className={cn('app-shell min-h-screen lg:grid lg:transition-[grid-template-columns] lg:duration-200', min ? 'lg:grid-cols-[72px_1fr]' : 'lg:grid-cols-[256px_1fr]')}>
+      <aside data-min={min} style={{ viewTransitionName: 'sidebar' }} className="group/side flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:p-4 lg:data-[min=true]:p-2 lg:data-[min=true]:items-center">
+        <div className="flex items-center gap-2.5 px-3 py-2 lg:mb-4 group-data-[min=true]/side:lg:flex-col group-data-[min=true]/side:lg:gap-3 group-data-[min=true]/side:lg:px-0">
           <span className="grid size-7 place-items-center rounded-lg bg-primary text-sm text-primary-foreground">T</span>
-          <span className="text-lg">{t('Tracker kits')}</span>
+          <span className="text-lg group-data-[min=true]/side:lg:hidden">{t('Tracker kits')}</span>
+          <button onClick={() => setSettings({ sidebarMin: !min })} aria-pressed={min} title={min ? t('Expand menu') : t('Collapse menu')} aria-label={min ? t('Expand menu') : t('Collapse menu')}
+            className="ml-auto grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none group-data-[min=true]/side:lg:ml-0 max-lg:hidden">
+            {min ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+          </button>
         </div>
         <nav className="flex w-full gap-1 overflow-x-auto lg:w-auto lg:flex-col lg:overflow-visible" aria-label={t('Views')}>
           {VIEWS.map((v) => {
             const Icon = ICONS[v]
             return (
-              <button key={v} onClick={() => go(v)} aria-current={v === view ? 'page' : undefined}
+              <button key={v} onClick={() => go(v)} aria-current={v === view ? 'page' : undefined} title={min ? t(v) : undefined}
                 className={cn(navRow, v === view && 'bg-foreground text-background hover:bg-foreground hover:text-background')}>
-                <Icon className="size-4" />{t(v)}
+                <Icon className="size-4" /><span className="group-data-[min=true]/side:lg:sr-only">{t(v)}</span>
               </button>
             )
           })}
         </nav>
-        <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:flex-col">
+        <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:flex-col group-data-[min=true]/side:lg:w-full">
           <SettingsPopover onBackup={exportJson} />
           <Changelog onOpen={open} />
           <VersionHistory />
@@ -162,7 +168,7 @@ export default function App() {
           <Button variant={stale ? 'default' : 'outline'} size="sm" className="h-7 rounded-lg" onClick={exportJson}>{t('Back up now')}</Button>
         </footer>
       </main>
-      <TaskDialog editing={editing} onClose={() => setEditing(null)} />
+      <TaskDialog editing={editing} onClose={() => setEditing(null)} onDuplicate={(x) => setEditing({ task: duplicateTask(x), edit: true })} />
     </div>
     <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} />
     <WeeklyDialog open={weeklyOpen} onClose={() => setWeeklyOpen(false)} />

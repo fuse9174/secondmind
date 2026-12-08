@@ -419,4 +419,8 @@ export const TH: Record<string, string> = {
   'Initials: requested by and approver': 'ตัวอักษรย่อ: ผู้ขอและผู้อนุมัติ',
   'A card runs from the start date (or creation date if never started) to the finish date, or to the due date for open tasks.': 'การ์ดเริ่มจากวันเริ่ม (หรือวันที่สร้างถ้ายังไม่เริ่ม) ถึงวันเสร็จ หรือถึงวันครบกำหนดสำหรับงานที่ยังไม่เสร็จ',
   'Timeline in the vessel style: day strip, status lanes and pill cards with progress rings': 'ไทม์ไลน์สไตล์ vessel แถบวัน เลนตามสถานะ และการ์ดทรงแคปซูลพร้อมวงแหวนความคืบหน้า',
+  'Collapse menu': 'ย่อเมนู',
+  'Expand menu': 'ขยายเมนู',
+  'Duplicate': 'ทำซ้ำ',
+  'Duplicate a task, minimal sidebar, green done check, status-coloured Breakdown bars, dependency rows stay inside the panel': 'ทำซ้ำงาน เมนูข้างแบบย่อ เครื่องหมายเสร็จสีเขียว แถบสรุปแยกสีตามสถานะ และแถวงานที่ต้องทำก่อนไม่ล้นกรอบ',
 }

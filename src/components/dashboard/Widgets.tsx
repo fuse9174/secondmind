@@ -7,7 +7,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SERIES, WEEKS, type Dash, type Series, type WidgetId } from '@/lib/dashboard'
 import { useT } from '@/lib/i18n'
 import { computeStats, weeklyFlow, type Group } from '@/lib/tasks'
-import { QUADRANTS } from '@/lib/types'
+import { QUADRANTS, STATUSES } from '@/lib/types'
+
+const SEG = (['done', 'inprogress', 'waiting', 'backlog'] as const).map((id) => STATUSES.find((s) => s.id === id)!)
 import { cn, fd } from '@/lib/utils'
 import { Count } from '../Count'
 
@@ -169,13 +171,16 @@ function Breakdown({ c }: { c: Ctx }) {
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}><TabsList>{([['project', 'Project'], ['env', 'Environment'], ['tag', 'Tag']] as const).map(([k, l]) => <TabsTrigger key={k} value={k}>{t(l)}</TabsTrigger>)}</TabsList></Tabs>
     }>
       {groups.length === 0 && <p className="text-sm text-muted-foreground">{t('None yet')}</p>}
+      <p className="mb-2 flex flex-wrap gap-x-3 gap-y-1 px-2 text-xs text-muted-foreground">{SEG.map((s) => <span key={s.id} className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ background: s.hex }} />{t(s.label)}</span>)}</p>
       <ul key={tab} className="grid gap-1">
         {groups.slice(0, 8).map((g, i) => (
           <li key={g.name}>
             <Hint text={t('{n} tasks, {d} done. Click to list them.', { n: g.total, d: g.done })}>
               <button onClick={() => c.show(g.name, [{ key: `${tab}:${g.name}` }])} className="grid w-full gap-1.5 rounded-lg px-2 py-1.5 text-left hover-row">
                 <span className="flex items-baseline gap-3 text-sm"><span className="truncate">{g.name}<Count n={g.total} /></span><span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground">{t('{n} open', { n: g.total - g.done })} · {t('{p}% done', { p: pct(g.done, g.total) })}</span></span>
-                <span className="h-1.5 overflow-hidden rounded-full bg-secondary"><span className="grow-x block h-full rounded-full bg-q2-dot" style={{ ...stagger(i), width: `${pct(g.total, max)}%` }} /></span>
+                <span className="h-2 overflow-hidden rounded-full bg-secondary"><span className="grow-x flex h-full gap-0.5" style={{ ...stagger(i), width: `${pct(g.total, max)}%` }}>
+                  {SEG.filter((s) => g.by[s.id] > 0).map((s) => <span key={s.id} title={`${g.by[s.id]} ${t(s.label)}`} className="h-full first:rounded-l-full last:rounded-r-full" style={{ flex: g.by[s.id], background: s.hex }} />)}
+                </span></span>
               </button>
             </Hint>
           </li>

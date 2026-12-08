@@ -9,7 +9,7 @@ export function VersionHistory() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button className={navRow} aria-label={t('Version history')}><Info className="size-4" /><span className="max-lg:hidden">{t('Version history')}</span></button>
+        <button className={navRow} aria-label={t('Version history')} title={t('Version history')}><Info className="size-4" /><span className="max-lg:hidden group-data-[min=true]/side:lg:hidden">{t('Version history')}</span></button>
       </PopoverTrigger>
       <PopoverContent side="right" align="end" className="max-h-[70vh] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto p-3">
         <h2 className="mb-2 px-1 text-sm font-medium">{t('Version history')} · {VERSIONS[0].v}</h2>

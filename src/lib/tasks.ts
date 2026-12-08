@@ -33,14 +33,15 @@ export function bucketByDue(tasks: Task[], today: string) {
   }
 }
 
-export type Group = { name: string; total: number; done: number }
+export type Group = { name: string; total: number; done: number; by: Record<Status, number> }
 
 const groupBy = (tasks: Task[], keys: (t: Task) => string[]): Group[] => {
   const m = new Map<string, Group>()
   for (const t of tasks)
     for (const k of keys(t)) {
-      const g = m.get(k) ?? { name: k, total: 0, done: 0 }
+      const g = m.get(k) ?? { name: k, total: 0, done: 0, by: { backlog: 0, inprogress: 0, waiting: 0, done: 0 } }
       g.total++
+      g.by[t.status]++
       if (t.status === 'done') g.done++
       m.set(k, g)
     }
@@ -344,4 +345,10 @@ export function topBlockers(tasks: Task[], n = 5): { task: Task; count: number }
   return tasks.filter((t) => t.status !== 'done')
     .map((t) => ({ task: t, count: downstream(tasks, t.id).filter((x) => x.status !== 'done').length }))
     .filter((x) => x.count > 0).sort((a, b) => b.count - a.count).slice(0, n)
+}
+
+/** A fresh backlog task copied from `t`: same details and checklist (unticked), no history, dates or dependencies. */
+export function duplicateTask(t: Task): Task {
+  return { ...t, id: crypto.randomUUID(), title: `${t.title} (copy)`, status: 'backlog', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], dependsOn: [],
+    checklist: t.checklist.map((c) => ({ ...c, id: crypto.randomUUID(), done: false })), links: [...t.links], tags: [...t.tags] }
 }
