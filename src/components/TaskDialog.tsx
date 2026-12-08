@@ -1,9 +1,9 @@
 import { format, parseISO } from 'date-fns'
-import { CalendarClock, CalendarDays, Flag, Folder, Megaphone, Plus, Server, Shapes, Timer, UserRound, UserRoundCheck, X, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Flag, Folder, Megaphone, Plus, Server, Timer, UserRound, UserRoundCheck, X, type LucideIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { defaults, wouldCycle } from '@/lib/tasks'
 import { GWT, tpl as fill } from '@/lib/templates'
-import { TYPES, type Task } from '@/lib/types'
+import { type Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
 import { useStore } from '@/store'
 import { Button } from '@/components/ui/button'
@@ -24,7 +24,7 @@ import { TaskDetail } from './TaskDetail'
 /** New task with the due date, project and environment already filled in. */
 export const blank = (tasks: Task[], urgentDays: number): Task => ({
   id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', priority: '', urgent: null, createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
-  dependsOn: [], links: [], tags: [], start: '', estimate: null, type: '', assignee: '', ...defaults(tasks, urgentDays, today()),
+  dependsOn: [], links: [], tags: [], estimate: null, assignee: '', ...defaults(tasks, urgentDays, today()),
 })
 
 export type Editing = { task: Task; edit: boolean } | null
@@ -110,7 +110,7 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
     if (exists) return onSaved()
     if (!more) return onClose()
     // Create more: keep where the next task belongs, clear what is specific to this one
-    setT({ ...blank(useStore.getState().tasks, settings.urgentDays), project: t.project, env: t.env, priority: t.priority, due: t.due, start: t.start, type: t.type, assignee: t.assignee })
+    setT({ ...blank(useStore.getState().tasks, settings.urgentDays), project: t.project, env: t.env, priority: t.priority, due: t.due, assignee: t.assignee })
     setLinks([]); setTags([]); setShown((x) => x.filter((k) => k === 'tags')); setDep('')
     title.current?.focus()
   }
@@ -119,7 +119,7 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
     const found = templates.find((x) => x.id === id)
     if (!found) return
     const tp = fill(found)
-    set({ title: t.title || tp.title, notes: tp.notes, priority: tp.priority, type: tp.type, estimate: tp.estimate, assignee: tp.assignee, stakeholder: tp.stakeholder, approver: tp.approver, env: tp.env, urgent: tp.urgent, checklist: tp.checklist.filter(Boolean).map((text) => ({ id: crypto.randomUUID(), text, done: false })) })
+    set({ title: t.title || tp.title, notes: tp.notes, priority: tp.priority, estimate: tp.estimate, assignee: tp.assignee, stakeholder: tp.stakeholder, approver: tp.approver, env: tp.env, urgent: tp.urgent, checklist: tp.checklist.filter(Boolean).map((text) => ({ id: crypto.randomUUID(), text, done: false })) })
     setTags(tp.tags)
     setShown((x) => [...new Set<Section>([...x, ...(tp.checklist.length ? ['criteria' as const] : []), ...(tp.tags.length ? ['tags' as const] : [])])])
   }
@@ -147,12 +147,8 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
 
           <Section title="Details" className="gap-2.5">
             <div className="grid gap-1.5 sm:grid-cols-[6rem_1fr] sm:items-center"><span className="text-xs text-muted-foreground">Schedule</span><div className="flex flex-wrap gap-2">
-            <Chip icon={CalendarClock} label="Start date" value={fd(t.start)}>
-              <Calendar mode="single" selected={t.start ? parseISO(t.start) : undefined} defaultMonth={t.start ? parseISO(t.start) : t.due ? parseISO(t.due) : undefined} disabled={t.due ? { after: parseISO(t.due) } : undefined} onSelect={(d) => set({ start: d ? format(d, 'yyyy-MM-dd') : '' })} />
-              {t.start && <div className="mt-1 border-t pt-2"><Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => set({ start: '' })}>Clear</Button></div>}
-            </Chip>
             <Chip icon={CalendarDays} label="Due date" value={fd(t.due)}>
-              <Calendar mode="single" selected={t.due ? parseISO(t.due) : undefined} defaultMonth={t.due ? parseISO(t.due) : t.start ? parseISO(t.start) : undefined} disabled={t.start ? { before: parseISO(t.start) } : undefined} onSelect={(d) => set({ due: d ? format(d, 'yyyy-MM-dd') : '' })} />
+              <Calendar mode="single" selected={t.due ? parseISO(t.due) : undefined} defaultMonth={t.due ? parseISO(t.due) : undefined} onSelect={(d) => set({ due: d ? format(d, 'yyyy-MM-dd') : '' })} />
               <div className="mt-1 flex items-center gap-2 border-t pt-2">
                 <Select value={t.urgent === null ? 'auto' : t.urgent ? 'yes' : 'no'} onValueChange={(v) => set({ urgent: v === 'auto' ? null : v === 'yes' })}>
                   <SelectTrigger size="sm" className="h-8 flex-1" aria-label="Urgent"><SelectValue>{urgentLabel}</SelectValue></SelectTrigger>
@@ -176,13 +172,6 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
               <div className="grid w-36 gap-1">
                 {([['high', 'High'], ['low', 'Low'], ['', 'None (Backlog)']] as const).map(([v, l]) => (
                   <button key={l} type="button" onClick={() => set({ priority: v })} className={cn('rounded-md px-2 py-1 text-left text-sm hover:bg-hover', t.priority === v && 'bg-secondary')}>{l}</button>
-                ))}
-              </div>
-            </Chip>
-            <Chip icon={Shapes} label="Type" value={TYPES.find((x) => x.id === t.type)?.label ?? ''}>
-              <div className="grid w-36 gap-1">
-                {[...TYPES, { id: '' as const, label: 'None' }].map((x) => (
-                  <button key={x.label} type="button" onClick={() => set({ type: x.id })} className={cn('rounded-md px-2 py-1 text-left text-sm hover:bg-hover', t.type === x.id && 'bg-secondary')}>{x.label}</button>
                 ))}
               </div>
             </Chip>

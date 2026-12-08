@@ -17,7 +17,7 @@ export function ringPercent(t: Task, today: string): number | null {
   if (t.status !== 'inprogress') return null
   if (t.checklist.length) return Math.round((100 * t.checklist.filter((c) => c.done).length) / t.checklist.length)
   if (!t.due) return null
-  const start = Date.parse((t.start || t.startedAt || t.createdAt).slice(0, 10))
+  const start = Date.parse((t.startedAt || t.createdAt).slice(0, 10))
   const total = Date.parse(t.due) - start
   return total <= 0 ? 95 : Math.round(100 * Math.min(0.95, Math.max(0.05, (Date.parse(today) - start) / total)))
 }

@@ -23,7 +23,7 @@ const WARN: Record<Warning['kind'], string> = {
   late: 'Past its due date', blocked: 'Waiting on an open dependency', outside: 'Depends on work outside this release',
   uat: 'Not in progress after UAT started', after: 'Due after the deployment date', stale: 'Waiting too long', noenv: 'No environment set',
 }
-const day = (d: string) => format(parseISO(d), 'yyyy/MM/dd')
+const day = (d: string) => format(parseISO(d), 'EEE, d MMM yyyy')
 
 /** Dates of one release on a single scale: a time axis, one row per period (dates beside the name, never inside the bar), a diamond for deployment, a line for today. */
 function Strip({ c, now }: { c: ReleaseConfig; now: string }) {
@@ -40,7 +40,7 @@ function Strip({ c, now }: { c: ReleaseConfig; now: string }) {
   const rows = [...c.phases.filter((p) => p.start && p.end), ...(c.deployDate ? [{ id: 'deploy', name: 'Deployment', start: c.deployDate, end: c.deployDate }] : [])]
   const ticks = scheduleTicks(from, to)
   const multiYear = from.slice(0, 4) !== to.slice(0, 4)
-  const fmt = (d: string) => format(parseISO(d), multiYear ? 'yyyy/MM/dd' : 'MM/dd')
+  const fmt = (d: string) => format(parseISO(d), multiYear ? 'EEE, d MMM yyyy' : 'MM/dd')
   const L = 'relative col-start-1 flex min-h-11 min-w-0 flex-col justify-center px-3 py-1.5'
   return (
     <div className="grid gap-3" role="img" aria-label={t('Release schedule')}>

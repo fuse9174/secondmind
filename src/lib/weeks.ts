@@ -16,7 +16,7 @@ export function groupByWeek(tasks: Task[], today: string): WeekGroup[] {
   return [
     ...(overdue.length ? [{ key: 'overdue', label: 'Overdue', kind: 'overdue' as const, current: false, tasks: overdue }] : []),
     ...[...weeks].sort(([a], [b]) => a.localeCompare(b)).map(([k, list]) => ({
-      key: k, label: `${format(parseISO(k), 'yyyy/MM/dd')} – ${format(addDays(parseISO(k), 6), 'yyyy/MM/dd')}`, kind: 'week' as const, current: k === thisWeek, tasks: list,
+      key: k, label: `${format(parseISO(k), 'EEE, d MMM yyyy')} – ${format(addDays(parseISO(k), 6), 'EEE, d MMM yyyy')}`, kind: 'week' as const, current: k === thisWeek, tasks: list,
     })),
     ...(none.length ? [{ key: 'none', label: 'No due date', kind: 'none' as const, current: false, tasks: none }] : []),
   ]

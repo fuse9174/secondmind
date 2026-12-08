@@ -3,16 +3,15 @@ import full from '../../examples/health-app-full.json'
 import { migrateState } from './migrate'
 import { isBlocked, isStale, linkKind, wouldCycle } from './tasks'
 import { releaseNames, releaseWarnings, type Warning } from './releases'
-import { DOC_TYPES, TYPES } from './types'
+import { DOC_TYPES } from './types'
 
 const m = migrateState(full)
 const tasks = m.tasks
 const has = <T,>(xs: T[], f: (x: T) => boolean) => xs.some(f)
 
 describe('examples/health-app-full.json', () => {
-  it('covers every status, type, priority, urgent value and link kind', () => {
+  it('covers every status, priority, urgent value and link kind', () => {
     expect(new Set(tasks.map((t) => t.status))).toEqual(new Set(['backlog', 'inprogress', 'waiting', 'done']))
-    for (const x of TYPES) expect(has(tasks, (t) => t.type === x.id)).toBe(true)
     expect(new Set(tasks.map((t) => t.priority))).toEqual(new Set(['', 'high', 'low']))
     expect(new Set(tasks.map((t) => t.urgent))).toEqual(new Set([null, true, false]))
     expect(new Set(tasks.flatMap((t) => t.links.map(linkKind))).size).toBeGreaterThanOrEqual(6)

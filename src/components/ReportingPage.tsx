@@ -136,7 +136,7 @@ export function ReportingPage({ onOpen, onProject, reports }: { onOpen: (t: Task
         <Tabs value={span} onValueChange={(v) => setSpan(v as Span)}>
           <TabsList>{SPANS.map(([v, l]) => <TabsTrigger key={v} value={v}>{t(l)}</TabsTrigger>)}</TabsList>
         </Tabs>
-        <RangeField className="w-72" label={t('Period')} start={p.start} end={p.end} onChange={(s, e) => { if (s) { setCustom({ start: s, end: e || s }); setSpan('custom') } }} />
+        <RangeField className="w-full sm:w-[26rem]" label={t('Period')} start={p.start} end={p.end} onChange={(s, e) => { if (s) { setCustom({ start: s, end: e || s }); setSpan('custom') } }} />
         <span className="text-xs text-muted-foreground">{t('{n} days, compared with the previous {n} days', { n: days })}</span>
       </div>
 
@@ -164,8 +164,8 @@ export function ReportingPage({ onOpen, onProject, reports }: { onOpen: (t: Task
                     <td className="px-3 py-2"><span className="flex items-center gap-2"><span className="h-1.5 w-20 overflow-hidden rounded-full bg-secondary"><span className="block h-full rounded-full bg-emerald-600" style={{ width: `${r.st.pct}%` }} /></span><span className="font-mono text-xs text-muted-foreground">{r.st.pct}%</span></span></td>
                     <td className="px-3 py-2 text-right font-mono text-xs">{r.open}</td>
                     <td className={cn('px-3 py-2 text-right font-mono text-xs', r.h.overdue > 0 && 'text-destructive')}>{r.h.overdue}</td>
-                    <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{r.next && format(parseISO(r.next), 'yyyy/MM/dd')}</td>
-                    <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{r.deploy && format(parseISO(r.deploy), 'yyyy/MM/dd')}</td>
+                    <td className="px-3 py-2 font-mono text-xs whitespace-nowrap text-muted-foreground">{r.next && format(parseISO(r.next), 'EEE, d MMM yyyy')}</td>
+                    <td className="px-3 py-2 font-mono text-xs whitespace-nowrap text-muted-foreground">{r.deploy && format(parseISO(r.deploy), 'EEE, d MMM yyyy')}</td>
                   </tr>
                 ))}
               </tbody>

@@ -99,7 +99,7 @@ function extend(base) {
     id: idOf[x.key], title: x.title, notes: x.notes ?? '', status: x.s, priority: x.pri ?? '', urgent: x.urg ?? null, due: x.due ?? '',
     dependsOn: (x.deps ?? []).map((k) => idOf[k]), links: x.links ?? [], project: x.proj ?? '', env: x.env ?? '', tags: x.tags ?? [],
     createdAt: ts(x.c), startedAt: x.st ? ts(x.st) : '', waitingAt: x.w ? ts(x.w) : '', finishedAt: x.f ? ts(x.f, 17) : '',
-    history: hist(x), stakeholder: x.by ?? '', approver: x.ap ?? '', start: x.start ?? '', estimate: x.est ?? null, type: x.type ?? '', assignee: x.who ?? '',
+    history: hist(x), stakeholder: x.by ?? '', approver: x.ap ?? '', estimate: x.est ?? null, assignee: x.who ?? '',
     checklist: (x.check ?? []).map(([text, done], i) => ({ id: `${idOf[x.key]}-c${i + 1}`, text, done })),
   }))
   // a done task may not depend on an open one

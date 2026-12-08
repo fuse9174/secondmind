@@ -74,6 +74,11 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v49
+- Removed the planned **Start date** and **Type** fields. **Started** stays: it is stamped automatically when a task first moves to In progress (card stamp, timeline bar start, cycle time). Calendar bars now sit on the due day; the timeline bar starts at Started, else Created.
+- Quick add no longer reads `start:` or `type:`; the Type filter, Group by type and the Type field in templates are gone. Old backups load fine and drop both fields (persist version 11).
+- Dates read `EEE, d MMM yyyy` and date-times `EEE, d MMM yyyy, HH:mm`, kept on one line (fixed columns widened). Storage is still ISO; the changelog CSV keeps `yyyy/MM/dd` so it sorts.
+
 ## v48
 - Full-coverage mock data: `node examples/make-health-app-full.cjs` writes `examples/health-app-full.json` (153 tasks, 15 projects, 14 releases, 18 contacts, 14 docs). It is the health-app story from `make-health-app.cjs` plus every edge case: all statuses, types and urgent values, every link kind, stale and blocked tasks, open questions, a dependency chain, a long project name, an empty and an unconfigured project, pinned projects, open and closed releases with Go, No-go, no date and no saved config, and docs of every type. Load it with Reports & backup, Restore from JSON, and set the app date to 2026/12/08. `src/lib/fullData.test.ts` guards the coverage.
 - Fix: Restore from JSON kept no pinned projects; it now does.

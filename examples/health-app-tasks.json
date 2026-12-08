@@ -35,9 +35,7 @@
       ],
       "stakeholder": "Tomas Weber",
       "approver": "",
-      "start": "2026-03-02",
       "estimate": 4,
-      "type": "feature",
       "assignee": "Maya Lindqvist",
       "checklist": []
     },
@@ -76,9 +74,7 @@
       ],
       "stakeholder": "Tomas Weber",
       "approver": "",
-      "start": "2026-03-02",
       "estimate": 2,
-      "type": "research",
       "assignee": "Maya Lindqvist",
       "checklist": []
     },
@@ -120,9 +116,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-03-09",
       "estimate": 16,
-      "type": "research",
       "assignee": "Maya Lindqvist",
       "checklist": []
     },
@@ -166,9 +160,7 @@
       ],
       "stakeholder": "",
       "approver": "Tomas Weber",
-      "start": "2026-03-23",
       "estimate": 8,
-      "type": "feature",
       "assignee": "Maya Lindqvist",
       "checklist": []
     },
@@ -208,9 +200,7 @@
       ],
       "stakeholder": "Kenji Sato",
       "approver": "Tomas Weber",
-      "start": "2026-03-30",
       "estimate": 12,
-      "type": "research",
       "assignee": "Maya Lindqvist",
       "checklist": []
     },
@@ -247,9 +237,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-03-02",
       "estimate": 6,
-      "type": "feature",
       "assignee": "Maya Lindqvist",
       "checklist": []
     },
@@ -297,9 +285,7 @@
       ],
       "stakeholder": "Maya Lindqvist",
       "approver": "Noor Haddad",
-      "start": "2026-03-16",
       "estimate": 2,
-      "type": "feature",
       "assignee": "Noor Haddad",
       "checklist": []
     },
@@ -339,9 +325,7 @@
       ],
       "stakeholder": "",
       "approver": "Noor Haddad",
-      "start": "2026-03-30",
       "estimate": 3,
-      "type": "feature",
       "assignee": "Noor Haddad",
       "checklist": []
     },
@@ -387,9 +371,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-04-01",
       "estimate": 8,
-      "type": "feature",
       "assignee": "Noor Haddad",
       "checklist": []
     },
@@ -429,9 +411,7 @@
       ],
       "stakeholder": "Noor Haddad",
       "approver": "",
-      "start": "2026-08-03",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Noor Haddad",
       "checklist": []
     },
@@ -471,9 +451,7 @@
       ],
       "stakeholder": "",
       "approver": "Noor Haddad",
-      "start": "2026-09-07",
       "estimate": 2,
-      "type": "feature",
       "assignee": "Noor Haddad",
       "checklist": []
     },
@@ -512,9 +490,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-04-06",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Noor Haddad",
       "checklist": []
     },
@@ -553,9 +529,7 @@
       ],
       "stakeholder": "Maya Lindqvist",
       "approver": "",
-      "start": "2026-04-13",
       "estimate": 2,
-      "type": "feature",
       "assignee": "Priya Nair",
       "checklist": []
     },
@@ -594,9 +568,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-04-20",
       "estimate": 3,
-      "type": "feature",
       "assignee": "Priya Nair",
       "checklist": []
     },
@@ -637,9 +609,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-05-04",
       "estimate": 8,
-      "type": "feature",
       "assignee": "Priya Nair",
       "checklist": []
     },
@@ -681,9 +651,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-05-11",
       "estimate": 2,
-      "type": "feature",
       "assignee": "Priya Nair",
       "checklist": []
     },
@@ -722,9 +690,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-05-18",
       "estimate": 8,
-      "type": "feature",
       "assignee": "Priya Nair",
       "checklist": []
     },
@@ -764,9 +730,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-05-25",
       "estimate": 4,
-      "type": "research",
       "assignee": "Priya Nair",
       "checklist": []
     },
@@ -803,9 +767,7 @@
       ],
       "stakeholder": "Maya Lindqvist",
       "approver": "Tomas Weber",
-      "start": "2026-06-03",
       "estimate": 16,
-      "type": "feature",
       "assignee": "Priya Nair",
       "checklist": []
     },
@@ -844,9 +806,7 @@
       ],
       "stakeholder": "Lena Okafor",
       "approver": "",
-      "start": "2026-05-11",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -885,9 +845,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-05-18",
       "estimate": 3,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -927,9 +885,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-05-25",
       "estimate": 16,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -968,9 +924,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-06-01",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -1010,9 +964,7 @@
       ],
       "stakeholder": "",
       "approver": "Noor Haddad",
-      "start": "2026-06-01",
       "estimate": 8,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -1052,9 +1004,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-06-08",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -1096,9 +1046,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-07-06",
       "estimate": 3,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -1137,9 +1085,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-08-10",
       "estimate": 6,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -1178,9 +1124,7 @@
       ],
       "stakeholder": "",
       "approver": "Noor Haddad",
-      "start": "2026-09-21",
       "estimate": 6,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -1220,9 +1164,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-09-21",
       "estimate": 4,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -1261,9 +1203,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-09-28",
       "estimate": 4,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -1302,9 +1242,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-06-08",
       "estimate": 8,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -1344,9 +1282,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-06-22",
       "estimate": 2,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -1386,9 +1322,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-06-29",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -1427,9 +1361,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-07-13",
       "estimate": 16,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -1469,9 +1401,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-07-20",
       "estimate": 6,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -1511,9 +1441,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-08-03",
       "estimate": 6,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -1552,9 +1480,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-08-10",
       "estimate": 16,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -1593,9 +1519,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-08-24",
       "estimate": 2,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -1634,9 +1558,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-09-14",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -1676,9 +1598,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-09-07",
       "estimate": 6,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -1715,9 +1635,7 @@
       ],
       "stakeholder": "",
       "approver": "Tomas Weber",
-      "start": "2026-10-01",
       "estimate": 4,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -1757,9 +1675,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-10-12",
       "estimate": 6,
-      "type": "bug",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -1798,9 +1714,7 @@
       ],
       "stakeholder": "Marcus Hale",
       "approver": "",
-      "start": "2026-09-07",
       "estimate": 4,
-      "type": "feature",
       "assignee": "Marcus Hale",
       "checklist": []
     },
@@ -1840,9 +1754,7 @@
       ],
       "stakeholder": "Marcus Hale",
       "approver": "",
-      "start": "2026-08-24",
       "estimate": 4,
-      "type": "feature",
       "assignee": "Marcus Hale",
       "checklist": []
     },
@@ -1881,9 +1793,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-09-07",
       "estimate": 8,
-      "type": "feature",
       "assignee": "Marcus Hale",
       "checklist": []
     },
@@ -1922,9 +1832,7 @@
       ],
       "stakeholder": "Sofia Rossi",
       "approver": "",
-      "start": "2026-09-14",
       "estimate": 3,
-      "type": "feature",
       "assignee": "Sofia Rossi",
       "checklist": []
     },
@@ -1963,9 +1871,7 @@
       ],
       "stakeholder": "Sofia Rossi",
       "approver": "",
-      "start": "2026-10-05",
       "estimate": 4,
-      "type": "feature",
       "assignee": "Sofia Rossi",
       "checklist": []
     },
@@ -2005,9 +1911,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-10-12",
       "estimate": 6,
-      "type": "bug",
       "assignee": "Sofia Rossi",
       "checklist": []
     },
@@ -2046,9 +1950,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-10-12",
       "estimate": 4,
-      "type": "feature",
       "assignee": "Sofia Rossi",
       "checklist": []
     },
@@ -2087,9 +1989,7 @@
       ],
       "stakeholder": "",
       "approver": "Tomas Weber",
-      "start": "2026-11-02",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Sofia Rossi",
       "checklist": []
     },
@@ -2129,9 +2029,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-11-02",
       "estimate": 12,
-      "type": "research",
       "assignee": "Sofia Rossi",
       "checklist": []
     },
@@ -2171,9 +2069,7 @@
       ],
       "stakeholder": "Jonas Berg",
       "approver": "",
-      "start": "2026-05-04",
       "estimate": 4,
-      "type": "feature",
       "assignee": "Jonas Berg",
       "checklist": []
     },
@@ -2212,9 +2108,7 @@
       ],
       "stakeholder": "Jonas Berg",
       "approver": "",
-      "start": "2026-10-12",
       "estimate": 8,
-      "type": "feature",
       "assignee": "Jonas Berg",
       "checklist": []
     },
@@ -2243,9 +2137,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "",
       "estimate": 3,
-      "type": "feature",
       "assignee": "Maya Lindqvist",
       "checklist": []
     },
@@ -2282,9 +2174,7 @@
       ],
       "stakeholder": "Sofia Rossi",
       "approver": "",
-      "start": "2026-11-03",
       "estimate": 6,
-      "type": "bug",
       "assignee": "Kenji Sato",
       "checklist": [
         {
@@ -2336,9 +2226,7 @@
       ],
       "stakeholder": "",
       "approver": "Kenji Sato",
-      "start": "2026-11-09",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -2374,9 +2262,7 @@
       ],
       "stakeholder": "Marcus Hale",
       "approver": "",
-      "start": "2026-11-16",
       "estimate": 2,
-      "type": "feature",
       "assignee": "Marcus Hale",
       "checklist": []
     },
@@ -2412,9 +2298,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-11-30",
       "estimate": 6,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": [
         {
@@ -2471,9 +2355,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-11-23",
       "estimate": 8,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -2509,9 +2391,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-12-01",
       "estimate": 2,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -2547,9 +2427,7 @@
       ],
       "stakeholder": "Maya Lindqvist",
       "approver": "",
-      "start": "2026-12-01",
       "estimate": 12,
-      "type": "research",
       "assignee": "Sofia Rossi",
       "checklist": []
     },
@@ -2585,9 +2463,7 @@
       ],
       "stakeholder": "Marcus Hale",
       "approver": "Dr. Amara Singh",
-      "start": "2026-12-03",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Marcus Hale",
       "checklist": []
     },
@@ -2623,9 +2499,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-12-02",
       "estimate": 6,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -2661,9 +2535,7 @@
       ],
       "stakeholder": "",
       "approver": "Noor Haddad",
-      "start": "2026-12-04",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -2701,9 +2573,7 @@
       ],
       "stakeholder": "Noor Haddad",
       "approver": "",
-      "start": "2026-11-23",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Noor Haddad",
       "checklist": []
     },
@@ -2739,9 +2609,7 @@
       ],
       "stakeholder": "Jonas Berg",
       "approver": "",
-      "start": "2026-12-05",
       "estimate": 12,
-      "type": "chore",
       "assignee": "Jonas Berg",
       "checklist": []
     },
@@ -2776,9 +2644,7 @@
       ],
       "stakeholder": "Jonas Berg",
       "approver": "",
-      "start": "2026-12-01",
       "estimate": 3,
-      "type": "feature",
       "assignee": "Jonas Berg",
       "checklist": []
     },
@@ -2813,9 +2679,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-12-07",
       "estimate": 2,
-      "type": "feature",
       "assignee": "Sofia Rossi",
       "checklist": []
     },
@@ -2862,9 +2726,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-10-29",
       "estimate": 8,
-      "type": "research",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -2904,9 +2766,7 @@
       ],
       "stakeholder": "",
       "approver": "Noor Haddad",
-      "start": "2026-11-16",
       "estimate": 4,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -2946,9 +2806,7 @@
       ],
       "stakeholder": "Noor Haddad",
       "approver": "Rachel Kim",
-      "start": "2026-11-23",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Noor Haddad",
       "checklist": []
     },
@@ -2993,9 +2851,7 @@
       ],
       "stakeholder": "Marcus Hale",
       "approver": "Dr. Amara Singh",
-      "start": "2026-11-25",
       "estimate": 3,
-      "type": "feature",
       "assignee": "Marcus Hale",
       "checklist": []
     },
@@ -3035,9 +2891,7 @@
       ],
       "stakeholder": "",
       "approver": "Rachel Kim",
-      "start": "2026-11-10",
       "estimate": 3,
-      "type": "feature",
       "assignee": "Noor Haddad",
       "checklist": []
     },
@@ -3077,9 +2931,7 @@
       ],
       "stakeholder": "Sofia Rossi",
       "approver": "",
-      "start": "2026-12-04",
       "estimate": 16,
-      "type": "feature",
       "assignee": "Sofia Rossi",
       "checklist": []
     },
@@ -3127,9 +2979,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-12-02",
       "estimate": 12,
-      "type": "chore",
       "assignee": "Jonas Berg",
       "checklist": []
     },
@@ -3177,9 +3027,7 @@
       ],
       "stakeholder": "Jonas Berg",
       "approver": "",
-      "start": "2026-11-20",
       "estimate": 4,
-      "type": "feature",
       "assignee": "Jonas Berg",
       "checklist": []
     },
@@ -3210,9 +3058,7 @@
       ],
       "stakeholder": "Maya Lindqvist",
       "approver": "",
-      "start": "2027-01-05",
       "estimate": 12,
-      "type": "feature",
       "assignee": "Sofia Rossi",
       "checklist": []
     },
@@ -3246,9 +3092,7 @@
       ],
       "stakeholder": "",
       "approver": "Tomas Weber",
-      "start": "2027-01-10",
       "estimate": 4,
-      "type": "chore",
       "assignee": "Sofia Rossi",
       "checklist": []
     },
@@ -3282,9 +3126,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2027-02-03",
       "estimate": 8,
-      "type": "bug",
       "assignee": "Sofia Rossi",
       "checklist": []
     },
@@ -3315,9 +3157,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2027-01-18",
       "estimate": 16,
-      "type": "feature",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -3350,9 +3190,7 @@
       ],
       "stakeholder": "",
       "approver": "Noor Haddad",
-      "start": "2026-12-18",
       "estimate": 16,
-      "type": "bug",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -3383,9 +3221,7 @@
       ],
       "stakeholder": "Lena Okafor",
       "approver": "",
-      "start": "2027-01-25",
       "estimate": 16,
-      "type": "chore",
       "assignee": "Lena Okafor",
       "checklist": []
     },
@@ -3417,9 +3253,7 @@
       ],
       "stakeholder": "",
       "approver": "Kenji Sato",
-      "start": "2027-02-03",
       "estimate": 8,
-      "type": "chore",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -3451,9 +3285,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2026-12-01",
       "estimate": 3,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -3485,9 +3317,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "",
       "estimate": 2,
-      "type": "feature",
       "assignee": "Kenji Sato",
       "checklist": []
     },
@@ -3518,9 +3348,7 @@
       ],
       "stakeholder": "Marcus Hale",
       "approver": "",
-      "start": "2027-02-04",
       "estimate": 2,
-      "type": "feature",
       "assignee": "Marcus Hale",
       "checklist": []
     },
@@ -3554,9 +3382,7 @@
       ],
       "stakeholder": "",
       "approver": "Noor Haddad",
-      "start": "2027-01-13",
       "estimate": 6,
-      "type": "feature",
       "assignee": "Noor Haddad",
       "checklist": []
     },
@@ -3592,9 +3418,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2027-01-11",
       "estimate": 3,
-      "type": "feature",
       "assignee": "Noor Haddad",
       "checklist": []
     },
@@ -3628,9 +3452,7 @@
       ],
       "stakeholder": "",
       "approver": "Noor Haddad",
-      "start": "2027-02-06",
       "estimate": 6,
-      "type": "chore",
       "assignee": "Noor Haddad",
       "checklist": []
     },
@@ -3664,9 +3486,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2027-01-25",
       "estimate": 16,
-      "type": "chore",
       "assignee": "Noor Haddad",
       "checklist": []
     },
@@ -3700,9 +3520,7 @@
       ],
       "stakeholder": "Jonas Berg",
       "approver": "",
-      "start": "2027-01-30",
       "estimate": 8,
-      "type": "chore",
       "assignee": "Jonas Berg",
       "checklist": []
     },
@@ -3733,9 +3551,7 @@
       ],
       "stakeholder": "Jonas Berg",
       "approver": "",
-      "start": "2027-02-04",
       "estimate": 2,
-      "type": "chore",
       "assignee": "Jonas Berg",
       "checklist": []
     },
@@ -3769,9 +3585,7 @@
       ],
       "stakeholder": "",
       "approver": "Tomas Weber",
-      "start": "2027-02-12",
       "estimate": 12,
-      "type": "chore",
       "assignee": "Jonas Berg",
       "checklist": [
         {
@@ -3836,9 +3650,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2027-03-04",
       "estimate": 4,
-      "type": "chore",
       "assignee": "Jonas Berg",
       "checklist": []
     },
@@ -3870,9 +3682,7 @@
       ],
       "stakeholder": "",
       "approver": "Tomas Weber",
-      "start": "2027-03-07",
       "estimate": 12,
-      "type": "chore",
       "assignee": "Jonas Berg",
       "checklist": []
     },
@@ -3905,9 +3715,7 @@
       ],
       "stakeholder": "Maya Lindqvist",
       "approver": "Tomas Weber",
-      "start": "2027-03-13",
       "estimate": 8,
-      "type": "chore",
       "assignee": "Jonas Berg",
       "checklist": []
     },
@@ -3938,9 +3746,7 @@
       ],
       "stakeholder": "Jonas Berg",
       "approver": "",
-      "start": "2027-03-07",
       "estimate": 3,
-      "type": "feature",
       "assignee": "Jonas Berg",
       "checklist": []
     },
@@ -3972,9 +3778,7 @@
       ],
       "stakeholder": "",
       "approver": "",
-      "start": "2027-04-27",
       "estimate": 12,
-      "type": "research",
       "assignee": "",
       "checklist": []
     },
@@ -4006,9 +3810,7 @@
       ],
       "stakeholder": "Tomas Weber",
       "approver": "",
-      "start": "",
       "estimate": 6,
-      "type": "research",
       "assignee": "",
       "checklist": []
     }

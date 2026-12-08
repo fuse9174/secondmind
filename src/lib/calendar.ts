@@ -12,11 +12,10 @@ export const monthWeeks = (d: Date): string[][] => {
   return Array.from({ length: 6 }, (_, w) => weekOf(addDays(first, w * 7)))
 }
 
-/** The days a task covers: planned start to due; one day when only one of them is set; null with neither. */
+/** The days a task covers: the due day; null without a due date. */
 export function taskRange(t: Task): { start: string; end: string } | null {
-  const a = t.start || t.due, b = t.due || t.start
-  if (!a || !b) return null
-  return a <= b ? { start: a, end: b } : { start: b, end: a }
+  if (!t.due) return null
+  return { start: t.due, end: t.due }
 }
 
 export type Seg = { task: Task; col: number; span: number; row: number; left: boolean; right: boolean }
@@ -34,8 +33,8 @@ export function weekSegments(tasks: Task[], days: string[]): Seg[] {
   return cut.map((s, i) => ({ ...s, row: rows[i] }))
 }
 
-/** Moves the planned dates of a task by `delta` days (only the dates it has). */
+/** Moves the due date of a task by `delta` days. */
 export function shiftTask(t: Task, delta: number): Partial<Task> {
   const mv = (d: string) => ymd(addDays(parseISO(d), delta))
-  return { ...(t.start && { start: mv(t.start) }), ...(t.due && { due: mv(t.due) }) }
+  return { ...(t.due && { due: mv(t.due) }) }
 }

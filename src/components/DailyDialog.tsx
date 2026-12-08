@@ -13,7 +13,7 @@ import { today } from './TaskCard'
 export const yesterday = () => format(addDays(parseISO(today()), -1), 'yyyy-MM-dd')
 export const dayHeading = (day: string) => {
   const rel = day === yesterday() ? 'Yesterday' : day === today() ? 'Today' : ''
-  const label = format(parseISO(day), 'yyyy/MM/dd (EEE)')
+  const label = format(parseISO(day), 'EEE, d MMM yyyy')
   return rel ? `${rel} (${label})` : label
 }
 

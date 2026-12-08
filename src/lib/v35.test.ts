@@ -10,24 +10,25 @@ import type { Task } from './types'
 const t = (id: string, o: Partial<Task> = {}): Task => normalizeTask({ id, title: id, ...o })
 
 describe('v35 task fields', () => {
-  it('old tasks get blank start, estimate, type and assignee', () => {
-    const s = migrateState({ tasks: [{ id: 'a', title: 'Old', status: 'backlog' }] })
-    expect(s.tasks[0]).toMatchObject({ start: '', estimate: null, type: '', assignee: '' })
+  it('old tasks get blank estimate and assignee and lose start and type', () => {
+    const s = migrateState({ tasks: [{ id: 'a', title: 'Old', status: 'backlog', start: '2026-01-01', type: 'bug' }] })
+    expect(s.tasks[0]).toMatchObject({ estimate: null, assignee: '' })
+    expect(s.tasks[0]).not.toHaveProperty('start')
+    expect(s.tasks[0]).not.toHaveProperty('type')
   })
-  it('groups by assignee (Unassigned last) and by type (empty groups dropped)', () => {
-    const ts = [t('a', { assignee: 'Bob' }), t('b', { assignee: 'Ann' }), t('c'), t('d', { type: 'bug' })]
+  it('groups by assignee (Unassigned last)', () => {
+    const ts = [t('a', { assignee: 'Bob' }), t('b', { assignee: 'Ann' }), t('c'), t('d')]
     expect(groupTasks(ts, 'assignee', '2026-12-08', 3).map((g) => [g.label, g.tasks.length])).toEqual([['Ann', 1], ['Bob', 1], ['Unassigned', 2]])
-    expect(groupTasks(ts, 'type', '2026-12-08', 3).map((g) => [g.label, g.tasks.length])).toEqual([['Bug', 1], ['No type', 3]])
   })
-  it('quick add reads to:, type: and ~Nh', () => {
-    const [c] = parseCapture('Fix login to:Cid_Lee type:bug ~2.5h', '2026-12-08')
-    expect(c).toMatchObject({ title: 'Fix login', assignee: 'Cid Lee', type: 'bug', estimate: 2.5 })
-    const [d] = parseCapture('Note type:nonsense ~h', '2026-12-08')
-    expect(d).toMatchObject({ title: 'Note type:nonsense ~h', type: '', estimate: null })
-    expect(tokenize('a type:bug ~3h to:Ann', '2026-12-08').filter((x) => x.kind).map((x) => x.kind)).toEqual(['type', 'estimate', 'person'])
+  it('quick add reads to: and ~Nh', () => {
+    const [c] = parseCapture('Fix login to:Cid_Lee ~2.5h', '2026-12-08')
+    expect(c).toMatchObject({ title: 'Fix login', assignee: 'Cid Lee', estimate: 2.5 })
+    const [d] = parseCapture('Note ~h', '2026-12-08')
+    expect(d).toMatchObject({ title: 'Note ~h', estimate: null })
+    expect(tokenize('a ~3h to:Ann', '2026-12-08').filter((x) => x.kind).map((x) => x.kind)).toEqual(['estimate', 'person'])
   })
-  it('a planned start moves the timeline bar start', () => {
-    expect(span(t('a', { start: '2026-12-01', due: '2026-12-10', createdAt: '2026-11-20T09:00:00Z' }), '2026-12-08')).toEqual({ start: '2026-12-01', end: '2026-12-10' })
+  it('the timeline bar starts when work started, else when the task was created', () => {
+    expect(span(t('a', { startedAt: '2026-12-02T09:00:00Z', due: '2026-12-10', createdAt: '2026-11-20T09:00:00Z' }), '2026-12-08')).toEqual({ start: '2026-12-02', end: '2026-12-10' })
   })
   it('history and the daily sentence cover the new fields', () => {
     const prev = t('a', { history: [], createdAt: '2026-12-01T00:00:00Z' })
@@ -52,10 +53,8 @@ describe('recent projects', () => {
 
 import { setToken } from './capture'
 describe('quick add tokens (v39)', () => {
-  it('start: sets the planned start and shows as a chip', () => {
-    expect(parseCapture('Plan start:mon due fri', '2026-12-08')[0]).toMatchObject({ title: 'Plan', start: '2026-12-14', due: '2026-12-11' })
-    expect(tokenize('a start:2026-12-20', '2026-12-08').filter((x) => x.kind).map((x) => x.kind)).toEqual(['start'])
-    expect(parseCapture('Plan start:nonsense', '2026-12-08')[0].start).toBe('')
+  it('start: and type: are plain text now', () => {
+    expect(parseCapture('Plan start:mon type:bug due fri', '2026-12-08')[0]).toMatchObject({ title: 'Plan start:mon type:bug', due: '2026-12-11' })
   })
   it('setToken replaces a token on the caret line only, or removes it', () => {
     const text = 'One @A due fri\nTwo @B'
@@ -78,7 +77,7 @@ describe('v43 pins and templates', () => {
     expect(sidebarProjects({ A: cfg(true), B: cfg(true), Z: cfg(true) }, ts, 2)).toEqual(['A', 'B', 'Z'])
   })
   it('fills fields an older template lacks', () => {
-    expect(tpl({ id: 'x', label: 'L', tags: ['a'] })).toMatchObject({ type: '', estimate: null, assignee: '', urgent: null, tags: ['a'] })
+    expect(tpl({ id: 'x', label: 'L', tags: ['a'] })).toMatchObject({ estimate: null, assignee: '', urgent: null, tags: ['a'] })
   })
 })
 

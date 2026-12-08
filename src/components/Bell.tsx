@@ -30,7 +30,7 @@ export function Bell({ onOpen }: { onOpen: (taskId: string) => void }) {
         <ul className="max-h-96 overflow-y-auto p-1.5">
           {[...notes].reverse().map((n) => {
             const linked = !!n.taskId && ids.has(n.taskId)
-            const inner = <><span className="block text-sm">{n.text}</span><span className="block font-mono text-xs text-muted-foreground">{format(new Date(n.at), isToday(new Date(n.at)) ? 'HH:mm' : 'yyyy/MM/dd HH:mm')}</span></>
+            const inner = <><span className="block text-sm">{n.text}</span><span className="block font-mono text-xs text-muted-foreground">{format(new Date(n.at), isToday(new Date(n.at)) ? 'HH:mm' : 'EEE, d MMM yyyy, HH:mm')}</span></>
             return (
               <li key={n.id}>
                 {linked

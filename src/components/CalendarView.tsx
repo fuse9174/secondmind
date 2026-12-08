@@ -17,7 +17,7 @@ const DOT = { Overdue: 'bg-destructive', Today: 'bg-primary', Upcoming: 'bg-mute
 function Row({ task, onOpen }: { task: Task; onOpen: (t: Task) => void }) {
   return (
     <li>
-      <button onClick={() => onOpen(task)} className="grid min-h-10 w-full grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-3 rounded-xl px-2 py-1.5 text-left text-sm hover-row sm:grid-cols-[minmax(0,1fr)_6.5rem_5.5rem]">
+      <button onClick={() => onOpen(task)} className="grid min-h-10 w-full grid-cols-[minmax(0,1fr)_8rem] items-center gap-3 rounded-xl px-2 py-1.5 text-left text-sm hover-row sm:grid-cols-[minmax(0,1fr)_6.5rem_5.5rem]">
         <span className="truncate"><ProjectBadge project={task.project} className="mr-1.5" /><span className={cn(task.status === 'done' && 'text-muted-foreground line-through')}>{task.title}</span></span>
         <span className="hidden sm:block"><StatusText status={task.status} /></span>
         <span className="text-right"><DueStamp task={task} /></span>
@@ -63,7 +63,7 @@ export function CalendarView({ onOpen }: { onOpen: (t: Task) => void }) {
       {/* agenda height follows the calendar (absolute child), so it never grows or leaves a gap */}
       <div className="float relative h-80 min-w-0 rounded-2xl border border-section bg-card md:h-auto">
         <div className="absolute inset-0 grid content-start gap-4 overflow-x-hidden overflow-y-auto p-3">
-          {day && picked !== today() && <List title={`${t('Due')} ${format(day, 'yyyy/MM/dd (EEE)')}`} kind="Due" tasks={onDay} onOpen={onOpen} />}
+          {day && picked !== today() && <List title={`${t('Due')} ${format(day, 'EEE, d MMM yyyy')}`} kind="Due" tasks={onDay} onOpen={onOpen} />}
           {day && picked !== today() && onDay.length === 0 && <p className="px-2 text-sm text-muted-foreground">{t('Nothing due on {d}', { d: format(day, 'MMM d') })}</p>}
           <List title={t('Overdue')} kind="Overdue" tasks={b.overdue} onOpen={onOpen} />
           <List title={t('Today')} kind="Today" tasks={b.today} onOpen={onOpen} />

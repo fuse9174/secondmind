@@ -9,9 +9,9 @@ import { TEMPLATES, type Template } from '@/lib/templates'
 import { DEFAULT_DASH, type Dash } from '@/lib/dashboard'
 import type { ChangeEntry, ChangeKind, Contact, Doc, LogKind, ProjectConfig, ReleaseConfig, Status, Task } from '@/lib/types'
 
-export type Filter = { project: string; env: string; tag: string; release: string; assignee: string; type: string; q: string } // '' = all / no search
+export type Filter = { project: string; env: string; tag: string; release: string; assignee: string; q: string } // '' = all / no search
 export type Note = { id: string; at: string; text: string; taskId?: string }
-export const EMPTY: Filter = { project: '', env: '', tag: '', release: '', assignee: '', type: '', q: '' }
+export const EMPTY: Filter = { project: '', env: '', tag: '', release: '', assignee: '', q: '' }
 const note = (text: string, taskId?: string): Note => ({ id: crypto.randomUUID(), at: new Date().toISOString(), text, taskId })
 const entry = (kind: ChangeKind, text: string, taskId?: string): ChangeEntry => ({ id: crypto.randomUUID(), at: new Date().toISOString(), kind, text, taskId })
 const CAP = 5000
@@ -219,7 +219,7 @@ export const useStore = create<S>()(
     }),
     {
       name: 'secondmind-tasks',
-      version: 10,
+      version: 11,
       partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, docs: s.docs, changelog: s.changelog, templates: s.templates, notes: s.notes, notesSeenAt: s.notesSeenAt }),
       migrate: (state) => migrateState(state) as never,
     },
@@ -227,7 +227,7 @@ export const useStore = create<S>()(
 )
 
 export const matches = (t: Task, f: Filter, projects: Record<string, ProjectConfig> = {}) =>
-  (!f.project || t.project === f.project) && (!f.env || t.env === f.env) && (!f.tag || t.tags.includes(f.tag)) && (!f.release || releaseOf(t, projects) === f.release) && (!f.assignee || t.assignee === f.assignee) && (!f.type || t.type === f.type) &&
+  (!f.project || t.project === f.project) && (!f.env || t.env === f.env) && (!f.tag || t.tags.includes(f.tag)) && (!f.release || releaseOf(t, projects) === f.release) && (!f.assignee || t.assignee === f.assignee) &&
   (!f.q.trim() || [t.title, t.notes, t.project, t.env, releaseOf(t, projects), t.stakeholder, t.approver, t.assignee, ...t.tags, ...t.links].join('\n').toLowerCase().includes(f.q.trim().toLowerCase()))
 
 export const useVisible = () => {

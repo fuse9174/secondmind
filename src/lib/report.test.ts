@@ -5,7 +5,7 @@ import type { Task } from './types'
 
 const t = (id: string, o: Partial<Task> = {}): Task => ({
   id, title: id, notes: '', status: 'done', priority: '', urgent: null, due: '', createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
-  dependsOn: [], links: [], project: '', env: '', tags: ['secret'], start: '', estimate: null, type: '', assignee: '', ...o,
+  dependsOn: [], links: [], project: '', env: '', tags: ['secret'], estimate: null, assignee: '', ...o,
 })
 
 it('keeps done tasks of the year, falls back to due, skips undated, drops tags', () => {

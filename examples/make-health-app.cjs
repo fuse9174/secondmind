@@ -152,18 +152,16 @@ function build() {
     return h.sort((a, b) => a.at.localeCompare(b.at))
   }
   const id = Object.fromEntries(specs.map((s, i) => [s.key, 'ha-' + String(i + 1).padStart(2, '0')]))
-  // v35 fields, derived so the file stays reproducible: owner by project, type from tags, estimate from the title, start before due
+  // v35 fields, derived so the file stays reproducible: owner by project and estimate from the title
   const OWNER = { Discovery: 'Maya Lindqvist', Design: 'Priya Nair', Compliance: 'Noor Haddad', Backend: 'Lena Okafor', 'iOS App': 'Kenji Sato', Insights: 'Marcus Hale', 'QA and Beta': 'Sofia Rossi', Launch: 'Jonas Berg' }
-  const typeOf = (x) => { const g = x.tags ?? []; return g.some((t) => /bug|fix|crash/.test(t)) || /^fix /i.test(x.title) ? 'bug' : g.some((t) => /research|decision|spike/.test(t)) ? 'research' : g.some((t) => /ops|store|release|review/.test(t)) ? 'chore' : 'feature' }
   const est = (x) => [2, 3, 4, 6, 8, 12, 16][[...x.title].reduce((n, c) => n + c.charCodeAt(0), 0) % 7]
-  const startOf = (x) => (x.s ? x.s : x.due ? addDays(x.due, -Math.max(1, Math.ceil(est(x) / 4))) : '')
   const tasks = specs.map((x) => ({
     id: id[x.key], title: x.title, notes: x.notes ?? '', status: x.status, priority: x.pri ?? '', urgent: x.urg ?? null,
     due: x.due ?? '',
     dependsOn: (x.deps ?? []).map((k) => id[k]), links: x.links ?? [], project: x.proj, env: x.env ?? '', tags: x.tags ?? [],
     createdAt: ts(x.c), startedAt: x.s ? ts(x.s) : '', waitingAt: x.w ? ts(x.w) : '', finishedAt: x.f ? ts(x.f, 17) : '',
     history: hist(x), stakeholder: x.by ?? '', approver: x.ap ?? '',
-    start: startOf(x), estimate: est(x), type: typeOf(x), assignee: OWNER[x.proj] ?? '',
+    estimate: est(x), assignee: OWNER[x.proj] ?? '',
     checklist: (x.check ?? []).map(([text, d], i) => ({ id: `${id[x.key]}-c${i + 1}`, text, done: d })),
   }))
 

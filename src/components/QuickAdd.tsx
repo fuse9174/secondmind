@@ -1,5 +1,5 @@
 import { format, parseISO } from 'date-fns'
-import { CalendarClock, CalendarDays, Flag, Folder, Server, Shapes, Tag, Timer, UserRound, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Flag, Folder, Server, Tag, Timer, UserRound, type LucideIcon } from 'lucide-react'
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
@@ -17,7 +17,7 @@ import { useStore } from '@/store'
 import { blank } from './TaskDialog'
 import { today } from './TaskCard'
 import { useT } from '@/lib/i18n'
-import { STATUSES, TYPES } from '@/lib/types'
+import { STATUSES } from '@/lib/types'
 
 export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useT()
@@ -60,17 +60,17 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
     if (!found.length) return
     found.forEach((c) => save({
       ...blank(tasks, settings.urgentDays), project: '', env: '', title: c.title, tags: c.tags, priority: c.priority, links: c.links,
-      ...(c.urgent !== null && { urgent: c.urgent }), ...(c.project && { project: c.project }), ...(c.due && { due: c.due }), ...(c.start && { start: c.start }), ...(c.env && { env: c.env }),
+      ...(c.urgent !== null && { urgent: c.urgent }), ...(c.project && { project: c.project }), ...(c.due && { due: c.due }), ...(c.env && { env: c.env }),
       ...(c.status && { status: c.status }), ...(c.stakeholder && { stakeholder: c.stakeholder }), ...(c.approver && { approver: c.approver }),
-      ...(c.assignee && { assignee: c.assignee }), ...(c.type && { type: c.type }), ...(c.estimate !== null && { estimate: c.estimate }),
+      ...(c.assignee && { assignee: c.assignee }), ...(c.estimate !== null && { estimate: c.estimate }),
     }))
     setText(''); onClose()
   }
   const chips = (c: (typeof found)[number]) => [
-    c.priority && (c.urgent ? t('High') + ' · ' + t('Urgent') : c.priority === 'high' ? t('High') : t('Low')), c.start && t('Start') + ' ' + c.start, c.due && t('Due') + ' ' + c.due,
+    c.priority && (c.urgent ? t('High') + ' · ' + t('Urgent') : c.priority === 'high' ? t('High') : t('Low')), c.due && t('Due') + ' ' + c.due,
     c.status && t(STATUSES.find((x) => x.id === c.status)!.label), c.project && '@' + c.project, c.env && c.env,
     c.stakeholder && t('Stakeholder') + ' ' + c.stakeholder, c.approver && t('Approver') + ' ' + c.approver, c.assignee && t('Assignee') + ' ' + c.assignee,
-    c.type && t(TYPES.find((x) => x.id === c.type)!.label), c.estimate !== null && `${c.estimate}h`, ...c.tags.map((g) => '#' + g), ...c.links.map(() => t('Link')),
+    c.estimate !== null && `${c.estimate}h`, ...c.tags.map((g) => '#' + g), ...c.links.map(() => t('Link')),
   ].filter(Boolean) as string[]
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -143,12 +143,12 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
 
 const SYNTAX: [string, string][] = [
   ['#tag', 'Tag'], ['@Project_name', 'Project'], ['!  !high  !low  !!', 'Priority (!! is high and urgent)'], ['due fri', 'Due: today, tomorrow, fri, next mon, in 3d or 2026-12-31'],
-  ['start:mon', 'Planned start, same words as due'], ['to:Ann', 'Assignee'], ['type:bug', 'Type: feature, bug, chore, research'], ['~3h', 'Estimate in hours'], ['env:dev', 'Environment'], ['status:progress', 'Status: backlog, progress, waiting, done'], ['ask:Ann  ok:Bob', 'Stakeholder and approver'], ['link:https://…', 'Link (repeat for more)'],
+  ['to:Ann', 'Assignee'], ['~3h', 'Estimate in hours'], ['env:dev', 'Environment'], ['status:progress', 'Status: backlog, progress, waiting, done'], ['ask:Ann  ok:Bob', 'Stakeholder and approver'], ['link:https://…', 'Link (repeat for more)'],
 ]
 
 /** Same box for the textarea and the chip layer behind it, so the text lines up exactly. */
 const box = 'col-start-1 row-start-1 min-h-36 w-full px-3 py-2 text-base leading-normal whitespace-pre-wrap [overflow-wrap:anywhere] [word-break:normal] [tab-size:4] md:text-sm'
-const KIND_LABEL: Record<TokenKind | 'new', string> = { project: 'Project', tag: 'Tag', env: 'Environment', status: 'Status', person: 'Person', due: 'Due', start: 'Start', priority: 'Priority', link: 'Link', type: 'Type', estimate: 'Estimate', new: 'Project' }
+const KIND_LABEL: Record<TokenKind | 'new', string> = { project: 'Project', tag: 'Tag', env: 'Environment', status: 'Status', person: 'Person', due: 'Due', priority: 'Priority', link: 'Link', estimate: 'Estimate', new: 'Project' }
 const kindColor = (k: TokenKind, v = '') =>
   k === 'status' ? STATUSES.find((s) => s.id === v)?.hex ?? '#7b8794' : k === 'tag' ? `hsl(${tagColor(v).hue} 55% 45%)`
   : { project: 'var(--primary)', env: 'var(--muted-foreground)', person: 'var(--muted-foreground)', due: 'var(--q3-dot)', start: 'var(--q3-dot)', priority: 'var(--destructive)', link: 'var(--muted-foreground)', type: 'var(--muted-foreground)', estimate: 'var(--muted-foreground)', tag: '', status: '' }[k]
@@ -182,7 +182,7 @@ function Chips({ cur, src, put }: { cur: Cur; src: { projects: string[]; tags: s
       {now && <button type="button" onClick={() => { put(slot, ''); done() }} className={cn(rowCls, 'text-muted-foreground')}>{t('Clear')}</button>}
     </div>
   )
-  const day = (slot: 'due' | 'start', prefix: string, now: string) => (done: () => void) => (
+  const day = (slot: 'due', prefix: string, now: string) => (done: () => void) => (
     <>
       <Calendar mode="single" selected={now ? parseISO(now) : undefined} defaultMonth={now ? parseISO(now) : undefined} onSelect={(d) => { put(slot, d ? prefix + format(d, 'yyyy-MM-dd') : ''); done() }} />
       {now && <div className="mt-1 border-t pt-2"><Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => { put(slot, ''); done() }}>{t('Clear')}</Button></div>}
@@ -196,9 +196,7 @@ function Chips({ cur, src, put }: { cur: Cur; src: { projects: string[]; tags: s
     <div role="group" aria-label={t('Properties')} className="flex flex-wrap gap-1.5">
       <Prop icon={Folder} label={t('Project')} value={cur?.project ?? ''}>{pick('project', '@', src.projects, cur?.project ?? '')}</Prop>
       <Prop icon={CalendarDays} label={t('Due date')} value={cur?.due ? t('Due') + ' ' + cur.due.slice(5) : ''}>{day('due', 'due ', cur?.due ?? '')}</Prop>
-      <Prop icon={CalendarClock} label={t('Start date')} value={cur?.start ? t('Start') + ' ' + cur.start.slice(5) : ''}>{day('start', 'start:', cur?.start ?? '')}</Prop>
       <Prop icon={Flag} label={t('Priority')} value={prio}>{list([['!high', 'High'], ['!low', 'Low'], ['!!', 'High · Urgent']], prio === t('High') + ' · ' + t('Urgent') ? 'High · Urgent' : cur?.priority === 'high' ? 'High' : cur?.priority === 'low' ? 'Low' : '', 'priority')}</Prop>
-      <Prop icon={Shapes} label={t('Type')} value={cur?.type ? t(TYPES.find((x) => x.id === cur.type)!.label) : ''}>{list(TYPES.map((x) => ['type:' + x.id, x.label] as [string, string]), TYPES.find((x) => x.id === cur?.type)?.label ?? '', 'type')}</Prop>
       <Prop icon={UserRound} label={t('Assignee')} value={cur?.assignee ?? ''}>{pick('assignee', 'to:', src.people, cur?.assignee ?? '')}</Prop>
       <Prop icon={Timer} label={t('Estimate')} value={cur?.estimate != null ? `${cur.estimate}h` : ''}>
         {(done) => (

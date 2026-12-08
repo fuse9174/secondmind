@@ -13,7 +13,7 @@ import { useT } from '@/lib/i18n'
 import { tagColor } from '@/lib/tags'
 
 export const today = () => format(new Date(), 'yyyy-MM-dd')
-export const fmt = (iso: string) => format(new Date(iso), 'yyyy/MM/dd HH:mm')
+export const fmt = (iso: string) => format(new Date(iso), 'EEE, d MMM yyyy, HH:mm')
 
 const STATUS_ICON = { backlog: Inbox, inprogress: Play, waiting: Hourglass, done: CircleCheck } as const
 
@@ -111,10 +111,10 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
       )}
     >
       <div className={cn('line-clamp-2 font-medium', task.status === 'done' && 'line-through')}><ProjectBadge project={task.project} className="mr-1.5" />{task.title}</div>
-      <div className="mt-2 grid grid-cols-[6.5rem_5.5rem_1fr] items-center text-xs text-muted-foreground">
-        <StatusText status={task.status} />
-        <DueStamp task={task} />
-        <span className="flex min-w-0 items-center justify-end gap-1.5">
+      <div className="mt-2 flex flex-wrap items-center gap-x-0 gap-y-0.5 text-xs text-muted-foreground">
+        <span className="w-[6.5rem] shrink-0"><StatusText status={task.status} /></span>
+        <span className="w-32 shrink-0"><DueStamp task={task} /></span>
+        <span className="ml-auto flex min-w-0 items-center justify-end gap-1.5">
           {blocked && <Lock className="size-3.5 shrink-0" aria-label={t('Blocked by an open dependency')} />}
           {task.links.length > 0 && <Link2 className="size-3.5 shrink-0" aria-label={t('{n} links', { n: task.links.length })} />}
         </span>

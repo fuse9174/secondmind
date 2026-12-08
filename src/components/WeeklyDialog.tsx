@@ -16,7 +16,7 @@ export function WeeklyDialog({ open, onClose }: { open: boolean; onClose: () => 
   const [start, setStart] = useState(() => weekStartOf(today()))
   const w = useMemo(() => weekly(tasks, start, today(), settings.staleDays), [tasks, start, settings.staleDays])
   const step = (n: number) => setStart(format(addDays(parseISO(start), n * 7), 'yyyy-MM-dd'))
-  const range = `${format(parseISO(w.start), 'yyyy/MM/dd')} – ${format(parseISO(w.end), 'yyyy/MM/dd')}`
+  const range = `${format(parseISO(w.start), 'EEE, d MMM yyyy')} – ${format(parseISO(w.end), 'EEE, d MMM yyyy')}`
 
   const excel = async () => {
     const bold = (value: string) => ({ value, fontWeight: 'bold' as const })

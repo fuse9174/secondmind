@@ -41,7 +41,7 @@ Reference files (read them when building):
   - Lane chips `font-mono text-[11px] uppercase tracking-wider`. This is the only uppercase, and it is mono.
 - Sentence case everywhere. No periods on labels, headings, buttons or captions.
 - **Counts:** `Title (n)`, with the count in mono muted `text-xs` (`<Count n={…}/>`).
-- **Dates:** show `yyyy/MM/dd` (store ISO `yyyy-MM-dd`), times `HH:mm`, and weekday as `(Tue)` when useful.
+- **Dates:** show `EEE, d MMM yyyy` (e.g. Tue, 8 Dec 2026) and date-times `EEE, d MMM yyyy, HH:mm`, always on one line (`whitespace-nowrap`, fixed columns about 8rem); store ISO `yyyy-MM-dd`.
 
 ## 4. Space, radius, depth
 - 4px grid. Page padding `p-4 sm:p-6 lg:p-8`. Panels and tiles `p-5`. Sections in dialogs `p-3`. Grid gaps 12–16 (`gap-3`/`gap-4`), list rows `py-2.5`.
@@ -135,7 +135,7 @@ Tokens (in tokens.css): `--ease-out: cubic-bezier(.2,0,0,1)`, `--t-fast 120ms` (
 2. Playwright screenshots at **1440×900** and **390×800**, in **light and dark**: no console errors, and `document.documentElement.scrollWidth <= innerWidth`.
 3. Every new string has Thai. Every icon button has a label.
 4. Hover states are tint-only. Exactly one accent use per region. No new colours outside the tokens.
-5. Counts are `(n)`, dates are `yyyy/MM/dd`, and numbers are tabular.
+5. Counts are `(n)`, dates are `EEE, d MMM yyyy`, and numbers are tabular.
 
 ## Sidebar updates (v31)
 - Group nav items with a hairline + gap (primary views | reference views); no group labels in the rail.

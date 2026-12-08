@@ -17,11 +17,11 @@ describe('groupByWeek', () => {
   it('puts open past-due tasks first, weeks Monday to Sunday, undated last', () => {
     const g = groupByWeek([t({ id: 'a', due: '2026-12-06' }), t({ id: 'b', due: '2026-12-06', status: 'done' }), t({ id: 'c', due: '2026-12-07' }), t({ id: 'd', due: '2026-12-13' }), t({ id: 'e', due: '2026-12-14' }), t({ id: 'f' })], today)
     expect(g.map((x) => [x.kind, x.tasks.map((y) => y.id)])).toEqual([['overdue', ['a']], ['week', ['b']], ['week', ['c', 'd']], ['week', ['e']], ['none', ['f']]])
-    expect(g[2]).toMatchObject({ label: '2026/12/07 – 2026/12/13', current: true })
+    expect(g[2]).toMatchObject({ label: 'Mon, 7 Dec 2026 – Sun, 13 Dec 2026', current: true })
   })
   it('handles a week that crosses the year', () => {
     const g = groupByWeek([t({ due: '2027-01-01' })], '2026-12-30')
-    expect(g[0].label).toBe('2026/12/28 – 2027/01/03')
+    expect(g[0].label).toBe('Mon, 28 Dec 2026 – Sun, 3 Jan 2027')
   })
 })
 
@@ -56,7 +56,7 @@ describe('changelog', () => {
     const list = [e('1', '2026-12-06T09:00:00', 'A'), e('2', '2026-12-07T08:00:00', 'B'), e('3', '2026-12-07T10:30:00', 'C')]
     const g = groupByDay(list)
     expect(g.map((d) => [d.day, d.entries.map((x) => x.id)])).toEqual([['2026-12-07', ['3', '2']], ['2026-12-06', ['1']]])
-    expect(changelogMarkdown(list)).toBe('# Changelog\n\n## 2026/12/07 (Mon)\n\n- 10:30 C\n- 08:00 B\n\n## 2026/12/06 (Sun)\n\n- 09:00 A\n')
+    expect(changelogMarkdown(list)).toBe('# Changelog\n\n## Mon, 7 Dec 2026\n\n- 10:30 C\n- 08:00 B\n\n## Sun, 6 Dec 2026\n\n- 09:00 A\n')
   })
 })
 

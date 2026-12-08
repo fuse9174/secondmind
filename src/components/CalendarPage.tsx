@@ -115,7 +115,7 @@ export function CalendarPage({ onOpen, onCreate }: { onOpen: (t: Task) => void; 
       </div>
       <section aria-label={t('Selected day')} className="float rounded-2xl border border-section bg-card p-4">
         <div className="mb-2 flex items-center gap-2">
-          <h3 className="mr-auto text-sm font-medium">{format(parseISO(selected), 'EEEE, d MMMM yyyy')}</h3>
+          <h3 className="mr-auto text-sm font-medium">{format(parseISO(selected), 'EEE, d MMM yyyy')}</h3>
           <Button size="sm" variant="outline" className="rounded-xl" onClick={() => onCreate(selected)}><Plus />{t('Add task')}</Button>
         </div>
         {(deploys.get(selected) ?? []).map((n) => <p key={n} className="mb-1 flex items-center gap-2 text-sm"><Rocket className="size-4 text-primary" />{t('Deploy')} {n}</p>)}

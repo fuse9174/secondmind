@@ -124,7 +124,7 @@ export function ProjectOverview({ tasks, all, cfg, project, status, onOpen, onTa
       <Card title={t('Schedule')} className="min-[1400px]:col-span-7">
         {total ? (
           <>
-            <div className="flex items-center gap-2 font-mono text-sm"><span>{fd(span.start)}</span><ArrowRight className="size-3.5 text-muted-foreground" aria-hidden /><span>{fd(span.end)}</span>
+            <div className="flex flex-wrap items-center gap-x-2 font-mono text-sm"><span className="whitespace-nowrap">{fd(span.start)}</span><ArrowRight className="size-3.5 text-muted-foreground" aria-hidden /><span className="whitespace-nowrap">{fd(span.end)}</span>
               <span className="ml-auto font-sans text-xs text-muted-foreground">{left !== null && (left >= 0 ? t('{n} days left', { n: left }) : t('ended {n} days ago', { n: -left }))}</span></div>
             <div className="relative mt-3 h-1.5 rounded-full bg-secondary" role="img" aria-label={t('Time elapsed')}>
               <span className="absolute inset-y-0 left-0 rounded-full bg-foreground/30" style={{ width: `${elapsed}%` }} />

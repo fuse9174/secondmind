@@ -10,7 +10,6 @@ import { Section } from '@/components/ui/section'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { tpl, type Template } from '@/lib/templates'
-import { TYPES } from '@/lib/types'
 import { Combobox } from '@/components/ui/combobox'
 import { cn } from '@/lib/utils'
 import { useStore } from '@/store'
@@ -54,12 +53,6 @@ export function TemplatesDialog({ open, onClose }: { open: boolean; onClose: () 
                     <SelectContent><SelectItem value="none">None (Backlog)</SelectItem><SelectItem value="high">High</SelectItem><SelectItem value="low">Low</SelectItem></SelectContent>
                   </Select>
                 </Field>
-                <Field label="Type">
-                  <Select value={cur.type || 'none'} onValueChange={(v) => set({ type: v === 'none' ? '' : (v as Template['type']) })}>
-                    <SelectTrigger className="w-full" aria-label="Type"><SelectValue /></SelectTrigger>
-                    <SelectContent><SelectItem value="none">None</SelectItem>{TYPES.map((x) => <SelectItem key={x.id} value={x.id}>{x.label}</SelectItem>)}</SelectContent>
-                  </Select>
-                </Field>
                 <Field label="Urgent">
                   <Select value={cur.urgent === null ? 'auto' : cur.urgent ? 'yes' : 'no'} onValueChange={(v) => set({ urgent: v === 'auto' ? null : v === 'yes' })}>
                     <SelectTrigger className="w-full" aria-label="Urgent"><SelectValue /></SelectTrigger>
@@ -77,7 +70,7 @@ export function TemplatesDialog({ open, onClose }: { open: boolean; onClose: () 
               <Field label="Acceptance criteria"><ListInput label="Criterion" value={cur.checklist} onChange={(v) => set({ checklist: v })} placeholder="Given … when … then …" addLabel="Add item" /></Field>
               <Button variant="ghost" className="justify-self-start text-destructive" onClick={() => removeTemplate(cur.id)}><Trash2 /> Delete template</Button>
             </Section>
-          ) : <Section title="How templates work" className="content-start"><p className="text-sm text-muted-foreground">A template prefills a new task: the start of the title, priority, type, estimate, environment, people, tags, notes and acceptance criteria (never the project or dates). Choose Add template, fill it in, then pick it under Template when you create a task. There are no presets: templates are the ones you create.</p></Section>}
+          ) : <Section title="How templates work" className="content-start"><p className="text-sm text-muted-foreground">A template prefills a new task: the start of the title, priority, estimate, environment, people, tags, notes and acceptance criteria (never the project or dates). Choose Add template, fill it in, then pick it under Template when you create a task. There are no presets: templates are the ones you create.</p></Section>}
         </div>
       </DialogContent>
     </Dialog>

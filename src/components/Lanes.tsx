@@ -112,10 +112,10 @@ export function Matrix({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCrea
   const axis = 'text-xs text-muted-foreground'
   return (
     <Dnd tasks={open} onDrop={drop}>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 overflow-x-auto">
         {focus && <div><button onClick={() => transition(() => setFocus(null))} className="h-8 rounded-lg border px-3 text-sm hover:bg-hover">{t('Show all quadrants')}</button></div>}
         <>
-            <div className="grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-2">
+            <div className="grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-2 max-sm:min-w-[42rem]">
               {!focus && <><span /><span className={cn(axis, 'px-1')}>{t('Urgent')}</span><span className={cn(axis, 'px-1')}>{t('Not urgent')}</span></>}
               {focus ? (
                 <>

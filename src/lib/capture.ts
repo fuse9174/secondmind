@@ -1,15 +1,14 @@
 import { addDays, format, getDay, parseISO, startOfWeek } from 'date-fns'
-import type { Priority, Status, TaskType } from './types'
+import type { Priority, Status } from './types'
 
 export type Captured = {
   title: string; tags: string[]; priority: Priority; urgent: boolean | null; project: string; due: string
   env: string; status: Status | ''; stakeholder: string; approver: string; links: string[]
-  assignee: string; estimate: number | null; type: TaskType; start: string
+  assignee: string; estimate: number | null
 }
 
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 const STATUS: Record<string, Status> = { backlog: 'backlog', todo: 'backlog', progress: 'inprogress', inprogress: 'inprogress', doing: 'inprogress', waiting: 'waiting', blocked: 'waiting', done: 'done' }
-const TYPE: Record<string, TaskType> = { feature: 'feature', feat: 'feature', bug: 'bug', fix: 'bug', chore: 'chore', research: 'research', spike: 'research' }
 const ymd = (d: Date) => format(d, 'yyyy-MM-dd')
 
 /** yyyy-MM-dd for "today", "tomorrow", "in 3d", a weekday name (next one after today), "next mon" (that day next week) or an ISO date; '' if unknown. */
@@ -29,7 +28,7 @@ export function dueFrom(phrase: string, today: string): string {
 }
 
 /**
- * One task per line: `- Fix login start:mon #auth @Billing_API !high due fri env:dev status:progress ask:Ann ok:Bob to:Cid type:bug ~3h link:https://x.y`.
+ * One task per line: `- Fix login #auth @Billing_API !high due fri env:dev status:progress ask:Ann ok:Bob to:Cid ~3h link:https://x.y`.
  * `!` or `!high` high priority, `!low` low, `!!` high and urgent. Underscores in @project and names become spaces.
  * Bullets and numbering are ignored.
  */
@@ -38,7 +37,7 @@ export function parseCapture(text: string, today: string): Captured[] {
   return text.split('\n').flatMap((raw) => {
     let line = raw.trim()
     while (/^([-*•]|\d+[.)]|\[[ xX]?\])\s+/.test(line)) line = line.replace(/^([-*•]|\d+[.)]|\[[ xX]?\])\s+/, '')
-    const c: Captured = { title: '', tags: [], priority: '', urgent: null, project: '', due: '', env: '', status: '', stakeholder: '', approver: '', links: [], assignee: '', estimate: null, type: '', start: '' }
+    const c: Captured = { title: '', tags: [], priority: '', urgent: null, project: '', due: '', env: '', status: '', stakeholder: '', approver: '', links: [], assignee: '', estimate: null }
     const word = (re: RegExp, set: (v: string) => boolean | void) => { line = line.replace(re, (m, lead, v) => (set(v) === false ? m : lead)) }
     word(/(^|\s)due\s+((?:next\s+|in\s+)?\S+)/i, (v) => { c.due = dueFrom(v, today); return !!c.due })
     line = line.replace(/(^|\s)#(\S+)/g, (_, lead, t) => (c.tags.push(t), lead))
@@ -48,9 +47,7 @@ export function parseCapture(text: string, today: string): Captured[] {
     word(/(^|\s)status:(\S+)/i, (v) => { const s = STATUS[v.toLowerCase()]; if (!s) return false; c.status = s })
     word(/(^|\s)ask:(\S+)/i, (v) => { c.stakeholder = sp(v) })
     word(/(^|\s)ok:(\S+)/i, (v) => { c.approver = sp(v) })
-    word(/(^|\s)start:(\S+)/i, (v) => { c.start = dueFrom(v, today); return !!c.start })
     word(/(^|\s)to:(\S+)/i, (v) => { c.assignee = sp(v) })
-    word(/(^|\s)type:(\S+)/i, (v) => { const k = TYPE[v.toLowerCase()]; if (!k) return false; c.type = k })
     word(/(^|\s)~(\d+(?:\.\d+)?)h(?=\s|$)/i, (v) => { c.estimate = +v })
     line = line.replace(/(^|\s)(!!|!low|!high|!)(?=\s|$)/i, (_, lead, p) => { const k = p.toLowerCase(); c.priority = k === '!low' ? 'low' : 'high'; if (k === '!!') c.urgent = true; return lead })
     c.title = line.replace(/\s+/g, ' ').trim()
@@ -58,12 +55,12 @@ export function parseCapture(text: string, today: string): Captured[] {
   })
 }
 
-export type TokenKind = 'project' | 'tag' | 'env' | 'status' | 'person' | 'due' | 'start' | 'priority' | 'link' | 'type' | 'estimate'
+export type TokenKind = 'project' | 'tag' | 'env' | 'status' | 'person' | 'due' | 'priority' | 'link' | 'estimate'
 export type Seg = { text: string; kind?: TokenKind; value?: string }
 
 /** Splits text into plain and token pieces (same rules as parseCapture) so the box can show tokens as chips. */
 export function tokenize(text: string, today: string): Seg[] {
-  const re = /(?<=^|\s)(due[ \t]+(?:next[ \t]+|in[ \t]+)?\S+|#\S+|@\S+|link:\S+|env:\S+|status:\S+|ask:\S+|ok:\S+|to:\S+|start:\S+|type:\S+|~\d+(?:\.\d+)?h|!!|!low|!high|!)(?=\s|$)/gi
+  const re = /(?<=^|\s)(due[ \t]+(?:next[ \t]+|in[ \t]+)?\S+|#\S+|@\S+|link:\S+|env:\S+|status:\S+|ask:\S+|ok:\S+|to:\S+|~\d+(?:\.\d+)?h|!!|!low|!high|!)(?=\s|$)/gi
   const out: Seg[] = []
   let at = 0
   for (const m of text.matchAll(re)) {
@@ -76,8 +73,6 @@ export function tokenize(text: string, today: string): Seg[] {
     else if (l.startsWith('env:')) { kind = 'env'; value = w.slice(4) }
     else if (l.startsWith('status:')) { if (STATUS[l.slice(7)]) { kind = 'status'; value = STATUS[l.slice(7)] } }
     else if (l.startsWith('ask:') || l.startsWith('ok:') || l.startsWith('to:')) kind = 'person'
-    else if (l.startsWith('start:')) { value = w.slice(6); if (dueFrom(value, today)) kind = 'start' }
-    else if (l.startsWith('type:')) { if (TYPE[l.slice(5)]) { kind = 'type'; value = TYPE[l.slice(5)] } }
     else if (l[0] === '~') kind = 'estimate'
     else kind = 'priority'
     if (!kind) continue
@@ -122,11 +117,6 @@ export function suggest(text: string, caret: number, src: Sources): { from: numb
   if (lw.startsWith('env:')) return { from, items: at(w.slice(0, 4), 'env', src.envs, (x) => x) }
   if (lw.startsWith('ask:')) return { from, items: at(w.slice(0, 4), 'person', src.people) }
   if (lw.startsWith('ok:') || lw.startsWith('to:')) return { from, items: at(w.slice(0, 3), 'person', src.people) }
-  if (lw.startsWith('start:')) {
-    const q = lw.slice(6), items = DUE_WORDS.filter((x) => !x.includes(' ') && x.startsWith(q) && x !== q).slice(0, 6).map((x) => ({ label: x, insert: w.slice(0, 6) + x, kind: 'start' as const, value: x }))
-    return items.length ? { from, items } : null
-  }
-  if (lw.startsWith('type:')) return { from, items: ['feature', 'bug', 'chore', 'research'].filter((s) => s.startsWith(lw.slice(5)) && s !== lw.slice(5)).map((s) => ({ label: s, insert: w.slice(0, 5) + s, kind: 'type' as const, value: s })) }
   if (lw.startsWith('status:')) {
     const items = ['backlog', 'progress', 'waiting', 'done'].filter((s) => s.startsWith(lw.slice(7))).map((s) => ({ label: s, insert: w.slice(0, 7) + s, kind: 'status' as const, value: STATUS[s] }))
     return { from, items }
@@ -137,8 +127,8 @@ export function suggest(text: string, caret: number, src: Sources): { from: numb
 
 /** One property the Quick add chips can set on a line; the regex finds the token already there (tags only add). */
 export const SLOTS = {
-  project: /(^|\s)@\S+/, due: /(^|\s)due[ \t]+(?:next[ \t]+|in[ \t]+)?\S+/i, start: /(^|\s)start:\S+/i, priority: /(^|\s)(?:!!|!low|!high|!)(?=\s|$)/i,
-  type: /(^|\s)type:\S+/i, assignee: /(^|\s)to:\S+/i, estimate: /(^|\s)~\d+(?:\.\d+)?h(?=\s|$)/i, env: /(^|\s)env:\S+/i, tag: null,
+  project: /(^|\s)@\S+/, due: /(^|\s)due[ \t]+(?:next[ \t]+|in[ \t]+)?\S+/i, priority: /(^|\s)(?:!!|!low|!high|!)(?=\s|$)/i,
+  assignee: /(^|\s)to:\S+/i, estimate: /(^|\s)~\d+(?:\.\d+)?h(?=\s|$)/i, env: /(^|\s)env:\S+/i, tag: null,
 } as const
 export type Slot = keyof typeof SLOTS
 

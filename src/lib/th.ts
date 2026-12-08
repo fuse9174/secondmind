@@ -584,4 +584,5 @@ export const TH: Record<string, string> = {
   '{n} open in prod': 'เปิดค้างใน prod {n} งาน',
   '{n} open elsewhere that prod depends on': 'เปิดค้างที่อื่นซึ่ง prod พึ่งพา {n} งาน',
   'Not started': 'ยังไม่เริ่ม',
+  'Planned Start and Type fields removed (Started stays: it is stamped automatically when a task moves to In progress), so Quick add start: and type:, the Type filter and Group by type are gone and old backups drop both fields on load; every date now reads like Tue, 8 Dec 2026 and date-times like Tue, 8 Dec 2026, 14:30, kept on one line': 'ลบช่องวันเริ่มตามแผนและประเภทออก (ช่องเริ่มยังอยู่ เพราะระบบบันทึกให้เองเมื่องานเข้าสู่กำลังทำ) จึงไม่มี start: และ type: ใน Quick add ไม่มีตัวกรองประเภทและการจัดกลุ่มตามประเภท และสำรองข้อมูลเก่าจะตัดสองช่องนี้ทิ้งเมื่อโหลด วันที่แสดงเป็น Tue, 8 Dec 2026 และวันเวลาเป็น Tue, 8 Dec 2026, 14:30 อยู่ในบรรทัดเดียว',
 }

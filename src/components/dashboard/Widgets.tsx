@@ -231,7 +231,7 @@ export function Widget({ id, c }: { id: WidgetId; c: Ctx }) {
     )
   }
   if (id === 'needs') return (
-    <Panel title={t('Needs you')} sub={t('Today is {d}', { d: format(parseISO(today), 'yyyy/MM/dd (EEE)') })}>
+    <Panel title={t('Needs you')} sub={t('Today is {d}', { d: format(parseISO(today), 'EEE, d MMM yyyy') })}>
       <Need icon={AlertTriangle} tint="bg-destructive/15 text-destructive" title={t('Overdue')} sub={t('Open tasks past their due date')} count={s.overdue} hint={t('Click to list them.')} onClick={() => c.show(t('Overdue'), [{ key: 'overdue' }])} />
       <Need icon={Clock} tint="bg-q3-dot/15 text-q3-dot" title={t('Due today')} sub={t('Finish before midnight')} count={s.today} hint={t('Click to list them.')} onClick={() => c.show(t('Due today'), [{ key: 'today' }])} />
       <Need icon={Lock} tint="bg-q2-dot/15 text-q2-dot" title={t('Blocked')} sub={t('Waiting on a dependency')} count={s.blocked} hint={t('Click to list them.')} onClick={() => c.show(t('Blocked'), [{ key: 'blocked' }])} />

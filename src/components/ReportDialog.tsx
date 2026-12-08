@@ -11,14 +11,14 @@ import { Count } from './Count'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const pct = (n: number | null) => (n === null ? '–' : `${Math.round(n * 100)}%`)
-const d = (iso: string) => (iso ? format(new Date(iso), 'yyyy/MM/dd') : '')
+const d = (iso: string) => (iso ? format(new Date(iso), 'EEE, d MMM yyyy') : '')
 
 async function downloadExcel(r: Report, k: Kpis) {
   const bold = (value: string) => ({ value, fontWeight: 'bold' as const })
   const dateCell = (iso: string, fmt: string) => (iso ? { type: Date, value: new Date(iso), format: fmt } : null)
   const summary = [
     [bold(`Completed tasks ${r.year}`)],
-    ['Generated', format(new Date(), 'yyyy/MM/dd')],
+    ['Generated', format(new Date(), 'EEE, d MMM yyyy')],
     ['Total completed', r.total],
     ['On-time rate', pct(k.onTimeRate)], ['Median cycle time', fmtHours(k.medianHours)], ['Average cycle time', fmtHours(k.avgHours)],
     ['High-priority share', pct(k.highShare)], ['Average per month', Math.round(k.perMonth * 10) / 10], ['Created in year', k.created],
@@ -61,7 +61,7 @@ function Summary({ r, k }: { r: Report; k: Kpis }) {
     <div className="grid gap-5 text-sm">
       <div>
         <p className="text-2xl tracking-tight">{r.total} tasks completed in {r.year}</p>
-        <p className="text-xs text-muted-foreground">Generated {format(new Date(), 'yyyy/MM/dd')}{r.skipped > 0 && ` · ${r.skipped} done without any date left out`}</p>
+        <p className="text-xs text-muted-foreground">Generated {format(new Date(), 'EEE, d MMM yyyy')}{r.skipped > 0 && ` · ${r.skipped} done without any date left out`}</p>
       </div>
       <section aria-label="Key numbers" className="break-inside-avoid">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

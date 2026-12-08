@@ -84,7 +84,7 @@ export function FloatingClock() {
             <div className="px-3 pb-3">
               <p className="font-mono text-2xl tabular-nums">{time}</p>
               <div className="mt-1 flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">{format(now, 'yyyy/MM/dd')}</span>
+                <span className="text-xs text-muted-foreground">{format(now, 'EEE, d MMM yyyy')}</span>
                 <Button variant="outline" size="sm" className="h-7 rounded-lg px-2" onClick={() => setBreak(true)}><Coffee />{t('Break')}</Button>
               </div>
             </div>

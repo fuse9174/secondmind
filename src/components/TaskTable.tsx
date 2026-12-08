@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useT } from '@/lib/i18n'
 import { releaseOf } from '@/lib/projects'
 import { checklistProgress, quadrantOf } from '@/lib/tasks'
-import { QUADRANTS, STATUSES, TYPES, type Status, type Task } from '@/lib/types'
+import { QUADRANTS, STATUSES, type Status, type Task } from '@/lib/types'
 import { cn, fd, transition } from '@/lib/utils'
 import { useStore } from '@/store'
 import { Count } from './Count'
@@ -53,14 +53,7 @@ function Panel({ id, onClose, onOpen }: { id: string; onClose: () => void; onOpe
             <SelectContent><SelectItem value="high">{t('High')}</SelectItem><SelectItem value="low">{t('Low')}</SelectItem><SelectItem value="none">{t('None')}</SelectItem></SelectContent>
           </Select>
         ))}
-        {row(t('Start'), <DateField className="h-8" label={t('Start')} value={task.start} onChange={(v) => patch(task.id, { start: v })} />)}
         {row(t('Due'), <DateField className="h-8" label={t('Due')} value={task.due} onChange={(v) => patch(task.id, { due: v })} />)}
-        {row(t('Type'), (
-          <Select value={task.type || 'none'} onValueChange={(v) => patch(task.id, { type: v === 'none' ? '' : (v as Task['type']) })}>
-            <SelectTrigger size="sm" className="h-8 w-full" aria-label={t('Type')}><SelectValue /></SelectTrigger>
-            <SelectContent>{TYPES.map((x) => <SelectItem key={x.id} value={x.id}>{t(x.label)}</SelectItem>)}<SelectItem value="none">{t('None')}</SelectItem></SelectContent>
-          </Select>
-        ))}
         {row(t('Estimate'), <Input type="number" min={0} step={0.5} className="h-8 font-mono" aria-label={t('Estimate in hours')} placeholder="—" value={task.estimate ?? ''} onChange={(e) => patch(task.id, { estimate: e.target.value === '' ? null : Math.max(0, +e.target.value) })} />)}
         {row(t('Assignee'), pick('assignee', people))}
         {row(t('Project'), <Combobox className="h-8" label={t('Project')} value={task.project} options={uniq([...Object.keys(projects), ...all.map((x) => x.project)])} placeholder="—" onChange={(v) => patch(task.id, { project: v, dependsOn: task.dependsOn.filter((id) => (all.find((x) => x.id === id)?.project ?? v) === v) })} />)}

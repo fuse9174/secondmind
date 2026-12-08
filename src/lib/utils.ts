@@ -35,6 +35,6 @@ export function download(name: string, text: string, type: string) {
 }
 
 /** Display format for a stored yyyy-MM-dd date (storage stays ISO so sorting and old backups keep working). */
-export const fd = (iso: string) => (iso ? format(iso.length > 10 ? new Date(iso) : parseISO(iso), 'yyyy/MM/dd') : '')
+export const fd = (iso: string) => (iso ? format(iso.length > 10 ? new Date(iso) : parseISO(iso), 'EEE, d MMM yyyy') : '')
 /** Date and time for a stored ISO timestamp. */
-export const fdt = (iso: string) => (iso ? format(new Date(iso), 'yyyy/MM/dd HH:mm') : '')
+export const fdt = (iso: string) => (iso ? format(new Date(iso), 'EEE, d MMM yyyy, HH:mm') : '')

@@ -10,7 +10,7 @@ import { Section } from '@/components/ui/section'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { releaseOf } from '@/lib/projects'
 import { checklistProgress, fmtDuration, isStale, isUrgent, linkKind, statusTrail, waitingDays } from '@/lib/tasks'
-import { STATUSES, TYPES, type LogKind, type Task } from '@/lib/types'
+import { STATUSES, type LogKind, type Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
 import { useT } from '@/lib/i18n'
 import { useStore } from '@/store'
@@ -130,9 +130,7 @@ export function TaskDetail({ task: t, onEdit, onDuplicate }: { task: Task; onEdi
         <Section title="Details"><dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
           <Item label="Priority">{t.priority === 'high' ? 'High' : t.priority === 'low' ? 'Low' : ''}</Item>
           <Item label="Urgent">{urgent ? 'Yes' : 'No'}{t.urgent === null && ` (auto, ${settings.urgentDays}d)`}</Item>
-          <Item label="Start">{t.start && fd(t.start)}</Item>
           <Item label="Due">{t.due && fd(t.due)}</Item>
-          <Item label="Type">{TYPES.find((x) => x.id === t.type)?.label}</Item>
           <Item label="Estimate">{t.estimate !== null && `${t.estimate}h`}</Item>
           <Item label="Assignee">{t.assignee}</Item>
           <Item label="Project">{t.project}</Item>

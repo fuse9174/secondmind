@@ -110,7 +110,7 @@ export default function App() {
     }
   }
   const stale = backupStale(settings.lastBackup, new Date())
-  const lastBackup = settings.lastBackup ? format(new Date(settings.lastBackup), 'yyyy/MM/dd HH:mm') : t('never')
+  const lastBackup = settings.lastBackup ? format(new Date(settings.lastBackup), 'EEE, d MMM yyyy, HH:mm') : t('never')
 
   return (
     <MotionConfig reducedMotion="user"><LazyMotion features={domAnimation} strict>
@@ -176,7 +176,7 @@ export default function App() {
         <header className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-3">
           <h1 className="mr-auto text-4xl tracking-tight">{t(view)}</h1>
           <button onClick={() => setClock({ hidden: !settings.clock.hidden })} aria-pressed={!settings.clock.hidden} title={settings.clock.hidden ? t('Show clock') : t('Hide clock')} aria-label={settings.clock.hidden ? t('Show clock') : t('Hide clock')}
-            className="float inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'yyyy/MM/dd')}<Weather /></button>
+            className="float inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'EEE, d MMM yyyy')}<Weather /></button>
           <ThemeToggle />
           <Bell onOpen={(id) => { const t = useStore.getState().tasks.find((x) => x.id === id); if (t) open(t) }} />
           {view !== 'Tools' && (

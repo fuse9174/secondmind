@@ -11,7 +11,7 @@ import { today } from './TaskCard'
 import type { Task } from '@/lib/types'
 
 const VIEWS = ['Matrix', 'Table', 'Board', 'Dependencies', 'Done'] as const
-const MODES: [GroupMode, string][] = [['week', 'Due week'], ['priority', 'Priority'], ['status', 'Status'], ['project', 'Project'], ['release', 'Release'], ['assignee', 'Assignee'], ['type', 'Type']]
+const MODES: [GroupMode, string][] = [['week', 'Due week'], ['priority', 'Priority'], ['status', 'Status'], ['project', 'Project'], ['release', 'Release'], ['assignee', 'Assignee']]
 
 function GroupedTable({ onOpen }: { onOpen: (t: Task) => void }) {
   const t = useT()

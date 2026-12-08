@@ -31,7 +31,7 @@ export function DrillDialog({ drill: d, onClose, onOpen }: { drill: Drill; onClo
               <ul>
                 {s.list.map((x) => (
                   <li key={x.id}>
-                    <button onClick={() => { onClose(); onOpen(x) }} className="grid w-full grid-cols-[minmax(0,1fr)_6.5rem_5.5rem] items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover-row sm:grid-cols-[minmax(0,1fr)_6.5rem_7rem_5.5rem]">
+                    <button onClick={() => { onClose(); onOpen(x) }} className="grid w-full grid-cols-[minmax(0,1fr)_6.5rem_8rem] items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover-row sm:grid-cols-[minmax(0,1fr)_6.5rem_7rem_8rem]">
                       <span className="truncate">{x.title}</span>
                       <StatusChip status={x.status} />
                       <span className="hidden truncate text-xs text-muted-foreground sm:block">{x.project}</span>
