@@ -215,7 +215,7 @@ export default function App() {
                 )}
                 {/* the Projects page itself, with a shortcut to each recently active project below */}
                 <div className="relative">
-                  <button onClick={() => go('Projects')} aria-current={view === 'Projects' && !recent.includes(project) ? 'page' : undefined} title={t('All projects')} className={cn(navRow, view === 'Projects' && !recent.includes(project) && navOn)}>
+                  <button onClick={() => go('Projects')} aria-current={view === 'Projects' ? 'page' : undefined} title={t('All projects')} className={cn(navRow, view === 'Projects' && navOn)}>
                     <FolderKanban className="size-4 shrink-0" /><span className={navLabel}>{t('Projects')}</span>
                   </button>
                   {recent.length > 0 && <button onClick={() => setSettings({ projectsOpen: !projectsOpen })} aria-expanded={projectsOpen} aria-label={t(projectsOpen ? 'Hide projects' : 'Show projects')} title={t(projectsOpen ? 'Hide projects' : 'Show projects')} className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 group-data-[min=true]/side:lg:hidden place-items-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground max-lg:hidden group-data-[min=true]/side:hidden"><ChevronDown className={cn('size-4 transition-transform', !projectsOpen && '-rotate-90')} /></button>}

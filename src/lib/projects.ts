@@ -2,9 +2,9 @@ import { addDays, format, parseISO } from 'date-fns'
 import { isBlocked, isStale } from './tasks'
 import type { ProjectConfig, Task } from './types'
 
-/** Muted swatches: dark text (#1c1c1e) stays above 4.5:1 on a 22% tint of each. */
-export const PALETTE = ['#c2410c', '#2563a8', '#a16207', '#5c7a62', '#7a4a8c', '#b4476b', '#0f766e', '#64748b', '#8a5a3c', '#4d7c0f']
-export const PALETTE_NAMES = ['Clay', 'Ink', 'Ochre', 'Sage', 'Plum', 'Rose', 'Teal', 'Slate', 'Umber', 'Moss']
+/** Clean mid-tone swatches that read on both themes; dark text (#1c1c1e) stays above 4.5:1 on a 22% tint of each. */
+export const PALETTE = ['#f0603a', '#e8a317', '#65b32e', '#10a37f', '#0ea5c6', '#3b82f6', '#6366f1', '#8b5cf6', '#ec4899', '#64748b']
+export const PALETTE_NAMES = ['Coral', 'Amber', 'Lime', 'Emerald', 'Cyan', 'Blue', 'Indigo', 'Violet', 'Pink', 'Slate']
 /** How a project colour tints a card: over the light card in light mode, over the near-white card in dark mode (see .proj-card in index.css). */
 export const tint = (color: string, dark: boolean) => `color-mix(in oklab, ${color} 22%, ${dark ? '#d8d8d5' : '#f3f3f1'})`
 export const PROJECT_STATUSES: { id: ProjectConfig['status']; label: string; hex: string }[] = [

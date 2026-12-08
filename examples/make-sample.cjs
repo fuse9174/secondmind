@@ -138,17 +138,17 @@ function build(today = new Date().toISOString().slice(0, 10)) {
 
   const project = (color, description, status, release) => ({ color, description, status, release })
   const projects = {
-    'Billing API': project('#2563a8', 'Invoices and payments service', 'active', 'v2.4'),
-    Website: project('#b4476b', 'Marketing site redesign', 'active', 'v2.4'),
-    Analytics: project('#0f766e', 'Dashboards and the data export', 'active', 'v2.4'),
-    Infra: project('#5c7a62', 'Cloud migration and monitoring', 'active', 'v2.5'),
-    'Mobile app': project('#a16207', 'iOS and Android app', 'active', 'v2.5'),
-    'Data Platform': project('#7a4a8c', 'New warehouse and pipelines', 'planned', 'v3.0'),
-    'Partner Portal': project('#4d7c0f', 'Partner API and SDK', 'active', 'v2.3'),
-    'Legacy Portal': project('#8a5a3c', 'Sunset of the old portal', 'done', 'v1.9'),
-    Support: project('#c2410c', 'Helpdesk macros and runbooks', 'active', ''),
+    'Billing API': project('#3b82f6', 'Invoices and payments service', 'active', 'v2.4'),
+    Website: project('#ec4899', 'Marketing site redesign', 'active', 'v2.4'),
+    Analytics: project('#0ea5c6', 'Dashboards and the data export', 'active', 'v2.4'),
+    Infra: project('#10a37f', 'Cloud migration and monitoring', 'active', 'v2.5'),
+    'Mobile app': project('#e8a317', 'iOS and Android app', 'active', 'v2.5'),
+    'Data Platform': project('#8b5cf6', 'New warehouse and pipelines', 'planned', 'v3.0'),
+    'Partner Portal': project('#65b32e', 'Partner API and SDK', 'active', 'v2.3'),
+    'Legacy Portal': project('#6366f1', 'Sunset of the old portal', 'done', 'v1.9'),
+    Support: project('#f0603a', 'Helpdesk macros and runbooks', 'active', ''),
     Personal: project('#64748b', '', 'active', ''),
-    'Research Lab': project('#c2410c', 'Configured but no tasks yet', 'planned', ''),
+    'Research Lab': project('#f0603a', 'Configured but no tasks yet', 'planned', ''),
   }
   const phase = (n, name, s, e) => ({ id: `ph${n}`, name, start: day(s), end: day(e) })
   const releases = {

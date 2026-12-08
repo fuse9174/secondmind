@@ -173,11 +173,14 @@ html { scrollbar-gutter: stable; }
 @utility hover-lift { transition: transform 150ms, box-shadow 150ms, border-color 150ms; &:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--foreground) 40%, transparent); box-shadow: 0 2px 4px rgb(0 0 0 / 0.1), 0 16px 28px -8px rgb(0 0 0 / 0.32); } }
 @media (prefers-reduced-motion: reduce) { .hover-lift:hover { transform: none; } }
 
+/* Light mode keeps panels at least 60% solid so text stays readable at the lowest Opacity; dark mode has no floor */
+:root { --panel-floor: 0.6; }
+.dark { --panel-floor: 0; }
 /* Panels: the card colour at the user's Opacity setting (--panel-a is set from Settings), so the glow shows through a little */
-.panel { background-color: color-mix(in oklab, var(--card) calc(var(--panel-a, 1) * 100%), transparent); }
-.panel-pop { background-color: color-mix(in oklab, var(--popover) calc(var(--panel-a, 1) * 100%), transparent); backdrop-filter: blur(10px); }
-.panel-dialog { background-color: color-mix(in oklab, var(--card) calc(var(--panel-a, 1) * 100%), transparent); backdrop-filter: blur(10px); }
-.panel-raised { background-color: color-mix(in oklab, var(--card-raised) calc(var(--panel-a, 1) * 100%), transparent); }
+.panel { background-color: color-mix(in oklab, var(--card) calc(max(var(--panel-a, 1), var(--panel-floor, 0)) * 100%), transparent); }
+.panel-pop { background-color: color-mix(in oklab, var(--popover) calc(max(var(--panel-a, 1), var(--panel-floor, 0)) * 100%), transparent); backdrop-filter: blur(10px); }
+.panel-dialog { background-color: color-mix(in oklab, var(--card) calc(max(var(--panel-a, 1), var(--panel-floor, 0)) * 100%), transparent); backdrop-filter: blur(10px); }
+.panel-raised { background-color: color-mix(in oklab, var(--card-raised) calc(max(var(--panel-a, 1), var(--panel-floor, 0)) * 100%), transparent); }
 
 /* Page glow that follows the pointer: a warm tint in light mode, a calm blue in dark mode, never bright */
 .glow { background: radial-gradient(38rem circle at var(--mx, 70%) var(--my, 25%), color-mix(in oklab, var(--primary) 13%, transparent), transparent 70%); }

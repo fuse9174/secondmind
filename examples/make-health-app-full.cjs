@@ -111,11 +111,11 @@ function extend(base) {
     ...base.projects,
     'iOS App': { ...base.projects['iOS App'], pinned: true },
     Launch: { ...base.projects.Launch, pinned: true },
-    'Mobile onboarding revamp': proj('#7a4a8c', 'First-run flow, consent order and onboarding analytics', 'active', 'v0.9 Public beta'),
-    Wearables: proj('#0f766e', 'Apple Watch: no tasks yet, kept for the roadmap', 'planned', ''),
-    Accessibility: proj('#5c7a62', 'VoiceOver, Dynamic Type and chart alternatives', 'active', 'v0.7 Accessibility'),
-    Localisation: proj('#8a5a3c', 'Thai and German app and store listing', 'active', 'v0.8 Localisation'),
-    Hotfixes: proj('#b4476b', 'Production fixes outside the normal schedule', 'active', 'v0.9.1 Hotfix'),
+    'Mobile onboarding revamp': proj('#8b5cf6', 'First-run flow, consent order and onboarding analytics', 'active', 'v0.9 Public beta'),
+    Wearables: proj('#0ea5c6', 'Apple Watch: no tasks yet, kept for the roadmap', 'planned', ''),
+    Accessibility: proj('#10a37f', 'VoiceOver, Dynamic Type and chart alternatives', 'active', 'v0.7 Accessibility'),
+    Localisation: proj('#6366f1', 'Thai and German app and store listing', 'active', 'v0.8 Localisation'),
+    Hotfixes: proj('#ec4899', 'Production fixes outside the normal schedule', 'active', 'v0.9.1 Hotfix'),
     Telemetry: proj('#64748b', 'Crash and usage reporting without personal data', 'done', 'v2.0 Platform'), // release without a saved config
   }
 

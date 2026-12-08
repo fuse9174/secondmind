@@ -74,6 +74,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v57
+- Sidebar: **Projects** is highlighted while a pinned project is open (same as Releases). New project colours (clean mid-tones for light and dark); existing projects keep the colour they have until you pick another.
+- Dashboard widget cards follow **Opacity**. In light mode the effective opacity never drops below 60% so text stays readable (dark mode goes all the way down to 30%).
+
 ## v56
 - Popovers, select lists, search results and all dialogs follow the **Opacity** setting (with a soft blur). Scrollbars are inset so they never touch rounded corners or borders.
 

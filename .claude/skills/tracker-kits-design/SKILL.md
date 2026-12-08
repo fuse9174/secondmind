@@ -208,3 +208,4 @@ Environments are shown in pipeline order (dev, staging, prod) as filled cards wi
 - One **Opacity** setting drives `--panel-a`; use the `.panel` / `.panel-raised` classes (not `bg-card`) on page panels and floating chrome only. Charts, cards, widgets, bars stay solid.
 - Chevrons in a column share one `right-2` position. Resizing a table column updates the `<col>` live; long cells end with an ellipsis.
 - Popups (popover, select, dialog, search list) use `.panel-pop` / `.panel-dialog` (opacity from `--panel-a` + blur). Scrollbar track is inset 12px and the thumb has a 3px transparent border so it clears rounded corners.
+- Light mode floors panel opacity at 60% (`--panel-floor`), dark mode has none. Project swatches are clean mid-tones, not earth tones.

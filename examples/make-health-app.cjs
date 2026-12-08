@@ -168,14 +168,14 @@ function build() {
   const project = (color, description, status, release) => ({ color, description, status, release })
   const projects = {
     Discovery: project('#64748b', 'Research, interviews and MVP scope', 'done', 'v0.1 Alpha'),
-    Design: project('#b4476b', 'UX, design system and prototype', 'done', 'v0.1 Alpha'),
-    Compliance: project('#7a4a8c', 'Privacy, legal and App Store rules', 'active', 'v1.0 App Store'),
-    Backend: project('#2563a8', 'API, sync, security and infrastructure', 'active', 'v0.5 Beta'),
-    'iOS App': project('#a16207', 'SwiftUI app and HealthKit', 'active', 'v1.0 App Store'),
-    Insights: project('#0f766e', 'Sleep score and weekly insights', 'active', 'v1.0 App Store'),
-    'QA and Beta': project('#5c7a62', 'Test plan, TestFlight and public beta', 'active', 'v0.9 Public beta'),
-    Launch: project('#c2410c', 'Store listing, submission and launch day', 'active', 'v1.0 App Store'),
-    Android: project('#4d7c0f', 'After 1.0: research only', 'planned', ''),
+    Design: project('#ec4899', 'UX, design system and prototype', 'done', 'v0.1 Alpha'),
+    Compliance: project('#8b5cf6', 'Privacy, legal and App Store rules', 'active', 'v1.0 App Store'),
+    Backend: project('#3b82f6', 'API, sync, security and infrastructure', 'active', 'v0.5 Beta'),
+    'iOS App': project('#e8a317', 'SwiftUI app and HealthKit', 'active', 'v1.0 App Store'),
+    Insights: project('#0ea5c6', 'Sleep score and weekly insights', 'active', 'v1.0 App Store'),
+    'QA and Beta': project('#10a37f', 'Test plan, TestFlight and public beta', 'active', 'v0.9 Public beta'),
+    Launch: project('#f0603a', 'Store listing, submission and launch day', 'active', 'v1.0 App Store'),
+    Android: project('#65b32e', 'After 1.0: research only', 'planned', ''),
   }
   const phase = (n, name, start, end) => ({ id: `ph${n}`, name, start, end })
   const approval = (n, label, d) => ({ id: `a${n}`, label, done: d })

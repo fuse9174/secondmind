@@ -49,7 +49,7 @@ function useCountUp(to: number) {
 
 function Panel({ title, sub, action, className, children }: { title: React.ReactNode; sub?: string; action?: React.ReactNode; className?: string; children: React.ReactNode }) {
   return (
-    <section className={cn('float h-full rounded-2xl border border-section bg-card p-5', className)}>
+    <section className={cn('float h-full panel rounded-2xl border border-section p-5', className)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0"><h3 className="text-base font-medium">{title}</h3>{sub && <p className="text-xs text-muted-foreground">{sub}</p>}</div>
         {action}
@@ -63,7 +63,7 @@ function Tile({ label, value, note, tone, hint, onClick }: { label: string; valu
   const n = useCountUp(value)
   return (
     <Hint text={hint}>
-      <button onClick={onClick} className="float flex h-full min-h-36 w-full flex-col items-start rounded-2xl border border-section bg-card p-5 text-left transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:outline-none">
+      <button onClick={onClick} className="float flex h-full min-h-36 w-full flex-col items-start panel rounded-2xl border border-section p-5 text-left transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:outline-none">
         <span className="text-sm text-muted-foreground">{label}</span>
         <span className={cn('mt-2 font-mono text-5xl tracking-tighter', tone)} aria-label={`${label}: ${value}`}>{n}</span>
         <span className="mt-auto pt-2 text-xs text-muted-foreground">{note}</span>

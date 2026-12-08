@@ -6268,81 +6268,81 @@
       "release": "v0.1 Alpha"
     },
     "Design": {
-      "color": "#b4476b",
+      "color": "#ec4899",
       "description": "UX, design system and prototype",
       "status": "done",
       "release": "v0.1 Alpha"
     },
     "Compliance": {
-      "color": "#7a4a8c",
+      "color": "#8b5cf6",
       "description": "Privacy, legal and App Store rules",
       "status": "active",
       "release": "v1.0 App Store"
     },
     "Backend": {
-      "color": "#2563a8",
+      "color": "#3b82f6",
       "description": "API, sync, security and infrastructure",
       "status": "active",
       "release": "v0.5 Beta"
     },
     "iOS App": {
-      "color": "#a16207",
+      "color": "#e8a317",
       "description": "SwiftUI app and HealthKit",
       "status": "active",
       "release": "v1.0 App Store",
       "pinned": true
     },
     "Insights": {
-      "color": "#0f766e",
+      "color": "#0ea5c6",
       "description": "Sleep score and weekly insights",
       "status": "active",
       "release": "v1.0 App Store"
     },
     "QA and Beta": {
-      "color": "#5c7a62",
+      "color": "#10a37f",
       "description": "Test plan, TestFlight and public beta",
       "status": "active",
       "release": "v0.9 Public beta"
     },
     "Launch": {
-      "color": "#c2410c",
+      "color": "#f0603a",
       "description": "Store listing, submission and launch day",
       "status": "active",
       "release": "v1.0 App Store",
       "pinned": true
     },
     "Android": {
-      "color": "#4d7c0f",
+      "color": "#65b32e",
       "description": "After 1.0: research only",
       "status": "planned",
       "release": ""
     },
     "Mobile onboarding revamp": {
-      "color": "#7a4a8c",
+      "color": "#8b5cf6",
       "description": "First-run flow, consent order and onboarding analytics",
       "status": "active",
       "release": "v0.9 Public beta"
     },
     "Wearables": {
-      "color": "#0f766e",
+      "color": "#0ea5c6",
       "description": "Apple Watch: no tasks yet, kept for the roadmap",
       "status": "planned",
       "release": ""
     },
     "Accessibility": {
-      "color": "#5c7a62",
+      "color": "#10a37f",
       "description": "VoiceOver, Dynamic Type and chart alternatives",
       "status": "active",
       "release": "v0.7 Accessibility"
     },
     "Localisation": {
-      "color": "#8a5a3c",
+      "color": "#6366f1",
       "description": "Thai and German app and store listing",
       "status": "active",
       "release": "v0.8 Localisation"
     },
     "Hotfixes": {
-      "color": "#b4476b",
+      "color": "#ec4899",
       "description": "Production fixes outside the normal schedule",
       "status": "active",
       "release": "v0.9.1 Hotfix"

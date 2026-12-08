@@ -3120,55 +3120,55 @@
   },
   "projects": {
     "Billing API": {
-      "color": "#2563a8",
+      "color": "#3b82f6",
       "description": "Invoices and payments service",
       "status": "active",
       "release": "v2.4"
     },
     "Website": {
-      "color": "#b4476b",
+      "color": "#ec4899",
       "description": "Marketing site redesign",
       "status": "active",
       "release": "v2.4"
     },
     "Analytics": {
-      "color": "#0f766e",
+      "color": "#0ea5c6",
       "description": "Dashboards and the data export",
       "status": "active",
       "release": "v2.4"
     },
     "Infra": {
-      "color": "#5c7a62",
+      "color": "#10a37f",
       "description": "Cloud migration and monitoring",
       "status": "active",
       "release": "v2.5"
     },
     "Mobile app": {
-      "color": "#a16207",
+      "color": "#e8a317",
       "description": "iOS and Android app",
       "status": "active",
       "release": "v2.5"
     },
     "Data Platform": {
-      "color": "#7a4a8c",
+      "color": "#8b5cf6",
       "description": "New warehouse and pipelines",
       "status": "planned",
       "release": "v3.0"
     },
     "Partner Portal": {
-      "color": "#4d7c0f",
+      "color": "#65b32e",
       "description": "Partner API and SDK",
       "status": "active",
       "release": "v2.3"
     },
     "Legacy Portal": {
-      "color": "#8a5a3c",
+      "color": "#6366f1",
       "description": "Sunset of the old portal",
       "status": "done",
       "release": "v1.9"
     },
     "Support": {
-      "color": "#c2410c",
+      "color": "#f0603a",
       "description": "Helpdesk macros and runbooks",
       "status": "active",
       "release": ""
@@ -3180,7 +3180,7 @@
       "release": ""
     },
     "Research Lab": {
-      "color": "#c2410c",
+      "color": "#f0603a",
       "description": "Configured but no tasks yet",
       "status": "planned",
       "release": ""
