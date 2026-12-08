@@ -557,5 +557,5 @@ export const TH: Record<string, string> = {
   'Days without an update': 'จำนวนวันที่ไม่มีความคืบหน้า',
   'Rewrites a JSON file you choose when data changes.': 'เขียนทับไฟล์ JSON ที่คุณเลือกทุกครั้งที่ข้อมูลเปลี่ยน',
   'People named on tasks are added here.': 'คนที่ระบุในงานจะถูกเพิ่มที่นี่',
-  "Page polish: Settings regrouped into one list with unit-aware steppers and a full-width slider, Contacts edit icon is a pencil and rows no longer squeeze names on phones, Overview upcoming list keeps titles readable on phones and the burn chart's last date is no longer cut off": 'ปรับแต่งหน้า: การตั้งค่าจัดเป็นรายการเดียวพร้อมตัวปรับตามหน่วยและแถบเลื่อนเต็มความกว้าง ไอคอนแก้ไขในรายชื่อเป็นดินสอและชื่อไม่ถูกบีบบนมือถือ รายการงานที่ใกล้ถึงในภาพรวมอ่านชื่อได้บนมือถือ และวันที่สุดท้ายของกราฟไม่ถูกตัด',
+  "Page polish: Settings regrouped into one list with unit-aware steppers and a full-width slider, Contacts edit icon is a pencil and rows no longer squeeze names on phones, Overview upcoming list keeps titles readable on phones and the last date on the burn chart is no longer cut off": 'ปรับแต่งหน้า: การตั้งค่าจัดเป็นรายการเดียวพร้อมตัวปรับตามหน่วยและแถบเลื่อนเต็มความกว้าง ไอคอนแก้ไขในรายชื่อเป็นดินสอและชื่อไม่ถูกบีบบนมือถือ รายการงานที่ใกล้ถึงในภาพรวมอ่านชื่อได้บนมือถือ และวันที่สุดท้ายของกราฟไม่ถูกตัด',
 }
