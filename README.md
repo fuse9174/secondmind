@@ -75,7 +75,7 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
 ## v55
-- Sidebar: minimised rail like a classic icon rail. The app logo expands it (no separate arrow); when open, a small `<` next to the name collapses it. 40px centred items with tooltips, short dividers, and pinned projects, releases and saved views as letter chips. All chevrons line up.
+- Sidebar: minimised rail like a classic icon rail. The app logo expands it (no separate arrow); when open, a small `<` next to the name collapses it. 40px centred items with tooltips, short dividers, icons that never shift while animating, and pinned projects, releases and saved views as colour dots. All chevrons line up.
 - **Opacity** (Settings, was Minimap opacity) now also sets the transparency of page panels and the floating clock, so the glow shows through. Charts, cards, widgets and timeline bars stay solid.
 - Display menu follows the tab: table columns in table order (incl. Estimate) or card fields. Filter menu and Changelog Export buttons redesigned.
 - Table: columns follow the pointer while resizing, wider handle, double click resets, reordering tints the column. New tab icon.

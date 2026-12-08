@@ -173,7 +173,7 @@ export default function App() {
     <Glow />
     <div className={cn('app-shell min-h-screen lg:grid lg:transition-[grid-template-columns] lg:duration-300 lg:ease-out', min ? 'lg:grid-cols-[72px_1fr]' : 'lg:grid-cols-[256px_1fr]')}>
       <aside data-min={min} style={{ viewTransitionName: 'sidebar' }} className="group/side flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:overflow-x-hidden lg:p-4">
-        <div className="flex items-center gap-2.5 py-2 pl-3 lg:mb-2 lg:h-10 lg:gap-3 lg:overflow-hidden lg:whitespace-nowrap lg:py-0 lg:pl-1.5 group-data-[min=true]/side:lg:justify-center group-data-[min=true]/side:lg:pl-0">
+        <div className="flex items-center gap-2.5 py-2 pl-3 lg:mb-2 lg:h-10 lg:gap-3 lg:overflow-hidden lg:whitespace-nowrap lg:py-0 lg:pl-1">
           {(() => {
             const logo = <button onClick={() => min && setSettings({ sidebarMin: false })} aria-label={min ? t('Expand menu') : t('Tracker kits')} tabIndex={min ? 0 : -1}
               className={cn('grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-sm text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none', min ? 'cursor-pointer' : 'cursor-default')}>T</button>
@@ -181,7 +181,7 @@ export default function App() {
           })()}
           <span className={cn('text-lg', navLabel)}>{t('Tracker kits')}</span>
           <button onClick={() => setSettings({ sidebarMin: true })} aria-label={t('Collapse menu')} title={t('Collapse menu')}
-            className="ml-auto grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none max-lg:hidden group-data-[min=true]/side:lg:hidden"><ChevronLeft className="size-4" /></button>
+            className="ml-auto grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none max-lg:hidden transition-opacity group-data-[min=true]/side:lg:pointer-events-none group-data-[min=true]/side:lg:opacity-0"><ChevronLeft className="size-4" /></button>
         </div>
         <nav className="flex w-full gap-1 overflow-x-auto lg:flex-col lg:overflow-visible" aria-label={t('Views')}>
           {GROUPS.map((g, i) => (
@@ -201,7 +201,7 @@ export default function App() {
               <div className="flex gap-1 max-lg:ml-1 max-lg:border-l max-lg:pl-1 lg:mt-2 lg:flex-col lg:border-t lg:pt-3 group-data-[min=true]/side:lg:mx-2.5">
                 {views.length > 0 && (
                   <>
-                    <div className={cn('relative', navLabel)}>
+                    <div className={cn('relative group-data-[min=true]/side:lg:hidden', navLabel)}>
                       <p className="px-3 text-xs text-muted-foreground group-data-[min=true]/side:lg:hidden">{t('Views')}</p>
                       <button onClick={() => setSettings({ viewsOpen: !viewsOpen })} aria-expanded={viewsOpen} aria-label={t(viewsOpen ? 'Hide views' : 'Show views')} title={t(viewsOpen ? 'Hide views' : 'Show views')} className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 group-data-[min=true]/side:lg:hidden place-items-center rounded-full text-muted-foreground hover:bg-hover hover:text-foreground max-lg:hidden"><ChevronDown className={cn('size-4 transition-transform', !viewsOpen && '-rotate-90')} /></button>
                     </div>
