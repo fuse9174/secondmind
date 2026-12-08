@@ -173,7 +173,7 @@ export default function App() {
     <Glow />
     <div className={cn('app-shell min-h-screen lg:grid lg:transition-[grid-template-columns] lg:duration-300 lg:ease-out', min ? 'lg:grid-cols-[72px_1fr]' : 'lg:grid-cols-[256px_1fr]')}>
       <aside data-min={min} style={{ viewTransitionName: 'sidebar' }} className="group/side flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:overflow-x-hidden lg:p-4">
-        <div className="flex items-center gap-2.5 py-2 pl-3 lg:mb-2 lg:h-10 lg:gap-3 lg:overflow-hidden lg:whitespace-nowrap lg:py-0 lg:pl-1">
+        <div className="flex items-center gap-2.5 py-2 pl-3 lg:mb-2 lg:h-10 lg:shrink-0 lg:gap-3 lg:overflow-hidden lg:whitespace-nowrap lg:py-0 lg:pl-1">
           {(() => {
             const logo = <button onClick={() => min && setSettings({ sidebarMin: false })} aria-label={min ? t('Expand menu') : t('Tracker kits')} tabIndex={min ? 0 : -1}
               className={cn('grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-sm text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none', min ? 'cursor-pointer' : 'cursor-default')}>T</button>
@@ -183,10 +183,10 @@ export default function App() {
           <button onClick={() => setSettings({ sidebarMin: true })} aria-label={t('Collapse menu')} title={t('Collapse menu')}
             className="ml-auto grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none max-lg:hidden transition-opacity group-data-[min=true]/side:lg:pointer-events-none group-data-[min=true]/side:lg:opacity-0"><ChevronLeft className="size-4" /></button>
         </div>
-        <nav className="flex w-full gap-1 overflow-x-auto lg:flex-col lg:overflow-visible" aria-label={t('Views')}>
+        <nav className="flex w-full gap-1 overflow-x-auto lg:shrink-0 lg:flex-col lg:overflow-visible" aria-label={t('Views')}>
           {GROUPS.map((g, i) => (
             <Fragment key={i}>
-            <div className={cn('flex gap-1 lg:flex-col', i > 0 && 'max-lg:ml-1 max-lg:border-l max-lg:pl-1 lg:mt-2 lg:border-t lg:pt-3 group-data-[min=true]/side:lg:mx-2.5')}>
+            <div className={cn('flex gap-1 lg:flex-col', i > 0 && 'max-lg:ml-1 max-lg:border-l max-lg:pl-1 lg:relative lg:mt-2 lg:pt-3 lg:before:absolute lg:before:inset-x-0 lg:before:top-0 lg:before:h-px lg:before:bg-border group-data-[min=true]/side:lg:before:inset-x-2.5')}>
               {g.map((v) => {
                 const Icon = ICONS[v]
                 return (
@@ -198,7 +198,7 @@ export default function App() {
               })}
             </div>
             {i === 0 && (
-              <div className="flex gap-1 max-lg:ml-1 max-lg:border-l max-lg:pl-1 lg:mt-2 lg:flex-col lg:border-t lg:pt-3 group-data-[min=true]/side:lg:mx-2.5">
+              <div className="flex gap-1 max-lg:ml-1 max-lg:border-l max-lg:pl-1 lg:relative lg:mt-2 lg:flex-col lg:pt-3 lg:before:absolute lg:before:inset-x-0 lg:before:top-0 lg:before:h-px lg:before:bg-border group-data-[min=true]/side:lg:before:inset-x-2.5">
                 {views.length > 0 && (
                   <>
                     <div className={cn('relative group-data-[min=true]/side:lg:hidden', navLabel)}>
