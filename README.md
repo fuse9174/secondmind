@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v46
+- Releases By environment: a Prod readiness card that lists what blocks prod, environment cards in pipeline order with a state pill, done count and a stacked status colour bar, project badges on task rows.
+
 ## v45
 - Releases page: filled floating panels, a labelled header (deployment, now, progress, projects), release notes in a read-only text box, a framed schedule with row and column lines.
 - Release picker: one searchable button with an Open / Released / All filter, grouped Upcoming / No date / Released, previous and next arrows; works for any number of releases.

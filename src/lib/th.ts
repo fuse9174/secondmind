@@ -576,4 +576,12 @@ export const TH: Record<string, string> = {
   'No date': 'ไม่มีวันที่',
   'No releases match.': 'ไม่พบรุ่นที่ปล่อย',
   'A note for your team. It does not block anything.': 'บันทึกการตัดสินใจสำหรับทีม ไม่ได้บล็อกอะไร',
+  '{n} tasks in scope': '{n} งานในขอบเขตนี้',
+  'Prod readiness': 'ความพร้อมของ prod',
+  'Nothing planned for prod in this scope.': 'ไม่มีงานที่วางแผนสำหรับ prod ในขอบเขตนี้',
+  'Ready for prod: everything in prod is done': 'พร้อมสำหรับ prod: งานทั้งหมดใน prod เสร็จแล้ว',
+  'Not ready for prod': 'ยังไม่พร้อมสำหรับ prod',
+  '{n} open in prod': 'เปิดค้างใน prod {n} งาน',
+  '{n} open elsewhere that prod depends on': 'เปิดค้างที่อื่นซึ่ง prod พึ่งพา {n} งาน',
+  'Not started': 'ยังไม่เริ่ม',
 }
