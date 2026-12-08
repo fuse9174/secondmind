@@ -16,7 +16,7 @@ export function migrateState(raw: unknown) {
   const s = (raw ?? {}) as Raw
   const rawTasks = s.tasks ?? []
   // owner, start and end are gone: a project's dates come from its tasks
-  const projects: Record<string, ProjectConfig> = Object.fromEntries(Object.entries(s.projects ?? {}).map(([k, { color, description, status, release }]) => [k, { color, description, status, release }]))
+  const projects: Record<string, ProjectConfig> = Object.fromEntries(Object.entries(s.projects ?? {}).map(([k, { color, description, status, release, pinned }]) => [k, { color, description, status, release, ...(pinned && { pinned: true }) }]))
   for (const t of rawTasks) {
     const rel = t.release, p = t.project
     if (typeof rel === 'string' && rel && typeof p === 'string' && p && !projects[p]?.release)

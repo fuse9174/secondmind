@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v48', date: '2027/01/06', note: 'New mock file health-app-full.json: the health-app story plus every edge case (153 tasks, 15 projects, 14 releases, 18 contacts, 14 docs, pinned projects), and restoring a backup now keeps pinned projects' },
   { v: 'v47', date: '2027/01/05', note: 'Release schedule: row separators now run as one continuous line across the label and bar columns' },
   { v: 'v46', date: '2027/01/04', note: 'Releases By environment redesigned: a Prod readiness card that lists what blocks prod, environment cards in pipeline order with a state pill, done count and a stacked status colour bar, and project badges on the task rows' },
   { v: 'v45', date: '2027/01/03', note: 'Releases page redesigned: filled floating panels, a labelled header (deployment, now, progress, projects), release notes in a read-only text box, a framed schedule with row and column lines, a searchable release picker with Open and Released filter and previous and next, and a visible Go and No-go badge' },
