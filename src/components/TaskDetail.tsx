@@ -14,7 +14,9 @@ import { STATUSES, type LogKind, type Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
 import { useT } from '@/lib/i18n'
 import { useStore } from '@/store'
+import { backlinks } from '@/lib/links'
 import { LINKS, safe } from './linkKinds'
+import { Linked } from './Linked'
 import { fmt, StatusChip, StatusSeg, TagChip, today } from './TaskCard'
 
 const KINDS: { id: LogKind; label: string }[] = [{ id: 'decision', label: 'Decision' }, { id: 'question', label: 'Question' }, { id: 'note', label: 'Note' }]
@@ -80,7 +82,7 @@ function LogForm({ id }: { id: string }) {
   )
 }
 
-export function TaskDetail({ task: t, onEdit, onDuplicate }: { task: Task; onEdit: () => void; onDuplicate: () => void }) {
+export function TaskDetail({ task: t, onEdit, onDuplicate, onOpen }: { task: Task; onEdit: () => void; onDuplicate: () => void; onOpen: (t: Task) => void }) {
   const tr = useT()
   const { tasks, settings, setStatus, toggleResolved, projects } = useStore()
   const release = releaseOf(t, projects)
@@ -96,6 +98,7 @@ export function TaskDetail({ task: t, onEdit, onDuplicate }: { task: Task; onEdi
     const next = t.history.find((h) => h.at === seg.to && h.text.startsWith(`${STATUSES.find((x) => x.id === seg.status)!.label} → `))
     if (next && n < trail.segments.length) after[next.at + next.text] = `${fmtDuration(seg.ms)} in ${STATUSES.find((x) => x.id === seg.status)!.label}`
   })
+  const back = backlinks(t, tasks)
   const blocks = tasks.filter((x) => x.dependsOn.includes(t.id))
   const rel = (label: string, list: Task[]) =>
     list.length > 0 && (
@@ -143,7 +146,12 @@ export function TaskDetail({ task: t, onEdit, onDuplicate }: { task: Task; onEdi
           <Item label="Waiting since">{t.waitingAt && fmt(t.waitingAt)}</Item>
           <Item label="Finished">{t.finishedAt && fmt(t.finishedAt)}</Item>
         </dl></Section>
-        {t.notes && <Section title="Notes"><p className="text-sm whitespace-pre-wrap">{t.notes}</p></Section>}
+        {t.notes && <Section title="Notes"><Linked text={t.notes} onOpen={onOpen} /></Section>}
+        {back.length > 0 && (
+          <Section title="Linked from" count={back.length}><ul className="grid gap-1.5 text-sm">
+            {back.map((b) => <li key={b.task.id} className="min-w-0"><button type="button" onClick={() => onOpen(b.task)} className="grid w-full min-w-0 rounded-lg px-2 py-1 text-left hover:bg-hover"><span className="truncate font-medium">{b.task.title}</span><span className="truncate text-xs text-muted-foreground">{b.snippet}</span></button></li>)}
+          </ul></Section>
+        )}
         <Checklist t={t} />
         {t.links.length > 0 && (
           <Section title="Links" count={t.links.length}><ul className="grid gap-1.5 text-sm">

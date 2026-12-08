@@ -1,7 +1,7 @@
 import { format } from 'date-fns'
 import { STATUSES, type Task } from './types'
 
-export type Daily = { day: string; count: number; groups: { project: string; lines: string[] }[] }
+export type Daily = { day: string; count: number; groups: { project: string; lines: string[] }[]; journal?: string }
 
 const ids = Object.fromEntries(STATUSES.map((s) => [s.label, s.id]))
 const ymd = (iso: string) => format(new Date(iso), 'yyyy-MM-dd')
@@ -39,7 +39,7 @@ function phrase(t: Task, text: string): string {
 const FIELD: Record<string, string> = { Priority: 'priority', Due: 'due date', Project: 'project', Environment: 'environment', Stakeholder: 'requester', Approver: 'approver', Assignee: 'assignee', Start: 'start date', Type: 'type', Estimate: 'estimate', Urgent: 'urgent flag' }
 
 /** What changed on `day` (yyyy-MM-dd, local time), one sentence per task (first state of the day to the last), grouped by project. */
-export function dailySummary(tasks: Task[], day: string): Daily {
+export function dailySummary(tasks: Task[], day: string, journal = ''): Daily {
   const rows: { at: string; project: string; line: string }[] = []
   for (const t of tasks) {
     let created = false
@@ -70,10 +70,11 @@ export function dailySummary(tasks: Task[], day: string): Daily {
   }
   rows.sort((a, b) => a.at.localeCompare(b.at))
   const projects = [...new Set(rows.map((r) => r.project))].sort()
-  return { day, count: rows.length, groups: projects.map((project) => ({ project, lines: rows.filter((r) => r.project === project).map((r) => r.line) })) }
+  return { day, count: rows.length, groups: projects.map((project) => ({ project, lines: rows.filter((r) => r.project === project).map((r) => r.line) })), ...(journal.trim() && { journal: journal.trim() }) }
 }
 
 export function dailyText(d: Daily, heading: string): string {
-  if (!d.count) return `${heading}\n- Nothing changed`
-  return [heading, ...d.groups.flatMap((g) => [g.project, ...g.lines.map((l) => `- ${l}`)])].join('\n')
+  const j = d.journal ? ['Journal', d.journal] : []
+  if (!d.count) return [heading, ...(j.length ? [] : ['- Nothing changed']), ...j].join('\n')
+  return [heading, ...d.groups.flatMap((g) => [g.project, ...g.lines.map((l) => `- ${l}`)]), ...j].join('\n')
 }

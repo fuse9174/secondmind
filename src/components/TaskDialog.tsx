@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Section } from '@/components/ui/section'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
+import { NotesField } from './NotesField'
 import { today } from './TaskCard'
 import { TaskDetail } from './TaskDetail'
 
@@ -29,18 +29,18 @@ export const blank = (tasks: Task[], urgentDays: number): Task => ({
 
 export type Editing = { task: Task; edit: boolean } | null
 
-export function TaskDialog({ editing, onClose, onDuplicate }: { editing: Editing; onClose: () => void; onDuplicate: (t: Task) => void }) {
+export function TaskDialog({ editing, onClose, onDuplicate, onOpen }: { editing: Editing; onClose: () => void; onDuplicate: (t: Task) => void; onOpen: (t: Task) => void }) {
   return (
     <Dialog open={!!editing} onOpenChange={(o) => !o && onClose()}>
-      {editing && <Body key={editing.task.id} task={editing.task} edit={editing.edit} onClose={onClose} onDuplicate={onDuplicate} />}
+      {editing && <Body key={editing.task.id} task={editing.task} edit={editing.edit} onClose={onClose} onDuplicate={onDuplicate} onOpen={onOpen} />}
     </Dialog>
   )
 }
 
-function Body({ task, edit, onClose, onDuplicate }: { task: Task; edit: boolean; onClose: () => void; onDuplicate: (t: Task) => void }) {
+function Body({ task, edit, onClose, onDuplicate, onOpen }: { task: Task; edit: boolean; onClose: () => void; onDuplicate: (t: Task) => void; onOpen: (t: Task) => void }) {
   const [editMode, setEditMode] = useState(edit)
   const live = useStore((s) => s.tasks.find((x) => x.id === task.id))
-  if (!editMode && live) return <TaskDetail task={live} onEdit={() => setEditMode(true)} onDuplicate={() => onDuplicate(live)} />
+  if (!editMode && live) return <TaskDetail task={live} onEdit={() => setEditMode(true)} onDuplicate={() => onDuplicate(live)} onOpen={onOpen} />
   return <Form task={live ?? task} onClose={onClose} onSaved={() => (live ? setEditMode(false) : onClose())} />
 }
 
@@ -141,8 +141,7 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
           <Section className="gap-0 p-3">
           <Input ref={title} autoFocus aria-label="Title" placeholder="Task title" value={t.title} onChange={(e) => set({ title: e.target.value })} required
             className="h-auto rounded-none border-0 bg-transparent px-0 py-1 text-xl shadow-none focus-visible:ring-0 md:text-xl" />
-          <Textarea aria-label="Notes" placeholder="Add notes" rows={2} value={t.notes} onChange={(e) => set({ notes: e.target.value })}
-            className="min-h-0 resize-none rounded-none border-0 bg-transparent px-0 py-1 shadow-none focus-visible:ring-0" />
+          <NotesField value={t.notes} onChange={(notes) => set({ notes })} tasks={tasks} selfId={t.id} onCreate={(title) => save({ ...blank(useStore.getState().tasks, settings.urgentDays), title })} />
           </Section>
 
           <Section title="Details" className="gap-2.5">

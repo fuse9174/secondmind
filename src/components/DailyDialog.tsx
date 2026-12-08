@@ -22,7 +22,8 @@ export function DailyDialog({ open, onClose }: { open: boolean; onClose: () => v
   const tasks = useStore((s) => s.tasks)
   const [day, setDay] = useState(yesterday)
   const [copied, setCopied] = useState(false)
-  const d = dailySummary(tasks, day)
+  const journal = useStore((s) => s.journal)
+  const d = dailySummary(tasks, day, journal[day])
   const text = dailyText(d, dayHeading(day))
   const step = (n: number) => { setDay(format(addDays(parseISO(day), n), 'yyyy-MM-dd')); setCopied(false) }
   return (
@@ -38,12 +39,13 @@ export function DailyDialog({ open, onClose }: { open: boolean; onClose: () => v
           </div>
         </Section>
         <Section title="Changes" count={d.count} className="min-h-0 flex-1 overflow-y-auto">
-          {d.count === 0 ? <p className="text-sm text-muted-foreground">Nothing changed on this day</p> : d.groups.map((g) => (
+          {d.count === 0 && !d.journal ? <p className="text-sm text-muted-foreground">Nothing changed on this day</p> : d.groups.map((g) => (
             <div key={g.project} className="text-sm">
               <h4 className="mb-1 font-medium">{g.project}<Count n={g.lines.length} /></h4>
               <ul className="grid gap-1 pl-4">{g.lines.map((l, i) => <li key={i} className="list-disc">{l}</li>)}</ul>
             </div>
           ))}
+          {d.journal && <div className="text-sm"><h4 className="mb-1 font-medium">Journal</h4><p className="whitespace-pre-wrap">{d.journal}</p></div>}
         </Section>
       </DialogContent>
     </Dialog>

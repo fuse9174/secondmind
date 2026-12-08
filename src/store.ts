@@ -48,6 +48,8 @@ type S = {
   display: Display
   views: SavedView[]
   tasksUi: TasksUi
+  journal: Record<string, string>
+  setJournal: (day: string, text: string) => void
   setDisplay: (d: Partial<Display>) => void
   setTasksUi: (u: Partial<TasksUi>) => void
   saveView: (name: string) => void
@@ -118,6 +120,8 @@ export const useStore = create<S>()(
       display: DEFAULT_DISPLAY,
       views: [],
       tasksUi: DEFAULT_TASKS_UI,
+      journal: {},
+      setJournal: (day, text) => set((s) => { const { [day]: _, ...rest } = s.journal; return { journal: text.trim() ? { ...rest, [day]: text } : rest } }),
       setDisplay: (d) => set((s) => ({ display: { ...s.display, ...d } })),
       setTasksUi: (u) => set((s) => ({ tasksUi: { ...s.tasksUi, ...u } })),
       saveView: (name) => set((s) => { const id = crypto.randomUUID(); return { views: [...s.views, { id, name: name.trim(), tab: s.tasksUi.tab, mode: s.tasksUi.mode, filter: { ...s.filter, q: '' }, display: s.display }], tasksUi: { ...s.tasksUi, view: id } } }),
@@ -234,14 +238,14 @@ export const useStore = create<S>()(
       setFilter: (f) => set((s) => ({ filter: { ...s.filter, ...f } })),
       replaceAll: (tasks, extra) => set((s) => { const d = undoable(s, done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)])); return { ...d, ...(extra?.releases && { releases: extra.releases }), ...(extra?.projects && { projects: extra.projects }), ...(extra?.contacts && { contacts: extra.contacts }), ...(extra?.docs && { docs: extra.docs }) } }),
       reset: () => {
-        set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, contacts: {}, docs: {}, changelog: [], templates: TEMPLATES, display: DEFAULT_DISPLAY, views: [], tasksUi: DEFAULT_TASKS_UI, notes: [], notesSeenAt: '', filter: EMPTY })
+        set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, contacts: {}, docs: {}, changelog: [], templates: TEMPLATES, display: DEFAULT_DISPLAY, views: [], tasksUi: DEFAULT_TASKS_UI, journal: {}, notes: [], notesSeenAt: '', filter: EMPTY })
         useStore.persist?.clearStorage() // absent when there is no localStorage (tests, private modes)
       },
     }),
     {
       name: 'secondmind-tasks',
-      version: 12,
-      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, docs: s.docs, changelog: s.changelog, templates: s.templates, display: s.display, views: s.views, tasksUi: s.tasksUi, notes: s.notes, notesSeenAt: s.notesSeenAt }),
+      version: 13,
+      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, docs: s.docs, changelog: s.changelog, templates: s.templates, display: s.display, views: s.views, tasksUi: s.tasksUi, journal: s.journal, notes: s.notes, notesSeenAt: s.notesSeenAt }),
       migrate: (state) => migrateState(state) as never,
     },
   ),

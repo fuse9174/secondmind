@@ -1,4 +1,4 @@
-import { PanelLeftClose, PanelLeftOpen, CalendarDays, CalendarRange, ChartColumn, Contact, FolderKanban, GanttChart, LayoutGrid, BookOpen, ListTodo, ListFilter, Plus, Rocket, TriangleAlert, Wrench, X, Zap } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, CalendarCheck, CalendarDays, CalendarRange, ChartColumn, Contact, FolderKanban, GanttChart, LayoutGrid, BookOpen, ListTodo, ListFilter, Plus, Rocket, TriangleAlert, Wrench, X, Zap } from 'lucide-react'
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
@@ -14,6 +14,7 @@ import { ProjectReportDialog } from '@/components/ProjectReportDialog'
 import { Toaster } from '@/components/Toaster'
 import { dailySummary, dailyText } from '@/lib/daily'
 import { Overview } from '@/components/Overview'
+import { Today } from '@/components/Today'
 import { ReportDialog } from '@/components/ReportDialog'
 import { SettingsPopover } from '@/components/SettingsPopover'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -48,10 +49,10 @@ import { useHtmlLang, useT } from '@/lib/i18n'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
 const Tools = lazy(() => import('@/components/Tools'))
-const GROUPS = [['Overview', 'Tasks', 'Calendar', 'Timeline', 'Releases', 'Reporting'], ['Contacts', 'Docs', 'Tools']] as const
+const GROUPS = [['Overview', 'Today', 'Tasks', 'Calendar', 'Timeline', 'Releases', 'Reporting'], ['Contacts', 'Docs', 'Tools']] as const
 const navOn = 'bg-foreground text-background shadow-sm hover:bg-foreground hover:text-background group-data-[min=true]/side:lg:bg-foreground group-data-[min=true]/side:lg:text-background'
 const VIEWS = [...GROUPS.flat(), 'Projects'] as const
-const ICONS = { Reporting: ChartColumn, Calendar: CalendarRange, Overview: LayoutGrid, Tasks: ListTodo, Projects: FolderKanban, Timeline: GanttChart, Releases: Rocket, Contacts: Contact, Docs: BookOpen, Tools: Wrench }
+const ICONS = { Reporting: ChartColumn, Calendar: CalendarRange, Overview: LayoutGrid, Today: CalendarCheck, Tasks: ListTodo, Projects: FolderKanban, Timeline: GanttChart, Releases: Rocket, Contacts: Contact, Docs: BookOpen, Tools: Wrench }
 
 export default function App() {
   const t = useT()
@@ -91,7 +92,7 @@ export default function App() {
       const mod = e.ctrlKey || e.metaKey
       if (mod && e.shiftKey && e.key.toLowerCase() === 'y') {
         e.preventDefault()
-        const d = dailySummary(useStore.getState().tasks, yesterday())
+        const d = dailySummary(useStore.getState().tasks, yesterday(), useStore.getState().journal[yesterday()])
         navigator.clipboard?.writeText(dailyText(d, dayHeading(yesterday())))
         notify(d.count ? `Copied yesterday's summary (${d.count} ${d.count === 1 ? 'task' : 'tasks'})` : "Copied yesterday's summary: nothing changed")
       } else if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); setCmdOpen(true) }
@@ -246,6 +247,7 @@ export default function App() {
           )}
         </header>
         {view === 'Overview' && <Overview go={go} onOpen={open} />}
+        {view === 'Today' && <Today onOpen={open} />}
         {view === 'Tasks' && (
           <TasksPage onOpen={open} onCreate={(priority, urgent) => setEditing({ task: { ...blank(tasks, settings.urgentDays), priority, urgent }, edit: true })} />
         )}
@@ -264,7 +266,7 @@ export default function App() {
           <Button variant={stale ? 'default' : 'outline'} size="sm" className="h-7 rounded-lg" onClick={exportJson}>{t('Back up now')}</Button>
         </footer>
       </main>
-      <TaskDialog editing={editing} onClose={() => setEditing(null)} onDuplicate={(x) => setEditing({ task: duplicateTask(x), edit: true })} />
+      <TaskDialog editing={editing} onClose={() => setEditing(null)} onDuplicate={(x) => setEditing({ task: duplicateTask(x), edit: true })} onOpen={open} />
     </div>
     <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} />
     <WeeklyDialog open={weeklyOpen} onClose={() => setWeeklyOpen(false)} />

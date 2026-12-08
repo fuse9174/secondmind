@@ -193,3 +193,6 @@ Environments are shown in pipeline order (dev, staging, prod) as filled cards wi
 ## Keyboard and views (v50)
 - A command menu on Ctrl/Cmd+K is a centered dialog (top 16%), one search row, grouped rows (Tasks, Go to, Projects, Views, Actions) with `Kbd` caps on the right and a footer of hints; Enter runs, Esc closes. Single letters (`N`, `C`, `G` + letter, `?`) only work when no input or dialog has focus.
 - A **Display** popover (checkboxes) sits beside Filter; saved views are quiet rows under a "Views" label in the sidebar, shown only when at least one exists.
+
+## Links and journal (v51)
+- Task links are plain `[[Title]]` text; shown as small `bg-hover` rounded chips (dim and struck through when the target is missing). The `[[` picker is a small popover list under the notes box with a muted "Create ..." last row. The Today page is two floating cards (due, carried over) beside one Journal card.

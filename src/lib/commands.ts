@@ -3,7 +3,7 @@ import type { SavedView } from './views'
 export type Cmd = { id: string; label: string; hint?: string; dot?: string; group: 'Tasks' | 'Go to' | 'Projects' | 'Views' | 'Actions'; keys?: string[]; run: () => void }
 
 /** Pages, in the order of the sidebar, with the letter used after G. */
-export const PAGES: [string, string][] = [['Overview', 'O'], ['Tasks', 'T'], ['Calendar', 'C'], ['Timeline', 'L'], ['Releases', 'R'], ['Reporting', 'P']]
+export const PAGES: [string, string][] = [['Overview', 'O'], ['Today', 'D'], ['Tasks', 'T'], ['Calendar', 'C'], ['Timeline', 'L'], ['Releases', 'R'], ['Reporting', 'P']]
 
 /** Every shortcut, one list for the sheet and the keycaps in the menu. `keys` are shown one after the other. */
 export const SHORTCUTS: { keys: string[]; label: string }[] = [
