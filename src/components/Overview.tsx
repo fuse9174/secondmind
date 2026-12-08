@@ -1,8 +1,9 @@
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
-import { GripVertical, LayoutDashboard, Plus, RotateCcw, X } from 'lucide-react'
+import { CalendarDays, GripVertical, LayoutDashboard, Plus, RotateCcw, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Hint } from '@/components/ui/tooltip'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { DEFAULT_DASH, SPAN, WIDGETS, type WidgetId } from '@/lib/dashboard'
 import { useT } from '@/lib/i18n'
@@ -61,7 +62,10 @@ export function Overview({ go, onOpen }: { go: Ctx['go']; onOpen: (t: Task) => v
   return (
     <div className="grid gap-8">
       <section id="calendar" className="scroll-mt-6">
-        <h2 className="mb-3 text-base font-medium">{t('Calendar and upcoming')}</h2>
+        <div className="mb-3 flex items-center gap-1">
+          <h2 className="text-base font-medium">{t('Calendar and upcoming')}</h2>
+          <Hint text={t('Open Calendar')}><Button variant="ghost" size="icon-sm" className="rounded-full text-muted-foreground" aria-label={t('Open Calendar')} onClick={() => go('Calendar')}><CalendarDays /></Button></Hint>
+        </div>
         <CalendarView onOpen={onOpen} />
       </section>
 

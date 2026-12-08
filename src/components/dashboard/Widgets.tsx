@@ -21,7 +21,7 @@ export type Ctx = {
   staleDays: number
   dash: Dash
   setDash: (d: Partial<Dash>) => void
-  go: (v: 'Tasks') => void
+  go: (v: 'Tasks' | 'Calendar') => void
   show: (title: string, parts: { label?: string; key: string }[], hint?: string) => void
 }
 

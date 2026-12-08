@@ -2,7 +2,7 @@ import { format, parseISO } from 'date-fns'
 import { CalendarClock, CalendarDays, Flag, Folder, Megaphone, Plus, Server, Shapes, Timer, UserRound, UserRoundCheck, X, type LucideIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { defaults, wouldCycle } from '@/lib/tasks'
-import { GWT } from '@/lib/templates'
+import { GWT, tpl as fill } from '@/lib/templates'
 import { TYPES, type Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
 import { useStore } from '@/store'
@@ -116,9 +116,10 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
   }
   const tpl = templates.length > 0 && !exists
   const apply = (id: string) => {
-    const tp = templates.find((x) => x.id === id)
-    if (!tp) return
-    set({ title: t.title || tp.title, notes: tp.notes, priority: tp.priority, checklist: tp.checklist.filter(Boolean).map((text) => ({ id: crypto.randomUUID(), text, done: false })) })
+    const found = templates.find((x) => x.id === id)
+    if (!found) return
+    const tp = fill(found)
+    set({ title: t.title || tp.title, notes: tp.notes, priority: tp.priority, type: tp.type, estimate: tp.estimate, assignee: tp.assignee, stakeholder: tp.stakeholder, approver: tp.approver, env: tp.env, urgent: tp.urgent, checklist: tp.checklist.filter(Boolean).map((text) => ({ id: crypto.randomUUID(), text, done: false })) })
     setTags(tp.tags)
     setShown((x) => [...new Set<Section>([...x, ...(tp.checklist.length ? ['criteria' as const] : []), ...(tp.tags.length ? ['tags' as const] : [])])])
   }

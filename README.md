@@ -74,6 +74,12 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v43
+- Overview: an Open Calendar icon next to "Calendar and upcoming" jumps to the Calendar tab.
+- Templates also carry type, estimate, environment, urgent, assignee, requested by and approver (never project or dates); older templates still load.
+- Projects can be pinned (Pin button in the project header). The sidebar shows pinned projects first, then the most recently active ones, up to 5 (more if you pin more).
+- Task popup: Duplicate and Edit are icon-only in a button group (`ui/button-group.tsx`), on the same line as the status bar, now a glass capsule with icon over label and a sliding lens.
+
 ## v42
 
 The Overview **Needs action** card is now solid ink (`bg-foreground`, text `text-background`) with a 6px vermilion edge, replacing the blue-to-orange gradient. In dark mode it flips to a light card, the same way the primary button does.

@@ -1,7 +1,7 @@
 import { blankProject, PALETTE } from './projects'
 import { normalizeTask } from './tasks'
 import { DOC_TYPES, type ChangeEntry, type Contact, type Doc, type ProjectConfig, type ReleaseConfig, type Task } from './types'
-import type { Template } from './templates'
+import { tpl, type Template } from './templates'
 import { normalizeDash } from './dashboard'
 
 export type Settings = { urgentDays: number; staleDays: number; lang: 'en' | 'th'; mapOpacity: number; lastBackup: string; notify: boolean; notified: string[]; autoBackup: boolean; awake?: boolean; sidebarMin?: boolean; clock: { x: number; y: number; min: boolean; hidden: boolean } }
@@ -29,7 +29,7 @@ export function migrateState(raw: unknown) {
     settings: { ...DEFAULT_SETTINGS, ...(s.settings ?? {}), clock: { ...DEFAULT_SETTINGS.clock, ...((s.settings as Partial<Settings> | undefined)?.clock ?? {}) } },
     dash: normalizeDash(s.dash),
     releases, projects, contacts: Object.fromEntries(Object.entries(s.contacts ?? {}).map(([n, c]) => [n, { ...c, role: c.role ?? '' }])),
-    templates: (s.templates ?? []).filter((t) => OLD_TEMPLATES[t.id] !== t.label),
+    templates: (s.templates ?? []).filter((t) => OLD_TEMPLATES[t.id] !== t.label).map(tpl),
     notes: s.notes ?? [], notesSeenAt: s.notesSeenAt ?? '',
     changelog: s.changelog ?? [],
     docs: Object.fromEntries(Object.entries(s.docs ?? {}).map(([url, d]) => [url, { title: d.title ?? '', type: DOC_TYPES.some((x) => x.id === d.type) ? d.type : 'other', project: d.project ?? '', pinned: !!d.pinned, addedAt: d.addedAt ?? '' }])),

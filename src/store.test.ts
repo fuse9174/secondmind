@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { matches, useStore } from './store'
 import type { Task } from './lib/types'
+import { tpl } from './lib/templates'
 
 describe('log actions', () => {
   it('adds a decision and toggles a question', () => {
@@ -28,7 +29,7 @@ describe('answers and templates', () => {
     expect(h).toMatchObject({ resolved: false, answer: undefined })
   })
   it('saves, edits, removes and resets templates', () => {
-    const t = { id: 'n', label: 'N', title: '', notes: '', checklist: [], tags: [], priority: '' as const }
+    const t = tpl({ id: 'n', label: 'N' })
     useStore.setState({ templates: [] })
     useStore.getState().saveTemplate(t)
     expect(useStore.getState().templates.at(-1)).toEqual(t)

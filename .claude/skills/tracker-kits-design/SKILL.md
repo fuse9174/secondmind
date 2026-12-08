@@ -174,3 +174,9 @@ Free text: `Input`. One of a few fixed values: `Select`. Known values plus new o
 
 ## Feature card (v42)
 The one highlighted card on a dashboard is solid ink with the accent as a 6px left edge, never a hue-to-hue gradient. It inverts with the theme (`bg-foreground text-background`).
+
+## Button group and glass status bar (v43)
+Related icon actions (Duplicate, Edit) join into one `ButtonGroup`: shared borders, outer corners rounded only, each icon-only with `aria-label` and a `Hint` tooltip. A short single-choice set that matters (task status) is a glass capsule: `bg-card/60`, backdrop blur, hairline border, icon over a 10-11px label, and one lens pill that slides to the chosen item and takes its colour. Put it on the same row as the group; secondary badges go on a second line.
+
+## Pinning (v43)
+Let the user pin the few items a shortcut list should always show (`pinned` on the project). Order: pinned (A-Z) first, then the most recent up to the usual cap; pins beyond the cap all show.

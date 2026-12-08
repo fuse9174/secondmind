@@ -34,7 +34,7 @@ export type Task = {
 export type Phase = { id: string; name: string; start: string; end: string } // yyyy-MM-dd
 export type ReleaseConfig = { deployDate: string; phases: Phase[]; approvals: { id: string; label: string; done: boolean }[]; rollback: string; go: '' | 'go' | 'nogo'; closedAt: string }
 
-export type ProjectConfig = { color: string; description: string; status: 'planned' | 'active' | 'done'; release: string }
+export type ProjectConfig = { color: string; description: string; status: 'planned' | 'active' | 'done'; release: string; pinned?: boolean }
 export type DocType = 'spec' | 'design' | 'pr' | 'meeting' | 'other'
 export const DOC_TYPES: { id: DocType; label: string }[] = [{ id: 'spec', label: 'Spec' }, { id: 'design', label: 'Design' }, { id: 'pr', label: 'Pull request' }, { id: 'meeting', label: 'Meeting notes' }, { id: 'other', label: 'Other' }]
 /** Extra facts about a URL (stored apart from the tasks, keyed by the URL); the app keeps links only, never files. */

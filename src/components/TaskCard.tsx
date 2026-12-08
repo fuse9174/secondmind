@@ -1,6 +1,6 @@
 import { useDraggable } from '@dnd-kit/core'
 import { format } from 'date-fns'
-import { Link2, Lock } from 'lucide-react'
+import { CircleCheck, Hourglass, Inbox, Link2, Lock, Play } from 'lucide-react'
 import { STATUSES } from '@/lib/types'
 import { checklistProgress, isBlocked, isStale, waitingDays } from '@/lib/tasks'
 import type { Task } from '@/lib/types'
@@ -15,20 +15,22 @@ import { tagColor } from '@/lib/tags'
 export const today = () => format(new Date(), 'yyyy-MM-dd')
 export const fmt = (iso: string) => format(new Date(iso), 'yyyy/MM/dd HH:mm')
 
-/** All four statuses as one-click options; the current one is a tinted pill. */
-export function StatusSeg({ status, onChange }: { status: Task['status']; onChange: (s: Task['status']) => void }) {
+const STATUS_ICON = { backlog: Inbox, inprogress: Play, waiting: Hourglass, done: CircleCheck } as const
+
+/** All four statuses as a glass capsule, icon over label; the current one is a lens that slides between them and takes the status colour. */
+export function StatusSeg({ status, onChange, className }: { status: Task['status']; onChange: (s: Task['status']) => void; className?: string }) {
   const t = useT()
   const { ref, style, ready } = useSlider<HTMLDivElement>('[aria-checked=true]')
   return (
-    <div ref={ref} role="radiogroup" aria-label={t('Status')} className="relative inline-flex flex-wrap gap-0.5 rounded-xl border p-0.5">
-      {/* one tinted pill slides to the chosen status and takes its colour */}
-      <m.span aria-hidden initial={false} animate={style} transition={ready ? SPRING : { duration: 0 }} style={{ '--c': STATUSES.find((s) => s.id === status)!.hex } as React.CSSProperties} className="st-chip pointer-events-none absolute top-0 left-0 rounded-lg border transition-colors duration-300" />
+    <div ref={ref} role="radiogroup" aria-label={t('Status')} className={cn('relative grid h-12 min-w-0 grid-cols-4 rounded-2xl border bg-card/60 p-0.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.5)] backdrop-blur-md dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]', className)}>
+      <m.span aria-hidden initial={false} animate={style} transition={ready ? SPRING : { duration: 0 }} style={{ '--c': STATUSES.find((s) => s.id === status)!.hex } as React.CSSProperties} className="st-chip pointer-events-none absolute top-0 left-0 rounded-xl border shadow-sm transition-colors duration-300" />
       {STATUSES.map((s) => {
         const on = s.id === status
+        const Icon = STATUS_ICON[s.id]
         return (
           <button key={s.id} type="button" role="radio" aria-checked={on} onClick={() => !on && onChange(s.id)} style={{ '--c': s.hex } as React.CSSProperties}
-            className={cn('relative z-[1] inline-flex h-8 items-center gap-1.5 rounded-lg border border-transparent px-3 text-sm transition-colors', on ? 'seg-on' : 'text-muted-foreground hover:bg-hover')}>
-            <span className="size-2 rounded-full" style={{ background: s.hex }} />{t(s.label)}
+            className={cn('relative z-[1] flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-[10px] leading-none sm:text-[11px] transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none', on ? 'seg-on' : 'text-muted-foreground hover:bg-hover')}>
+            <Icon className="size-4 shrink-0" /><span className="max-w-full truncate">{t(s.label)}</span>
           </button>
         )
       })}

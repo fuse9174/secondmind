@@ -65,3 +65,19 @@ describe('quick add tokens (v39)', () => {
     expect(setToken('', 0, 'tag', '#x')).toEqual({ text: '#x', caret: 2 })
   })
 })
+
+import { sidebarProjects } from './projects'
+import { tpl } from './templates'
+describe('v43 pins and templates', () => {
+  const cfg = (pinned?: boolean) => ({ color: '#000', description: '', status: 'active' as const, release: '', pinned })
+  const mk = (project: string, at: string) => ({ project, createdAt: at, startedAt: '', waitingAt: '', finishedAt: '', history: [] }) as never
+  const ts = [mk('A', '2026-01-01'), mk('B', '2026-02-01'), mk('C', '2026-03-01')]
+  it('lists pinned first, then recent, up to n; pins beyond n all show', () => {
+    expect(sidebarProjects({}, ts, 2)).toEqual(['C', 'B'])
+    expect(sidebarProjects({ A: cfg(true) }, ts, 2)).toEqual(['A', 'C'])
+    expect(sidebarProjects({ A: cfg(true), B: cfg(true), Z: cfg(true) }, ts, 2)).toEqual(['A', 'B', 'Z'])
+  })
+  it('fills fields an older template lacks', () => {
+    expect(tpl({ id: 'x', label: 'L', tags: ['a'] })).toMatchObject({ type: '', estimate: null, assignee: '', urgent: null, tags: ['a'] })
+  })
+})

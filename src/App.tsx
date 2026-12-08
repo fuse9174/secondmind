@@ -29,7 +29,7 @@ import { TasksPage } from '@/components/TasksPage'
 import { About } from '@/components/About'
 import { blank, TaskDialog, type Editing } from '@/components/TaskDialog'
 import { duplicateTask } from '@/lib/tasks'
-import { recentProjects } from '@/lib/projects'
+import { sidebarProjects } from '@/lib/projects'
 import { backupJson } from '@/lib/backup'
 import { backupStale, urgentCount } from '@/lib/live'
 import { useDay } from '@/lib/useDay'
@@ -76,7 +76,7 @@ export default function App() {
   const backup = useAutoBackup()
   const urgent = urgentCount(tasks, day)
   const projectCfg = useStore((s) => s.projects)
-  const recent = recentProjects(tasks, 5)
+  const recent = sidebarProjects(projectCfg, tasks, 5)
   useEffect(() => { document.title = (urgent ? `(${urgent}) ` : '') + 'Tracker kits' }, [urgent])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {

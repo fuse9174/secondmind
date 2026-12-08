@@ -1,6 +1,8 @@
 import { Copy, Hourglass, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { ButtonGroup } from '@/components/ui/button-group'
+import { Hint } from '@/components/ui/tooltip'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -10,6 +12,7 @@ import { releaseOf } from '@/lib/projects'
 import { checklistProgress, fmtDuration, isStale, isUrgent, linkKind, statusTrail, waitingDays } from '@/lib/tasks'
 import { STATUSES, TYPES, type LogKind, type Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
+import { useT } from '@/lib/i18n'
 import { useStore } from '@/store'
 import { LINKS, safe } from './linkKinds'
 import { fmt, StatusChip, StatusSeg, TagChip, today } from './TaskCard'
@@ -78,6 +81,7 @@ function LogForm({ id }: { id: string }) {
 }
 
 export function TaskDetail({ task: t, onEdit, onDuplicate }: { task: Task; onEdit: () => void; onDuplicate: () => void }) {
+  const tr = useT()
   const { tasks, settings, setStatus, toggleResolved, projects } = useStore()
   const release = releaseOf(t, projects)
   const now = today()
@@ -110,11 +114,16 @@ export function TaskDetail({ task: t, onEdit, onDuplicate }: { task: Task; onEdi
     <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
       <DialogHeader className="px-6 pt-6 pb-3">
         <DialogTitle className="pr-8 text-lg leading-snug">{t.title}</DialogTitle>
-        <div className="flex flex-wrap items-center gap-2 pt-2">
-          <StatusSeg status={t.status} onChange={(v) => setStatus(t.id, v)} />
+        <div className="flex items-center gap-2 pt-2">
+          <StatusSeg className="flex-1" status={t.status} onChange={(v) => setStatus(t.id, v)} />
+          <ButtonGroup aria-label={tr('Task actions')}>
+            <Hint text={tr('Duplicate')}><Button variant="outline" size="icon" className="h-12 w-9 sm:w-11" aria-label={tr('Duplicate')} onClick={onDuplicate}><Copy /></Button></Hint>
+            <Hint text={tr('Edit')}><Button variant="outline" size="icon" className="h-12 w-9 sm:w-11" aria-label={tr('Edit')} onClick={onEdit}><Pencil /></Button></Hint>
+          </ButtonGroup>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 empty:hidden">
           {stale && <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--q3-dot)]/20 px-2 py-1 text-xs"><Hourglass className="size-3.5" />Waiting {waitingDays(t, now)}d</span>}
           {openQ > 0 && <span className="rounded-md bg-[var(--q3-dot)]/20 px-2 py-1 text-xs">{openQ} open {openQ === 1 ? 'question' : 'questions'}</span>}
-          <span className="ml-auto flex gap-2"><Button variant="outline" className="h-9 rounded-xl" onClick={onDuplicate}><Copy /> Duplicate</Button><Button variant="outline" className="h-9 rounded-xl" onClick={onEdit}><Pencil /> Edit</Button></span>
         </div>
       </DialogHeader>
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-3 overflow-y-auto px-6 pt-2 pb-6">

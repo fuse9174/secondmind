@@ -559,4 +559,12 @@ export const TH: Record<string, string> = {
   'People named on tasks are added here.': 'คนที่ระบุในงานจะถูกเพิ่มที่นี่',
   "Page polish: Settings regrouped into one list with unit-aware steppers and a full-width slider, Contacts edit icon is a pencil and rows no longer squeeze names on phones, Overview upcoming list keeps titles readable on phones and the last date on the burn chart is no longer cut off": 'ปรับแต่งหน้า: การตั้งค่าจัดเป็นรายการเดียวพร้อมตัวปรับตามหน่วยและแถบเลื่อนเต็มความกว้าง ไอคอนแก้ไขในรายชื่อเป็นดินสอและชื่อไม่ถูกบีบบนมือถือ รายการงานที่ใกล้ถึงในภาพรวมอ่านชื่อได้บนมือถือ และวันที่สุดท้ายของกราฟไม่ถูกตัด',
   'Overview Needs action card is a solid ink card with a vermilion edge instead of the blue-to-orange gradient (inverts in dark mode like the primary button)': 'การ์ดต้องดำเนินการในภาพรวมเป็นการ์ดสีหมึกทึบพร้อมขอบสีส้มแดง แทนไล่สีน้ำเงินไปส้ม (สลับสีในโหมดมืดเหมือนปุ่มหลัก)',
+  'Open Calendar': 'เปิดปฏิทิน',
+  'Pin to sidebar': 'ปักหมุดไว้ที่แถบด้านข้าง',
+  'Unpin from sidebar': 'เลิกปักหมุดจากแถบด้านข้าง',
+  'Task actions': 'การดำเนินการกับงาน',
+  'Edit': 'แก้ไข',
+  'Estimate (hours)': 'เวลาประมาณ (ชั่วโมง)',
+  'Auto': 'อัตโนมัติ',
+  'Requested by': 'ผู้ร้องขอ',
 }

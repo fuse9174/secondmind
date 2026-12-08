@@ -1,4 +1,4 @@
-import { Plus, Settings2 } from 'lucide-react'
+import { Pin, PinOff, Plus, Settings2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
@@ -175,6 +175,7 @@ export function Projects({ onOpen, onCreate, sel, onSel, creating, onCreating }:
               <span className="size-2.5 shrink-0 rounded-full bg-muted-foreground/40" style={projects[n] ? { background: projects[n].color } : undefined} />
               <span className="min-w-0 flex-1 truncate">{n}{!projects[n] && <span className="block text-xs text-muted-foreground">{t('Not configured')}</span>}</span>
               {projects[n] && <span className="size-1.5 shrink-0 rounded-full" title={t(PROJECT_STATUSES.find((x) => x.id === projects[n].status)!.label)} style={{ background: PROJECT_STATUSES.find((x) => x.id === projects[n].status)!.hex }} />}
+              {projects[n]?.pinned && <Pin className="size-3 shrink-0 text-muted-foreground" aria-label={t('Pinned')} />}
               <span className="font-mono text-xs text-muted-foreground">{st.pct}%</span>
             </button>
           )
@@ -195,7 +196,14 @@ export function Projects({ onOpen, onCreate, sel, onSel, creating, onCreating }:
             <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
               <TabsList>{(['overview', 'tasks', 'docs', 'timeline'] as Tab[]).map((k) => <TabsTrigger key={k} value={k} className="capitalize">{t(k[0].toUpperCase() + k.slice(1))}</TabsTrigger>)}</TabsList>
             </Tabs>
-            {!none && <Button variant="outline" size="sm" className="ml-auto rounded-xl" onClick={() => setCfg(cur)}><Settings2 />{t('Configure')}</Button>}
+            {!none && (
+              <span className="ml-auto flex gap-2">
+                <Button variant="outline" size="sm" className="rounded-xl" aria-pressed={!!projects[cur]?.pinned} title={t(projects[cur]?.pinned ? 'Unpin from sidebar' : 'Pin to sidebar')} onClick={() => saveProject(cur, { ...(projects[cur] ?? blankProject()), pinned: !projects[cur]?.pinned })}>
+                  {projects[cur]?.pinned ? <PinOff /> : <Pin />}{t(projects[cur]?.pinned ? 'Unpin' : 'Pin')}
+                </Button>
+                <Button variant="outline" size="sm" className="rounded-xl" onClick={() => setCfg(cur)}><Settings2 />{t('Configure')}</Button>
+              </span>
+            )}
           </div>
           <div key={cur + tab} className="no-enter grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
           {tab === 'overview' && <ProjectOverview tasks={mine} all={every} cfg={projects[cur]} project={cur} onOpen={onOpen} onTab={setTab} status={none ? undefined : <StatusSeg value={projects[cur]?.status ?? 'active'} onChange={(v) => saveProject(cur, { ...(projects[cur] ?? blankProject()), status: v })} />} />}
