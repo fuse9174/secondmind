@@ -85,8 +85,8 @@ export function StatusText({ status }: { status: Task['status'] }) {
   )
 }
 
-/** Dark mode cards are near-white; .on-light re-scopes the text and border tokens for them. */
-export const lightCard = 'dark:bg-[#d8d8d5] dark:text-[#1c1c1e] dark:on-light'
+/** Extra classes for cards, empty now: dark mode cards use the normal dark card tokens. */
+export const lightCard = ''
 
 export function CardBody({ task, className, ...rest }: { task: Task } & React.ComponentProps<'div'>) {
   const t = useT()
