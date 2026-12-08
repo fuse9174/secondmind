@@ -206,24 +206,25 @@ export function Widget({ id, c }: { id: WidgetId; c: Ctx }) {
   if (id === 'action') {
     const top = s.urgent[0]
     return (
-      <section style={{ background: 'linear-gradient(160deg, #0d1b45 0%, #1f4f9c 38%, #8fa9c9 66%, #f3b27a 100%)' }} className="float relative flex h-full min-h-72 flex-col overflow-hidden rounded-2xl p-5 text-white">
-        <span className="w-fit rounded-full bg-white/15 px-2.5 py-1 text-xs">{t('Needs action')}</span>
+      <section className="float relative flex h-full min-h-72 flex-col overflow-hidden rounded-2xl bg-foreground p-5 pl-6 text-background">
+        <span aria-hidden className="absolute inset-y-0 left-0 w-1.5 bg-primary" />
+        <span className="w-fit rounded-full bg-background/15 px-2.5 py-1 text-xs">{t('Needs action')}</span>
         {top ? (
           <>
-            <Hint text={t('Open tasks due soon or marked urgent. Click to list them.')}><button onClick={() => c.show(t('Urgent and open'), [{ key: 'urgent' }])} className="mt-4 flex w-fit items-baseline gap-2 text-left"><span className="text-6xl tracking-tighter">{s.urgent.length}</span><span className="text-xs text-white/80">{t('urgent and open')}</span></button></Hint>
+            <Hint text={t('Open tasks due soon or marked urgent. Click to list them.')}><button onClick={() => c.show(t('Urgent and open'), [{ key: 'urgent' }])} className="mt-4 flex w-fit items-baseline gap-2 text-left"><span className="text-6xl tracking-tighter">{s.urgent.length}</span><span className="text-xs text-background/70">{t('urgent and open')}</span></button></Hint>
             <h3 className="mt-3 text-xl leading-snug">{t('Next up: {title}', { title: top.title })}</h3>
-            <p className="mt-2 text-sm text-white/80">{top.due ? t('Due {d}.', { d: fd(top.due) }) + ' ' : ''}{t('Urgent means due within {n} days or marked urgent.', { n: days })}</p>
+            <p className="mt-2 text-sm text-background/70">{top.due ? t('Due {d}.', { d: fd(top.due) }) + ' ' : ''}{t('Urgent means due within {n} days or marked urgent.', { n: days })}</p>
           </>
         ) : s.overdue > 0 ? (
           <>
-            <button onClick={() => c.show(t('Overdue'), [{ key: 'overdue' }])} className="mt-4 flex w-fit items-baseline gap-2 text-left"><span className="text-6xl tracking-tighter">{s.overdue}</span><span className="text-xs text-white/80">{t('overdue, not marked urgent')}</span></button>
+            <button onClick={() => c.show(t('Overdue'), [{ key: 'overdue' }])} className="mt-4 flex w-fit items-baseline gap-2 text-left"><span className="text-6xl tracking-tighter">{s.overdue}</span><span className="text-xs text-background/70">{t('overdue, not marked urgent')}</span></button>
             <h3 className="mt-3 text-xl leading-snug">{t('Past their due date')}</h3>
-            <p className="mt-2 text-sm text-white/80">{t('Set Urgent to Auto on a task to let its due date decide.')}</p>
+            <p className="mt-2 text-sm text-background/70">{t('Set Urgent to Auto on a task to let its due date decide.')}</p>
           </>
         ) : (
-          <><h3 className="mt-4 text-4xl tracking-tight">{t('All clear')}</h3><p className="mt-2 text-sm text-white/80">{t('No open task is urgent or overdue.')}</p></>
+          <><h3 className="mt-4 text-4xl tracking-tight">{t('All clear')}</h3><p className="mt-2 text-sm text-background/70">{t('No open task is urgent or overdue.')}</p></>
         )}
-        <button onClick={() => c.go('Tasks')} className="mt-auto flex w-fit items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm text-[#14213d] transition-colors hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none">
+        <button onClick={() => c.go('Tasks')} className="mt-auto flex w-fit items-center gap-1.5 rounded-xl bg-background px-4 py-2 text-sm text-foreground transition-colors hover:bg-background/90 focus-visible:ring-2 focus-visible:ring-background/60 focus-visible:outline-none">
           {t('Open tasks')} <ChevronRight className="size-4" />
         </button>
       </section>

@@ -74,6 +74,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v42
+
+The Overview **Needs action** card is now solid ink (`bg-foreground`, text `text-background`) with a 6px vermilion edge, replacing the blue-to-orange gradient. In dark mode it flips to a light card, the same way the primary button does.
+
 ## v41
 
 Page-level pass for **Settings**, **Contacts** and **Overview**. Settings: seven boxes became three (one list for language, urgent window, waiting flag and minimap opacity; one for the toggles; one for actions); the two steppers got plain names with a one-line unit hint instead of a sentence split across label and hint; the slider is full width. Contacts: the edit button is a pencil (it was a sliders icon that looked like settings); on phones the name, edit button, badges and contact details stack in that order instead of squeezing the name to one letter; the helper line is shorter. Overview: on phones the upcoming list drops the status and project columns so titles stay readable; the created-vs-done chart no longer cuts off its last date and end values do not touch. Left as is: the blue-to-orange "Needs action" card on Overview is still a hue gradient (against the unslop rules); changing it is a design choice for you.
