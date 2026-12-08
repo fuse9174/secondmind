@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v47', date: '2027/01/05', note: 'Release schedule: row separators now run as one continuous line across the label and bar columns' },
   { v: 'v46', date: '2027/01/04', note: 'Releases By environment redesigned: a Prod readiness card that lists what blocks prod, environment cards in pipeline order with a state pill, done count and a stacked status colour bar, and project badges on the task rows' },
   { v: 'v45', date: '2027/01/03', note: 'Releases page redesigned: filled floating panels, a labelled header (deployment, now, progress, projects), release notes in a read-only text box, a framed schedule with row and column lines, a searchable release picker with Open and Released filter and previous and next, and a visible Go and No-go badge' },
   { v: 'v44', date: '2027/01/02', note: 'Cards, diagram nodes, timeline and calendar bars are no longer tinted by project: the project is a coloured badge in front of the task title (long names end in an ellipsis), cards show status as a dot and coloured text while tables keep the pill, and the Overview Calendar and upcoming block is redesigned with a heat legend, grouped agenda and one-line rows' },

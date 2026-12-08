@@ -41,14 +41,14 @@ function Strip({ c, now }: { c: ReleaseConfig; now: string }) {
   const ticks = scheduleTicks(from, to)
   const multiYear = from.slice(0, 4) !== to.slice(0, 4)
   const fmt = (d: string) => format(parseISO(d), multiYear ? 'yyyy/MM/dd' : 'MM/dd')
-  const L = 'relative col-start-1 min-w-0 self-center px-3 py-1.5'
+  const L = 'relative col-start-1 flex min-h-11 min-w-0 flex-col justify-center px-3 py-1.5'
   return (
     <div className="grid gap-3" role="img" aria-label={t('Release schedule')}>
       <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] overflow-hidden rounded-xl border border-section bg-card-raised sm:grid-cols-[12rem_minmax(0,1fr)]">
         <div aria-hidden className="col-start-1 row-start-1 border-r border-b bg-secondary/60" />
         <div aria-hidden className="pointer-events-none col-start-1 row-span-full row-start-1 border-r bg-secondary/40" />
         <div aria-hidden className="pointer-events-none relative col-start-2 row-span-full row-start-1">
-          {ticks.map((k) => <span key={k.date} className="absolute inset-y-0 border-l border-border" style={{ left: `${pct(k.date)}%` }} />)}
+          {ticks.filter((k) => pct(k.date) > 0.5).map((k) => <span key={k.date} className="absolute inset-y-0 border-l border-border" style={{ left: `${pct(k.date)}%` }} />)}
           {showToday && <span className="absolute inset-y-0 z-10 w-px bg-foreground/70" style={{ left: `${pct(now) + 50 / span}%` }} />}
         </div>
         <div aria-hidden className="relative col-start-2 row-start-1 h-7 border-b text-[11px] text-muted-foreground">
@@ -66,7 +66,7 @@ function Strip({ c, now }: { c: ReleaseConfig; now: string }) {
                 <p className="font-medium break-words">{deploy ? t('Deployment') : p.name}</p>
                 <p className="font-mono text-xs text-muted-foreground">{deploy ? fmt(p.start) : `${fmt(p.start)}${n > 1 ? ` – ${fmt(p.end)} · ${t('{n} days', { n })}` : ''}`}</p>
               </div>
-              <div className="relative col-start-2 h-11" style={{ gridRow: i + 2 }}>
+              <div className="relative col-start-2 min-h-11" style={{ gridRow: i + 2 }}>
                 {i < rows.length - 1 && <span aria-hidden className="absolute inset-x-0 bottom-0 border-b" />}
                 {deploy
                   ? <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-foreground" style={{ left: `${pct(p.start) + 50 / span}%` }} />
