@@ -74,6 +74,11 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v32
+- Release schedule: dates beside each period (never inside the bar), time axis with gridlines, grey/accent/outlined bars for past/current/upcoming, deployment diamond with its date, labelled Today line (`scheduleTicks` in `lib/releases.ts`).
+- Calendars always show 6 weeks (`fixedWeeks`), so the popup keeps its size.
+- Period Start/End is one range calendar (`RangeField`): click the start, then the end (same day twice = one day).
+
 ## v31
 - Projects list and Changelog popup no longer overflow (grid tracks use `minmax(0,1fr)`); Changelog entries wrap.
 - Daily summary: one sentence per task, first state of the day to the last (`lib/daily.ts`).

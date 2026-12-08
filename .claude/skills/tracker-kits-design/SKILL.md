@@ -142,3 +142,8 @@ Tokens (in tokens.css): `--ease-out: cubic-bezier(.2,0,0,1)`, `--t-fast 120ms` (
 - The collapse toggle is a small round icon-only outline button (`size-8`), never a nav row, so it is not clicked by accident.
 - Bottom group order: Changelog, Settings, About. Long settings lists drill in to a sub page (back row `‹ Settings`), not accordions. About = app, credit, last 3 versions.
 - Grids that hold long text use `grid-cols-[minmax(0,1fr)]`; popups wrap text instead of scrolling sideways.
+
+## Dates and schedules (v32)
+- Calendars use `fixedWeeks` (always 6 rows) so a popup never changes height.
+- A from/to pair is ONE range field (`RangeField`: first click start, second click end, same day twice = one day), never two date fields.
+- Gantt/schedule rows keep text outside the bars: name + mono dates on the left, a time axis with dashed gridlines, a labelled Today line; bars are grey (past), accent (current), outlined (upcoming).

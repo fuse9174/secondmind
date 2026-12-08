@@ -437,4 +437,8 @@ export const TH: Record<string, string> = {
   'Made by Orange Cat': 'สร้างโดย Orange Cat',
   'A single-user task tracker. Everything stays in this browser.': 'ตัวติดตามงานสำหรับคนเดียว ข้อมูลทั้งหมดอยู่ในเบราว์เซอร์นี้',
   'Card colour: its project': 'สีการ์ด: สีของโปรเจกต์',
+  'Release schedule redrawn as a readable timeline with dates beside each period, fixed-size calendar (always 6 weeks), one range calendar for period from/to dates': 'ตารางปล่อยเวอร์ชันอ่านง่ายขึ้นโดยวางวันที่ไว้ข้างชื่อช่วง ปฏิทินขนาดคงที่ (6 สัปดาห์เสมอ) และปฏิทินช่วงวันเดียวสำหรับวันเริ่ม/สิ้นสุด',
+  'Current': 'ปัจจุบัน',
+  'Pick dates': 'เลือกวันที่',
+  'Period dates': 'วันที่ของช่วง',
 }

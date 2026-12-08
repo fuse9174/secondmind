@@ -480,3 +480,11 @@ describe('v27 duplicate and breakdown', () => {
     expect(g.by).toEqual({ backlog: 0, inprogress: 0, waiting: 2, done: 1 })
   })
 })
+
+import { scheduleTicks } from './releases'
+describe('scheduleTicks', () => {
+  it('weekly for short schedules, month starts for long ones', () => {
+    expect(scheduleTicks('2027-01-25', '2027-02-12').map((k) => k.label)).toEqual(['01/25', '02/01', '02/08'])
+    expect(scheduleTicks('2026-12-20', '2027-03-10').map((k) => k.label)).toEqual(['Jan 2027', 'Feb', 'Mar'])
+  })
+})

@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Section } from '@/components/ui/section'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/lib/i18n'
-import { canGo, daysToDeploy, newRelease, phaseAt, releaseNames, releaseNotes, releaseWarnings, type Warning } from '@/lib/releases'
+import { canGo, daysToDeploy, newRelease, phaseAt, releaseNames, releaseNotes, releaseWarnings, scheduleTicks, type Warning } from '@/lib/releases'
 import { STATUSES, type ReleaseConfig, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { releaseOf } from '@/lib/projects'
@@ -23,34 +23,59 @@ const WARN: Record<Warning['kind'], string> = {
 }
 const day = (d: string) => format(parseISO(d), 'yyyy/MM/dd')
 
-/** Dates of one release on a single scale: one row per period, a diamond for deployment, a line for today. */
+/** Dates of one release on a single scale: a time axis, one row per period (dates beside the name, never inside the bar), a diamond for deployment, a line for today. */
 function Strip({ c, now }: { c: ReleaseConfig; now: string }) {
   const t = useT()
   const dates = [c.deployDate, ...c.phases.flatMap((p) => [p.start, p.end])].filter(Boolean).sort()
   if (!dates.length) return null
-  const from = dates[0] < now ? dates[0] : now < dates.at(-1)! ? now : dates[0]
-  const to = dates.at(-1)! > now ? dates.at(-1)! : now
+  // today only joins the scale when it is near the schedule; months away it would squeeze every bar to one side
+  const gap = (a: string, b: string) => differenceInCalendarDays(parseISO(b), parseISO(a))
+  const showToday = gap(now, dates[0]) <= 14 && gap(dates.at(-1)!, now) <= 14
+  const from = showToday && now < dates[0] ? now : dates[0]
+  const to = showToday && now > dates.at(-1)! ? now : dates.at(-1)!
   const span = Math.max(1, differenceInCalendarDays(parseISO(to), parseISO(from)) + 1)
   const pct = (d: string) => (differenceInCalendarDays(parseISO(d), parseISO(from)) / span) * 100
   const rows = [...c.phases.filter((p) => p.start && p.end), ...(c.deployDate ? [{ id: 'deploy', name: 'Deployment', start: c.deployDate, end: c.deployDate }] : [])]
+  const ticks = scheduleTicks(from, to)
+  const multiYear = from.slice(0, 4) !== to.slice(0, 4)
+  const fmt = (d: string) => format(parseISO(d), multiYear ? 'yyyy/MM/dd' : 'MM/dd')
+  const L = 'col-start-1 min-w-0 self-center py-1.5'
   return (
-    <div className="grid gap-1.5" role="img" aria-label={t('Release schedule')}>
-      <div className="relative grid gap-1.5">
-      {rows.map((p) => (
-        <div key={p.id} className="grid grid-cols-[7rem_1fr] items-center gap-3 text-xs">
-          <span className="truncate text-muted-foreground">{p.id === 'deploy' ? t('Deployment') : p.name}</span>
-          <div className="relative h-6 rounded-md bg-secondary/60">
-            {p.id === 'deploy'
-              ? <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-foreground" style={{ left: `${pct(p.start) + 50 / span}%` }} />
-              : <span className="absolute inset-y-0 overflow-hidden rounded-md bg-primary/80 px-2 leading-6 whitespace-nowrap text-primary-foreground" style={{ left: `${pct(p.start)}%`, width: `${Math.max(100 / span, ((differenceInCalendarDays(parseISO(p.end), parseISO(p.start)) + 1) / span) * 100)}%` }}>{day(p.start)}{p.end !== p.start && ` – ${day(p.end)}`}</span>}
-          </div>
+    <div className="grid gap-3" role="img" aria-label={t('Release schedule')}>
+      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
+        <div aria-hidden className="pointer-events-none relative col-start-2 row-span-full row-start-1">
+          {ticks.map((k) => <span key={k.date} className="absolute inset-y-0 border-l border-dashed border-border" style={{ left: `${pct(k.date)}%` }} />)}
+          {showToday && <span className="absolute inset-y-0 z-10 w-px bg-foreground/70" style={{ left: `${pct(now) + 50 / span}%` }} />}
         </div>
-      ))}
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 left-[8.5rem] right-0">
-        <span className="absolute inset-y-0 w-px bg-foreground/70" style={{ left: `${pct(now) + 50 / span}%` }} />
+        <div aria-hidden className="relative col-start-2 row-start-1 h-7 border-b text-[11px] text-muted-foreground">
+          {ticks.map((k) => <span key={k.date} className="absolute top-0 translate-x-1 font-mono whitespace-nowrap" style={{ left: `${pct(k.date)}%` }}>{k.label}</span>)}
+          {showToday && <span className="absolute bottom-1 z-10 -translate-x-1/2 rounded-full bg-foreground px-2 py-0.5 text-[10px] leading-none text-background" style={{ left: `${pct(now) + 50 / span}%` }}>{t('Today')}</span>}
+        </div>
+        {rows.map((p, i) => {
+          const deploy = p.id === 'deploy'
+          const n = differenceInCalendarDays(parseISO(p.end), parseISO(p.start)) + 1
+          const state = p.end < now ? 'past' : p.start <= now ? 'now' : 'next'
+          return (
+            <div key={p.id} className="contents">
+              <div className={cn(L, 'text-sm')} style={{ gridRow: i + 2 }}>
+                <p className="font-medium break-words">{deploy ? t('Deployment') : p.name}</p>
+                <p className="font-mono text-xs text-muted-foreground">{deploy ? fmt(p.start) : `${fmt(p.start)}${n > 1 ? ` – ${fmt(p.end)} · ${t('{n} days', { n })}` : ''}`}</p>
+              </div>
+              <div className="relative col-start-2 h-11" style={{ gridRow: i + 2 }}>
+                {deploy
+                  ? <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-foreground" style={{ left: `${pct(p.start) + 50 / span}%` }} />
+                  : <span className={cn('absolute top-1/2 h-4 -translate-y-1/2 rounded-full', state === 'past' && 'bg-muted-foreground/40', state === 'now' && 'bg-primary', state === 'next' && 'border-2 border-foreground/70 bg-card')} style={{ left: `${pct(p.start)}%`, width: `${(n / span) * 100}%`, minWidth: 14 }} />}
+              </div>
+            </div>
+          )
+        })}
       </div>
-      </div>
-      <p className="text-xs text-muted-foreground">{day(from)} – {day(to)} · {t('Vertical line: today')}</p>
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-5 rounded-full bg-muted-foreground/40" />{t('Done')}</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-5 rounded-full bg-primary" />{t('Current')}</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-5 rounded-full border-2 border-foreground/70" />{t('Upcoming')}</span>
+        <span>{day(from)} – {day(to)}</span>
+      </p>
     </div>
   )
 }

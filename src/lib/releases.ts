@@ -1,4 +1,4 @@
-import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
+import { addDays, addMonths, differenceInCalendarDays, format, parseISO, startOfMonth } from 'date-fns'
 import { isBlocked, isStale } from './tasks'
 import type { Phase, ReleaseConfig, Task } from './types'
 
@@ -60,4 +60,16 @@ export function releaseNotes(tasks: Task[], name: string): string {
 export function releaseNames(fromProjects: string[], releases: Record<string, ReleaseConfig>): string[] {
   const names = [...new Set([...fromProjects.filter(Boolean), ...Object.keys(releases)])]
   return names.sort((a, b) => (releases[a]?.deployDate || '9').localeCompare(releases[b]?.deployDate || '9') || a.localeCompare(b, undefined, { numeric: true }))
+}
+
+/** Axis ticks for the release schedule: weekly (MM/dd) up to ~45 days, month starts beyond. */
+export function scheduleTicks(from: string, to: string): { date: string; label: string }[] {
+  const a = parseISO(from), b = parseISO(to)
+  const out: { date: string; label: string }[] = []
+  if (differenceInCalendarDays(b, a) <= 45) {
+    for (let d = a; d <= b; d = addDays(d, 7)) out.push({ date: ymd(d), label: format(d, 'MM/dd') })
+    return out
+  }
+  for (let m = startOfMonth(a) < a ? addMonths(startOfMonth(a), 1) : a; m <= b; m = addMonths(m, 1)) out.push({ date: ymd(m), label: format(m, m.getMonth() === 0 ? 'MMM yyyy' : 'MMM') })
+  return out
 }
