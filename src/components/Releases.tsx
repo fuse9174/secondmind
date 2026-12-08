@@ -90,7 +90,7 @@ function EnvView({ onOpen }: { onOpen: (t: Task) => void }) {
         )}
       </Section>
 
-      {envs.length === 0 && <p className="float rounded-2xl border border-section bg-card p-10 text-center text-sm text-muted-foreground">{t('No tasks in this scope.')}</p>}
+      {envs.length === 0 && <p className="float panel rounded-2xl border border-section p-10 text-center text-sm text-muted-foreground">{t('No tasks in this scope.')}</p>}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-3">
         {envs.map((env, n) => {
           const list = tasks.filter((x) => (x.env || NONE) === env)

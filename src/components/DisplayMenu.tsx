@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useT } from '@/lib/i18n'
 import { transition } from '@/lib/utils'
-import { DEFAULT_DISPLAY, DEFAULT_TABLE, DISPLAY_LABELS, isActiveView } from '@/lib/views'
+import { CARD_FIELDS, COLUMN_FIELDS, DEFAULT_DISPLAY, DEFAULT_TABLE, isActiveView } from '@/lib/views'
 import { useStore } from '@/store'
 
 /** Which fields cards and table rows show, and a place to save the page as a named view. */
@@ -14,6 +14,8 @@ export function DisplayMenu() {
   const t = useT()
   const { display, setDisplay, table, setTable, views, tasksUi, filter, saveView, updateView } = useStore()
   const [name, setName] = useState('')
+  const asTable = tasksUi.tab === 'Table' || tasksUi.tab === 'Done'
+  const fields = asTable ? table.order.map((c) => COLUMN_FIELDS[c]).filter((f): f is [keyof typeof display, string] => !!f) : CARD_FIELDS
   const cur = views.find((v) => v.id === tasksUi.view)
   const dirty = !!cur && !isActiveView(cur, { tasksUi, filter, display, table })
   const changed = JSON.stringify(display) !== JSON.stringify(DEFAULT_DISPLAY) || JSON.stringify(table) !== JSON.stringify(DEFAULT_TABLE)
@@ -24,8 +26,8 @@ export function DisplayMenu() {
       </PopoverTrigger>
       <PopoverContent align="end" className="grid w-72 gap-3">
         <div className="grid gap-1">
-          <p className="mb-1 text-xs text-muted-foreground">{t('Show on cards and table rows')}</p>
-          {DISPLAY_LABELS.map(([k, label]) => (
+          <p className="mb-1 text-xs text-muted-foreground">{t(asTable ? 'Table columns' : 'Fields on cards')}</p>
+          {fields.map(([k, label]) => (
             <label key={k} className="flex h-8 cursor-pointer items-center gap-2.5 text-sm">
               <Checkbox checked={display[k]} onCheckedChange={(v) => transition(() => setDisplay({ [k]: v === true }))} aria-label={t(label)} />{t(label)}
             </label>

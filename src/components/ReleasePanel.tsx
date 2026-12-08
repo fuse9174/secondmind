@@ -148,7 +148,7 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
         ) : <Button variant="ghost" size="sm" className="h-9 rounded-xl" onClick={() => setAdding(true)}><Plus />{t('New release')}</Button>}
       </div>
 
-      {sel === null && <p className="float rounded-2xl border border-section bg-card p-10 text-center text-sm text-muted-foreground">{t('No releases yet. Give a task a release, or choose New release.')}</p>}
+      {sel === null && <p className="float panel rounded-2xl border border-section p-10 text-center text-sm text-muted-foreground">{t('No releases yet. Give a task a release, or choose New release.')}</p>}
 
       {sel !== null && (
         <div className="grid gap-4 lg:grid-cols-2">

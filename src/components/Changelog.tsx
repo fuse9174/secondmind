@@ -1,5 +1,6 @@
 import { format, parseISO } from 'date-fns'
-import { Coffee, Contact, FolderKanban, History, ListTodo, Rocket, Trash2, X, Database } from 'lucide-react'
+import { Coffee, Contact, Download, FolderKanban, History, ListTodo, Rocket, Trash2, X, Database } from 'lucide-react'
+import { ButtonGroup } from '@/components/ui/button-group'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -24,11 +25,14 @@ export function Changelog({ onOpen }: { onOpen: (t: Task) => void }) {
         <button className={navRow} aria-label={t('Changelog')} title={t('Changelog')}><History className="size-4 shrink-0" /><span className={navLabel}>{t('Changelog')}</span></button>
       </PopoverTrigger>
       <PopoverContent side="right" align="end" className="grid max-h-[70vh] w-[26rem] max-w-[calc(100vw-2rem)] grid-cols-[minmax(0,1fr)] gap-3 overflow-x-hidden overflow-y-auto p-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <h2 className="mr-auto text-sm font-medium">{t('Changelog')}<Count n={changelog.length} /></h2>
-          <Button variant="outline" size="sm" className="h-8 rounded-lg" disabled={!changelog.length} onClick={() => download('changelog.md', changelogMarkdown(changelog), 'text/markdown')}>.md</Button>
-          <Button variant="outline" size="sm" className="h-8 rounded-lg" disabled={!changelog.length} onClick={() => download('changelog.csv', changelogCsv(changelog, (id) => tasks.find((x) => x.id === id)?.title ?? ''), 'text/csv;charset=utf-8')}>.csv</Button>
-          <Button variant="ghost" size="sm" className="h-8 rounded-lg text-destructive hover:text-destructive" disabled={!changelog.length} onClick={() => confirm(t('Clear the whole changelog?')) && clearChangelog()}><Trash2 />{t('Clear all')}</Button>
+          <ButtonGroup>
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-l-xl border border-r-0 bg-card px-2.5 text-xs text-muted-foreground"><Download className="size-3.5" aria-hidden />{t('Export')}</span>
+            <Button variant="outline" size="sm" className="h-8 px-3 font-mono text-xs" disabled={!changelog.length} onClick={() => download('changelog.md', changelogMarkdown(changelog), 'text/markdown')}>.md</Button>
+            <Button variant="outline" size="sm" className="h-8 px-3 font-mono text-xs" disabled={!changelog.length} onClick={() => download('changelog.csv', changelogCsv(changelog, (id) => tasks.find((x) => x.id === id)?.title ?? ''), 'text/csv;charset=utf-8')}>.csv</Button>
+          </ButtonGroup>
+          <Button variant="ghost" size="sm" className="h-8 gap-1.5 rounded-xl px-2.5 text-destructive hover:text-destructive" disabled={!changelog.length} onClick={() => confirm(t('Clear the whole changelog?')) && clearChangelog()}><Trash2 className="size-3.5" />{t('Clear all')}</Button>
         </div>
         {days.length === 0 && <p className="p-4 text-center text-sm text-muted-foreground">{t('Changes to tasks, projects and releases, and your breaks, are recorded here.')}</p>}
         {days.map(({ day, entries }) => (

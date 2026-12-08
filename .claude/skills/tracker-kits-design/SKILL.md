@@ -202,3 +202,8 @@ Environments are shown in pipeline order (dev, staging, prod) as filled cards wi
 - Table headers are draggable and resizable (right edge), text wraps instead of truncating, and the layout belongs to saved views.
 - Sidebar groups collapse with a chevron; children (pinned projects or releases) are indented and show an unpin button on hover. Use the same field names in panel, details and form.
 - Table cells never wrap or widen a column: one line, ellipsis at the end, full text in a tooltip; all columns align left. The glow eases slowly (about 3% per frame). A pinned release dot uses Go green, No-go red, grey when unset.
+
+## Rail and panel rules (v55)
+- Minimised sidebar = icon rail: logo tile on top is the only expand control (the collapse `<` lives beside the name when open and disappears in the rail); 40px centred items, tooltips on every icon, short centred dividers, pinned children as 32px letter chips.
+- One **Opacity** setting drives `--panel-a`; use the `.panel` / `.panel-raised` classes (not `bg-card`) on page panels and floating chrome only. Charts, cards, widgets, bars stay solid.
+- Chevrons in a column share one `right-2` position. Resizing a table column updates the `<col>` live; long cells end with an ellipsis.

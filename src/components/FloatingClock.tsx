@@ -68,7 +68,7 @@ export function FloatingClock() {
   const btn = 'size-7 shrink-0'
   return (
     <>
-      {!hidden && <div role="group" aria-label={t('Clock')} style={{ left: shown.x, top: shown.y, width: w }} className="float fixed z-50 touch-none rounded-2xl border border-section bg-card-raised shadow-lg print:hidden">
+      {!hidden && <div role="group" aria-label={t('Clock')} style={{ left: shown.x, top: shown.y, width: w }} className="float fixed z-50 touch-none panel-raised backdrop-blur-sm rounded-2xl border border-section shadow-lg print:hidden">
         {clock.min ? (
           <div className="flex h-10 items-center gap-1 pl-3" onPointerDown={down} onPointerMove={move} onPointerUp={up} tabIndex={0} onKeyDown={key} aria-label={t('Drag to move')}>
             <span className="flex-1 cursor-grab font-mono text-sm tabular-nums">{time.slice(0, 5)}</span>

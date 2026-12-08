@@ -82,7 +82,7 @@ export function Timeline({ onOpen, project }: { onOpen: (t: Task) => void; proje
           <TabsList>{(Object.keys(ZOOMS) as Zoom[]).map((z) => <TabsTrigger key={z} value={z} className="capitalize">{t(z)}</TabsTrigger>)}</TabsList>
         </Tabs>
       </div>
-      <div ref={box} onScroll={showMonth} className="float h-[72vh] overflow-auto rounded-3xl border border-section bg-card">
+      <div ref={box} onScroll={showMonth} className="float h-[72vh] overflow-auto panel rounded-3xl border border-section">
         <div className="relative" style={{ width: width + 48 }}>
           <div className="sticky top-0 z-20 border-b bg-card" style={{ height: head }}>
             <div className="relative" style={{ height: MONTHS_H }}>
@@ -194,7 +194,7 @@ function Legend() {
   const t = useT()
   const item = 'flex items-center gap-2'
   return (
-    <div className="float grid gap-x-6 gap-y-2 rounded-2xl border border-section bg-card px-4 py-3 text-xs text-muted-foreground sm:grid-cols-2 lg:grid-cols-3" aria-label={t('Legend')}>
+    <div className="float grid gap-x-6 gap-y-2 panel rounded-2xl border border-section px-4 py-3 text-xs text-muted-foreground sm:grid-cols-2 lg:grid-cols-3" aria-label={t('Legend')}>
       <span className={item}><span className="size-3.5 rounded-full border-2 border-border border-t-primary" />{t('Ring: checklist progress, or time elapsed to the due date')}</span>
       <span className={item}><span className="size-3.5 rounded-full border-2 border-dashed border-[var(--q3-dot)]" />{t('Dashed amber ring: waiting')}</span>
       <span className={item}><span className="h-3.5 w-6 rounded-md border border-destructive/50" />{t('Red outline: past the due date, still open')}</span>

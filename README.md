@@ -74,6 +74,12 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v55
+- Sidebar: minimised rail like a classic icon rail. The app logo expands it (no separate arrow); when open, a small `<` next to the name collapses it. 40px centred items with tooltips, short dividers, and pinned projects, releases and saved views as letter chips. All chevrons line up.
+- **Opacity** (Settings, was Minimap opacity) now also sets the transparency of page panels and the floating clock, so the glow shows through. Charts, cards, widgets and timeline bars stay solid.
+- Display menu follows the tab: table columns in table order (incl. Estimate) or card fields. Filter menu and Changelog Export buttons redesigned.
+- Table: columns follow the pointer while resizing, wider handle, double click resets, reordering tints the column. New tab icon.
+
 ## v54
 - Overview upcoming list: the due date column is wide enough for the full date (it was cut off); the task title is shortened instead.
 

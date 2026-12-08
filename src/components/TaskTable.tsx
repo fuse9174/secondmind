@@ -38,7 +38,7 @@ function Panel({ id, onClose, onOpen }: { id: string; onClose: () => void; onOpe
   const { done, total } = checklistProgress(task)
   const row = (label: string, v: React.ReactNode) => <div className="grid grid-cols-[6rem_1fr] items-center gap-2 text-sm"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="min-w-0">{v || <span className="text-muted-foreground">—</span>}</dd></div>
   return (
-    <aside aria-label={t('Task details')} className="float animate-in rounded-2xl border border-section bg-card p-4 duration-500 ease-out fade-in slide-in-from-right-6 motion-reduce:animate-none max-lg:fixed max-lg:inset-x-2 max-lg:bottom-2 max-lg:z-40 max-lg:max-h-[70vh] max-lg:overflow-y-auto lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:w-96 lg:shrink-0 lg:overflow-y-auto">
+    <aside aria-label={t('Task details')} className="float animate-in panel rounded-2xl border border-section p-4 duration-500 ease-out fade-in slide-in-from-right-6 motion-reduce:animate-none max-lg:fixed max-lg:inset-x-2 max-lg:bottom-2 max-lg:z-40 max-lg:max-h-[70vh] max-lg:overflow-y-auto lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:w-96 lg:shrink-0 lg:overflow-y-auto">
       <div className="mb-3 flex items-start gap-2">
         <h3 className="min-w-0 flex-1 text-base font-medium">{task.title}</h3>
         <Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label={t('Close')} onClick={onClose}><X className="size-4" /></Button>
@@ -126,25 +126,31 @@ function useBoxWidth() {
   return [w, setEl] as const
 }
 
-/** A column header: drag it to move the column, drag its right edge to resize (saved when released). */
-function Head({ id, label, width, onResize }: { id: ColId; label: string; width?: number; onResize: (w: number) => void }) {
+/** A column header: drag it to move the column, drag its right edge to resize (the whole column follows; saved on release), double-click the edge to reset. */
+function Head({ id, label, width, marked, onLive, onCommit }: { id: ColId; label: string; width?: number; marked: boolean; onLive: (w: number | null) => void; onCommit: (w: number | null) => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
-  const [live, setLive] = useState<number | null>(null)
   const th = useRef<HTMLTableCellElement | null>(null)
-  const start = (e: React.PointerEvent) => {
+  const start = (e: React.PointerEvent<HTMLSpanElement>) => {
     e.stopPropagation(); e.preventDefault()
+    const el = e.currentTarget
+    el.setPointerCapture(e.pointerId)
     const x0 = e.clientX, w0 = th.current?.offsetWidth ?? width ?? DEFAULT_W[id]
-    let w = w0
-    const move = (m: PointerEvent) => { w = Math.max(MIN_COL, Math.round(w0 + m.clientX - x0)); setLive(w) }
-    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); setLive(null); if (w !== w0) onResize(w) }
-    addEventListener('pointermove', move); addEventListener('pointerup', up)
+    let w = w0, raf = 0
+    document.body.style.cursor = 'col-resize'; document.body.style.userSelect = 'none'
+    const move = (m: PointerEvent) => { w = Math.max(MIN_COL, Math.round(w0 + m.clientX - x0)); if (!raf) raf = requestAnimationFrame(() => { raf = 0; onLive(w) }) }
+    const up = () => {
+      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up)
+      cancelAnimationFrame(raf); document.body.style.cursor = ''; document.body.style.userSelect = ''
+      onLive(null); if (w !== w0) onCommit(w)
+    }
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up)
   }
   return (
-    <th ref={(el) => { th.current = el; setNodeRef(el) }} {...attributes} {...listeners} aria-label={label} style={{ transform: transform ? `translate3d(${transform.x}px, 0, 0)` : undefined, transition, width: live ?? undefined }}
-      className={cn('relative cursor-grab overflow-hidden px-3 py-2 text-left text-xs font-normal text-ellipsis whitespace-nowrap text-muted-foreground select-none', isDragging && 'z-20 bg-secondary opacity-80')}>
+    <th ref={(el) => { th.current = el; setNodeRef(el) }} {...attributes} {...listeners} aria-label={label} style={{ transform: transform ? `translate3d(${transform.x}px, 0, 0)` : undefined, transition }}
+      className={cn('group/h relative cursor-grab overflow-hidden px-3 py-2 text-left text-xs font-normal text-ellipsis whitespace-nowrap text-muted-foreground select-none', isDragging && 'z-20 bg-secondary opacity-90', marked && 'shadow-[inset_2px_0_0_var(--primary)]')}>
       {label}
-      <span role="separator" aria-orientation="vertical" aria-label={label} onPointerDown={start} onClick={(e) => e.stopPropagation()}
-        className="absolute inset-y-1 right-0 w-2 cursor-col-resize touch-none after:absolute after:inset-y-0 after:right-0.5 after:w-px after:bg-border hover:after:bg-foreground/60" />
+      <span role="separator" aria-orientation="vertical" aria-label={`${label}: drag to resize, double-click to reset`} onPointerDown={start} onDoubleClick={(e) => { e.stopPropagation(); onCommit(null) }} onClick={(e) => e.stopPropagation()}
+        className="absolute inset-y-0 right-0 flex w-2.5 cursor-col-resize touch-none justify-end after:w-px after:self-stretch after:bg-border after:transition-colors hover:after:w-0.5 hover:after:bg-foreground/50 active:after:w-0.5 active:after:bg-primary" />
     </th>
   )
 }
@@ -197,12 +203,15 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
     due: { label: t('Due date'), show: dp.due, cell: (x) => <DueStamp task={x} /> },
     project: { label: t('Project'), show: dp.project && vw >= 900, cell: (x) => x.project && <span className="flex min-w-0 items-center gap-1.5 text-xs"><span className="size-2 shrink-0 rounded-full bg-muted-foreground/40" style={projects[x.project]?.color ? { background: projects[x.project].color } : undefined} /><span className="truncate">{x.project}</span></span> },
     assignee: { label: t('Assignee'), show: dp.assignee && vw >= 1040, cell: (x) => <span className="text-xs">{x.assignee}</span> },
-    est: { label: t('Est.'), show: vw >= 1320, cell: (x) => <span className="font-mono text-xs text-muted-foreground">{x.estimate !== null && `${x.estimate}h`}</span> },
+    est: { label: t('Est.'), show: dp.est && vw >= 1320, cell: (x) => <span className="font-mono text-xs text-muted-foreground">{x.estimate !== null && `${x.estimate}h`}</span> },
     tags: { label: t('Tags'), show: dp.tags && vw >= 1180, cell: (x) => <span className="flex gap-1 overflow-hidden">{x.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}</span> },
   }
   const cols = table.order.filter((id) => defs[id].show).map((id) => ({ id, ...defs[id] }))
-  const width = (id: ColId) => table.widths[id] ?? (id === 'title' ? undefined : DEFAULT_W[id])
+  const [grow, setGrow] = useState<{ id: ColId; w: number } | null>(null)
+  const [drag, setDrag] = useState<{ id: ColId; over: ColId | null } | null>(null)
+  const width = (id: ColId) => (grow?.id === id ? grow.w : table.widths[id] ?? (id === 'title' ? undefined : DEFAULT_W[id]))
   const reorder = (e: DragEndEvent) => {
+    setDrag(null)
     if (!e.over || e.active.id === e.over.id) return
     setTable({ order: arrayMove(table.order, table.order.indexOf(e.active.id as ColId), table.order.indexOf(e.over.id as ColId)) })
   }
@@ -210,15 +219,16 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
   return (
     <div className="flex items-start gap-4">
       <div className="min-w-0 flex-1">
-        <div ref={boxRef} className="float overflow-x-auto rounded-2xl border border-section bg-card">
+        <div ref={boxRef} className="float overflow-x-auto panel rounded-2xl border border-section">
           <table className="w-full table-fixed border-collapse text-sm" style={{ minWidth: 40 + cols.reduce((n, c) => n + (width(c.id) ?? 240), 0) }}>
             <colgroup><col style={{ width: 40 }} />{cols.map((c) => <col key={c.id} style={width(c.id) ? { width: width(c.id) } : undefined} />)}</colgroup>
             <thead className="sticky top-0 z-10 bg-card">
               <tr className="border-b">
                 <th className="w-10 px-3 py-2"><Checkbox className="rounded-[4px] border-2 border-foreground/50" aria-label={t('Select all')} checked={allSel ? true : ids.length > 0 ? 'indeterminate' : false} onCheckedChange={() => setSel(allSel ? new Set() : new Set(order))} /></th>
-                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={reorder}>
+                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={(e) => setDrag({ id: e.active.id as ColId, over: null })} onDragOver={(e) => setDrag((d) => d && { ...d, over: (e.over?.id as ColId) ?? null })} onDragCancel={() => setDrag(null)} onDragEnd={reorder}>
                   <SortableContext items={cols.map((c) => c.id)} strategy={horizontalListSortingStrategy}>
-                    {cols.map((c) => <Head key={c.id} id={c.id} label={c.label} width={width(c.id)} onResize={(w) => setTable({ widths: { ...table.widths, [c.id]: w } })} />)}
+                    {cols.map((c) => <Head key={c.id} id={c.id} label={c.label} width={width(c.id)} marked={!!drag && drag.over === c.id && drag.id !== c.id}
+                      onLive={(w) => setGrow(w === null ? null : { id: c.id, w })} onCommit={(w) => setTable({ widths: Object.fromEntries(Object.entries(table.widths).filter(([k]) => k !== c.id).concat(w === null ? [] : [[c.id, w]])) })} />)}
                   </SortableContext>
                 </DndContext>
               </tr>
@@ -242,7 +252,7 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
                       onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter') open(x); if (e.key === ' ') { e.preventDefault(); toggle(x.id, e.shiftKey) } }}
                       className={cn('cursor-pointer border-b last:border-0 hover-row focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring', sel.has(x.id) && 'bg-secondary/50', active === x.id && 'bg-secondary')}>
                       <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}><Checkbox className="rounded-full" aria-label={`${t('Select')} ${x.title}`} checked={sel.has(x.id)} onClick={(e) => { e.stopPropagation(); toggle(x.id, e.shiftKey) }} /></td>
-                      {cols.map((c) => <td key={c.id} className="overflow-hidden px-3 py-2 text-ellipsis whitespace-nowrap">{c.cell(x)}</td>)}
+                      {cols.map((c) => <td key={c.id} className={cn('overflow-hidden px-3 py-2 text-ellipsis whitespace-nowrap', (drag?.id === c.id || grow?.id === c.id) && 'bg-secondary/40')}>{c.cell(x)}</td>)}
                     </tr>
                   ))}
                 </tbody>

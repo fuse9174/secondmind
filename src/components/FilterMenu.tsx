@@ -1,13 +1,13 @@
-import { ListFilter } from 'lucide-react'
+import { ListFilter, Folder, Rocket, Server, Tag, UserRound, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { transition } from '@/lib/utils'
+import { cn, transition } from '@/lib/utils'
 import { useStore, type Filter } from '@/store'
 import { useT } from '@/lib/i18n'
 
 type Key = 'project' | 'env' | 'release' | 'tag' | 'assignee'
-const FIELDS: { k: Key; label: string }[] = [{ k: 'project', label: 'Project' }, { k: 'env', label: 'Environment' }, { k: 'release', label: 'Release' }, { k: 'tag', label: 'Tag' }, { k: 'assignee', label: 'Assignee' }]
+const FIELDS: { k: Key; label: string; Icon: LucideIcon }[] = [{ k: 'project', label: 'Project', Icon: Folder }, { k: 'env', label: 'Environment', Icon: Server }, { k: 'release', label: 'Release', Icon: Rocket }, { k: 'tag', label: 'Tag', Icon: Tag }, { k: 'assignee', label: 'Assignee', Icon: UserRound }]
 
 /** Project, environment and tag filters behind one button. */
 export function FilterMenu() {
@@ -23,23 +23,30 @@ export function FilterMenu() {
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline" className="float h-9 rounded-xl bg-card" aria-label={active ? `${t('Filter')} (${active})` : t('Filter')}>
-          <ListFilter />{t('Filter')}{active > 0 && <span className="font-mono text-xs">({active})</span>}
+          <ListFilter />{t('Filter')}{active > 0 && <span className="grid size-5 place-items-center rounded-full bg-foreground font-mono text-[11px] text-background">{active}</span>}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="grid w-72 gap-3">
-        {FIELDS.map(({ k, label }) => (
-          <label key={k} className="grid gap-1.5 text-sm">
-            {t(label)}
-            <Select value={filter[k] || 'all'} onValueChange={(v) => setFilter({ [k]: v === 'all' ? '' : v })}>
-              <SelectTrigger className="w-full" aria-label={t(label)}><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t('All')}</SelectItem>
-                {options(k).map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </label>
-        ))}
-        <Button variant="ghost" className="justify-self-start rounded-lg" disabled={!active} onClick={() => setFilter({ project: '', env: '', release: '', tag: '', assignee: '' })}>{t('Clear filters')}</Button>
+      <PopoverContent align="end" className="grid w-80 gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-medium">{t('Filters')}</p>
+          <Button variant="ghost" size="sm" className="-mr-1 h-7 rounded-lg px-2 text-xs text-muted-foreground" disabled={!active} onClick={() => setFilter({ project: '', env: '', release: '', tag: '', assignee: '' })}>{t('Clear filters')}</Button>
+        </div>
+        <div className="grid gap-1 border-t pt-3">
+          {FIELDS.map(({ k, label, Icon }) => (
+            <label key={k} className="grid h-9 grid-cols-[minmax(0,1fr)_10rem] items-center gap-3 text-sm">
+              <span className={cn('flex min-w-0 items-center gap-2.5', filter[k] ? 'font-medium' : 'text-muted-foreground')}>
+                <Icon className="size-4 shrink-0" aria-hidden />{t(label)}{filter[k] && <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />}
+              </span>
+              <Select value={filter[k] || 'all'} onValueChange={(v) => setFilter({ [k]: v === 'all' ? '' : v })}>
+                <SelectTrigger size="sm" className={cn('h-8 w-full rounded-lg', !filter[k] && 'text-muted-foreground')} aria-label={t(label)}><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{t('All')}</SelectItem>
+                  {options(k).map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </label>
+          ))}
+        </div>
       </PopoverContent>
     </Popover>
   )

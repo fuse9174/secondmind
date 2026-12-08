@@ -49,7 +49,7 @@ export function CalendarView({ onOpen }: { onOpen: (t: Task) => void }) {
   const none = !b.overdue.length && !b.today.length && !b.upcoming.length && !(day && picked !== today())
   return (
     <div className="grid items-stretch gap-4 md:grid-cols-[auto_minmax(0,1fr)]">
-      <div className="float grid h-fit gap-1 rounded-2xl border border-section bg-card pb-3">
+      <div className="float grid h-fit gap-1 panel rounded-2xl border border-section pb-3">
         <Calendar
           mode="single" selected={day} onSelect={setDay} modifiers={{ h1: level(1), h2: level(2), h3: level(3), h4: level(4) }}
           modifiersClassNames={{ h1: 'heat heat-1', h2: 'heat heat-2', h3: 'heat heat-3', h4: 'heat heat-4' }}
@@ -61,7 +61,7 @@ export function CalendarView({ onOpen }: { onOpen: (t: Task) => void }) {
         </div>
       </div>
       {/* agenda height follows the calendar (absolute child), so it never grows or leaves a gap */}
-      <div className="float relative h-80 min-w-0 rounded-2xl border border-section bg-card md:h-auto">
+      <div className="float relative h-80 min-w-0 panel rounded-2xl border border-section md:h-auto">
         <div className="absolute inset-0 grid content-start gap-4 overflow-x-hidden overflow-y-auto p-3">
           {day && picked !== today() && <List title={`${t('Due')} ${format(day, 'EEE, d MMM yyyy')}`} kind="Due" tasks={onDay} onOpen={onOpen} />}
           {day && picked !== today() && onDay.length === 0 && <p className="px-2 text-sm text-muted-foreground">{t('Nothing due on {d}', { d: format(day, 'MMM d') })}</p>}

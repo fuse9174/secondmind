@@ -39,5 +39,6 @@ describe('saved views and display (v50)', () => {
     expect(m.tasksUi.tab).toBe('Matrix')
     expect(migrateState({ tasks: [] })).toMatchObject({ views: [], display: DEFAULT_DISPLAY })
     expect(normalizeDisplay(undefined)).toEqual(DEFAULT_DISPLAY)
+    expect(normalizeDisplay({ status: false } as never)).toMatchObject({ status: false, est: true })
   })
 })

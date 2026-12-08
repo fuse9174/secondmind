@@ -69,8 +69,9 @@ export function SettingsPopover({ onBackup, onImport }: { onBackup: () => void; 
               <Stepper label={t('Flag Waiting after (days)')} min={1} max={60} value={staleDays} onChange={setStale} />
             </div>
             <div className="grid gap-1.5">
-              <div className="flex items-baseline justify-between gap-3"><h3 className="text-sm font-medium">{t('Minimap opacity')}</h3><span className="font-mono text-xs text-muted-foreground">{Math.round(mapOpacity * 100)}%</span></div>
-              <input type="range" min={30} max={100} step={5} value={Math.round(mapOpacity * 100)} onChange={(e) => setMapOpacity(+e.target.value / 100)} aria-label={t('Minimap opacity')} className="h-1.5 w-full accent-foreground" />
+              <div className="flex items-baseline justify-between gap-3"><h3 className="text-sm font-medium">{t('Opacity')}</h3><span className="font-mono text-xs text-muted-foreground">{Math.round(mapOpacity * 100)}%</span></div>
+              <p className="text-xs text-muted-foreground">{t('Panels, the clock and the minimap')}</p>
+              <input type="range" min={30} max={100} step={5} value={Math.round(mapOpacity * 100)} onChange={(e) => setMapOpacity(+e.target.value / 100)} aria-label={t('Opacity')} className="h-1.5 w-full accent-foreground" />
             </div>
           </Section>
           <Section>

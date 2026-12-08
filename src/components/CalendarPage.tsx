@@ -103,7 +103,7 @@ export function CalendarPage({ onOpen, onCreate }: { onOpen: (t: Task) => void; 
           <TabsList><TabsTrigger value="month">{t('Month')}</TabsTrigger><TabsTrigger value="week">{t('Week')}</TabsTrigger></TabsList>
         </Tabs>
       </div>
-      <div className="float overflow-x-auto rounded-2xl border border-section bg-card">
+      <div className="float overflow-x-auto panel rounded-2xl border border-section">
         <div className="min-w-[44rem]">
           <div className="grid grid-cols-7 border-b text-xs text-muted-foreground">
             {weeks[0].map((d) => <div key={d} className="px-2 py-2">{format(parseISO(d), 'EEE')}</div>)}
@@ -113,7 +113,7 @@ export function CalendarPage({ onOpen, onCreate }: { onOpen: (t: Task) => void; 
           </DndContext>
         </div>
       </div>
-      <section aria-label={t('Selected day')} className="float rounded-2xl border border-section bg-card p-4">
+      <section aria-label={t('Selected day')} className="float panel rounded-2xl border border-section p-4">
         <div className="mb-2 flex items-center gap-2">
           <h3 className="mr-auto text-sm font-medium">{format(parseISO(selected), 'EEE, d MMM yyyy')}</h3>
           <Button size="sm" variant="outline" className="rounded-xl" onClick={() => onCreate(selected)}><Plus />{t('Add task')}</Button>

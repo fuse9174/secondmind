@@ -17,7 +17,7 @@ import { today } from './TaskCard'
 
 export type Reports = { daily: () => void; weekly: () => void; project: () => void; yearly: () => void }
 const SPANS: [Span, string][] = [['week', 'Week'], ['month', 'Month'], ['quarter', 'Quarter'], ['year', 'Year']]
-const card = 'float min-w-0 rounded-2xl border border-section bg-card p-5'
+const card = 'float min-w-0 panel rounded-2xl border border-section p-5'
 const pct = (n: number | null) => (n === null ? '–' : `${Math.round(n * 100)}%`)
 
 /** Scope line (all tasks that existed) against the done line; the gap is what is left. One accent: done is the status green, scope stays neutral. */

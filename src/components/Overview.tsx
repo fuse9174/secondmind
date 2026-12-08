@@ -89,7 +89,7 @@ export function Overview({ go, onOpen }: { go: Ctx['go']; onOpen: (t: Task) => v
             <LayoutDashboard /> {edit ? t('Done') : t('Customize')}
           </Button>
         </div>
-        {dash.items.length === 0 && <p className="float rounded-2xl border border-section bg-card p-10 text-center text-sm text-muted-foreground">{t('The dashboard is empty. Choose Customize, then Add widget.')}</p>}
+        {dash.items.length === 0 && <p className="float panel rounded-2xl border border-section p-10 text-center text-sm text-muted-foreground">{t('The dashboard is empty. Choose Customize, then Add widget.')}</p>}
         {edit ? (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={end}>
             <SortableContext items={dash.items.map((i) => i.id)} strategy={rectSortingStrategy}>

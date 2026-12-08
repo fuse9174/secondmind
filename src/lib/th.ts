@@ -644,4 +644,9 @@ export const TH: Record<string, string> = {
   'Show views': 'แสดงมุมมอง',
   'Requested by and approver': 'ผู้ขอและผู้อนุมัติ',
   'Not set': 'ยังไม่ตั้งค่า',
+  'Table columns': 'คอลัมน์ตาราง',
+  'Fields on cards': 'ข้อมูลบนการ์ด',
+  'Filters': 'ตัวกรอง',
+  'Opacity': 'ความโปร่งใส',
+  'Panels, the clock and the minimap': 'แผง นาฬิกา และแผนที่ย่อ',
 }

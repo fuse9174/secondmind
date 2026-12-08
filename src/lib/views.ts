@@ -2,12 +2,11 @@ import type { Filter } from '@/store'
 import type { GroupMode } from './groups'
 
 /** What cards and table rows show. The project badge in front of a title is always shown. */
-export type Display = { status: boolean; due: boolean; env: boolean; tags: boolean; stamp: boolean; priority: boolean; project: boolean; assignee: boolean }
-export const DEFAULT_DISPLAY: Display = { status: true, due: true, env: true, tags: true, stamp: true, priority: true, project: true, assignee: true }
-export const DISPLAY_LABELS: [keyof Display, string][] = [
-  ['status', 'Status'], ['due', 'Due date'], ['env', 'Environment'], ['tags', 'Tags'], ['stamp', 'Started and finished times'],
-  ['priority', 'Priority column'], ['project', 'Project column'], ['assignee', 'Assignee column'],
-]
+export type Display = { status: boolean; due: boolean; env: boolean; tags: boolean; stamp: boolean; priority: boolean; project: boolean; assignee: boolean; est: boolean }
+export const DEFAULT_DISPLAY: Display = { status: true, due: true, env: true, tags: true, stamp: true, priority: true, project: true, assignee: true, est: true }
+/** What the Display menu offers on card tabs (Matrix, Board) and, in the table's own column order, on table tabs (Table, Done). */
+export const CARD_FIELDS: [keyof Display, string][] = [['status', 'Status'], ['due', 'Due date'], ['env', 'Environment'], ['tags', 'Tags'], ['stamp', 'Started and finished times']]
+export const COLUMN_FIELDS: Partial<Record<string, [keyof Display, string]>> = { status: ['status', 'Status'], priority: ['priority', 'Priority'], due: ['due', 'Due date'], project: ['project', 'Project'], assignee: ['assignee', 'Assignee'], est: ['est', 'Estimate'], tags: ['tags', 'Tags'] }
 
 /** Table columns: their order and pixel widths (the title takes the remaining width until it is resized). */
 export const COLS = ['title', 'status', 'priority', 'due', 'project', 'assignee', 'est', 'tags'] as const
