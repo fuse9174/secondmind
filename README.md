@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v62
+- **Phone layout** (below 1024px): bottom tab bar (Overview, Today, Tasks, Calendar, More); **More** opens a sheet with every page, saved views, pinned projects and releases, Changelog, Settings, theme and About. Slim top bar with logo, title, search and notifications; Filter, Display and Quick add sit in a scrolling chip row; New task is a floating button. Dialogs and popovers open as bottom sheets below 640px, Matrix quadrants stack full width, and the Table shows card rows. The floating clock is hidden on phones. Desktop is unchanged.
+
 ## v61
 - **Jira import** (Jira Cloud, one-way): Settings > Jira: site (`yourco.atlassian.net`), account email and an API token (Atlassian account > Security > API tokens). Test connection, then **Import from Jira**: write a JQL query (default: my open issues), Fetch, review the list (untick or remove rows), Import. New issues become tasks (status from the Jira status category, priority, assignee, due date, labels, project, estimate, issue link); issues already imported are matched by their link and only status, title, priority, assignee, due date, estimate and tags are updated. Your own notes, checklist, history and dependencies are kept. Nothing is written back to Jira.
 - The browser cannot call Jira directly (no CORS), so the small relay `api/jira.js` forwards the request. It stores and logs nothing; the token is kept in this browser's settings and is not part of backups. Deploy note: the relay needs `api/jira.js` and a root `package.json` with `"type": "module"` in the deployment files.

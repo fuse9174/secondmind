@@ -220,7 +220,17 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
     <div className="flex items-start gap-4">
       <div className="min-w-0 flex-1">
         <div ref={boxRef} className="float overflow-x-auto panel rounded-2xl border border-section">
-          <table className="w-full table-fixed border-collapse text-sm" style={{ minWidth: 40 + cols.reduce((n, c) => n + (width(c.id) ?? 240), 0) }}>
+          {vw > 0 && vw < 640 ? <div>{groups.map((g) => (
+            <section key={g.key} aria-label={t(g.label)}>
+              <h3 className="flex items-center gap-2 border-b bg-secondary/60 px-3 py-2 text-sm font-medium">{t(g.label)}<Count n={g.tasks.length} /></h3>
+              {g.tasks.map((x) => (
+                <div key={x.id} role="button" tabIndex={0} onClick={() => open(x)} onKeyDown={(e) => { if (e.key === 'Enter') open(x) }} className="flex min-h-14 flex-col gap-1 border-b px-3 py-2.5 last:border-0 active:bg-secondary">
+                  <span className={cn('line-clamp-2 text-sm font-medium', x.status === 'done' && 'text-muted-foreground line-through')}>{x.title}</span>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">{defs.status.cell(x)}{defs.due.cell(x)}{defs.project.cell(x) ?? (x.project && <span className="text-xs text-muted-foreground">{x.project}</span>)}</span>
+                </div>
+              ))}
+            </section>
+          ))}</div> : <table className="w-full table-fixed border-collapse text-sm" style={{ minWidth: 40 + cols.reduce((n, c) => n + (width(c.id) ?? 240), 0) }}>
             <colgroup><col style={{ width: 40 }} />{cols.map((c) => <col key={c.id} style={width(c.id) ? { width: width(c.id) } : undefined} />)}</colgroup>
             <thead className="sticky top-0 z-10 bg-card">
               <tr className="border-b">
@@ -258,7 +268,7 @@ export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup
                 </tbody>
               )
             })}
-          </table>
+          </table>}
           {total === 0 && <p className="p-8 text-center text-sm text-muted-foreground">{empty ?? t('Nothing here')}</p>}
         </div>
         {ids.length > 0 && <><div className="h-24" /><BulkBar ids={ids} clear={() => setSel(new Set())} /></>}

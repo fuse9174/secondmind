@@ -1,4 +1,5 @@
-import { ChevronDown, ChevronLeft, CalendarCheck, CalendarDays, CalendarRange, ChartColumn, Contact, FolderKanban, GanttChart, LayoutGrid, BookOpen, ListTodo, Plus, Rocket, TriangleAlert, Wrench, Zap } from 'lucide-react'
+import { TABS, MORE, LIBRARY } from '@/lib/nav'
+import { ChevronDown, ChevronLeft, CalendarCheck, CalendarDays, CalendarRange, ChartColumn, Contact, FolderKanban, GanttChart, LayoutGrid, BookOpen, ListTodo, Plus, Rocket, Search, TriangleAlert, Wrench, Zap } from 'lucide-react'
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
@@ -37,6 +38,7 @@ import { duplicateTask } from '@/lib/tasks'
 import { sidebarProjects } from '@/lib/projects'
 import { releaseNames } from '@/lib/releases'
 import { SideKid } from '@/components/SideKid'
+import { MobileNav, type Kid } from '@/components/MobileNav'
 import { JiraDialog } from '@/components/JiraDialog'
 import { Hint } from '@/components/ui/tooltip'
 import { Glow } from '@/components/Glow'
@@ -79,6 +81,8 @@ export default function App() {
   const [dailyOpen, setDailyOpen] = useState(false)
   const [quick, setQuick] = useState(false)
   const [jiraOpen, setJiraOpen] = useState(false)
+  const [more, setMore] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const act = useRef({ go: (_: (typeof VIEWS)[number]) => {}, newTask: () => {} })
@@ -174,7 +178,7 @@ export default function App() {
     <>
     <Glow />
     <div className={cn('app-shell min-h-screen lg:grid lg:transition-[grid-template-columns] lg:duration-300 lg:ease-out', min ? 'lg:grid-cols-[72px_1fr]' : 'lg:grid-cols-[256px_1fr]')}>
-      <aside data-min={min} style={{ viewTransitionName: 'sidebar' }} className="group/side flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:overflow-x-hidden lg:p-4 lg:[scrollbar-width:none] lg:[&::-webkit-scrollbar]:hidden">
+      <aside data-min={min} style={{ viewTransitionName: 'sidebar' }} className="group/side flex flex-wrap items-center gap-1 border-b p-3 max-lg:hidden lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:overflow-x-hidden lg:p-4 lg:[scrollbar-width:none] lg:[&::-webkit-scrollbar]:hidden">
         <div className="flex items-center gap-2.5 py-2 pl-3 lg:mb-2 lg:h-10 lg:shrink-0 lg:gap-3 lg:overflow-hidden lg:whitespace-nowrap lg:py-0 lg:pl-1">
           {(() => {
             const logo = <button onClick={() => min && setSettings({ sidebarMin: false })} aria-label={min ? t('Expand menu') : t('Tracker kits')} tabIndex={min ? 0 : -1}
@@ -245,20 +249,30 @@ export default function App() {
         </div>
       </aside>
 
-      <main key={view + day} style={{ viewTransitionName: 'page' }} className={cn('mx-auto w-full max-w-[1400px] min-w-0 p-4 sm:p-6 lg:p-8', !supportsVT && 'animate-in fade-in duration-200')}>
-        <header className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-3">
-          <h1 className="mr-auto text-4xl tracking-tight">{t(view)}</h1>
-          <button onClick={() => setClock({ hidden: !settings.clock.hidden })} aria-pressed={!settings.clock.hidden} title={settings.clock.hidden ? t('Show clock') : t('Hide clock')} aria-label={settings.clock.hidden ? t('Show clock') : t('Hide clock')}
-            className="float inline-flex h-9 items-center gap-2 rounded-xl border bg-card px-3 text-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'EEE, d MMM yyyy')}<Weather /></button>
-          <ThemeToggle />
+      <div className="panel-pop sticky top-0 z-30 border-b lg:hidden">
+        <div className="flex h-14 items-center gap-2 px-4 pt-[env(safe-area-inset-top)]">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-sm text-primary-foreground" aria-hidden>T</span>
+          <h1 className="min-w-0 flex-1 truncate text-xl tracking-tight">{t(view)}</h1>
+          {view !== 'Tools' && <button onClick={() => setSearchOpen(!searchOpen)} aria-pressed={searchOpen} aria-label={t('Search')} className="float grid size-10 place-items-center rounded-full border bg-card"><Search className="size-[18px]" /></button>}
           <Bell onOpen={(id) => { const t = useStore.getState().tasks.find((x) => x.id === id); if (t) open(t) }} />
+        </div>
+        {searchOpen && view !== 'Tools' && <div className="px-4 pb-3"><SearchBox inputRef={search} onOpen={(x) => { setSearchOpen(false); open(x) }} /></div>}
+      </div>
+
+      <main key={view + day} style={{ viewTransitionName: 'page' }} className={cn('mx-auto w-full max-w-[1400px] min-w-0 p-4 max-lg:pb-28 sm:p-6 lg:p-8', !supportsVT && 'animate-in fade-in duration-200')}>
+        <header className="mb-4 flex items-center gap-x-3 gap-y-3 max-lg:-mx-4 max-lg:overflow-x-auto max-lg:px-4 max-lg:pb-1 lg:mb-6 lg:flex-wrap">
+          <h1 className="mr-auto text-4xl tracking-tight max-lg:hidden">{t(view)}</h1>
+          <button onClick={() => setClock({ hidden: !settings.clock.hidden })} aria-pressed={!settings.clock.hidden} title={settings.clock.hidden ? t('Show clock') : t('Hide clock')} aria-label={settings.clock.hidden ? t('Show clock') : t('Hide clock')}
+            className="float inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border bg-card px-3 text-sm max-lg:hidden hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"><CalendarDays className="size-4 text-muted-foreground" />{format(new Date(), 'EEE, d MMM yyyy')}<Weather /></button>
+          <span className="max-lg:hidden"><ThemeToggle /></span>
+          <span className="max-lg:hidden"><Bell onOpen={(id) => { const t = useStore.getState().tasks.find((x) => x.id === id); if (t) open(t) }} /></span>
           {view !== 'Tools' && (
             <>
-              <SearchBox inputRef={search} onOpen={open} />
+              <span className="max-lg:hidden"><SearchBox inputRef={search} onOpen={open} /></span>
               <FilterMenu />
               {view === 'Tasks' && tasksUi.tab !== 'Dependencies' && <DisplayMenu />}
-              <Button variant="outline" className="h-9 rounded-xl" onClick={() => setQuick(true)} title={t('Quick add') + ' (C)'}><Zap /> {t('Quick add')}</Button>
-              <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={newTask}><Plus /> {t('New task')}</Button>
+              <Button variant="outline" className="h-9 shrink-0 rounded-xl" onClick={() => setQuick(true)} title={t('Quick add') + ' (C)'}><Zap /> {t('Quick add')}</Button>
+              <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90 max-lg:hidden" onClick={newTask}><Plus /> {t('New task')}</Button>
             </>
           )}
         </header>
@@ -288,6 +302,14 @@ export default function App() {
     <WeeklyDialog open={weeklyOpen} onClose={() => setWeeklyOpen(false)} />
     <ProjectReportDialog open={projectOpen} onClose={() => setProjectOpen(false)} />
     <DailyDialog open={dailyOpen} onClose={() => setDailyOpen(false)} />
+    {view !== 'Tools' && <button onClick={newTask} className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-4 font-medium text-background shadow-[var(--shadow-float-lg)] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none lg:hidden"><Plus className="size-5" />{t('New task')}</button>}
+    <MobileNav view={view} go={(id) => go(id as (typeof VIEWS)[number])} open={more} onOpen={() => setMore(true)} onClose={() => setMore(false)}
+      tabs={TABS.map((id) => ({ id, label: id, icon: ICONS[id] }))} more={MORE.map((id) => ({ id, label: id, icon: ICONS[id] }))} library={LIBRARY.map((id) => ({ id, label: id, icon: ICONS[id] }))}
+      saved={views.map((v): Kid => ({ key: v.id, label: v.name, on: view === 'Tasks' && isActiveView(v, { tasksUi, filter, display, table }), open: () => applyView(v.id) }))}
+      kids={[...recent.map((n): Kid => ({ key: 'p' + n, label: n, dot: projectCfg[n]?.color, on: view === 'Projects' && project === n, open: () => { setProject(n); go('Projects') } })),
+        ...pinnedRels.map((n): Kid => ({ key: 'r' + n, label: n, dot: GO_DOT[relCfg[n]?.go ?? ''], on: view === 'Releases' && releaseUi.pick === n, open: () => { setReleaseUi({ pick: n, mode: 'release' }); go('Releases') } }))]}
+      right={<ThemeToggle />}
+      footer={<><Changelog onOpen={open} /><SettingsPopover onBackup={exportJson} onImport={() => file.current?.click()} onJira={() => setJiraOpen(true)} /><About /></>} />
     <FloatingClock />
     <QuickAdd open={quick} onClose={() => setQuick(false)} />
     <JiraDialog open={jiraOpen} onClose={() => setJiraOpen(false)} />

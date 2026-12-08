@@ -115,12 +115,12 @@ export function Matrix({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCrea
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 overflow-x-auto">
         {focus && <div><button onClick={() => transition(() => setFocus(null))} className="h-8 rounded-lg border px-3 text-sm hover:bg-hover">{t('Show all quadrants')}</button></div>}
         <>
-            <div className="grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-2 max-sm:min-w-[42rem]">
-              {!focus && <><span /><span className={cn(axis, 'px-1')}>{t('Urgent')}</span><span className={cn(axis, 'px-1')}>{t('Not urgent')}</span></>}
+            <div className="grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-2 max-sm:grid-cols-1">
+              {!focus && <><span className="max-sm:hidden" /><span className={cn(axis, 'px-1 max-sm:hidden')}>{t('Urgent')}</span><span className={cn(axis, 'px-1 max-sm:hidden')}>{t('Not urgent')}</span></>}
               {focus ? (
                 <>
-                  <span />
-                  <div className="col-span-2 grid gap-3">
+                  <span className="max-sm:hidden" />
+                  <div className="col-span-2 grid gap-3 max-sm:col-span-1">
                     <Quad q={QUADRANTS.find((q) => q.id === focus)!} tasks={of(focus)} focused onOpen={onOpen} onAdd={() => { const q = QUADRANTS.find((x) => x.id === focus)!; onCreate(q.priority, q.urgent) }} onFocus={() => transition(() => setFocus(null))} />
                     <div className="grid grid-cols-3 gap-2">
                       {QUADRANTS.filter((q) => q.id !== focus).map((q) => (
@@ -134,7 +134,7 @@ export function Matrix({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCrea
               ) : (
                 [['High priority', QUADRANTS.slice(0, 2)], ['Low priority', QUADRANTS.slice(2)]].map(([label, qs]) => (
                   <Fragment key={label as string}>
-                    <span className={cn(axis, 'flex items-center justify-center [writing-mode:vertical-rl] rotate-180')}>{t(label as string)}</span>
+                    <span className={cn(axis, 'flex items-center justify-center [writing-mode:vertical-rl] rotate-180 max-sm:hidden')}>{t(label as string)}</span>
                     {(qs as typeof QUADRANTS).map((q) => (
                       <Quad key={q.id} q={q} tasks={of(q.id)} focused={false} onOpen={onOpen} onAdd={() => onCreate(q.priority, q.urgent)} onFocus={() => transition(() => setFocus(q.id))} />
                     ))}

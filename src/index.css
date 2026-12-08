@@ -237,3 +237,25 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 /* Number fields: the browser's spinner arrows are off-theme; typing and arrow keys still work */
 input[type=number] { appearance: textfield; -moz-appearance: textfield; }
 input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+/* v62 phone: popovers become bottom sheets */
+@media (max-width: 639px) {
+  [data-radix-popper-content-wrapper]:has(> [data-slot='popover-content']) {
+    position: fixed !important;
+    inset: auto 0 0 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    z-index: 60 !important;
+  }
+  [data-slot='popover-content'] {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: 80dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 1.5rem 1.5rem 0 0;
+    border-width: 1px 0 0;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}

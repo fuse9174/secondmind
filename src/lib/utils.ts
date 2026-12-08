@@ -9,7 +9,7 @@ export const cn = (...i: ClassValue[]) => twMerge(clsx(i))
 export const navRow =
   'flex h-9 items-center gap-2.5 rounded-xl px-3 text-sm text-muted-foreground transition-[color,background-color,box-shadow] hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none lg:h-10 lg:w-full lg:shrink-0 lg:overflow-hidden lg:rounded-full lg:whitespace-nowrap'
 /** Sidebar label: hidden on the small top bar, faded and clipped when the rail is minimal. */
-export const navLabel = 'max-lg:hidden transition-opacity duration-150 group-data-[min=true]/side:lg:opacity-0'
+export const navLabel = 'transition-opacity duration-150 group-data-[min=true]/side:lg:opacity-0'
 
 /** The one spring every Motion animation uses: quick, no wobble. */
 export const SPRING = { type: 'spring', stiffness: 520, damping: 38 } as const

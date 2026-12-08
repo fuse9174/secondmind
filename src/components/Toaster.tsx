@@ -41,7 +41,7 @@ export function Toaster({ onOpen }: { onOpen: (taskId: string) => void }) {
   }), [])
   const close = (id: string) => setToasts((t) => t.filter((x) => x.id !== id))
   return (
-    <div aria-live="polite" className="pointer-events-none fixed right-4 bottom-4 z-[70] flex flex-col gap-2">
+    <div aria-live="polite" className="pointer-events-none fixed right-4 bottom-4 max-lg:bottom-24 z-[70] flex flex-col gap-2">
       <AnimatePresence>{toasts.map((n) => <Toast key={n.id} n={n} onClose={() => close(n.id)} onOpen={() => { onOpen(n.taskId!); close(n.id) }} />)}</AnimatePresence>
     </div>
   )

@@ -671,4 +671,8 @@ export const TH: Record<string, string> = {
   'Nothing to import.': 'ไม่มีอะไรให้นำเข้า',
   'Back': 'กลับ',
   'Import {n} selected': 'นำเข้าที่เลือก {n} รายการ',
+  'Menu': 'เมนู',
+  'Saved views': 'มุมมองที่บันทึก',
+  'Pinned projects and releases': 'โปรเจกต์และรีลีสที่ปักหมุด',
+  'Library': 'คลัง',
 }

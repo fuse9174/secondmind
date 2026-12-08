@@ -47,7 +47,7 @@ export function TasksPage({ onOpen, onCreate }: { onOpen: (t: Task) => void; onC
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 overflow-x-clip">
       <Tabs value={view} onValueChange={(v) => useStore.getState().setTasksUi({ tab: v as TasksUi['tab'] })}>
-        <TabsList>{TASK_TABS.map((v) => <TabsTrigger key={v} value={v}>{t(v)}</TabsTrigger>)}</TabsList>
+        <TabsList className="max-sm:w-full max-sm:justify-start max-sm:overflow-x-auto">{TASK_TABS.map((v) => <TabsTrigger key={v} value={v}>{t(v)}</TabsTrigger>)}</TabsList>
       </Tabs>
       {view === 'Matrix' && <Matrix onOpen={onOpen} onCreate={onCreate} />}
       {view === 'Table' && <GroupedTable onOpen={onOpen} />}
