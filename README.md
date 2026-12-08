@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v54
+- Overview upcoming list: the due date column is wide enough for the full date (it was cut off); the task title is shortened instead.
+
 ## v53
 - Sidebar: **Views**, **Projects** and **Releases** sit together in one section, in that order; the "+" on Projects is removed (use New project on the Projects page). The dot of a pinned release is green for Go, red for No-go and grey when not set.
 - Table: every column aligns left; long text is cut with an ellipsis and never widens a column (the full title shows on hover). Drag the right edge of a header to make a column wider.

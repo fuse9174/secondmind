@@ -17,7 +17,7 @@ const DOT = { Overdue: 'bg-destructive', Today: 'bg-primary dark:bg-[var(--q2-do
 function Row({ task, onOpen }: { task: Task; onOpen: (t: Task) => void }) {
   return (
     <li>
-      <button onClick={() => onOpen(task)} className="grid min-h-10 w-full grid-cols-[minmax(0,1fr)_8rem] items-center gap-3 rounded-xl px-2 py-1.5 text-left text-sm hover-row sm:grid-cols-[minmax(0,1fr)_6.5rem_5.5rem]">
+      <button onClick={() => onOpen(task)} className="grid min-h-10 w-full grid-cols-[minmax(0,1fr)_8rem] items-center gap-3 rounded-xl px-2 py-1.5 text-left text-sm hover-row sm:grid-cols-[minmax(0,1fr)_6rem_8rem]">
         <span className="truncate"><ProjectBadge project={task.project} className="mr-1.5" /><span className={cn(task.status === 'done' && 'text-muted-foreground line-through')}>{task.title}</span></span>
         <span className="hidden sm:block"><StatusText status={task.status} /></span>
         <span className="text-right"><DueStamp task={task} /></span>
