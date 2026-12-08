@@ -1,0 +1,134 @@
+---
+name: tracker-kits-design
+description: The Tracker kits UX/UI design language (calm graphite chrome, one vermilion accent, Geist type, round icon rail, floating cards, status colours that carry meaning). Use whenever creating a new web app, a new screen, or restyling UI for this user, or when they ask for "the same style", "my style" or "like Tracker kits". Covers stack, tokens, layout shell, components, motion, copy, accessibility and a done-checklist.
+---
+
+# Tracker kits design language
+
+Every new app for this user should look like a sibling of **Tracker kits** (live: https://secondmind-tau.vercel.app, repo `fuse9174/secondmind`). Copy the values below exactly. Do not invent new colours, sizes or effects.
+
+**Character:** calm, exact and a little warm. The chrome (sidebar, header, borders, buttons) is quiet graphite. Colour lives only in content: status, charts, tags, and one rich "moment" per screen.
+
+Reference files (read them when building):
+- `references/tokens.css`: the whole theme (light and dark variables, the `@theme inline` mapping, and every utility class). Paste it as the app's `src/index.css`.
+- `references/components.md`: copy-paste code for the shell, sidebar, panels, tiles, chips, rings, bars and dialogs.
+- `references/screens.md`: anatomy of each screen type (dashboard, list, board, timeline, detail dialog, popovers, reports).
+
+## 1. Stack (use the same, so the components drop in)
+- Vite + React 19 + TypeScript, Tailwind CSS v4 (`@import "tailwindcss"`, `tw-animate-css`), shadcn/ui on `radix-ui`, `class-variance-authority`, `lucide-react` icons.
+- Fonts: `@fontsource-variable/geist`, `@fontsource-variable/geist-mono`, plus `@fontsource-variable/noto-sans-thai` (the user writes in Thai too).
+- `date-fns` for dates. `zustand` with `persist` for local-first state (versioned with a `migrate`). `vitest` for tests, Playwright for visual checks.
+- Path alias `@/` → `src/`. A `cn()` helper (clsx + tailwind-merge) in `lib/utils.ts`.
+- Set the theme before React mounts, in an inline script in `index.html`: read `localStorage.theme`, else `prefers-color-scheme`, then toggle the `dark` class on `<html>`.
+
+## 2. Colour
+- **Neutral ramp, graphite.** Light: background `#ebebea`, card `#fafaf9`, raised `#f3f3f1`, popover `#fff`, text `#1c1c1e`, muted text `#6b6b70`. Dark: background `#141416`, card `#1d1d20`, raised `#2c2c31`, text `#ececea`, muted `#9b9ba2`. The dark mode is designed in its own right, not inverted.
+- **One accent: stamp vermilion** `--primary` `#b93a0e` (dark `#e8673a`). Use it rarely: the "now" marker, the current item in a chart, calendar heat, links of note. The primary *button* is not vermilion. It is `bg-foreground text-background` (near-black in light, near-white in dark).
+- **Borders are hairlines:** `--border` = text colour at 7% (dark 10%), `--section` at 16% (22%) for panel outlines, `--input` at 14% (16%). `--hover` = text at 9% (14%).
+- **Status colours (meaning only, never decoration):** backlog `#7b8794`, in progress `#c2410c`, waiting `#b7791f`, done `#059669`, each with a dot class. Done is green everywhere (checks, ring, segment).
+- **Quadrant / series colours:** q1 vermilion `#c2410c`, q2 blue `#2563a8`, q3 amber `#a16207`, q4 sage `#5c7a62`, each with a pale background (`--q1`…`--q4`) and a `-dot` colour. Dark versions are in tokens.css.
+- **Chips from one colour:** set `--c` to a hex and add `.st-chip`. Background, border and text all come from `color-mix`, so the chip reads on light, dark and tinted cards. Tags get a hashed hue (`tagColor(name)`: `hsl(h 55% 88%)` background, `hsl(h 45% 22%)` text). Avatars get a hashed hue at `hsl(h 38% 46%)` with white initials.
+- **Never:** hue gradients on chrome, glows, coloured shadows, neon borders, gradient text. The only gradient allowed is the single "moment" card per screen (see §8).
+
+## 3. Type
+- Geist Variable for the UI (Noto Sans Thai as fallback), Geist Mono for numbers, dates, counts, IDs and keycaps. `body` has `font-variant-numeric: tabular-nums` and `antialiased`.
+- Weights 400 and 500 only (600 at most for a tiny label). Hierarchy comes from size and muted colour, not weight.
+- Sizes:
+  - Page title `text-4xl tracking-tight` (400).
+  - Panel title `text-base font-medium`; section heading `text-sm font-medium`.
+  - Body `text-sm`; meta `text-xs text-muted-foreground`.
+  - Big KPI number `font-mono text-5xl tracking-tighter`.
+  - Lane chips `font-mono text-[11px] uppercase tracking-wider`. This is the only uppercase, and it is mono.
+- Sentence case everywhere. No periods on labels, headings, buttons or captions.
+- **Counts:** `Title (n)`, with the count in mono muted `text-xs` (`<Count n={…}/>`).
+- **Dates:** show `yyyy/MM/dd` (store ISO `yyyy-MM-dd`), times `HH:mm`, and weekday as `(Tue)` when useful.
+
+## 4. Space, radius, depth
+- 4px grid. Page padding `p-4 sm:p-6 lg:p-8`. Panels and tiles `p-5`. Sections in dialogs `p-3`. Grid gaps 12–16 (`gap-3`/`gap-4`), list rows `py-2.5`.
+- Radii: `--radius` 0.75rem. Controls and buttons `rounded-xl` (h-9). Panels and tiles `rounded-2xl`. Inner sections `rounded-xl`. Chips `rounded-full` (status) or `rounded-md` (tags). Pills and round icons `rounded-full`.
+- Depth: `.float` (`--shadow-float`, a soft neutral drop plus a 1px ring) on cards and header pills; `--shadow-float-lg` on hover or lifted things. On dark, depth comes from surface steps plus an inner 1px top highlight in the shadow token.
+- Panels: `float rounded-2xl border border-section bg-card p-5`.
+
+## 5. Layout shell
+- Grid `lg:grid-cols-[256px_1fr]`, or `[72px_1fr]` when minimal; the columns animate (`transition-[grid-template-columns] duration-300 ease-out`).
+- **Sidebar** (sticky, `h-screen`, `border-r`, `p-4`):
+  - Logo row: a 28px vermilion "T" square and the app name.
+  - A collapse toggle row, then the nav rows, then a bottom group pushed down with `mt-auto` (Settings, Changelog, Version history, Reports & backup).
+  - **Rows:** `h-10 w-full rounded-full overflow-hidden whitespace-nowrap pl-3`, icon 16px, label `text-sm`. The icon sits at the same x in both widths, so the row shrinks into a 40px circle when minimal and nothing jumps.
+  - **Minimal state:** labels fade with `opacity-0` and are clipped. Inactive icons become white raised circles (`bg-card shadow-sm`). The active item is a dark circle (`bg-foreground text-background`).
+  - Store the state in persisted settings (`sidebarMin`). Each icon has a `title` tooltip.
+- On mobile (<1024px) the sidebar becomes a top bar: a row of icon buttons with labels hidden and horizontal scroll.
+- **Main:** `mx-auto w-full max-w-[1400px] min-w-0`.
+  - Header: `h1` on the left (`mr-auto`), then the pill controls: date pill, theme switch, bell, search, Filter, outline "Quick add", dark primary "New task". All are `h-9 rounded-xl`, header pills use `float border bg-card`.
+  - Footer note at the bottom: a hairline amber top border with a warning icon, for things like local-only data.
+- Page change: a View Transition crossfade (old 120ms out, new 180ms in), and only for page switches. In-page toggles swap instantly. No movement, so nothing shakes.
+
+## 6. Components (code in references/components.md)
+- **Panel:** title + muted sub, an action slot on the right (often shadcn `Tabs`), body `mt-4`.
+- **Tile (KPI):**
+  - Label (muted `text-sm`), a big mono number that counts up, and a note at the bottom.
+  - The note compares: "+2 vs last week" with an arrow icon.
+  - The whole tile is a button that drills into the list (`hover:bg-hover`), with a `Hint` tooltip saying what clicking does.
+- **Row list:** `flex items-center gap-3 border-b py-2.5 last:border-0 hover-row`. A tinted 36px round icon on the left, title + count, muted sub, chevron on the right.
+- **Status chip:** `st-chip rounded-full border px-2 py-0.5 text-xs font-medium` with a 6px dot.
+  - **Status segmented control:** `rounded-xl border p-0.5`; the selected option becomes a `st-chip`.
+- **Breakdown bar:** a track `h-2 rounded-full bg-secondary`, filled with segments in status order (done, in progress, waiting, backlog), `gap-0.5`. The bar's length is relative to the largest group. A legend of dots sits above, and "n open · p% done" in mono on the right.
+- **Progress ring** (30px SVG, r=9, stroke 2.4):
+  - In progress: a vermilion arc.
+  - Waiting: a dashed amber ring. Backlog: a dashed grey ring.
+  - Done: a solid green circle with a white check.
+- **Avatar stack:** 26px circles with a 2px card-coloured border, overlapping `-ml-2`, initials `text-[10px] font-semibold`.
+- **Hint:** a radix tooltip, 250ms delay, `rounded-lg border bg-popover px-2.5 py-1.5 text-xs shadow-md`.
+- **Dialogs:**
+  - Shape: `max-h-[88vh] flex-col p-0 sm:max-w-xl`. The header (`px-6 pt-6 pb-3`) holds the title, a status control and actions (outline buttons "Duplicate", "Edit").
+  - The body scrolls (`grid grid-cols-[minmax(0,1fr)] gap-3 overflow-y-auto px-6 pb-6`) and is made of `Section` blocks (`rounded-xl border border-section p-3`, heading + `(n)`).
+  - Details are a `dl` grid of label/value pairs (2–3 columns).
+- **Buttons:** primary = `bg-foreground text-background hover:bg-foreground/90 rounded-xl h-9`; secondary = `variant="outline" rounded-xl`; icon buttons get `aria-label` and a `title`. Keycaps: `rounded border px-1 font-mono text-[11px] text-muted-foreground`.
+- **Theme switch:** a 68px pill with sun and moon icons; a dark 28px knob slides 32px (`duration-200 ease-out`).
+- **Calendar:** shadcn Calendar with a month/year Select dropdown. Busy days use `.heat-1…4` (vermilion at 18/36/58/85%); today is solid vermilion.
+- **Timeline (vessel style):**
+  - One big rounded panel with a day strip, and a thin spine marking the selected day.
+  - Lanes per status with mono uppercase chips ("IN PROGRESS 01").
+  - Pill cards (`rounded-[22px] bg-card-raised`) with a ring, title, a muted line ("Project · In progress 40%") and avatars on the right.
+  - The title sticks to the left edge while scrolling, inside its own `flex-1 min-w-0` wrapper, so it never covers the avatars.
+- **Quick add / smart input:**
+  - One task per line, with tokens `@Project`, `#tag`, `!`/`!high`/`!low`/`!!`, `due fri`, `env:`, `status:`, `ask:`/`ok:`, `link:`.
+  - A mirror layer behind a transparent-text textarea paints the recognised tokens as `.tok` chips. There is no padding, so the caret never shifts.
+  - A suggestion listbox opens under the box on `@`, `#`, `env:` and the other triggers. It filters as you type (prefix matches first), and Up/Down, Enter/Tab and Esc work.
+  - A live "Preview" section shows the parsed result.
+- **Empty states:** one muted line ("None yet", "Nothing late"). No illustrations.
+
+## 7. Motion
+- Durations 150–300ms, `ease-out`.
+  - Hover is a background tint only (`hover-row`); cards may lift 2px (`hover-lift`).
+  - Dashboard entry: cards `.rise` with a 30ms stagger, bars `.grow-x` and columns `.grow-y` (700ms), lines `.draw`.
+- Everything is off under `prefers-reduced-motion`.
+- No pulsing, no bouncing, no infinite animations. No orange or coloured stripes on hover (the user explicitly removed them).
+
+## 8. The one "moment" per screen
+- Each screen may have **one** rich element; everything else stays quiet. On the Overview it is the "Needs action" card: a deep blue-to-peach dusk gradient (`linear-gradient(160deg, #0d1b45 0%, #1f4f9c 38%, #8fa9c9 66%, #f3b27a 100%)`), white text, a giant number and a "Next up" line.
+- Charts follow the dataviz rules: one accent, neutral other series, mono axis labels, direct labels when there are ≤4 series, and a tooltip on hover.
+
+## 9. Copy and language
+- Short and specific, no exclamation marks, no hype words, no emoji in the UI. A title names the context ("Overview", "December 2026"), never a greeting.
+- Changes say what they compare to ("vs last week"). Hints explain the click: "Open tasks past their due date. Click to list them."
+- i18n: English text is the key, and `t('…', { n })` fills placeholders. A `TH` map gives Thai, and a test fails if a literal key has no Thai. Language is a setting, and `<html lang>` follows it.
+- Mock data must look real (plausible names, dates and counts), never `[X]` or `123,456`.
+
+## 10. Accessibility and robustness
+- Focus ring `focus-visible:ring-2 ring-ring/50` on every custom control. Icon-only buttons have `aria-label` + `title`. Segmented controls use `role="radiogroup"`/`radio`, and switches use `role="switch"`.
+- Text contrast ≥ 4.5:1 in both themes (white on vermilion passes; the dark theme uses dark text on its lighter vermilion).
+- Layout lessons from this project:
+  - Grids holding text use `grid-cols-[minmax(0,1fr)]` or `min-w-0`; long titles `truncate` and chips `shrink-0`. These stop panels from overflowing.
+  - `position: sticky` is confined to its parent, so wrap a sticky element in the area it may move in.
+  - `overflow-x-clip` on page containers kills 1px horizontal scroll.
+  - A zustand selector must never return a new array or object (it loops). Select raw state and derive with `useMemo`.
+  - Radix Select, Popover and Dialog stack fine when portaled. Overlays must not cover clickable controls (`pointer-events-none` on decorative overlays).
+- Local-first apps show a footer warning plus backup and export (JSON), with a "last backup" stamp that turns amber when stale.
+
+## 11. Done checklist (run every time)
+1. `npx tsc -b`, `npm test` and `npm run build` are clean.
+2. Playwright screenshots at **1440×900** and **390×800**, in **light and dark**: no console errors, and `document.documentElement.scrollWidth <= innerWidth`.
+3. Every new string has Thai. Every icon button has a label.
+4. Hover states are tint-only. Exactly one accent use per region. No new colours outside the tokens.
+5. Counts are `(n)`, dates are `yyyy/MM/dd`, and numbers are tabular.

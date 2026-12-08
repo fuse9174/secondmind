@@ -1,0 +1,191 @@
+/* Tracker kits design tokens and utilities: copy into src/index.css of a new Vite + Tailwind v4 + shadcn app.
+   Source of truth: secondmind/src/index.css. App-specific bits (react-flow, print report) removed. */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/noto-sans-thai";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Graphite ramp, one accent (stamp vermilion). Surfaces stay neutral. */
+:root {
+  --background: #ebebea;
+  --foreground: #1c1c1e;
+  --card: #fafaf9;
+  --card-foreground: #1c1c1e;
+  --popover: #ffffff;
+  --popover-foreground: #1c1c1e;
+  --primary: #b93a0e;
+  --primary-foreground: #ffffff;
+  --secondary: #ececea;
+  --secondary-foreground: #1c1c1e;
+  --muted: #ececea;
+  --muted-foreground: #6b6b70;
+  --accent: #ececea;
+  --accent-foreground: #1c1c1e;
+  --destructive: #b42318;
+  --border: rgb(28 28 30 / 0.07);
+  --input: rgb(28 28 30 / 0.14);
+  --ring: rgb(28 28 30 / 0.55);
+  --hover: rgb(28 28 30 / 0.09);
+  --section: rgb(28 28 30 / 0.16);
+  --radius: 0.75rem;
+  --shadow-float: 0 0 0 1px rgb(0 0 0 / 0.03), 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 28px -12px rgb(0 0 0 / 0.16);
+  --shadow-float-lg: 0 0 0 1px rgb(0 0 0 / 0.04), 0 4px 10px rgb(0 0 0 / 0.06), 0 28px 64px -16px rgb(0 0 0 / 0.28);
+  --good: #34a853;
+  color-scheme: light;
+  --card-raised: #f3f3f1;
+  --syn-key: #1d4ed8; --syn-str: #15803d; --syn-num: #b45309; --syn-kw: #be185d; --syn-attr: #7c3aed;
+  --q1: #f1e8e3; --q1-dot: #c2410c;
+  --q2: #e6ebf1; --q2-dot: #2563a8;
+  --q3: #efeadb; --q3-dot: #a16207;
+  --q4: #e6ece6; --q4-dot: #5c7a62;
+}
+
+.dark {
+  --background: #141416;
+  --foreground: #ececea;
+  --card: #1d1d20;
+  --card-foreground: #ececea;
+  --popover: #1d1d20;
+  --popover-foreground: #ececea;
+  --primary: #e8673a;
+  --primary-foreground: #141416;
+  --secondary: #26262a;
+  --secondary-foreground: #ececea;
+  --muted: #26262a;
+  --muted-foreground: #9b9ba2;
+  --accent: #2c2c31;
+  --accent-foreground: #ececea;
+  --destructive: #f26b5b;
+  --border: rgb(236 236 234 / 0.1);
+  --input: rgb(236 236 234 / 0.16);
+  --ring: rgb(236 236 234 / 0.55);
+  --hover: rgb(236 236 234 / 0.14);
+  --section: rgb(236 236 234 / 0.22);
+  --card-raised: #2c2c31;
+  --syn-key: #7db4f0; --syn-str: #7fd49a; --syn-num: #e0b05c; --syn-kw: #f28bb8; --syn-attr: #b9a2f0;
+  --shadow-float: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.5), 0 14px 30px -12px rgb(0 0 0 / 0.65);
+  --shadow-float-lg: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 4px 12px rgb(0 0 0 / 0.5), 0 32px 70px -16px rgb(0 0 0 / 0.8);
+  --good: #5cc47a;
+  color-scheme: dark;
+  --q1: #251e1c; --q1-dot: #e8673a;
+  --q2: #1c2229; --q2-dot: #6aa5e8;
+  --q3: #25211b; --q3-dot: #d9a441;
+  --q4: #1d231e; --q4-dot: #7fae88;
+}
+
+@utility on-light {
+  --foreground: #1c1c1e; --card-foreground: #1c1c1e; --muted-foreground: #56565b;
+  --border: rgb(28 28 30 / 0.12); --secondary: #c9c9c5; --destructive: #b42318;
+}
+
+.syn-key, .syn-tag { color: var(--syn-key); }
+.syn-str { color: var(--syn-str); }
+.syn-num { color: var(--syn-num); }
+.syn-kw { color: var(--syn-kw); }
+.syn-attr { color: var(--syn-attr); }
+.syn-com, .syn-punct { color: var(--muted-foreground); }
+
+@theme inline {
+  --font-sans: "Geist Variable", "Noto Sans Thai Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-card-raised: var(--card-raised);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-hover: var(--hover);
+  --color-section: var(--section);
+  --color-q1: var(--q1); --color-q1-dot: var(--q1-dot);
+  --color-q2: var(--q2); --color-q2-dot: var(--q2-dot);
+  --color-q3: var(--q3); --color-q3-dot: var(--q3-dot);
+  --color-q4: var(--q4); --color-q4-dot: var(--q4-dot);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground font-sans antialiased; font-variant-numeric: tabular-nums; }
+}
+
+
+/* Page change: a plain crossfade. No size morph and no movement, so nothing shakes. */
+html { scrollbar-gutter: stable; }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(page) { animation: none; }
+::view-transition-old(page) { animation: vt-out 120ms ease-out both; }
+::view-transition-new(page) { animation: vt-in 180ms ease-out both; }
+@keyframes vt-in { from { opacity: 0; } }
+@keyframes vt-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(page), ::view-transition-old(page), ::view-transition-new(page) { animation: none; }
+}
+
+
+.float { box-shadow: var(--shadow-float); }
+/* project colour on cards: a 22% tint over the normal card colour, plus a left stripe on .proj-card */
+.proj-bg, .proj-card { background-color: color-mix(in oklab, var(--pc) 22%, var(--card-raised)); }
+.dark .proj-bg, .dark .proj-card { background-color: color-mix(in oklab, var(--pc) 22%, #d8d8d5); }
+.proj-card { border-left: 3px solid var(--pc); }
+
+/* Hover that can be seen: tinted row with an accent stripe, and a lift for cards */
+/* Status pill: tint and text derive from one colour, so it reads on light, dark and near-white cards. */
+.st-chip { background: color-mix(in oklab, var(--c) 20%, transparent); border-color: color-mix(in oklab, var(--c) 40%, transparent); color: color-mix(in oklab, var(--c) 62%, var(--foreground)); }
+/* Quick add: a recognised token shown as a chip; no padding or border, so it never shifts the text */
+.tok { border-radius: 0.375rem; color: color-mix(in oklab, var(--c) 62%, var(--foreground)); background: color-mix(in oklab, var(--c) 18%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--c) 38%, transparent); }
+@utility hover-row { transition: background-color 150ms; &:hover { background-color: var(--hover); } }
+@utility hover-lift { transition: transform 150ms, box-shadow 150ms, border-color 150ms; &:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--foreground) 40%, transparent); box-shadow: 0 2px 4px rgb(0 0 0 / 0.1), 0 16px 28px -8px rgb(0 0 0 / 0.32); } }
+@media (prefers-reduced-motion: reduce) { .hover-lift:hover { transform: none; } }
+
+/* Calendar: busier days are a deeper accent, so the load reads at a glance */
+.heat { border-radius: 0.5rem; }
+.heat-1 { background: color-mix(in oklab, var(--primary) 18%, transparent); }
+.heat-2 { background: color-mix(in oklab, var(--primary) 36%, transparent); }
+.heat-3 { background: color-mix(in oklab, var(--primary) 58%, transparent); color: #fff; }
+.heat-4 { background: color-mix(in oklab, var(--primary) 85%, transparent); color: #fff; }
+.heat-3 button, .heat-4 button { color: #fff; }
+
+/* Themed scrollbars: thin, no white corner */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--input); border: 2px solid transparent; background-clip: content-box; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); background-clip: content-box; }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--input) transparent; } }
+
+
+
+/* Number fields use the Stepper; hide native spinners, and keep selection neutral */
+input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+::selection { background: color-mix(in oklab, var(--foreground) 18%, transparent); }
+
+/* Dashboard motion: cards rise in with a stagger, bars grow, lines draw. Off for reduced motion. */
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+.rise { animation: rise 280ms ease-out both; animation-delay: calc(var(--i, 0) * 30ms); }
+.grow-x { transform-origin: left; animation: grow-x 700ms cubic-bezier(0.2, 0, 0, 1) both; animation-delay: calc(var(--i, 0) * 60ms + 150ms); }
+.grow-y { transform-origin: bottom; animation: grow-y 700ms cubic-bezier(0.2, 0, 0, 1) both; animation-delay: calc(var(--i, 0) * 60ms + 150ms); }
+.draw { stroke-dasharray: 1; animation: draw 1000ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .rise, .grow-x, .grow-y, .draw { animation: none; } }

@@ -74,6 +74,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## Design skill
+
+The app's design language is saved as a Claude skill in `.claude/skills/tracker-kits-design/` (rules, tokens, component code, screen anatomy). To use it in other apps, upload `tracker-kits-design.zip` once on claude.ai (Settings → Capabilities → Skills), or copy the folder into a new repo's `.claude/skills/`.
+
 ## v28
 
 - Minimal sidebar is a rail of round icons; the width animates and the toggle stays put.
