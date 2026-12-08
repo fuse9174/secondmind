@@ -9,7 +9,7 @@ import { useT } from '@/lib/i18n'
 import type { Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
-import { lightCard, StatusChip, today, useProjectCard } from './TaskCard'
+import { ProjectBadge, StatusChip, today } from './TaskCard'
 
 type Mode = 'month' | 'week'
 const MONTH_ROWS = 3 // bars shown per week in the month grid; the rest become "+N"
@@ -21,13 +21,12 @@ function Cell({ day, dim, selected, onSelect }: { day: string; dim: boolean; sel
 }
 
 function Bar({ s, days, row, onOpen }: { s: Seg; days: string[]; row: number; onOpen: (t: Task) => void }) {
-  const pc = useProjectCard(s.task.project)
   const { setNodeRef, listeners, attributes, transform, isDragging } = useDraggable({ id: `${s.task.id}|${days[0]}`, data: { task: s.task, days, col: s.col, span: s.span } })
   const done = s.task.status === 'done'
   return (
-    <div ref={setNodeRef} {...listeners} {...attributes} role="button" onClick={() => onOpen(s.task)} title={s.task.title} style={{ ...pc.style, gridColumn: `${s.col + 1} / span ${s.span}`, gridRow: row + 2, transform: transform ? `translate(${transform.x}px, ${transform.y}px)` : undefined }}
-      className={cn('pointer-events-auto mx-0.5 flex min-w-0 cursor-grab touch-none items-center truncate border px-1.5 text-xs select-none hover:shadow-[var(--shadow-float)]', pc.className || 'bg-secondary', pc.className && lightCard, s.left ? 'rounded-l-none border-l-0' : 'rounded-l-md', s.right ? 'rounded-r-none border-r-0' : 'rounded-r-md', done && 'opacity-60', isDragging && 'z-30 cursor-grabbing shadow-[var(--shadow-float-lg)]')}>
-      <span className={cn('truncate', done && 'line-through')}>{s.task.title}</span>
+    <div ref={setNodeRef} {...listeners} {...attributes} role="button" onClick={() => onOpen(s.task)} title={s.task.title} style={{ gridColumn: `${s.col + 1} / span ${s.span}`, gridRow: row + 2, transform: transform ? `translate(${transform.x}px, ${transform.y}px)` : undefined }}
+      className={cn('pointer-events-auto mx-0.5 flex min-w-0 cursor-grab touch-none items-center truncate border px-1.5 text-xs select-none hover:shadow-[var(--shadow-float)]', 'bg-secondary', s.left ? 'rounded-l-none border-l-0' : 'rounded-l-md', s.right ? 'rounded-r-none border-r-0' : 'rounded-r-md', done && 'opacity-60', isDragging && 'z-30 cursor-grabbing shadow-[var(--shadow-float-lg)]')}>
+      <ProjectBadge project={s.task.project} className="mr-1.5 max-w-[4.5rem]" /><span className={cn('truncate', done && 'line-through')}>{s.task.title}</span>
     </div>
   )
 }

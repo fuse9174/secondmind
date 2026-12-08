@@ -180,3 +180,6 @@ Related icon actions (Duplicate, Edit) join into one `ButtonGroup`: shared borde
 
 ## Pinning (v43)
 Let the user pin the few items a shortcut list should always show (`pinned` on the project). Order: pinned (A-Z) first, then the most recent up to the usual cap; pins beyond the cap all show.
+
+## Project identity on cards (v44)
+Never tint a card, node or bar with the project colour (it reads cheap). Cards stay the normal card colour; the project is a small `ProjectBadge` in its colour in front of the title (max 7rem, ellipsis). Cards show status as a dot plus coloured text (`StatusText`); tables and lists keep the `StatusChip` pill.

@@ -74,6 +74,11 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v44
+- Cards, diagram nodes, timeline and calendar bars are no longer tinted by project. The project is a coloured badge in front of the task title (max 7rem, long names end in an ellipsis).
+- Cards show the status as a dot and coloured text; tables keep the status pill.
+- Overview "Calendar and upcoming": one calendar card with a heat legend and a Today button, and an agenda grouped into Overdue, Today and Upcoming with one-line rows.
+
 ## v43
 - Overview: an Open Calendar icon next to "Calendar and upcoming" jumps to the Calendar tab.
 - Templates also carry type, estimate, environment, urgent, assignee, requested by and approver (never project or dates); older templates still load.

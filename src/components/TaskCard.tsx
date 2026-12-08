@@ -64,10 +64,25 @@ export function TagChip({ tag }: { tag: string }) {
   return <span style={style} className="rounded-md border px-1.5 py-0.5 text-xs">#{tag}</span>
 }
 
-/** Cards of a configured project take its colour: a tint, plus a left stripe unless the card has its own (diagram nodes). */
-export function useProjectCard(project: string, stripe = true) {
+/** Project name in its colour, in front of a task title; long names end in an ellipsis. */
+export function ProjectBadge({ project, className }: { project: string; className?: string }) {
   const color = useStore((s) => s.projects[project]?.color)
-  return color ? { className: stripe ? 'proj-card' : 'proj-bg', style: { '--pc': color } as React.CSSProperties } : { className: '', style: undefined }
+  if (!project) return null
+  return (
+    <span title={project} style={{ '--c': color ?? 'var(--muted-foreground)' } as React.CSSProperties}
+      className={cn('st-text inline-block max-w-[7rem] shrink-0 truncate rounded-md bg-[color-mix(in_oklab,var(--c)_20%,transparent)] px-1.5 py-0.5 align-middle text-[11px] leading-none font-medium', className)}>{project}</span>
+  )
+}
+
+/** Status on cards: a dot and coloured text, no pill. Tables keep StatusChip. */
+export function StatusText({ status }: { status: Task['status'] }) {
+  const t = useT()
+  const s = STATUSES.find((x) => x.id === status)!
+  return (
+    <span style={{ '--c': s.hex } as React.CSSProperties} className="st-text inline-flex w-fit items-center gap-1.5 whitespace-nowrap text-xs font-medium">
+      <span className="size-1.5 rounded-full" style={{ background: s.hex }} />{t(s.label)}
+    </span>
+  )
 }
 
 /** Dark mode cards are near-white; .on-light re-scopes the text and border tokens for them. */
@@ -75,13 +90,12 @@ export const lightCard = 'dark:bg-[#d8d8d5] dark:text-[#1c1c1e] dark:on-light'
 
 export function CardBody({ task, className, ...rest }: { task: Task } & React.ComponentProps<'div'>) {
   const t = useT()
-  const pc = useProjectCard(task.project)
   const all = useStore((s) => s.tasks)
   const staleDays = useStore((s) => s.settings.staleDays)
   const { done, total } = checklistProgress(task)
   const stale = isStale(task, staleDays, today())
   const blocked = isBlocked(task, all)
-  const meta = [task.project, task.env].filter(Boolean).join(' · ')
+  const meta = task.env
   const stamp =
     task.status === 'done' && task.finishedAt ? `${t('Finished')} ${fmt(task.finishedAt)}`
     : task.status === 'waiting' && task.waitingAt ? `${t('Waiting since')} ${fmt(task.waitingAt)}`
@@ -89,18 +103,16 @@ export function CardBody({ task, className, ...rest }: { task: Task } & React.Co
   return (
     <div
       {...rest}
-      style={{ ...pc.style, ...rest.style }}
       className={cn(
         'rounded-lg border border-border/60 bg-card-raised px-3 py-2.5 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.06),0_6px_14px_-6px_rgb(0_0_0/0.16)] hover-lift',
         lightCard,
-        pc.className,
         task.status === 'done' && 'text-muted-foreground',
         className,
       )}
     >
-      <div className={cn('line-clamp-2 font-medium', task.status === 'done' && 'line-through')}>{task.title}</div>
+      <div className={cn('line-clamp-2 font-medium', task.status === 'done' && 'line-through')}><ProjectBadge project={task.project} className="mr-1.5" />{task.title}</div>
       <div className="mt-2 grid grid-cols-[6.5rem_5.5rem_1fr] items-center text-xs text-muted-foreground">
-        <StatusChip status={task.status} />
+        <StatusText status={task.status} />
         <DueStamp task={task} />
         <span className="flex min-w-0 items-center justify-end gap-1.5">
           {blocked && <Lock className="size-3.5 shrink-0" aria-label={t('Blocked by an open dependency')} />}

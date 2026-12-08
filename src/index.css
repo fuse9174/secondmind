@@ -163,13 +163,9 @@ html { scrollbar-gutter: stable; }
 .react-flow__controls-button:hover { background: var(--accent); }
 
 .float { box-shadow: var(--shadow-float); }
-/* project colour on cards: a 22% tint over the normal card colour, plus a left stripe on .proj-card */
-.proj-bg, .proj-card { background-color: color-mix(in oklab, var(--pc) 22%, var(--card-raised)); }
-.dark .proj-bg, .dark .proj-card { background-color: color-mix(in oklab, var(--pc) 22%, #d8d8d5); }
-.proj-card { border-left: 3px solid var(--pc); }
-
 /* Hover that can be seen: tinted row with an accent stripe, and a lift for cards */
 /* Status pill: tint and text derive from one colour, so it reads on light, dark and near-white cards. */
+.st-text { color: color-mix(in oklab, var(--c) 62%, var(--foreground)); }
 .st-chip { background: color-mix(in oklab, var(--c) 20%, transparent); border-color: color-mix(in oklab, var(--c) 40%, transparent); color: color-mix(in oklab, var(--c) 62%, var(--foreground)); }
 /* Quick add: a recognised token shown as a chip; no padding or border, so it never shifts the text */
 .tok { border-radius: 0.375rem; color: color-mix(in oklab, var(--c) 62%, var(--foreground)); background: color-mix(in oklab, var(--c) 18%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--c) 38%, transparent); }

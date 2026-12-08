@@ -9,7 +9,7 @@ import { STATUSES, type Task } from '@/lib/types'
 import { cn, transition } from '@/lib/utils'
 import { useVisible } from '@/store'
 import { Count } from './Count'
-import { lightCard, today as getToday, useProjectCard } from './TaskCard'
+import { lightCard, ProjectBadge, today as getToday } from './TaskCard'
 import { useT } from '@/lib/i18n'
 
 const ZOOMS = { week: 120, month: 36, quarter: 12 } as const
@@ -152,13 +152,12 @@ function CardView({ c, left, width, top, now, onOpen, showProject, flow }: { c: 
   const pct = ringPercent(k, now)
   const overdue = k.status !== 'done' && !!k.due && k.due < now
   const status = STATUSES.find((s) => s.id === k.status)!
-  const line = [showProject && k.project, !c.start ? t('No dates') : `${t(status.label)}${k.status === 'inprogress' && pct !== null ? ` ${pct}%` : ''}`, overdue && t('Overdue')].filter(Boolean).join(' · ')
+  const line = [!c.start ? t('No dates') : `${t(status.label)}${k.status === 'inprogress' && pct !== null ? ` ${pct}%` : ''}`, overdue && t('Overdue')].filter(Boolean).join(' · ')
   const who = people(k)
-  const pc = useProjectCard(k.project, false)
   return (
     <button onClick={() => onOpen(k)} title={`${k.title}${c.start ? `: ${c.start} → ${c.end}` : ''}`}
-      className={cn('float z-[6] flex items-center justify-between gap-3 rounded-[22px] border bg-card-raised px-3.5 text-left transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[var(--shadow-float-lg)] motion-reduce:transition-none motion-reduce:hover:translate-y-0', !flow && 'absolute', overdue && 'border-destructive/50', pc.className && [pc.className, lightCard])}
-      style={{ height: CARD_H, width, ...(!flow && { left, top }), ...pc.style }}>
+      className={cn('float z-[6] flex items-center justify-between gap-3 rounded-[22px] border bg-card-raised px-3.5 text-left transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[var(--shadow-float-lg)] motion-reduce:transition-none motion-reduce:hover:translate-y-0', !flow && 'absolute', overdue && 'border-destructive/50', lightCard)}
+      style={{ height: CARD_H, width, ...(!flow && { left, top }) }}>
       {/* the ring and title stick to the left edge while the card's start is scrolled out of view */}
       {/* sticky stays inside this wrapper, so the title can never slide under the avatars */}
       <span className="flex min-w-0 flex-1">
@@ -166,7 +165,7 @@ function CardView({ c, left, width, top, now, onOpen, showProject, flow }: { c: 
           <Ring status={k.status} pct={pct} />
           {width >= 90 && (
             <span className="min-w-0">
-              <span className={cn('block truncate text-[15px] font-medium', k.status === 'done' && 'text-muted-foreground')}>{k.title}</span>
+              <span className={cn('block truncate text-[15px] font-medium', k.status === 'done' && 'text-muted-foreground')}>{showProject && width >= 150 && <ProjectBadge project={k.project} className="mr-1.5" />}{k.title}</span>
               {width >= 150 && <span className="block truncate text-xs text-muted-foreground">{line}</span>}
             </span>
           )}

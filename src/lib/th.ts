@@ -567,4 +567,6 @@ export const TH: Record<string, string> = {
   'Estimate (hours)': 'เวลาประมาณ (ชั่วโมง)',
   'Auto': 'อัตโนมัติ',
   'Requested by': 'ผู้ร้องขอ',
+  'Fewer tasks': 'งานน้อย',
+  'More': 'งานมาก',
 }

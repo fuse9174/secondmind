@@ -10,7 +10,7 @@ import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
 import { Hint } from '@/components/ui/tooltip'
-import { DueStamp, lightCard, TagChip, today, useProjectCard } from './TaskCard'
+import { DueStamp, lightCard, ProjectBadge, TagChip, today } from './TaskCard'
 
 const W = 264, H = 140, GAP = 24
 
@@ -21,9 +21,8 @@ function TaskNode({ data }: NodeProps<Node<Data>>) {
   const t = useT()
   const { task, blocked, ready, dir, quadrant } = data
   const status = STATUSES.find((s) => s.id === task.status)!
-  const pc = useProjectCard(task.project, false)
   return (
-    <div style={pc.style} className={cn('float flex h-[140px] w-[264px] cursor-pointer overflow-hidden rounded-xl border border-section bg-card-raised text-left hover-lift', lightCard, pc.className)}>
+    <div className={cn('float flex h-[140px] w-[264px] cursor-pointer overflow-hidden rounded-xl border border-section bg-card-raised text-left hover-lift', lightCard)}>
       <Handle type="target" position={dir === 'LR' ? Position.Left : Position.Top} />
       <span className={cn('w-1.5 shrink-0', status.dot)} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3">
@@ -31,7 +30,7 @@ function TaskNode({ data }: NodeProps<Node<Data>>) {
           <span>{t(status.label)}</span>{ready && <span className="rounded-md bg-[var(--good)]/20 px-1.5 py-0.5 text-foreground">{t('Ready')}</span>}
           <span className="ml-auto"><DueStamp task={task} /></span>
         </div>
-        <div className={cn('line-clamp-2 text-sm leading-snug font-medium', task.status === 'done' && 'text-muted-foreground line-through')}>{task.title}</div>
+        <div className={cn('line-clamp-2 text-sm leading-snug font-medium', task.status === 'done' && 'text-muted-foreground line-through')}><ProjectBadge project={task.project} className="mr-1.5" />{task.title}</div>
         {task.tags.length > 0 && (
           <div className="flex items-center gap-1 overflow-hidden">
             {task.tags.slice(0, 3).map((x) => <TagChip key={x} tag={x} />)}
@@ -40,7 +39,7 @@ function TaskNode({ data }: NodeProps<Node<Data>>) {
         )}
         <div className="mt-auto flex items-center gap-2 text-xs text-muted-foreground">
           {quadrant && <span className="flex shrink-0 items-center gap-1.5"><span className={cn('size-1.5 rounded-full', quadrant.dot)} />{quadrant.priority === 'high' ? t('High') : t('Low')}{quadrant.urgent ? ` · ${t('Urgent')}` : ''}</span>}
-          <span className="min-w-0 flex-1 truncate text-right">{[task.project, task.env].filter(Boolean).join(' · ')}</span>
+          <span className="min-w-0 flex-1 truncate text-right">{task.env}</span>
           {task.links.length > 0 && <Link2 className="size-3.5 shrink-0" aria-label={t('{n} links', { n: task.links.length })} />}
           {blocked && <Lock className="size-3.5 shrink-0 text-primary" aria-label={t('Blocked by an open dependency')} />}
         </div>

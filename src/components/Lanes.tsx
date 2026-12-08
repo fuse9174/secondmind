@@ -9,7 +9,7 @@ import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn, transition } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
 import { Count } from './Count'
-import { CardBody, DueStamp, lightCard, StatusChip, TagChip, TaskCard, today, useProjectCard } from './TaskCard'
+import { CardBody, DueStamp, lightCard, ProjectBadge, StatusText, TagChip, TaskCard, today } from './TaskCard'
 
 type Lane = { id: string; title: string; hint?: string; dot?: string; bg?: string; tasks: Task[] }
 
@@ -56,17 +56,16 @@ function Dnd({ children, tasks, onDrop }: { children: React.ReactNode; tasks: Ta
 function MiniCard({ task, onOpen }: { task: Task; onOpen: (t: Task) => void }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: task.id })
   const all = useStore((s) => s.tasks)
-  const pc = useProjectCard(task.project)
   return (
-    <div ref={setNodeRef} {...listeners} {...attributes} onClick={() => onOpen(task)} style={pc.style}
-      className={cn('shrink-0 cursor-grab touch-none rounded-lg border border-border/60 bg-card-raised px-3 py-2 text-sm hover-lift focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:outline-none', lightCard, pc.className, isDragging && 'opacity-40')}>
-      <div className="line-clamp-2 font-medium">{task.title}</div>
+    <div ref={setNodeRef} {...listeners} {...attributes} onClick={() => onOpen(task)}
+      className={cn('shrink-0 cursor-grab touch-none rounded-lg border border-border/60 bg-card-raised px-3 py-2 text-sm hover-lift focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:outline-none', lightCard, isDragging && 'opacity-40')}>
+      <div className="line-clamp-2 font-medium"><ProjectBadge project={task.project} className="mr-1.5" />{task.title}</div>
       <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-        <StatusChip status={task.status} />
+        <StatusText status={task.status} />
         <DueStamp task={task} />
         {isBlocked(task, all) && <Lock className="size-3.5 shrink-0" aria-label="Blocked by an open dependency" />}
       </div>
-      {(task.project || task.env) && <div className="mt-1 truncate text-xs text-muted-foreground">{[task.project, task.env].filter(Boolean).join(' · ')}</div>}
+      {task.env && <div className="mt-1 truncate text-xs text-muted-foreground">{task.env}</div>}
       {task.tags.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1">{task.tags.slice(0, 3).map((g) => <TagChip key={g} tag={g} />)}{task.tags.length > 3 && <span className="text-xs text-muted-foreground">+{task.tags.length - 3}</span>}</div>}
     </div>
   )
