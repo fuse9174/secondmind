@@ -165,3 +165,6 @@ Order: period switch; delivery card (one main chart, two series with legend and 
 
 ## Docs list (v38)
 One bordered card per group (Pinned first), rows `divide-y`: app icon, title with the short URL under it, type pill, task chips, then 32px icon buttons Pin / Edit / Copy. Links only; say so once in a muted line under the toolbar.
+
+## Quick add anatomy (v39)
+Smart text box (chips drawn behind a transparent textarea: both layers share one wrapping recipe, size the textarea in JS, never `field-sizing`), then a row of 32px property chips that show the current line's value and open a small picker, a collapsed cheatsheet with keycaps, a compact preview (one row per task, neutral chips), and a footer with the `Ctrl Enter` hint. Token colours use theme variables: accent = project, amber = dates, destructive = priority, muted = the rest.

@@ -49,3 +49,19 @@ describe('recent projects', () => {
     expect(recentProjects(ts, 1)).toEqual(['Old'])
   })
 })
+
+import { setToken } from './capture'
+describe('quick add tokens (v39)', () => {
+  it('start: sets the planned start and shows as a chip', () => {
+    expect(parseCapture('Plan start:mon due fri', '2026-12-08')[0]).toMatchObject({ title: 'Plan', start: '2026-12-14', due: '2026-12-11' })
+    expect(tokenize('a start:2026-12-20', '2026-12-08').filter((x) => x.kind).map((x) => x.kind)).toEqual(['start'])
+    expect(parseCapture('Plan start:nonsense', '2026-12-08')[0].start).toBe('')
+  })
+  it('setToken replaces a token on the caret line only, or removes it', () => {
+    const text = 'One @A due fri\nTwo @B'
+    expect(setToken(text, 3, 'project', '@C').text).toBe('One due fri @C\nTwo @B')
+    expect(setToken(text, text.length, 'due', 'due 2026-12-20')).toEqual({ text: 'One @A due fri\nTwo @B due 2026-12-20', caret: text.length + 15 })
+    expect(setToken(text, 3, 'due', '').text).toBe('One @A\nTwo @B')
+    expect(setToken('', 0, 'tag', '#x')).toEqual({ text: '#x', caret: 2 })
+  })
+})

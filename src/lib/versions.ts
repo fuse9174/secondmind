@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v39', date: '2026/12/28', note: 'Quick add redesigned: property chips (project, due, start, priority, type, assignee, estimate, environment, tags) set tokens on the current line, new start: token, keycap cheatsheet, and the wrapped-text caret drift fixed by sizing the box in code instead of field-sizing' },
   { v: 'v38', date: '2026/12/27', note: 'Links page becomes Docs: add a doc with a title, type (spec, design, pull request, meeting notes) and project without needing a task, pin docs to the top, group by project, type or app, and see pinned docs on the project overview (links only, no file storage)' },
   { v: 'v37', date: '2026/12/26', note: 'Reporting page: delivery burn-up with finished, on-time, cycle-time and hours numbers for a week, month, quarter, year or custom period, a project status table, workload by assignee, risks and decisions, and the four reports in one place (Settings now keeps only Backup and Restore)' },
   { v: 'v36', date: '2026/12/25', note: 'Calendar page with month and week grids (task bars from planned start to due, coloured by project, release deploy dates, drag a bar to move it with Undo) and a sidebar Projects section with shortcuts to the 5 most recently active projects' },

@@ -74,6 +74,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v39
+
+**Quick add** has a row of property chips under the box: Project, Due date, Start date, Priority, Type, Assignee, Estimate, Environment, Tags. A chip shows what the line you are on already has and sets or replaces that token on that line (typing still works the same). New token `start:mon` (or an ISO date). The syntax list is now a collapsed Cheatsheet with keycaps, the preview is one compact block, and token colours come from the theme (accent for project, amber for dates, red for priority, neutral for the rest). **Bug fix**: when a long line wrapped, the caret could sit on a different line than the text. The box no longer relies on `field-sizing` (missing in Safari and Firefox); it is sized in code, never scrolls on its own, and both layers share one wrapping rule. I could not reproduce the drift in Chromium (the only browser here), so the fix targets the Safari differences and is not tested in Safari. Notes, dependencies and checklist items are still only in the task dialog.
+
 ## v38
 
 **Links is now Docs** (sidebar Resources, and the Docs tab inside a project). Rows are every URL on a task plus the docs you add yourself, so a doc no longer needs a task. **Add doc** takes a URL, title, type (Spec, Design, Pull request, Meeting notes, Other) and project; the pencil edits them, Remove details drops the extra info but leaves task links alone. **Pin** floats a doc to the top; the project overview shows its pinned docs. Group by Project, Type or App. The app stores links only, never files: keep files in your own drive. Docs are part of Backup and Restore (stored data version 10).
