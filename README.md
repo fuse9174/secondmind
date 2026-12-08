@@ -74,6 +74,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v61
+- **Jira import** (Jira Cloud, one-way): Settings > Jira: site (`yourco.atlassian.net`), account email and an API token (Atlassian account > Security > API tokens). Test connection, then **Import from Jira**: write a JQL query (default: my open issues), Fetch, review the list (untick or remove rows), Import. New issues become tasks (status from the Jira status category, priority, assignee, due date, labels, project, estimate, issue link); issues already imported are matched by their link and only status, title, priority, assignee, due date, estimate and tags are updated. Your own notes, checklist, history and dependencies are kept. Nothing is written back to Jira.
+- The browser cannot call Jira directly (no CORS), so the small relay `api/jira.js` forwards the request. It stores and logs nothing; the token is kept in this browser's settings and is not part of backups. Deploy note: the relay needs `api/jira.js` and a root `package.json` with `"type": "module"` in the deployment files.
+
 ## v60
 - Releases: in **Configure**, drag a period by its grip (or Space + arrow keys) to change the order; the schedule chart shows periods in that order.
 

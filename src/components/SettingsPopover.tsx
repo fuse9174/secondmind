@@ -13,9 +13,10 @@ import { clearWeather } from '@/lib/weather'
 import { useT } from '@/lib/i18n'
 import { cn, navLabel, navRow } from '@/lib/utils'
 import { useStore } from '@/store'
+import { JiraSettings } from './JiraSettings'
 import { TemplatesDialog } from './TemplatesDialog'
 
-export function SettingsPopover({ onBackup, onImport }: { onBackup: () => void; onImport: () => void }) {
+export function SettingsPopover({ onBackup, onImport, onJira }: { onBackup: () => void; onImport: () => void; onJira: () => void }) {
   const days = useStore((s) => s.settings.urgentDays)
   const setDays = useStore((s) => s.setUrgentDays)
   const staleDays = useStore((s) => s.settings.staleDays)
@@ -82,6 +83,7 @@ export function SettingsPopover({ onBackup, onImport }: { onBackup: () => void; 
             {autoBackupSupported() && <label className="flex items-start gap-2 text-sm"><Checkbox className="mt-0.5" checked={autoBackup} onCheckedChange={(v) => toggleBackup(!!v)} />
               <span><span className="font-medium">{t('Auto-backup to a file')}</span><span className="block text-xs text-muted-foreground">{t('Rewrites a JSON file you choose when data changes.')}</span></span></label>}
           </Section>
+          <JiraSettings onImport={() => { setPop(false); onJira() }} />
           <Section className="gap-0.5">
             <Button variant="ghost" className="h-9 w-full justify-start rounded-lg" onClick={() => { setPop(false); onBackup() }}><Download /> {t('Backup as JSON')}</Button>
             <Button variant="ghost" className="h-9 w-full justify-start rounded-lg" onClick={() => { setPop(false); onImport() }}><Upload /> {t('Restore from JSON')}</Button>

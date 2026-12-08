@@ -37,6 +37,7 @@ import { duplicateTask } from '@/lib/tasks'
 import { sidebarProjects } from '@/lib/projects'
 import { releaseNames } from '@/lib/releases'
 import { SideKid } from '@/components/SideKid'
+import { JiraDialog } from '@/components/JiraDialog'
 import { Hint } from '@/components/ui/tooltip'
 import { Glow } from '@/components/Glow'
 import { backupJson } from '@/lib/backup'
@@ -77,6 +78,7 @@ export default function App() {
   const [projectOpen, setProjectOpen] = useState(false)
   const [dailyOpen, setDailyOpen] = useState(false)
   const [quick, setQuick] = useState(false)
+  const [jiraOpen, setJiraOpen] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const act = useRef({ go: (_: (typeof VIEWS)[number]) => {}, newTask: () => {} })
@@ -160,7 +162,7 @@ export default function App() {
       ...viewCmds(views, applyView),
       A('new', t('New task'), newTask, ['N']), A('quick', t('Quick add'), () => setQuick(true), ['C']),
       A('theme', t('Switch theme'), () => { const d = !document.documentElement.classList.contains('dark'); document.documentElement.classList.toggle('dark', d); localStorage.setItem('theme', d ? 'dark' : 'light'); dispatchEvent(new Event('themechange')) }),
-      A('backup', t('Download backup'), exportJson), A('daily', t('Daily summary'), () => setDailyOpen(true)), A('weekly', t('Weekly status'), () => setWeeklyOpen(true)), A('project', t('Project report'), () => setProjectOpen(true)),
+      A('backup', t('Download backup'), exportJson), ...(settings.jira?.token ? [A('jira', t('Import from Jira'), () => setJiraOpen(true))] : []), A('daily', t('Daily summary'), () => setDailyOpen(true)), A('weekly', t('Weekly status'), () => setWeeklyOpen(true)), A('project', t('Project report'), () => setProjectOpen(true)),
       A('menu', min ? t('Expand menu') : t('Collapse menu'), () => setSettings({ sidebarMin: !min })), A('keys', t('Keyboard shortcuts'), () => setHelpOpen(true), ['?']),
     ]
   }, [tasks, projectCfg, views, min, t]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -237,7 +239,7 @@ export default function App() {
         </nav>
         <div className="ml-auto flex gap-1 lg:mt-auto lg:ml-0 lg:w-full lg:flex-col">
           <Changelog onOpen={open} />
-          <SettingsPopover onBackup={exportJson} onImport={() => file.current?.click()} />
+          <SettingsPopover onBackup={exportJson} onImport={() => file.current?.click()} onJira={() => setJiraOpen(true)} />
           <About />
           <input ref={file} type="file" accept="application/json" hidden onChange={(e) => { importJson(e.target.files?.[0]); e.target.value = '' }} />
         </div>
@@ -288,6 +290,7 @@ export default function App() {
     <DailyDialog open={dailyOpen} onClose={() => setDailyOpen(false)} />
     <FloatingClock />
     <QuickAdd open={quick} onClose={() => setQuick(false)} />
+    <JiraDialog open={jiraOpen} onClose={() => setJiraOpen(false)} />
     <CommandMenu open={cmdOpen} onClose={() => setCmdOpen(false)} cmds={cmds} />
     <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
     <Toaster onOpen={(id) => { const t = useStore.getState().tasks.find((x) => x.id === id); if (t) open(t) }} />

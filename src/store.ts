@@ -3,6 +3,7 @@ import { newRelease } from '@/lib/releases'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { commit, pruneCross } from '@/lib/tasks'
+import { applyRow, type Row } from '@/lib/jira'
 import { DEFAULT_SETTINGS, migrateState, type Settings } from '@/lib/migrate'
 import { releaseOf } from '@/lib/projects'
 import { TEMPLATES, type Template } from '@/lib/templates'
@@ -104,6 +105,7 @@ type S = {
   remove: (id: string) => void
   setFilter: (f: Partial<Filter>) => void
   replaceAll: (t: Task[], extra?: { releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact>; docs?: Record<string, Doc> }) => void
+  importJira: (rows: Row[]) => void
   reset: () => void
 }
 
@@ -248,6 +250,16 @@ export const useStore = create<S>()(
           return undoable(s, done(s, s.tasks.filter((x) => x.id !== id).map((x) => ({ ...x, dependsOn: x.dependsOn.filter((d) => d !== id) })), t ? [note(`Deleted ${t.title}`)] : []))
         }),
       setFilter: (f) => set((s) => ({ filter: { ...s.filter, ...f } })),
+      importJira: (rows) => set((s) => {
+        if (!rows.length) return s
+        let next = s.tasks
+        for (const r of rows) {
+          const t = applyRow(r)
+          next = r.existing ? next.map((x) => (x.id === t.id ? commit(x, t) : x)) : [...next, commit(null, t)]
+        }
+        const added = rows.filter((r) => !r.existing).length
+        return undoable(s, done(s, next, [note(`Imported from Jira: ${added} new, ${rows.length - added} updated`)]))
+      }),
       replaceAll: (tasks, extra) => set((s) => { const d = undoable(s, done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)])); return { ...d, ...(extra?.releases && { releases: extra.releases }), ...(extra?.projects && { projects: extra.projects }), ...(extra?.contacts && { contacts: extra.contacts }), ...(extra?.docs && { docs: extra.docs }) } }),
       reset: () => {
         set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, contacts: {}, docs: {}, changelog: [], templates: TEMPLATES, display: DEFAULT_DISPLAY, table: DEFAULT_TABLE, pinnedReleases: [], releaseUi: { mode: 'release', pick: null }, views: [], tasksUi: DEFAULT_TASKS_UI, journal: {}, notes: [], notesSeenAt: '', filter: EMPTY })
