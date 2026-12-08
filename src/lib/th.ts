@@ -569,4 +569,11 @@ export const TH: Record<string, string> = {
   'Requested by': 'ผู้ร้องขอ',
   'Fewer tasks': 'งานน้อย',
   'More': 'งานมาก',
+  'Previous release': 'รุ่นก่อนหน้า',
+  'Next release': 'รุ่นถัดไป',
+  'Choose release': 'เลือกรุ่นที่ปล่อย',
+  'Search releases': 'ค้นหารุ่นที่ปล่อย',
+  'No date': 'ไม่มีวันที่',
+  'No releases match.': 'ไม่พบรุ่นที่ปล่อย',
+  'A note for your team. It does not block anything.': 'บันทึกการตัดสินใจสำหรับทีม ไม่ได้บล็อกอะไร',
 }

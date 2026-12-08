@@ -81,3 +81,19 @@ describe('v43 pins and templates', () => {
     expect(tpl({ id: 'x', label: 'L', tags: ['a'] })).toMatchObject({ type: '', estimate: null, assignee: '', urgent: null, tags: ['a'] })
   })
 })
+
+import { groupReleases } from './releases'
+import { newRelease } from './releases'
+describe('v45 release picker list', () => {
+  const r = (deploy: string, closed = '') => ({ ...newRelease(deploy), closedAt: closed })
+  const rel = { A: r('2027-03-01'), B: r('2027-02-01'), C: r(''), D: r('2026-01-01', '2026-01-02'), E: r('2026-05-01', '2026-05-02') }
+  const names = Object.keys(rel)
+  it('groups and orders', () => {
+    expect(groupReleases(names, rel, '', 'all')).toEqual([{ key: 'Upcoming', names: ['B', 'A'] }, { key: 'No date', names: ['C'] }, { key: 'Released', names: ['E', 'D'] }])
+  })
+  it('filters by view and search', () => {
+    expect(groupReleases(names, rel, '', 'open').map((g) => g.key)).toEqual(['Upcoming', 'No date'])
+    expect(groupReleases(names, rel, '', 'released').map((g) => g.key)).toEqual(['Released'])
+    expect(groupReleases(names, rel, 'a', 'all')).toEqual([{ key: 'Upcoming', names: ['A'] }])
+  })
+})

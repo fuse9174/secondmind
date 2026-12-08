@@ -74,6 +74,11 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v45
+- Releases page: filled floating panels, a labelled header (deployment, now, progress, projects), release notes in a read-only text box, a framed schedule with row and column lines.
+- Release picker: one searchable button with an Open / Released / All filter, grouped Upcoming / No date / Released, previous and next arrows; works for any number of releases.
+- Go / No-go shows as a badge in the header and picker. It is only a note for your team and blocks nothing.
+
 ## v44
 - Cards, diagram nodes, timeline and calendar bars are no longer tinted by project. The project is a coloured badge in front of the task title (max 7rem, long names end in an ellipsis).
 - Cards show the status as a dot and coloured text; tables keep the status pill.

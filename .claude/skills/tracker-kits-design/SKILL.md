@@ -183,3 +183,6 @@ Let the user pin the few items a shortcut list should always show (`pinned` on t
 
 ## Project identity on cards (v44)
 Never tint a card, node or bar with the project colour (it reads cheap). Cards stay the normal card colour; the project is a small `ProjectBadge` in its colour in front of the title (max 7rem, ellipsis). Cards show status as a dot plus coloured text (`StatusText`); tables and lists keep the `StatusChip` pill.
+
+## Page panels, pickers and copy text (v45)
+Page panels are filled floating cards (`Section card`), never an outline on the page colour; plain outlined Sections are for dialogs. Headers show labelled stats (muted label over value), not a run-on line. A time scale sits in a frame with a tinted label column, row hairlines and a header row. Once a set can grow (releases, projects) pick from one searchable button with a filter, grouped list and previous/next, not a tab row. Text a user copies goes in a read-only `Textarea`, never a bare `pre`.

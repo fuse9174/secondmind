@@ -14,6 +14,8 @@ import { releaseOf } from '@/lib/projects'
 import { useStore, useVisible } from '@/store'
 import { Count } from './Count'
 import { ReleaseConfigDialog } from './ReleaseConfigDialog'
+import { GoBadge, ReleasePicker } from './ReleasePicker'
+import { ProjectBadge } from './TaskCard'
 import { DueStamp, today } from './TaskCard'
 
 const ORDER = ['dev', 'staging', 'prod']
@@ -39,12 +41,14 @@ function Strip({ c, now }: { c: ReleaseConfig; now: string }) {
   const ticks = scheduleTicks(from, to)
   const multiYear = from.slice(0, 4) !== to.slice(0, 4)
   const fmt = (d: string) => format(parseISO(d), multiYear ? 'yyyy/MM/dd' : 'MM/dd')
-  const L = 'col-start-1 min-w-0 self-center py-1.5'
+  const L = 'relative col-start-1 min-w-0 self-center px-3 py-1.5'
   return (
     <div className="grid gap-3" role="img" aria-label={t('Release schedule')}>
-      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] overflow-hidden rounded-xl border border-section bg-card-raised sm:grid-cols-[12rem_minmax(0,1fr)]">
+        <div aria-hidden className="col-start-1 row-start-1 border-r border-b bg-secondary/60" />
+        <div aria-hidden className="pointer-events-none col-start-1 row-span-full row-start-1 border-r bg-secondary/40" />
         <div aria-hidden className="pointer-events-none relative col-start-2 row-span-full row-start-1">
-          {ticks.map((k) => <span key={k.date} className="absolute inset-y-0 border-l border-dashed border-border" style={{ left: `${pct(k.date)}%` }} />)}
+          {ticks.map((k) => <span key={k.date} className="absolute inset-y-0 border-l border-border" style={{ left: `${pct(k.date)}%` }} />)}
           {showToday && <span className="absolute inset-y-0 z-10 w-px bg-foreground/70" style={{ left: `${pct(now) + 50 / span}%` }} />}
         </div>
         <div aria-hidden className="relative col-start-2 row-start-1 h-7 border-b text-[11px] text-muted-foreground">
@@ -57,11 +61,13 @@ function Strip({ c, now }: { c: ReleaseConfig; now: string }) {
           const state = p.end < now ? 'past' : p.start <= now ? 'now' : 'next'
           return (
             <div key={p.id} className="contents">
-              <div className={cn(L, 'text-sm')} style={{ gridRow: i + 2 }}>
+              <div className={cn(L, 'z-[1] text-sm')} style={{ gridRow: i + 2 }}>
+                {i < rows.length - 1 && <span aria-hidden className="absolute inset-x-0 bottom-0 border-b" />}
                 <p className="font-medium break-words">{deploy ? t('Deployment') : p.name}</p>
                 <p className="font-mono text-xs text-muted-foreground">{deploy ? fmt(p.start) : `${fmt(p.start)}${n > 1 ? ` – ${fmt(p.end)} · ${t('{n} days', { n })}` : ''}`}</p>
               </div>
               <div className="relative col-start-2 h-11" style={{ gridRow: i + 2 }}>
+                {i < rows.length - 1 && <span aria-hidden className="absolute inset-x-0 bottom-0 border-b" />}
                 {deploy
                   ? <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-foreground" style={{ left: `${pct(p.start) + 50 / span}%` }} />
                   : <span className={cn('absolute top-1/2 h-4 -translate-y-1/2 rounded-full', state === 'past' && 'bg-muted-foreground/40', state === 'now' && 'bg-primary', state === 'next' && 'border-2 border-foreground/70 bg-card')} style={{ left: `${pct(p.start)}%`, width: `${(n / span) * 100}%`, minWidth: 14 }} />}
@@ -95,7 +101,9 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
   const relOf = useMemo(() => (x: Task) => releaseOf(x, projects), [projects])
   // open releases first, closed ones after
   const names = useMemo(() => releaseNames(Object.values(projects).map((p) => p.release), releases).sort((a, b) => Number(!!releases[a]?.closedAt) - Number(!!releases[b]?.closedAt)), [projects, releases])
-  const hasNone = tasks.some((x) => !relOf(x))
+  const noneCount = tasks.filter((x) => !relOf(x)).length
+  const hasNone = noneCount > 0
+  const counts = useMemo(() => { const m: Record<string, number> = {}; for (const x of tasks) { const r = relOf(x); m[r] = (m[r] ?? 0) + 1 } return m }, [tasks, relOf])
   const [pick, setPick] = useState<string | null>(null)
   const sel = pick !== null && (pick === '' ? hasNone : names.includes(pick)) ? pick : names[0] ?? (hasNone ? '' : null)
   const [cfg, setCfg] = useState(false)
@@ -126,19 +134,8 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={t('Releases')}>
-        {names.map((n) => {
-          const k = tasks.filter((x) => relOf(x) === n).length
-          const d = daysToDeploy(releases[n] ?? { deployDate: '' }, now)
-          return (
-            <button key={n} role="tab" aria-selected={sel === n} onClick={() => setPick(n)}
-              className={cn('flex h-9 items-center gap-2 rounded-xl border px-3 text-sm hover:bg-hover', sel === n && 'bg-foreground text-background hover:bg-foreground')}>
-              {releases[n]?.closedAt && <Check className="size-4" aria-hidden />}{n}<span className="font-mono text-xs opacity-70">({k})</span>
-              {releases[n]?.closedAt ? <span className="text-xs opacity-70">{t('Released')}</span> : d !== null && <span className="text-xs opacity-70">{d < 0 ? t('deployed') : d === 0 ? t('today') : t('in {n}d', { n: d })}</span>}
-            </button>
-          )
-        })}
-        {hasNone && <button role="tab" aria-selected={sel === ''} onClick={() => setPick('')} className={cn('flex h-9 items-center gap-2 rounded-xl border border-dashed px-3 text-sm hover:bg-hover', sel === '' && 'bg-foreground text-background hover:bg-foreground')}>{t('No release')}<span className="font-mono text-xs opacity-70">({tasks.filter((x) => !relOf(x)).length})</span></button>}
+      <div className="flex flex-wrap items-center gap-2">
+        {sel !== null && <ReleasePicker names={names} releases={releases} sel={sel} counts={counts} noneCount={noneCount} now={now} onPick={setPick} />}
         {adding ? (
           <form className="flex items-center gap-1" onSubmit={(e) => { e.preventDefault(); addRelease() }}>
             <Input autoFocus className="h-9 w-36" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t('Release name')} aria-label={t('Release name')} />
@@ -152,20 +149,18 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
 
       {sel !== null && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <Section className="lg:col-span-2" title={sel || t('No release')} count={mine.length} action={sel ? <span className="flex gap-2">{(closed ? <Button variant="outline" size="sm" className="h-8 rounded-lg" onClick={() => { setPick(sel); closeRelease(sel, false) }}><RotateCcw />{t('Reopen')}</Button> : <Button variant="outline" size="sm" className="h-8 rounded-lg" onClick={close}><Check />{t('Close release')}</Button>)}<Button variant="outline" size="sm" className="h-8 rounded-lg" disabled={closed} onClick={() => setCfg(true)}><Settings2 />{t('Configure')}</Button></span> : undefined}>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-              <span>{c?.deployDate ? `${t('Deployment')} ${day(c.deployDate)}` : t('No deployment date')}</span>
-              {closed && <span className="inline-flex items-center gap-1 rounded-md bg-emerald-700 px-2 py-0.5 text-xs text-white"><Check className="size-3.5" aria-hidden />{t('Released')} {day(c!.closedAt)}</span>}
-              {!closed && left !== null && <span className={cn('font-mono text-xs', left < 0 ? 'text-muted-foreground' : left <= 3 && 'text-destructive')}>{left < 0 ? t('deployed {n} days ago', { n: -left }) : left === 0 ? t('deploys today') : t('deploys in {n} days', { n: left })}</span>}
-              {Object.entries(projects).some(([, pr]) => pr.release === sel) && <span className="text-xs text-muted-foreground">{t('Projects')}: {Object.entries(projects).filter(([, pr]) => pr.release === sel).map(([n]) => n).join(', ')}</span>}
-              {!closed && phase && <span className="rounded-md bg-secondary px-2 py-0.5 text-xs">{t('Now')}: {phase.name}</span>}
-              <span className="ml-auto font-mono text-xs text-muted-foreground">{t('{d} of {n} done ({p}%)', { d: doneN, n: mine.length, p: mine.length ? Math.round((doneN / mine.length) * 100) : 0 })}</span>
-            </div>
+          <Section card className="lg:col-span-2" title={<span className="inline-flex items-center gap-2">{sel || t('No release')}<GoBadge go={c?.go} /></span>} count={mine.length} action={sel ? <span className="flex gap-2">{(closed ? <Button variant="outline" size="sm" className="h-8 rounded-lg" onClick={() => { setPick(sel); closeRelease(sel, false) }}><RotateCcw />{t('Reopen')}</Button> : <Button variant="outline" size="sm" className="h-8 rounded-lg" onClick={close}><Check />{t('Close release')}</Button>)}<Button variant="outline" size="sm" className="h-8 rounded-lg" disabled={closed} onClick={() => setCfg(true)}><Settings2 />{t('Configure')}</Button></span> : undefined}>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
+              <div><dt className="text-xs text-muted-foreground">{t('Deployment')}</dt><dd className="mt-0.5 font-medium">{c?.deployDate ? day(c.deployDate) : t('No deployment date')}{!closed && left !== null && <span className={cn('block font-mono text-xs font-normal', left < 0 ? 'text-muted-foreground' : left <= 3 ? 'text-destructive' : 'text-muted-foreground')}>{left < 0 ? t('deployed {n} days ago', { n: -left }) : left === 0 ? t('deploys today') : t('deploys in {n} days', { n: left })}</span>}</dd></div>
+              <div><dt className="text-xs text-muted-foreground">{closed ? t('Released') : t('Now')}</dt><dd className="mt-0.5 font-medium">{closed ? day(c!.closedAt) : phase ? phase.name : '—'}</dd></div>
+              <div><dt className="text-xs text-muted-foreground">{t('Progress')}</dt><dd className="mt-0.5 font-medium">{doneN} / {mine.length}<span className="ml-1.5 font-mono text-xs font-normal text-muted-foreground">{mine.length ? Math.round((doneN / mine.length) * 100) : 0}%</span></dd></div>
+              <div><dt className="text-xs text-muted-foreground">{t('Projects')}</dt><dd className="mt-0.5 flex flex-wrap gap-1">{Object.entries(projects).filter(([, pr]) => pr.release === sel).map(([n]) => <ProjectBadge key={n} project={n} />)}{!Object.values(projects).some((pr) => pr.release === sel) && '—'}</dd></div>
+            </dl>
             <div className="h-1.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={doneN} aria-valuemax={mine.length}><div className="h-full bg-emerald-600" style={{ width: `${mine.length ? (doneN / mine.length) * 100 : 0}%` }} /></div>
             {c ? <Strip c={c} now={now} /> : sel ? <Button variant="outline" className="justify-self-start rounded-xl" onClick={() => setCfg(true)}>{t('Set deployment date and periods')}</Button> : null}
           </Section>
 
-          <Section title={t('Warnings')} count={warnings.length}>
+          <Section card title={t('Warnings')} count={warnings.length}>
             {warnings.length === 0 ? <p className="text-sm text-muted-foreground">{t('Nothing in the way.')}</p> : (
               <div className="grid max-h-72 gap-3 overflow-y-auto">
                 {(Object.keys(WARN) as Warning['kind'][]).map((k) => {
@@ -181,7 +176,7 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
             )}
           </Section>
 
-          <Section title={t('By environment')}>
+          <Section card title={t('By environment')}>
             <ul className="grid gap-1.5 text-sm">
               {envs.map((e) => {
                 const l = mine.filter((x) => (x.env || '—') === e); const d = l.filter((x) => x.status === 'done').length
@@ -196,7 +191,7 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
 
           {c && sel && (
             <>
-              <Section title={t('Ready to deploy')}>
+              <Section card title={t('Ready to deploy')}>
                 <fieldset disabled={closed} className="contents">
                 <ul className="grid gap-1.5">
                   {c.approvals.map((a) => (
@@ -222,20 +217,20 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
                         className={cn('h-8 rounded-lg px-3 text-sm', c.go === k ? (k === 'go' ? 'bg-emerald-700 text-white' : 'bg-destructive text-white') : 'text-muted-foreground hover:bg-hover')}>{k === 'go' ? t('Go') : t('No-go')}</button>
                     ))}
                   </div>
-                  <span className="text-xs text-muted-foreground">{c.go === 'go' && !ok ? t('Go, overridden: blocking warnings remain') : ok ? t('No blocking warnings') : t('Blocking warnings remain')}</span>
+                  <span className="w-full text-xs text-muted-foreground sm:w-auto">{t('A note for your team. It does not block anything.')} {c.go === 'go' && !ok ? t('Go, overridden: blocking warnings remain') : ok ? t('No blocking warnings') : t('Blocking warnings remain')}</span>
                 </div>
                 {(!c.rollback.trim() || c.approvals.some((a) => !a.done)) && <p className="text-xs text-muted-foreground">{[!c.rollback.trim() && t('No rollback plan yet'), c.approvals.some((a) => !a.done) && t('{n} sign-offs open', { n: c.approvals.filter((a) => !a.done).length })].filter(Boolean).join(' · ')}</p>}
                 </fieldset>
               </Section>
 
-              <Section title={t('Release notes')} action={<Button variant="ghost" size="sm" className="h-7 rounded-lg" onClick={copy}><Copy />{t('Copy')}</Button>}>
-                <pre className="max-h-64 overflow-auto font-mono text-xs whitespace-pre-wrap">{notes}</pre>
+              <Section card title={t('Release notes')} action={<Button variant="ghost" size="sm" className="h-7 rounded-lg" onClick={copy}><Copy />{t('Copy')}</Button>}>
+                <Textarea readOnly rows={10} aria-label={t('Release notes')} value={notes} onFocus={(e) => e.currentTarget.select()} className="max-h-72 resize-none font-mono text-xs" />
                 <p className="text-xs text-muted-foreground">{t('Made from the finished tasks of this release.')}</p>
               </Section>
             </>
           )}
 
-          <Section className="lg:col-span-2" title={t('Tasks')} count={mine.length}>
+          <Section card className="lg:col-span-2" title={t('Tasks')} count={mine.length}>
             <ul className="max-h-80 overflow-y-auto">
               {[...mine].sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done') || (a.due || '9').localeCompare(b.due || '9')).map((x) => (
                 <li key={x.id}><button onClick={() => onOpen(x)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover-row">

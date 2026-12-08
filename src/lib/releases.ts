@@ -73,3 +73,17 @@ export function scheduleTicks(from: string, to: string): { date: string; label: 
   for (let m = startOfMonth(a) < a ? addMonths(startOfMonth(a), 1) : a; m <= b; m = addMonths(m, 1)) out.push({ date: ymd(m), label: format(m, m.getMonth() === 0 ? 'MMM yyyy' : 'MMM') })
   return out
 }
+
+export type ReleaseView = 'open' | 'released' | 'all'
+/** Picker list: Upcoming (soonest first), No date, Released (newest first), filtered by a name search and the Open / Released view. */
+export function groupReleases(names: string[], releases: Record<string, ReleaseConfig>, query: string, view: ReleaseView): { key: 'Upcoming' | 'No date' | 'Released'; names: string[] }[] {
+  const q = query.trim().toLowerCase()
+  const hit = names.filter((n) => n.toLowerCase().includes(q))
+  const open = hit.filter((n) => !releases[n]?.closedAt)
+  const groups = [
+    { key: 'Upcoming' as const, names: view === 'released' ? [] : open.filter((n) => releases[n]?.deployDate).sort((a, b) => releases[a].deployDate.localeCompare(releases[b].deployDate) || a.localeCompare(b, undefined, { numeric: true })) },
+    { key: 'No date' as const, names: view === 'released' ? [] : open.filter((n) => !releases[n]?.deployDate).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) },
+    { key: 'Released' as const, names: view === 'open' ? [] : hit.filter((n) => releases[n]?.closedAt).sort((a, b) => releases[b].closedAt.localeCompare(releases[a].closedAt) || a.localeCompare(b)) },
+  ]
+  return groups.filter((g) => g.names.length)
+}
