@@ -172,7 +172,7 @@ export default function App() {
     <>
     <Glow />
     <div className={cn('app-shell min-h-screen lg:grid lg:transition-[grid-template-columns] lg:duration-300 lg:ease-out', min ? 'lg:grid-cols-[72px_1fr]' : 'lg:grid-cols-[256px_1fr]')}>
-      <aside data-min={min} style={{ viewTransitionName: 'sidebar' }} className="group/side flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:overflow-x-hidden lg:p-4">
+      <aside data-min={min} style={{ viewTransitionName: 'sidebar' }} className="group/side flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:overflow-x-hidden lg:p-4 lg:[scrollbar-width:none] lg:[&::-webkit-scrollbar]:hidden">
         <div className="flex items-center gap-2.5 py-2 pl-3 lg:mb-2 lg:h-10 lg:shrink-0 lg:gap-3 lg:overflow-hidden lg:whitespace-nowrap lg:py-0 lg:pl-1">
           {(() => {
             const logo = <button onClick={() => min && setSettings({ sidebarMin: false })} aria-label={min ? t('Expand menu') : t('Tracker kits')} tabIndex={min ? 0 : -1}
