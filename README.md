@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v56
+- Popovers, select lists, search results and all dialogs follow the **Opacity** setting (with a soft blur). Scrollbars are inset so they never touch rounded corners or borders.
+
 ## v55
 - Sidebar: minimised rail like a classic icon rail. The app logo expands it (no separate arrow); when open, a small `<` next to the name collapses it. 40px centred items with tooltips, short dividers, icons that never shift while animating, and pinned projects, releases and saved views as colour dots. All chevrons line up.
 - **Opacity** (Settings, was Minimap opacity) now also sets the transparency of page panels and the floating clock, so the glow shows through. Charts, cards, widgets and timeline bars stay solid.

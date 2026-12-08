@@ -43,7 +43,7 @@ export function SearchBox({ onOpen, inputRef }: { onOpen: (t: Task) => void; inp
           className="float h-9 w-44 rounded-xl border bg-card pr-8 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-foreground/40 focus-visible:ring-2 focus-visible:ring-foreground/10 sm:w-56" />
         {draft && <button onClick={() => { setDraft(''); inputRef.current?.focus() }} aria-label={t('Clear search')} className="absolute top-1/2 right-2 grid size-5 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-hover"><X className="size-3.5" /></button>}
         {show && draft.trim() && (
-          <div id="search-list" role="listbox" className="float absolute top-11 left-0 z-40 w-[min(26rem,calc(100vw-2rem))] animate-in overflow-hidden rounded-xl border bg-popover p-1 duration-150 fade-in slide-in-from-top-1 sm:right-0 sm:left-auto">
+          <div id="search-list" role="listbox" className="float absolute top-11 left-0 z-40 w-[min(26rem,calc(100vw-2rem))] animate-in overflow-hidden panel-pop rounded-xl border p-1 duration-150 fade-in slide-in-from-top-1 sm:right-0 sm:left-auto">
             {rows.map((x, i) => (
               <button key={x.id} role="option" aria-selected={at === i} onMouseEnter={() => setAt(i)} onClick={() => pick(x)}
                 className={cn('grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-3 py-2 text-left text-sm', at === i && 'bg-hover')}>

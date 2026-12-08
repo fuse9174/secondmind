@@ -70,7 +70,7 @@ export function SettingsPopover({ onBackup, onImport }: { onBackup: () => void; 
             </div>
             <div className="grid gap-1.5">
               <div className="flex items-baseline justify-between gap-3"><h3 className="text-sm font-medium">{t('Opacity')}</h3><span className="font-mono text-xs text-muted-foreground">{Math.round(mapOpacity * 100)}%</span></div>
-              <p className="text-xs text-muted-foreground">{t('Panels, the clock and the minimap')}</p>
+              <p className="text-xs text-muted-foreground">{t('Panels, popups, the clock and the minimap')}</p>
               <input type="range" min={30} max={100} step={5} value={Math.round(mapOpacity * 100)} onChange={(e) => setMapOpacity(+e.target.value / 100)} aria-label={t('Opacity')} className="h-1.5 w-full accent-foreground" />
             </div>
           </Section>

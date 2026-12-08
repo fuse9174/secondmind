@@ -648,5 +648,5 @@ export const TH: Record<string, string> = {
   'Fields on cards': 'ข้อมูลบนการ์ด',
   'Filters': 'ตัวกรอง',
   'Opacity': 'ความโปร่งใส',
-  'Panels, the clock and the minimap': 'แผง นาฬิกา และแผนที่ย่อ',
+  'Panels, popups, the clock and the minimap': 'แผง หน้าต่างป๊อปอัป นาฬิกา และแผนที่ย่อ',
 }

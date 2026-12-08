@@ -175,6 +175,8 @@ html { scrollbar-gutter: stable; }
 
 /* Panels: the card colour at the user's Opacity setting (--panel-a is set from Settings), so the glow shows through a little */
 .panel { background-color: color-mix(in oklab, var(--card) calc(var(--panel-a, 1) * 100%), transparent); }
+.panel-pop { background-color: color-mix(in oklab, var(--popover) calc(var(--panel-a, 1) * 100%), transparent); backdrop-filter: blur(10px); }
+.panel-dialog { background-color: color-mix(in oklab, var(--card) calc(var(--panel-a, 1) * 100%), transparent); backdrop-filter: blur(10px); }
 .panel-raised { background-color: color-mix(in oklab, var(--card-raised) calc(var(--panel-a, 1) * 100%), transparent); }
 
 /* Page glow that follows the pointer: a warm tint in light mode, a calm blue in dark mode, never bright */
@@ -198,8 +200,8 @@ html { scrollbar-gutter: stable; }
 /* Themed scrollbars: thin, no white corner */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-corner { background: transparent; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--input); border: 2px solid transparent; background-clip: content-box; border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; margin-block: 12px; }
+::-webkit-scrollbar-thumb { background: var(--input); border: 3px solid transparent; background-clip: content-box; border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); background-clip: content-box; }
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--input) transparent; } }
 

@@ -207,3 +207,4 @@ Environments are shown in pipeline order (dev, staging, prod) as filled cards wi
 - Minimised sidebar = icon rail: logo tile on top is the only expand control (the collapse `<` lives beside the name when open and disappears in the rail); 40px centred items, tooltips on every icon, short centred dividers, pinned children as 32px letter chips.
 - One **Opacity** setting drives `--panel-a`; use the `.panel` / `.panel-raised` classes (not `bg-card`) on page panels and floating chrome only. Charts, cards, widgets, bars stay solid.
 - Chevrons in a column share one `right-2` position. Resizing a table column updates the `<col>` live; long cells end with an ellipsis.
+- Popups (popover, select, dialog, search list) use `.panel-pop` / `.panel-dialog` (opacity from `--panel-a` + blur). Scrollbar track is inset 12px and the thumb has a 3px transparent border so it clears rounded corners.
