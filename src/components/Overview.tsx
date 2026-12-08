@@ -64,7 +64,7 @@ export function Overview({ go, onOpen }: { go: Ctx['go']; onOpen: (t: Task) => v
       <section id="calendar" className="scroll-mt-6">
         <div className="mb-3 flex items-center gap-1">
           <h2 className="text-base font-medium">{t('Calendar and upcoming')}</h2>
-          <Hint text={t('Open Calendar')}><Button variant="ghost" size="icon-sm" className="rounded-full text-muted-foreground" aria-label={t('Open Calendar')} onClick={() => go('Calendar')}><CalendarDays /></Button></Hint>
+          <Hint text={t('Open Calendar')}><Button variant="ghost" size="icon-sm" className="rounded-full text-muted-foreground max-lg:hidden" aria-label={t('Open Calendar')} onClick={() => go('Calendar')}><CalendarDays /></Button></Hint>
         </div>
         <CalendarView onOpen={onOpen} />
       </section>

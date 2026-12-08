@@ -53,7 +53,7 @@ export function CalendarView({ onOpen }: { onOpen: (t: Task) => void }) {
         <Calendar
           mode="single" selected={day} onSelect={setDay} modifiers={{ h1: level(1), h2: level(2), h3: level(3), h4: level(4) }}
           modifiersClassNames={{ h1: 'heat heat-1', h2: 'heat heat-2', h3: 'heat heat-3', h4: 'heat heat-4' }}
-          className="h-fit bg-transparent [--cell-size:--spacing(10)]"
+          className="h-fit bg-transparent [--cell-size:--spacing(10)] max-md:w-full max-md:[--cell-size:calc((100vw-3.75rem)/7)]"
         />
         <div className="flex items-center gap-2 px-4 text-xs text-muted-foreground">
           <Button variant="ghost" size="sm" className="mr-auto h-7 rounded-lg px-2" onClick={() => setDay(new Date())}>{t('Today')}</Button>

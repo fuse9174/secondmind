@@ -72,6 +72,7 @@ export default function App() {
   const open = (task: Task) => setEditing({ task, edit: false })
   const go = (v: (typeof VIEWS)[number]) => {
     if (v === view) return
+    document.documentElement.style.setProperty('--vt-dx', `${VIEWS.indexOf(v) > VIEWS.indexOf(view) ? 28 : -28}px`)
     transition(() => { setView(v); window.scrollTo(0, 0) }, true)
   }
   const file = useRef<HTMLInputElement>(null)
@@ -149,6 +150,8 @@ export default function App() {
     }
   }
   const newTask = () => setEditing({ task: blank(tasks, settings.urgentDays), edit: true })
+  // the installed app's "New task" shortcut opens /?new=1
+  useEffect(() => { if (new URLSearchParams(location.search).has('new')) { newTask(); history.replaceState(null, '', '/') } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   act.current = { go, newTask }
   const views = useStore((s) => s.views)
   const tasksUi = useStore((s) => s.tasksUi)
@@ -302,7 +305,7 @@ export default function App() {
     <WeeklyDialog open={weeklyOpen} onClose={() => setWeeklyOpen(false)} />
     <ProjectReportDialog open={projectOpen} onClose={() => setProjectOpen(false)} />
     <DailyDialog open={dailyOpen} onClose={() => setDailyOpen(false)} />
-    {view !== 'Tools' && <button onClick={newTask} className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-4 font-medium text-background shadow-[var(--shadow-float-lg)] focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none lg:hidden"><Plus className="size-5" />{t('New task')}</button>}
+    {view !== 'Tools' && <button onClick={newTask} aria-label={t('New task')} className="fab fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-full bg-foreground text-background shadow-[var(--shadow-float-lg)] transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none lg:hidden"><Plus className="size-6" /></button>}
     <MobileNav view={view} go={(id) => go(id as (typeof VIEWS)[number])} open={more} onOpen={() => setMore(true)} onClose={() => setMore(false)}
       tabs={TABS.map((id) => ({ id, label: id, icon: ICONS[id] }))} more={MORE.map((id) => ({ id, label: id, icon: ICONS[id] }))} library={LIBRARY.map((id) => ({ id, label: id, icon: ICONS[id] }))}
       saved={views.map((v): Kid => ({ key: v.id, label: v.name, on: view === 'Tasks' && isActiveView(v, { tasksUi, filter, display, table }), open: () => applyView(v.id) }))}

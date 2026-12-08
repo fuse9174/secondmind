@@ -154,6 +154,14 @@ html { scrollbar-gutter: stable; }
 ::view-transition-new(page) { animation: vt-in 180ms ease-out both; }
 @keyframes vt-in { from { opacity: 0; } }
 @keyframes vt-out { to { opacity: 0; } }
+/* phones: the new page slides in over the old one, which stays put underneath (no fade-through-blank flash) */
+@media (max-width: 1023px) {
+  ::view-transition-old(page), ::view-transition-new(page) { mix-blend-mode: normal; }
+  ::view-transition-old(page) { animation: vt-hold 300ms linear both; }
+  ::view-transition-new(page) { animation: vt-slide 300ms cubic-bezier(.32, .72, 0, 1) both; }
+}
+@keyframes vt-hold { from, to { opacity: 1; } }
+@keyframes vt-slide { from { opacity: 0; transform: translateX(var(--vt-dx, 24px)); } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(page), ::view-transition-old(page), ::view-transition-new(page) { animation: none; }
 }
@@ -242,7 +250,7 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 @media (max-width: 639px) {
   [data-radix-popper-content-wrapper]:has(> [data-slot='popover-content']) {
     position: fixed !important;
-    inset: auto 0 0 0 !important;
+    inset: auto 0 var(--kb, 0px) 0 !important;
     transform: none !important;
     width: 100% !important;
     min-width: 0 !important;
@@ -251,11 +259,26 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
   [data-slot='popover-content'] {
     width: 100% !important;
     max-width: none !important;
-    max-height: 80dvh;
+    max-height: calc(var(--vvh, 100dvh) * 0.8);
     overflow-y: auto;
     overscroll-behavior: contain;
     border-radius: 1.5rem 1.5rem 0 0;
     border-width: 1px 0 0;
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* keyboard open on a phone: hide the tab bar and the floating button so the field and its sheet keep the room */
+html[data-kb] .tabbar, html[data-kb] .fab { display: none; }
+
+@layer base {
+  @media (pointer: coarse) {
+    /* iOS zooms the page when a field under 16px takes focus */
+    input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select { font-size: 16px; }
+    /* tap targets: grow the hit area to 44px without changing the layout */
+    button:not(.absolute, .fixed, .sticky), [role='tab'], [role='checkbox'], a { position: relative; }
+    button::after, [role='tab']::after, [role='checkbox']::after {
+      content: ''; position: absolute; inset-block: min(0px, calc((100% - 44px) / 2)); inset-inline: min(0px, calc((100% - 44px) / 2));
+    }
   }
 }

@@ -74,6 +74,11 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v63
+- Phone: New task is a round + button; overview calendar fills the width and no longer links to the Calendar page; the tab bar pill slides between tabs; pages slide in over the old one (no flash); the More sheet opens and closes with a slide and can be dragged down to close.
+- Keyboard: `interactive-widget=resizes-content`, plus `--vvh`/`--kb` (see `src/lib/viewport.ts`) keep sheets above the keyboard and scrollable; the tab bar and + button hide while typing; inputs are 16px (no iOS zoom); small controls get a 44px tap area.
+- **PWA**: `manifest.webmanifest`, icons, `sw.js` (offline shell, network-first pages, never caches `/api`). Install from the browser menu (Add to Home Screen). The app shortcut "New task" opens `/?new=1`.
+
 ## v62
 - **Phone layout** (below 1024px): bottom tab bar (Overview, Today, Tasks, Calendar, More); **More** opens a sheet with every page, saved views, pinned projects and releases, Changelog, Settings, theme and About. Slim top bar with logo, title, search and notifications; Filter, Display and Quick add sit in a scrolling chip row; New task is a floating button. Dialogs and popovers open as bottom sheets below 640px, Matrix quadrants stack full width, and the Table shows card rows. The floating clock is hidden on phones. Desktop is unchanged.
 
