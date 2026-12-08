@@ -1,0 +1,136 @@
+<!doctype html><meta charset=utf-8><title>Mobile redesign mock</title>
+<style>
+:root{--bg:#ecebe8;--card:#f7f7f5;--fg:#1c1c1e;--mut:#6b6b70;--bd:rgba(28,28,30,.1);--pri:#b93a0e;--sec:#e2e1de;--glow:radial-gradient(60% 40% at 80% 0%,#f1d9d0,transparent)}
+.dark{--bg:#141416;--card:#1d1d20;--fg:#ececea;--mut:#9b9ba2;--bd:rgba(236,236,234,.1);--pri:#e8673a;--sec:#26262a;--glow:radial-gradient(60% 40% at 80% 0%,#1d2a3c,transparent)}
+*{box-sizing:border-box;margin:0}body{font:14px/1.35 Geist,system-ui,sans-serif;background:#d9d8d4;padding:28px;color:#222}
+h2{font-size:15px;margin:0 0 10px;color:#333}.row{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:34px}.col{width:390px}
+.note{font-size:12.5px;color:#444;margin-top:10px;line-height:1.5;width:390px}
+.ph{width:390px;height:780px;border-radius:38px;border:9px solid #111;overflow:hidden;position:relative;background:var(--bg);color:var(--fg)}
+.ph:before{content:"";position:absolute;inset:0;background:var(--glow)}
+.sb{height:26px;display:flex;justify-content:space-between;padding:6px 22px 0;font-size:11px;font-weight:600;position:relative}
+.top{position:relative;height:56px;display:flex;align-items:center;gap:10px;padding:0 14px}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:600}
+.ttl{font-size:22px;letter-spacing:-.02em;flex:1}
+.ib{width:40px;height:40px;border-radius:999px;background:var(--card);border:1px solid var(--bd);display:grid;place-items:center;position:relative}
+.ib.p{background:var(--fg);color:var(--bg)}.badge{position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:9px;background:var(--pri);color:#fff;font-size:10px;display:grid;place-items:center}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.chips{position:relative;display:flex;gap:8px;padding:2px 14px 10px;overflow:hidden}
+.chip{height:34px;padding:0 13px;border-radius:999px;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px}
+.chip.on{background:var(--fg);color:var(--bg)}
+.card{position:relative;margin:0 14px 10px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px}
+.card h3{font-size:14px;font-weight:600;display:flex;justify-content:space-between;margin-bottom:8px}
+.kpis{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px 10px}.kpis .card{margin:0}.kpis b{font-size:28px;font-weight:500;display:block}
+.li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--bd);font-size:13px}.li:first-of-type{border-top:0}.li i{font-style:normal;color:var(--mut);font-size:12px;white-space:nowrap}
+.tab{position:absolute;left:0;right:0;bottom:0;height:72px;background:color-mix(in oklab,var(--card) 88%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px 14px}
+.tab div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--mut)}
+.tab .on{color:var(--fg)}.tab .on span{background:var(--fg);color:var(--bg)}.tab span{width:52px;height:30px;border-radius:999px;display:grid;place-items:center}
+.fab{position:absolute;right:16px;bottom:88px;height:52px;padding:0 18px;border-radius:999px;background:var(--fg);color:var(--bg);display:flex;align-items:center;gap:8px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:26px 26px 0 0;border:1px solid var(--bd);padding:10px 16px 22px}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--bd);margin:0 auto 12px;background:var(--mut);opacity:.4}
+.sec{font-size:11px;color:var(--mut);margin:12px 4px 6px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.g{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;padding:10px 0;border-radius:16px;background:var(--sec)}
+.g.on{background:var(--fg);color:var(--bg)}
+.kid{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:12px;background:var(--sec);font-size:13px}.dot{width:10px;height:10px;border-radius:50%}
+.foot{display:flex;gap:8px;margin-top:12px}.foot .chip{flex:1;justify-content:center}
+.q{position:relative;margin:0 14px 10px;border-radius:18px;padding:12px;border:1px solid var(--bd)}.q1{background:color-mix(in oklab,#d9622f 12%,var(--card))}
+.task{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px 11px;margin-top:8px;font-size:13px}.task small{display:block;color:var(--mut);font-size:11.5px;margin-top:3px}
+.fld{margin-top:10px}.fld label{font-size:11px;color:var(--mut);display:block;margin-bottom:4px}.fld div{height:40px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);display:flex;align-items:center;padding:0 12px}
+.cta{margin-top:14px;display:flex;gap:10px}.cta div{flex:1;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:500;border:1px solid var(--bd)}.cta .p{background:var(--fg);color:var(--bg)}
+</style>
+<body>
+<svg style="display:none"><defs>
+<symbol id=home viewBox="0 0 24 24"><rect x=3 y=3 width=7 height=7 rx=1.5 /><rect x=14 y=3 width=7 height=7 rx=1.5 /><rect x=3 y=14 width=7 height=7 rx=1.5 /><rect x=14 y=14 width=7 height=7 rx=1.5 /></symbol>
+<symbol id=today viewBox="0 0 24 24"><rect x=3 y=4 width=18 height=17 rx=3 /><path d="M8 2v4M16 2v4M9 13l2 2 4-4" /></symbol>
+<symbol id=tasks viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17" /></symbol>
+<symbol id=cal viewBox="0 0 24 24"><rect x=3 y=4 width=18 height=17 rx=3 /><path d="M8 2v4M16 2v4M3 10h18" /></symbol>
+<symbol id=more viewBox="0 0 24 24"><circle cx=5 cy=12 r=1.2 /><circle cx=12 cy=12 r=1.2 /><circle cx=19 cy=12 r=1.2 /></symbol>
+<symbol id=search viewBox="0 0 24 24"><circle cx=11 cy=11 r=7 /><path d="m21 21-4.3-4.3" /></symbol>
+<symbol id=bell viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4" /></symbol>
+<symbol id=plus viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+<symbol id=filter viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4" /></symbol>
+<symbol id=disp viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx=16 cy=6 r=2 /><circle cx=10 cy=12 r=2 /><circle cx=18 cy=18 r=2 /></symbol>
+<symbol id=time viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" /></symbol>
+<symbol id=gear viewBox="0 0 24 24"><circle cx=12 cy=12 r=3 /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" /></symbol>
+<symbol id=info viewBox="0 0 24 24"><circle cx=12 cy=12 r=9 /><path d="M12 11v5M12 8h0" /></symbol>
+<symbol id=bar viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" /></symbol>
+<symbol id=gantt viewBox="0 0 24 24"><path d="M4 6h8M8 12h10M6 18h7" /></symbol>
+<symbol id=folder viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+<symbol id=rocket viewBox="0 0 24 24"><path d="M5 15c-1 1-1 4-1 4s3 0 4-1M12 15l-3-3a15 15 0 0 1 11-9 15 15 0 0 1-8 12zM9 12H5l2-4h4M12 15v4l4-2" /></symbol>
+<symbol id=user viewBox="0 0 24 24"><circle cx=12 cy=8 r=4 /><path d="M4 21a8 8 0 0 1 16 0" /></symbol>
+<symbol id=book viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2-2h6v18H5a2 2 0 0 0-2 2zM21 5a2 2 0 0 0-2-2h-6v18h6a2 2 0 0 1 2 2z" /></symbol>
+<symbol id=tool viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3z" /></symbol>
+<symbol id=moon viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></symbol>
+<symbol id=x viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+</defs></svg>
+
+<h2>1. Menu model: slim top bar + bottom tab bar + "More" sheet (light)</h2>
+<div class=row>
+<div class=col><div class=ph>
+ <div class=sb><span>9:41</span><span>●●● 100%</span></div>
+ <div class=top><div class=logo>T</div><div class=ttl>Overview</div><div class=ib><svg><use href=#search /></svg></div><div class=ib><svg><use href=#bell /></svg><span class=badge>1</span></div></div>
+ <div class=chips><div class=chip>Tue, 8 Dec</div><div class=chip><svg><use href=#filter /></svg>Filter</div><div class=chip><svg><use href=#plus /></svg>Quick add</div></div>
+ <div class=kpis><div class=card>Open<b>84</b><small style="color:var(--mut)">69 of 153 done</small></div><div class=card>Overdue<b style="color:var(--pri)">8</b><small style="color:var(--mut)">past due date</small></div></div>
+ <div class=card><h3>Overdue <i style="font-weight:400;color:var(--mut)">8</i></h3><div class=li><span>Backfill sleep data for beta users…</span><i>9 Oct</i></div><div class=li><span>Weekly beta triage, week 28</span><i>24 Nov</i></div><div class=li><span>HealthKit background delivery</span><i>27 Nov</i></div></div>
+ <div class=card style="height:150px"><h3>Calendar and upcoming</h3></div>
+ <div class=fab><svg><use href=#plus /></svg>New task</div>
+ <div class=tab><div class=on><span><svg><use href=#home /></svg></span>Overview</div><div><span><svg><use href=#today /></svg></span>Today</div><div><span><svg><use href=#tasks /></svg></span>Tasks</div><div><span><svg><use href=#cal /></svg></span>Calendar</div><div><span><svg><use href=#more /></svg></span>More</div></div>
+</div><p class=note><b>Closed:</b> 4 daily destinations in thumb reach, everything else behind <b>More</b>. Top bar is 56px (was ~150px of icons plus 4 rows of buttons). Date, Filter and Quick add become one scrolling chip row; New task is a floating button.</p></div>
+
+<div class=col><div class=ph>
+ <div class=sb><span>9:41</span><span>●●● 100%</span></div>
+ <div class=top><div class=logo>T</div><div class=ttl>Tasks</div><div class=ib><svg><use href=#search /></svg></div></div>
+ <div class=scrim></div>
+ <div class=sheet style="top:96px;overflow:hidden">
+  <div class=grab></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px;font-weight:600">Menu</b><div class=ib style="width:34px;height:34px"><svg><use href=#x /></svg></div></div>
+  <div class=sec>Views</div>
+  <div class=grid><div class=g><svg><use href=#home /></svg>Overview</div><div class=g><svg><use href=#today /></svg>Today</div><div class="g on"><svg><use href=#tasks /></svg>Tasks</div><div class=g><svg><use href=#cal /></svg>Calendar</div><div class=g><svg><use href=#gantt /></svg>Timeline</div><div class=g><svg><use href=#bar /></svg>Reporting</div><div class=g><svg><use href=#folder /></svg>Projects</div><div class=g><svg><use href=#rocket /></svg>Releases</div></div>
+  <div class=sec>Pinned projects and releases</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class=kid><span class=dot style="background:#e8a317"></span>iOS App</div><div class=kid><span class=dot style="background:#f0603a"></span>Launch</div><div class=kid><span class=dot style="background:#10a37f"></span>v0.5 Beta</div><div class=kid><span class=dot style="background:#10a37f"></span>v0.9.1 Hotfix</div></div>
+  <div class=sec>Library</div>
+  <div class=grid><div class=g><svg><use href=#user /></svg>Contacts</div><div class=g><svg><use href=#book /></svg>Docs</div><div class=g><svg><use href=#tool /></svg>Tools</div><div class=g><svg><use href=#time /></svg>Changelog</div></div>
+  <div class=foot><div class=chip><svg><use href=#gear /></svg>Settings</div><div class=chip><svg><use href=#moon /></svg>Dark</div><div class=chip><svg><use href=#info /></svg>About</div></div>
+ </div>
+</div><p class=note><b>More sheet:</b> the whole sidebar in one place, grouped like desktop (Views, pinned Projects/Releases, Library, Settings). Large 44px+ targets, one tap to anywhere, drag down or tap outside to close. Saved views appear under Views.</p></div>
+
+<div class=col><div class=ph>
+ <div class=sb><span>9:41</span><span>●●● 100%</span></div>
+ <div class=top><div class=logo>T</div><div class=ttl>Tasks</div><div class=ib><svg><use href=#search /></svg></div><div class=ib><svg><use href=#bell /></svg></div></div>
+ <div class=chips><div class="chip on">Matrix</div><div class=chip>Table</div><div class=chip>Board</div><div class=chip>Dependencies</div><div class=chip>Done</div></div>
+ <div class=chips style="padding-top:0"><div class=chip><svg><use href=#filter /></svg>Filter</div><div class=chip><svg><use href=#disp /></svg>Display</div><div class=chip><svg><use href=#plus /></svg>Quick add</div></div>
+ <div class="q q1"><b>Do now</b> <span style="color:var(--mut)">(14)</span><div class=task>Beta triage: top crashes from TestFlight<small>In progress · Fri, 11 Dec</small></div><div class=task>HealthKit background delivery<small>In progress · Fri, 27 Nov</small></div></div>
+ <div class=q style="background:color-mix(in oklab,#3b82f6 10%,var(--card))"><b>Schedule</b> <span style="color:var(--mut)">(30)</span><div class=task>Sleep insights v2<small>In progress · Fri, 18 Dec</small></div></div>
+ <div class=fab><svg><use href=#plus /></svg>New task</div>
+ <div class=tab><div><span><svg><use href=#home /></svg></span>Overview</div><div><span><svg><use href=#today /></svg></span>Today</div><div class=on><span><svg><use href=#tasks /></svg></span>Tasks</div><div><span><svg><use href=#cal /></svg></span>Calendar</div><div><span><svg><use href=#more /></svg></span>More</div></div>
+</div><p class=note><b>Page tabs</b> (Matrix, Table, Board…) are a swipeable pill row. Filter and Display stay one tap away as chips. The quadrant labels on the side go; each quadrant is a full-width section.</p></div>
+</div>
+
+<h2>2. Sheets instead of dialogs, and the same app in dark</h2>
+<div class=row>
+<div class=col><div class="ph dark">
+ <div class=sb><span>9:41</span><span>●●● 100%</span></div>
+ <div class=top><div class=logo>T</div><div class=ttl>Tasks</div></div>
+ <div class=scrim></div>
+ <div class=sheet style="top:150px">
+  <div class=grab></div><div style="display:flex;justify-content:space-between"><b style="font-size:17px;font-weight:600">New task</b><div class=ib style="width:34px;height:34px"><svg><use href=#x /></svg></div></div>
+  <div class=fld><label>Title</label><div>Fix sync retry on slow networks</div></div>
+  <div class=fld><label>Project</label><div>iOS App</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class=fld><label>Due date</label><div>Fri, 11 Dec</div></div><div class=fld><label>Priority</label><div>High</div></div></div>
+  <div class=fld><label>Assignee</label><div>Aiko Tanaka</div></div>
+  <div class=cta><div>Cancel</div><div class=p>Create task</div></div>
+ </div>
+</div><p class=note><b>Dialogs become bottom sheets</b> on phones: full width, sticky Create/Cancel, form scrolls inside, keyboard-aware. Popovers (Filter, Display, Settings, Changelog) also open as sheets.</p></div>
+
+<div class=col><div class="ph dark">
+ <div class=sb><span>9:41</span><span>●●● 100%</span></div>
+ <div class=top><div class=logo>T</div><div class=ttl>Calendar</div><div class=ib><svg><use href=#search /></svg></div><div class=ib><svg><use href=#bell /></svg></div></div>
+ <div class=card><h3>December 2026</h3><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px;color:var(--mut)"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+ <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px;text-align:center">
+ <span style="padding:9px 0;border-radius:10px;background:#1f2b3d">1</span><span style="padding:9px 0;border-radius:10px;background:#1f2b3d">2</span><span style="padding:9px 0">3</span><span style="padding:9px 0;border-radius:10px;background:#2c4468">4</span><span style="padding:9px 0">5</span><span style="padding:9px 0">6</span><span style="padding:9px 0">7</span>
+ <span style="padding:9px 0;border-radius:10px;background:#6aa0e8;color:#0b1320">8</span><span style="padding:9px 0;border-radius:10px;background:#2c4468">9</span><span style="padding:9px 0;border-radius:10px;background:#3d5f93">10</span><span style="padding:9px 0;border-radius:10px;background:#3d5f93">11</span><span style="padding:9px 0">12</span><span style="padding:9px 0">13</span><span style="padding:9px 0">14</span></div></div>
+ <div class=card><h3>Tue, 8 Dec <i style="font-weight:400;color:var(--mut)">2 tasks</i></h3><div class=li><span>Update the data-processing agreement</span><i>Compliance</i></div><div class=li><span>Weekly beta triage, week 29</span><i>QA</i></div></div>
+ <div class=tab><div><span><svg><use href=#home /></svg></span>Overview</div><div><span><svg><use href=#today /></svg></span>Today</div><div><span><svg><use href=#tasks /></svg></span>Tasks</div><div class=on><span><svg><use href=#cal /></svg></span>Calendar</div><div><span><svg><use href=#more /></svg></span>More</div></div>
+</div><p class=note><b>Dark mode</b> uses the same layout. The floating clock is hidden on phones by default (it covers content); you can show it as a small pill from Settings.</p></div>
+</div>
+</body>
