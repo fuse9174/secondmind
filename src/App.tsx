@@ -36,6 +36,7 @@ import { migrateState } from '@/lib/migrate'
 import { cn, download, navLabel, navRow, transition } from '@/lib/utils'
 import type { Task } from '@/lib/types'
 import { useStore } from '@/store'
+import { LazyMotion, MotionConfig, domAnimation } from 'motion/react'
 import { useHtmlLang, useT } from '@/lib/i18n'
 
 const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document
@@ -104,6 +105,7 @@ export default function App() {
   const lastBackup = settings.lastBackup ? format(new Date(settings.lastBackup), 'yyyy/MM/dd HH:mm') : t('never')
 
   return (
+    <MotionConfig reducedMotion="user"><LazyMotion features={domAnimation} strict>
     <>
     <div className={cn('app-shell min-h-screen lg:grid lg:transition-[grid-template-columns] lg:duration-300 lg:ease-out', min ? 'lg:grid-cols-[72px_1fr]' : 'lg:grid-cols-[256px_1fr]')}>
       <aside data-min={min} style={{ viewTransitionName: 'sidebar' }} className="group/side flex flex-wrap items-center gap-1 border-b p-3 lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:items-stretch lg:flex-nowrap lg:border-r lg:border-b-0 lg:overflow-x-hidden lg:p-4">
@@ -182,5 +184,6 @@ export default function App() {
     <QuickAdd open={quick} onClose={() => setQuick(false)} />
     <Toaster onOpen={(id) => { const t = useStore.getState().tasks.find((x) => x.id === id); if (t) open(t) }} />
     </>
+    </LazyMotion></MotionConfig>
   )
 }

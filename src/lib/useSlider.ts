@@ -20,6 +20,6 @@ export function useSlider<T extends HTMLElement>(sel: string) {
     const id = requestAnimationFrame(() => setReady(true)) // no slide on the first paint
     return () => { mo.disconnect(); ro.disconnect(); cancelAnimationFrame(id) }
   }, [sel])
-  const style = box ? ({ transform: `translate(${box.x}px, ${box.y}px)`, width: box.w, height: box.h } as React.CSSProperties) : { opacity: 0 }
+  const style = box ? { x: box.x, y: box.y, width: box.w, height: box.h, opacity: 1 } : { opacity: 0 }
   return { ref, style, ready }
 }

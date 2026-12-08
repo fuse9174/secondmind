@@ -6,6 +6,8 @@ import { checklistProgress, isBlocked, isStale, waitingDays } from '@/lib/tasks'
 import type { Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
 import { useSlider } from '@/lib/useSlider'
+import { m } from 'motion/react'
+import { SPRING } from '@/lib/utils'
 import { useStore } from '@/store'
 import { useT } from '@/lib/i18n'
 import { tagColor } from '@/lib/tags'
@@ -20,7 +22,7 @@ export function StatusSeg({ status, onChange }: { status: Task['status']; onChan
   return (
     <div ref={ref} role="radiogroup" aria-label={t('Status')} className="relative inline-flex flex-wrap gap-0.5 rounded-xl border p-0.5">
       {/* one tinted pill slides to the chosen status and takes its colour */}
-      <span aria-hidden style={{ ...style, '--c': STATUSES.find((s) => s.id === status)!.hex } as React.CSSProperties} className={cn('st-chip pointer-events-none absolute top-0 left-0 rounded-lg border', ready && 'transition-[transform,width,height,background-color,border-color] duration-300 ease-out motion-reduce:transition-none')} />
+      <m.span aria-hidden initial={false} animate={style} transition={ready ? SPRING : { duration: 0 }} style={{ '--c': STATUSES.find((s) => s.id === status)!.hex } as React.CSSProperties} className="st-chip pointer-events-none absolute top-0 left-0 rounded-lg border transition-colors duration-300" />
       {STATUSES.map((s) => {
         const on = s.id === status
         return (

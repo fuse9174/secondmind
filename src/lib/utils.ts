@@ -11,6 +11,9 @@ export const navRow =
 /** Sidebar label: hidden on the small top bar, faded and clipped when the rail is minimal. */
 export const navLabel = 'max-lg:hidden transition-opacity duration-150 group-data-[min=true]/side:lg:opacity-0'
 
+/** The one spring every Motion animation uses: quick, no wobble. */
+export const SPRING = { type: 'spring', stiffness: 520, damping: 38 } as const
+
 /**
  * Runs a state change. Only a page change (`page = true`) gets a view transition (a short crossfade);
  * in-page toggles swap at once, because morphing a changing height made the page shake.

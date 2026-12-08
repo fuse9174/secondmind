@@ -5,6 +5,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 import { Tabs as TabsPrimitive } from "radix-ui"
 import { useSlider } from "@/lib/useSlider"
+import { m } from "motion/react"
+import { SPRING } from "@/lib/utils"
 
 function Tabs({
   className,
@@ -57,7 +59,7 @@ function TabsList({
     >
       {variant === "default" && (
         // one pill that slides to the active tab
-        <span aria-hidden style={style} className={cn("pointer-events-none absolute top-0 left-0 rounded-md bg-background shadow-sm dark:border dark:border-input dark:bg-input/30", ready && "transition-[transform,width,height] duration-300 ease-out motion-reduce:transition-none")} />
+        <m.span aria-hidden initial={false} animate={style} transition={ready ? SPRING : { duration: 0 }} className="pointer-events-none absolute top-0 left-0 rounded-md bg-background shadow-sm dark:border dark:border-input dark:bg-input/30" />
       )}
       {props.children}
     </TabsPrimitive.List>

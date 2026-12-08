@@ -150,3 +150,6 @@ Tokens (in tokens.css): `--ease-out: cubic-bezier(.2,0,0,1)`, `--t-fast 120ms` (
 
 ## Project overview anatomy (v33)
 Header card tinted with the project colour (stripe + 8% mix) holding description, status control, progress ring, a health pill with its reason and the stacked status bar; then 4 KPI tiles; then paired panels (Next up | Needs attention, Schedule | People, Where the work sits | Recent activity) on a 12-col grid with `minmax(0,1fr)` tracks. Rows are h-9, dates mono right-aligned, one accent only.
+
+## Motion (v34)
+Use the `motion` package through `LazyMotion` + `m`, under `MotionConfig reducedMotion="user"`. One spring everywhere: stiffness 520, damping 38 (`SPRING`). Use it for sliding pills (animate x/y/width/height) and for enter/exit of toasts via `AnimatePresence`. Keep CSS for hover, colour and sticky layouts; keep View Transitions for page changes and drag drops. Skip layout animation inside dnd-kit lists.

@@ -465,4 +465,5 @@ export const TH: Record<string, string> = {
   'On track': 'เป็นไปตามแผน',
   'At risk': 'เสี่ยง',
   'Off track': 'ล่าช้า',
+  'Motion springs: tab and status pills glide with a spring, toasts spring in and out, motion respects reduced-motion': 'แอนิเมชันแบบสปริง: แถบแท็บและสถานะเลื่อนนุ่มขึ้น ป้ายแจ้งเตือนเด้งเข้า-ออก และเคารพการตั้งค่าลดการเคลื่อนไหว',
 }

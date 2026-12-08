@@ -74,6 +74,10 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v34
+
+Motion (`motion` package) added with `MotionConfig reducedMotion="user"` and `LazyMotion` (domAnimation) at the root. Tab and status pills animate with one shared spring (`SPRING` in `lib/utils.ts`); toasts use `AnimatePresence`. Board card glide stays on View Transitions and the Timeline stays on CSS. Main bundle grew about 35 kB gzip.
+
 ## v33
 - Project Overview redesigned (`components/ProjectOverview.tsx`): project-coloured header card with description, status control, progress ring, health and status-split bar; four key numbers; Next up and Needs attention; Schedule with a Today marker and release countdown; People; Where the work sits (environments, tags); Recent activity.
 - `projectHealth()` in `lib/projects.ts`: Complete / On track / At risk / Off track from overdue, blocked and long-waiting tasks.
