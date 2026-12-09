@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v65', date: '2026/12/09', note: 'Release timeline: hover highlight with date tooltip, diamond no longer clipped; icon-only Close, Pin, Configure buttons that expand on hover; Jira settings stay inside their border' },
   { v: 'v64', date: '2026/12/09', note: 'Release config: dates no longer wrap or get cut off (short range format for periods)' },
   { v: 'v63', date: '2026/12/08', note: 'Phone polish: round New task button, sliding tab bar and page transitions, draggable More sheet, keyboard-safe sheets, 44px tap targets, installable app (PWA) with offline shell' },
   { v: 'v62', date: '2026/12/08', note: 'Phone layout: bottom tab bar with a More sheet, slim top bar, chip row, floating New task, bottom-sheet dialogs and card rows in the table' },

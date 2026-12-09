@@ -2,6 +2,7 @@ import { Pin, PinOff, Plus, Settings2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
+import { ExpandButton } from '@/components/ui/expand-button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Combobox } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
@@ -198,10 +199,8 @@ export function Projects({ onOpen, onCreate, sel, onSel, creating, onCreating }:
             </Tabs>
             {!none && (
               <span className="ml-auto flex gap-2">
-                <Button variant="outline" size="sm" className="rounded-xl" aria-pressed={!!projects[cur]?.pinned} title={t(projects[cur]?.pinned ? 'Unpin from sidebar' : 'Pin to sidebar')} onClick={() => saveProject(cur, { ...(projects[cur] ?? blankProject()), pinned: !projects[cur]?.pinned })}>
-                  {projects[cur]?.pinned ? <PinOff /> : <Pin />}{t(projects[cur]?.pinned ? 'Unpin' : 'Pin')}
-                </Button>
-                <Button variant="outline" size="sm" className="rounded-xl" onClick={() => setCfg(cur)}><Settings2 />{t('Configure')}</Button>
+                <ExpandButton icon={projects[cur]?.pinned ? <PinOff /> : <Pin />} label={t(projects[cur]?.pinned ? 'Unpin' : 'Pin')} aria-pressed={!!projects[cur]?.pinned} onClick={() => saveProject(cur, { ...(projects[cur] ?? blankProject()), pinned: !projects[cur]?.pinned })} />
+                <ExpandButton icon={<Settings2 />} label={t('Configure')} onClick={() => setCfg(cur)} />
               </span>
             )}
           </div>

@@ -74,6 +74,11 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v65
+- Release timeline: hovering a bar or the deployment diamond highlights its row and shows the name with the date or date range; the diamond is clamped so the card edge never cuts it.
+- Release and Project headers: Close release, Pin and Configure are icon-only and unfold their label on hover or focus (always labelled on touch screens). Order: Close release, Pin, Configure.
+- Settings > Jira: fields no longer poke out of the section border (sections now use `minmax(0,1fr)` columns).
+
 ## v64
 - Release > Configure: the deployment date no longer wraps and period dates show as `25 Jan – 29 Jan 2027` (weekday dropped, shared year) so the end date is never cut off.
 

@@ -2,6 +2,8 @@ import { differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { Check, Copy, Pin, PinOff, Plus, RotateCcw, Settings2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { ExpandButton } from '@/components/ui/expand-button'
+import { Hint } from '@/components/ui/tooltip'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Section } from '@/components/ui/section'
@@ -28,6 +30,7 @@ const day = (d: string) => format(parseISO(d), 'EEE, d MMM yyyy')
 /** Dates of one release on a single scale: a time axis, one row per period (dates beside the name, never inside the bar), a diamond for deployment, a line for today. */
 function Strip({ c, now }: { c: ReleaseConfig; now: string }) {
   const t = useT()
+  const [hi, setHi] = useState<string | null>(null) // row under the pointer
   const dates = [c.deployDate, ...c.phases.flatMap((p) => [p.start, p.end])].filter(Boolean).sort()
   if (!dates.length) return null
   // today only joins the scale when it is near the schedule; months away it would squeeze every bar to one side
@@ -61,16 +64,19 @@ function Strip({ c, now }: { c: ReleaseConfig; now: string }) {
           const state = p.end < now ? 'past' : p.start <= now ? 'now' : 'next'
           return (
             <div key={p.id} className="contents">
-              <div className={cn(L, 'z-[1] text-sm')} style={{ gridRow: i + 2 }}>
+              <div className={cn(L, 'z-[1] text-sm transition-colors', hi === p.id && 'bg-hover')} style={{ gridRow: i + 2 }} onMouseEnter={() => setHi(p.id)} onMouseLeave={() => setHi(null)}>
                 {i < rows.length - 1 && <span aria-hidden className="absolute inset-x-0 bottom-0 border-b" />}
                 <p className="font-medium break-words">{deploy ? t('Deployment') : p.name}</p>
                 <p className="font-mono text-xs text-muted-foreground">{deploy ? fmt(p.start) : `${fmt(p.start)}${n > 1 ? ` – ${fmt(p.end)} · ${t('{n} days', { n })}` : ''}`}</p>
               </div>
-              <div className="relative col-start-2 min-h-11" style={{ gridRow: i + 2 }}>
+              <div className={cn('relative col-start-2 min-h-11 transition-colors', hi === p.id && 'bg-hover')} style={{ gridRow: i + 2 }} onMouseEnter={() => setHi(p.id)} onMouseLeave={() => setHi(null)}>
                 {i < rows.length - 1 && <span aria-hidden className="absolute inset-x-0 bottom-0 border-b" />}
-                {deploy
-                  ? <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-foreground" style={{ left: `${pct(p.start) + 50 / span}%` }} />
-                  : <span className={cn('absolute top-1/2 h-4 -translate-y-1/2 rounded-full', state === 'past' && 'bg-muted-foreground/40', state === 'now' && 'bg-primary', state === 'next' && 'border-2 border-foreground/70 bg-card')} style={{ left: `${pct(p.start)}%`, width: `${(n / span) * 100}%`, minWidth: 14 }} />}
+                <Hint text={deploy ? `${t('Deployment')} · ${day(p.start)}` : `${p.name} · ${n > 1 ? `${day(p.start)} – ${day(p.end)} · ${t('{n} days', { n })}` : day(p.start)}`}>
+                  {deploy
+                    // clamp so the diamond is never cut by the card edge when the deployment is the first or last day
+                    ? <span className={cn('absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 cursor-default bg-foreground transition-transform before:absolute before:-inset-2 before:content-[""]', hi === p.id && 'scale-150 ring-2 ring-primary')} style={{ left: `clamp(0.75rem, ${pct(p.start) + 50 / span}%, calc(100% - 0.75rem))` }} />
+                    : <span className={cn('absolute top-1/2 h-4 -translate-y-1/2 cursor-default rounded-full transition-shadow before:absolute before:-inset-y-2 before:inset-x-0 before:content-[""]', state === 'past' && 'bg-muted-foreground/40', state === 'now' && 'bg-primary', state === 'next' && 'border-2 border-foreground/70 bg-card', hi === p.id && 'ring-2 ring-foreground')} style={{ left: `${pct(p.start)}%`, width: `${(n / span) * 100}%`, minWidth: 14 }} />}
+                </Hint>
               </div>
             </div>
           )
@@ -152,7 +158,7 @@ export function ReleasePanel({ onOpen }: { onOpen: (t: Task) => void }) {
 
       {sel !== null && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <Section card className="lg:col-span-2" title={<span className="inline-flex items-center gap-2">{sel || t('No release')}<GoBadge go={c?.go} /></span>} count={mine.length} action={sel ? <span className="flex flex-wrap gap-2"><Button variant="outline" size="sm" className="h-8 rounded-lg" aria-pressed={pinned} title={t(pinned ? 'Unpin from sidebar' : 'Pin to sidebar')} onClick={() => togglePin(sel)}>{pinned ? <PinOff /> : <Pin />}{t(pinned ? 'Unpin' : 'Pin')}</Button>{(closed ? <Button variant="outline" size="sm" className="h-8 rounded-lg" onClick={() => { setPick(sel); closeRelease(sel, false) }}><RotateCcw />{t('Reopen')}</Button> : <Button variant="outline" size="sm" className="h-8 rounded-lg" onClick={close}><Check />{t('Close release')}</Button>)}<Button variant="outline" size="sm" className="h-8 rounded-lg" disabled={closed} onClick={() => setCfg(true)}><Settings2 />{t('Configure')}</Button></span> : undefined}>
+          <Section card className="lg:col-span-2" title={<span className="inline-flex items-center gap-2">{sel || t('No release')}<GoBadge go={c?.go} /></span>} count={mine.length} action={sel ? <span className="flex flex-wrap gap-2">{closed ? <ExpandButton icon={<RotateCcw />} label={t('Reopen')} onClick={() => { setPick(sel); closeRelease(sel, false) }} /> : <ExpandButton icon={<Check />} label={t('Close release')} onClick={close} />}<ExpandButton icon={pinned ? <PinOff /> : <Pin />} label={t(pinned ? 'Unpin' : 'Pin')} aria-pressed={pinned} onClick={() => togglePin(sel)} /><ExpandButton icon={<Settings2 />} label={t('Configure')} disabled={closed} onClick={() => setCfg(true)} /></span> : undefined}>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
               <div><dt className="text-xs text-muted-foreground">{t('Deployment')}</dt><dd className="mt-0.5 font-medium">{c?.deployDate ? day(c.deployDate) : t('No deployment date')}{!closed && left !== null && <span className={cn('block font-mono text-xs font-normal', left < 0 ? 'text-muted-foreground' : left <= 3 ? 'text-destructive' : 'text-muted-foreground')}>{left < 0 ? t('deployed {n} days ago', { n: -left }) : left === 0 ? t('deploys today') : t('deploys in {n} days', { n: left })}</span>}</dd></div>
               <div><dt className="text-xs text-muted-foreground">{closed ? t('Released') : t('Now')}</dt><dd className="mt-0.5 font-medium">{closed ? day(c!.closedAt) : phase ? phase.name : '—'}</dd></div>
