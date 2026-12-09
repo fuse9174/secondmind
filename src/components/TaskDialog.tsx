@@ -242,15 +242,15 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
             </div>
           )}
         </div>
-        <DialogFooter className="items-center border-t px-6 py-3 sm:justify-between">
+        <DialogFooter className="items-center border-t px-6 py-3 sm:justify-between max-sm:flex-row max-sm:justify-between max-sm:gap-2 max-sm:px-4 max-sm:py-2">
           {exists ? (
             <Button type="button" variant="ghost" className="text-destructive" onClick={() => { remove(t.id); onClose() }}>Delete</Button>
           ) : (
             <label className="flex items-center gap-2 text-sm text-muted-foreground"><Checkbox checked={more} onCheckedChange={(v) => setMore(!!v)} />Create more</label>
           )}
           <div className="flex gap-2">
-            <Button type="button" variant="ghost" className="rounded-xl" onClick={exists ? onSaved : onClose}>Cancel</Button>
-            <Button type="submit" className="rounded-xl bg-foreground text-background hover:bg-foreground/90">{exists ? 'Save' : 'Create'}</Button>
+            <Button type="button" variant="ghost" className="rounded-xl max-sm:h-9" onClick={exists ? onSaved : onClose}>Cancel</Button>
+            <Button type="submit" className="rounded-xl bg-foreground text-background hover:bg-foreground/90 max-sm:h-9">{exists ? 'Save' : 'Create'}</Button>
           </div>
         </DialogFooter>
       </form>

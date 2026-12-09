@@ -74,6 +74,12 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v71
+- Calendar: on a phone it fills the bottom sheet (7 equal columns, arrows at the edges, month and year centred) instead of sitting in the left half; applies to every date picker.
+- Phone sheets (popovers and dialogs) have a solid background, so the + button and page text no longer show through.
+- Yearly, Project and Weekly reports: Print, Download Excel, Copy Markdown and Excel are icon-only on a phone and share one row with the selector; Weekly status shows a short range (7 Dec – 13 Dec 2026) between the arrows. Report content no longer overflows to the right.
+- New task: Create more, Cancel and Create are one compact row on a phone instead of three stacked rows.
+
 ## v70
 - Phone page switch: the tab bar, + button and top bar have their own view-transition names, so they are drawn above the sliding page and never disappear (the v69 opaque page was covering them). Cards inside the page no longer fade or rise during the switch.
 - Fields: the 16px minimum that stops iOS zooming is now unlayered and `!important`, so no `text-xs` or `text-sm` on a field can beat it (the Releases notes, Tools inputs and JQL box were 12-14px).

@@ -58,7 +58,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 
 function Summary({ r, k }: { r: Report; k: Kpis }) {
   return (
-    <div className="grid gap-5 text-sm">
+    <div className="grid grid-cols-1 gap-5 text-sm">
       <div>
         <p className="text-2xl tracking-tight">{r.total} tasks completed in {r.year}</p>
         <p className="text-xs text-muted-foreground">Generated {format(new Date(), 'EEE, d MMM yyyy')}{r.skipped > 0 && ` · ${r.skipped} done without any date left out`}</p>
@@ -133,14 +133,14 @@ export function ReportDialog({ open, onClose }: { open: boolean; onClose: () => 
       <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
         <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl">
           <DialogHeader className="px-6 pt-6 pb-3"><DialogTitle>Yearly report</DialogTitle></DialogHeader>
-          <div className="flex flex-wrap items-center gap-2 border-b px-6 pb-4">
+          <div className="flex items-center gap-2 border-b px-6 pb-4">
             <Select value={String(year)} onValueChange={(v) => setYear(+v)}>
               <SelectTrigger className="w-28" aria-label="Year"><SelectValue /></SelectTrigger>
               <SelectContent>{years.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}</SelectContent>
             </Select>
             <div className="ml-auto flex gap-2">
-              <Button variant="outline" className="rounded-xl" onClick={() => window.print()}><Printer /> Print or save PDF</Button>
-              <Button className="rounded-xl bg-foreground text-background hover:bg-foreground/90" onClick={() => downloadExcel(r, k)}><Download /> Download Excel</Button>
+              <Button variant="outline" className="rounded-xl max-sm:size-9 max-sm:gap-0 max-sm:px-0" aria-label="Print or save PDF" title="Print or save PDF" onClick={() => window.print()}><Printer /><span className="max-sm:sr-only">Print or save PDF</span></Button>
+              <Button className="rounded-xl bg-foreground text-background hover:bg-foreground/90 max-sm:size-9 max-sm:gap-0 max-sm:px-0" aria-label="Download Excel" title="Download Excel" onClick={() => downloadExcel(r, k)}><Download /><span className="max-sm:sr-only">Download Excel</span></Button>
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5"><Summary r={r} k={k} /></div>

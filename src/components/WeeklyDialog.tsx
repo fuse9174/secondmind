@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import writeExcelFile from 'write-excel-file/browser'
 import { Button } from '@/components/ui/button'
 import { Section } from '@/components/ui/section'
+import { fdRange } from '@/lib/utils'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { toMarkdown, weekly, weekStartOf } from '@/lib/weekly'
 import { useStore } from '@/store'
@@ -32,12 +33,12 @@ export function WeeklyDialog({ open, onClose }: { open: boolean; onClose: () => 
         <DialogHeader><DialogTitle>Weekly status</DialogTitle></DialogHeader>
         <Section><div className="flex items-center gap-2">
           <Button variant="outline" size="icon" className="size-9 rounded-xl" aria-label="Previous week" onClick={() => step(-1)}><ChevronLeft /></Button>
-          <span className="w-44 text-center text-sm" aria-live="polite">{range}</span>
+          <span className="min-w-0 flex-1 whitespace-nowrap text-center text-sm sm:flex-none" aria-live="polite"><span className="max-sm:hidden">{range}</span><span className="sm:hidden">{fdRange(w.start, w.end)}</span></span>
           <Button variant="outline" size="icon" className="size-9 rounded-xl" aria-label="Next week" onClick={() => step(1)}><ChevronRight /></Button>
-          <Button variant="outline" className="ml-auto h-9 rounded-xl" onClick={() => navigator.clipboard.writeText(toMarkdown(w))}><Copy /> Copy Markdown</Button>
-          <Button variant="outline" className="h-9 rounded-xl" onClick={excel}><Download /> Excel</Button>
+          <Button variant="outline" className="h-9 rounded-xl sm:ml-auto max-sm:size-9 max-sm:gap-0 max-sm:px-0" aria-label="Copy Markdown" title="Copy Markdown" onClick={() => navigator.clipboard.writeText(toMarkdown(w))}><Copy /><span className="max-sm:sr-only">Copy Markdown</span></Button>
+          <Button variant="outline" className="h-9 rounded-xl max-sm:size-9 max-sm:gap-0 max-sm:px-0" aria-label="Excel" title="Excel" onClick={excel}><Download /><span className="max-sm:sr-only">Excel</span></Button>
         </div></Section>
-        <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto pr-2 text-sm" data-testid="weekly">
+        <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto pr-2 text-sm" data-testid="weekly">
           {(Object.keys(TITLES) as (keyof typeof TITLES)[]).map((k) => (
             <Section key={k} title={TITLES[k]} count={w[k].length}>
               {w[k].length === 0 ? <p className="text-muted-foreground">None</p> : (

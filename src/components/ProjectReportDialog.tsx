@@ -37,16 +37,16 @@ export function ProjectReportDialog({ open, onClose }: { open: boolean; onClose:
       <DialogContent className="flex max-h-[88vh] flex-col gap-3 sm:max-w-3xl">
         <DialogHeader><DialogTitle>Project report</DialogTitle></DialogHeader>
         <Section>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <Select value={project || 'all'} onValueChange={(v) => setProject(v === 'all' ? '' : v)}>
-              <SelectTrigger className="h-9 w-56" aria-label="Project"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 min-w-0 flex-1 sm:w-56 sm:flex-none" aria-label="Project"><SelectValue /></SelectTrigger>
               <SelectContent><SelectItem value="all">All projects</SelectItem>{projects.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
             </Select>
-            <Button variant="outline" className="ml-auto h-9 rounded-xl" onClick={() => navigator.clipboard.writeText(projectMarkdown(r, title))}><Copy /> Copy Markdown</Button>
-            <Button variant="outline" className="h-9 rounded-xl" onClick={excel}><Download /> Excel</Button>
+            <Button variant="outline" className="h-9 rounded-xl sm:ml-auto max-sm:size-9 max-sm:gap-0 max-sm:px-0" aria-label="Copy Markdown" title="Copy Markdown" onClick={() => navigator.clipboard.writeText(projectMarkdown(r, title))}><Copy /><span className="max-sm:sr-only">Copy Markdown</span></Button>
+            <Button variant="outline" className="h-9 rounded-xl max-sm:size-9 max-sm:gap-0 max-sm:px-0" aria-label="Excel" title="Excel" onClick={excel}><Download /><span className="max-sm:sr-only">Excel</span></Button>
           </div>
         </Section>
-        <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto pr-1 text-sm" data-testid="project-report">
+        <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto pr-1 text-sm" data-testid="project-report">
           {r.groups.map((g) => (
             <Section key={g.project} title={<>{g.project}<Count n={g.rows.length} /></>}>
               <p className="text-xs text-muted-foreground">{STATUSES.map((s) => `${s.label} (${g.counts[s.id]})`).join(' · ')}</p>
