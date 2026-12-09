@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v68
+- Scrollbars: native bars are hidden (no layout space, no reserved gutter); `src/lib/scrollbars.ts` draws a thin floating thumb on whatever scrolls, visible for about 0.8s after the last scroll. Indicator only, not draggable; wheel, trackpad, touch and keyboard scroll as before.
+
 ## v67
 - Tasks table: the bulk action bar (N selected) is sticky inside the table column, so it matches the table width and stays centred with the sidebar collapsed or the detail panel open (it was fixed at a hard-coded 504px offset).
 

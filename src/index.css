@@ -145,7 +145,6 @@
 .no-enter [class*="animate-in"] { animation: none; }
 
 /* Page change: a plain crossfade. No size morph and no movement, so nothing shakes. */
-html { scrollbar-gutter: stable; }
 /* cards that move between columns glide; the page itself only crossfades */
 ::view-transition-group(*) { animation-duration: var(--t-slow); animation-timing-function: var(--ease-out); }
 ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
@@ -208,13 +207,12 @@ html { scrollbar-gutter: stable; }
 .dark .heat-4 { background: color-mix(in oklab, var(--q2-dot) 66%, transparent); }
 .dark [data-selected-single=true] { background: var(--q2-dot); color: #0f1722; }
 
-/* Themed scrollbars: thin, no white corner */
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-corner { background: transparent; }
-::-webkit-scrollbar-track { background: transparent; margin-block: 12px; }
-::-webkit-scrollbar-thumb { background: var(--input); border: 3px solid transparent; background-clip: content-box; border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); background-clip: content-box; }
-@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--input) transparent; } }
+/* Native scrollbars are hidden so they never take layout space; lib/scrollbars.ts draws a floating thumb while something scrolls */
+* { scrollbar-width: none; }
+::-webkit-scrollbar { display: none; }
+.scroll-thumb { position: fixed; z-index: 2147483000; pointer-events: none; border-radius: 999px; background: color-mix(in oklab, var(--muted-foreground) 60%, transparent); opacity: 0; transition: opacity .2s; }
+.scroll-thumb[data-on] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .scroll-thumb { transition: none; } }
 
 /* Yearly report prints alone: hide the app and the dialog portal */
 @media print {
