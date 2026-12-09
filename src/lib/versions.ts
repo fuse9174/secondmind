@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v80', date: '2026/12/09', note: 'Timeline: press on empty space and drag with the mouse to pan it in any direction (cards, day pills and lane chips still click as before)' },
   { v: 'v79', date: '2026/12/09', note: 'Timeline: task titles use the full width of the bar and only end with an ellipsis at the end of the bar, still sliding along while you scroll' },
   { v: 'v78', date: '2026/12/09', note: 'Breathing exercise glow now uses the same colour as the page glow: orange in light mode, blue in dark mode' },
   { v: 'v77', date: '2026/12/09', note: 'Breathing exercise on the clock: a one-minute full-screen guide (4 seconds in, 6 seconds out) with a countdown, Esc to stop, and a log entry; Break and Breathe are now a button group' },

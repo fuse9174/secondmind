@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v80
+- Timeline pans by mouse drag: pointer events on the scroll box (`Timeline.tsx`), mouse only (touch keeps native scrolling), ignored when the press starts on a button, link or input, so cards, day pills and lane chips behave as before. Cursor is grab / grabbing.
+
 ## v79
 - Timeline card titles: the sticky title wrapper is capped at `70vw` instead of 18rem, so a title fills the bar and only truncates with an ellipsis at the bar end (it still slides with the scroll).
 

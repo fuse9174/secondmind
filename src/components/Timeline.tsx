@@ -37,6 +37,22 @@ export function Timeline({ onOpen, project }: { onOpen: (t: Task) => void; proje
   const box = useRef<HTMLDivElement>(null)
   const label = useRef<HTMLSpanElement>(null)
   const px = ZOOMS[zoom]
+  const [grab, setGrab] = useState(false)
+  const drag = useRef<{ x: number; y: number; l: number; t: number } | null>(null)
+  // Press on empty space (not a card, day pill or lane chip) and drag to pan; touch keeps its native scrolling.
+  const down = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || (e.target as HTMLElement).closest('button, a, input')) return
+    drag.current = { x: e.clientX, y: e.clientY, l: e.currentTarget.scrollLeft, t: e.currentTarget.scrollTop }
+    e.currentTarget.setPointerCapture(e.pointerId)
+    setGrab(true)
+  }
+  const move = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current
+    if (!d) return
+    e.currentTarget.scrollLeft = d.l - (e.clientX - d.x)
+    e.currentTarget.scrollTop = d.t - (e.clientY - d.y)
+  }
+  const up = () => { drag.current = null; setGrab(false) }
 
   const { lanes, min, days } = useMemo(() => {
     const dated = tasks.map((x) => ({ task: x, s: span(x, now) }))
@@ -82,7 +98,7 @@ export function Timeline({ onOpen, project }: { onOpen: (t: Task) => void; proje
           <TabsList>{(Object.keys(ZOOMS) as Zoom[]).map((z) => <TabsTrigger key={z} value={z} className="capitalize">{t(z)}</TabsTrigger>)}</TabsList>
         </Tabs>
       </div>
-      <div ref={box} onScroll={showMonth} className="float h-[72vh] overflow-auto panel rounded-3xl border border-section">
+      <div ref={box} onScroll={showMonth} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className={cn('float h-[72vh] overflow-auto panel rounded-3xl border border-section', grab ? 'cursor-grabbing select-none' : 'cursor-grab')}>
         <div className="relative" style={{ width: width + 48 }}>
           <div className="sticky top-0 z-20 border-b bg-card" style={{ height: head }}>
             <div className="relative" style={{ height: MONTHS_H }}>
