@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v75', date: '2026/12/09', note: 'Fix: Something broke after v74 for data saved before work days existed; stored data is now upgraded on load' },
   { v: 'v74', date: '2026/12/09', note: 'Urgent counts working days only: Settings has work days (default Mon to Fri) and your own holiday dates; a task with a due date and no priority is treated as Low, so it lands in Maybe later or Low and Urgent instead of To sort' },
   { v: 'v73', date: '2026/12/09', note: 'Dependencies diagram follows the app theme: it no longer stays black in light mode when the device is set to dark' },
   { v: 'v72', date: '2026/12/09', note: 'Typing [[ in a task note lists open tasks of the same project first, newest first; with no project yet it lists the newest open tasks' },

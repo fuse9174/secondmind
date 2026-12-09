@@ -38,3 +38,12 @@ describe('working days', () => {
     expect(urgentOf(s).work).toEqual([1, 2, 3, 4, 5])
   })
 })
+
+describe('stored data from before work days existed', () => {
+  it('migrating a v14 state adds the default work days and no holidays', () => {
+    const s = migrateState({ tasks: [], settings: { urgentDays: 5, staleDays: 7 } }).settings
+    expect(s.workDays).toEqual([1, 2, 3, 4, 5])
+    expect(s.holidays).toEqual([])
+    expect(s.urgentDays).toBe(5)
+  })
+})

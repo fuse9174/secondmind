@@ -296,7 +296,7 @@ export const useStore = create<S>()(
     }),
     {
       name: 'secondmind-tasks',
-      version: 14,
+      version: 15,
       partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, docs: s.docs, docTypes: s.docTypes, changelog: s.changelog, templates: s.templates, display: s.display, table: s.table, pinnedReleases: s.pinnedReleases, views: s.views, tasksUi: s.tasksUi, journal: s.journal, notes: s.notes, notesSeenAt: s.notesSeenAt }),
       migrate: (state) => migrateState(state) as never,
     },

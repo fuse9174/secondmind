@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v75
+- Fix: v74 added `workDays` and `holidays` to settings but the stored-data version stayed at 14, so `migrateState` never ran for existing browsers and the app crashed with `Cannot read properties of undefined (reading 'includes')`. The store version is now 15, so old data is upgraded on load (rule: any new field in `Settings` or the persisted state needs a version bump).
+
 ## v74
 - Urgent window counts working days: Thursday to next Monday with Sat and Sun off is 2 days, not 4 (`workDaysUntil` in `lib/tasks.ts`). Settings has Work days (Mon to Sun toggles, default Mon to Fri, at least one stays on) and Holidays (dates you add). The default due date of a new task is the first working day past the window, so a new task is not urgent by default.
 - A task with a due date and no priority is treated as Low: far due date = Maybe later, due inside the window = Low and Urgent. Only tasks with neither priority nor due date stay in To sort (dragging a dated task back to To sort therefore puts it in Maybe later).
