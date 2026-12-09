@@ -126,6 +126,9 @@
   body { @apply bg-background text-foreground font-sans antialiased; font-variant-numeric: tabular-nums; }
 }
 
+/* React Flow draws its canvas with light-dark(): pin the scheme to the app theme, not the device's */
+html:not(.dark) .react-flow { color-scheme: light; }
+html.dark .react-flow { color-scheme: dark; }
 .react-flow__attribution { display: none; }
 .react-flow__handle { opacity: 0; transition: opacity 120ms; }
 .react-flow__node:hover .react-flow__handle { opacity: 1; width: 10px; height: 10px; background: var(--primary); border: 2px solid var(--card); }

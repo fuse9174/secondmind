@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v73
+- Dependencies diagram: React Flow draws its canvas with `light-dark()`, so `.react-flow` now has its `color-scheme` pinned to the app theme (`html.dark`) in `index.css`. Before, it followed the device setting, so the canvas, grid and controls stayed dark when the app was in light mode on a dark device.
+
 ## v72
 - Notes: `[[` suggests open tasks of the same project first (newest created first), then other open tasks; with no project selected it lists the newest open tasks. Typing still filters; done tasks only appear when they match what you typed, after the open ones (`linkCandidates` in `lib/links.ts`).
 

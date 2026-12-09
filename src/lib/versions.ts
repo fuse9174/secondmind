@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v73', date: '2026/12/09', note: 'Dependencies diagram follows the app theme: it no longer stays black in light mode when the device is set to dark' },
   { v: 'v72', date: '2026/12/09', note: 'Typing [[ in a task note lists open tasks of the same project first, newest first; with no project yet it lists the newest open tasks' },
   { v: 'v71', date: '2026/12/09', note: 'Phone: date pickers fill the whole sheet with centred month and year and arrows at the edges; sheets are solid so the plus button never shows through; report Print, Excel and Copy buttons are icons on one row with the selector; Weekly status header is one row; New task footer is one compact row' },
   { v: 'v70', date: '2026/12/09', note: 'Phone: tab bar, plus button and top bar stay visible while a page slides; fields never zoom (16px floor everywhere); the keyboard waits for the sheet to finish sliding in; popover sheets rise from the bottom' },
