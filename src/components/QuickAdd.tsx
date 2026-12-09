@@ -14,6 +14,7 @@ import { parseCapture, setToken, suggest, tokenize, type Slot, type Suggestion, 
 import { cn } from '@/lib/utils'
 import { tagColor } from '@/lib/tags'
 import { peopleOptions, pinnedOf } from '@/lib/contacts'
+import { mergeRefs, useAutoFocus } from '@/lib/focus'
 import { useStore } from '@/store'
 import { blank } from './TaskDialog'
 import { today } from './TaskCard'
@@ -29,6 +30,7 @@ export function QuickAdd({ open, onClose, onFull }: { open: boolean; onClose: ()
   const [shut, setShut] = useState(false)
   const ta = useRef<HTMLTextAreaElement>(null)
   const want = useRef<number | null>(null)
+  const af = useAutoFocus<HTMLTextAreaElement>(true)
   // put the caret after an inserted suggestion once the new text is in the box
   useLayoutEffect(() => { if (want.current !== null) { ta.current?.focus(); ta.current?.setSelectionRange(want.current, want.current); want.current = null } }, [text])
   // size the box to its text ourselves: field-sizing is missing in Safari and Firefox, and a scrolling textarea drifts away from the chip layer behind it
@@ -86,7 +88,7 @@ export function QuickAdd({ open, onClose, onFull }: { open: boolean; onClose: ()
                 {segs.map((s, n) => s.kind ? <mark key={n} className="tok" style={{ '--c': kindColor(s.kind, s.value) } as React.CSSProperties}>{s.text}</mark> : <Fragment key={n}>{s.text}</Fragment>)}
                 {'\u200b'}
               </div>
-              <textarea ref={ta} autoFocus role="combobox" aria-expanded={items.length > 0} aria-controls="qa-list" aria-autocomplete="list" aria-label={t('Tasks')} value={text} spellCheck={false}
+              <textarea ref={mergeRefs(ta, af.ref)} autoFocus={af.autoFocus} role="combobox" aria-expanded={items.length > 0} aria-controls="qa-list" aria-autocomplete="list" aria-label={t('Tasks')} value={text} spellCheck={false}
                 onChange={(e) => { setText(e.target.value); setCaret(e.target.selectionStart); setPos(0); setShut(false) }}
                 onSelect={(e) => setCaret(e.currentTarget.selectionStart)} onBlur={() => setShut(true)} onFocus={() => setShut(false)}
                 onKeyDown={(e) => {

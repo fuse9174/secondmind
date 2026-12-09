@@ -171,6 +171,9 @@ Doc **types** are an editable list (label + colour dot, stored with the data, Ot
 ## Phone capture and sheets (v69)
 The round + is Quick add (a Full form button leads to the long form). Bottom sheets anchor to `bottom: 0` and add the keyboard height as padding-bottom, with a 200ms transition, so the sheet fills the gap above the keyboard bar. Page slides are opaque (background on the view-transition pseudo-elements) and never fade.
 
+## Phone motion rules (v70)
+Persistent chrome (top bar, tab bar, round +) gets its own `view-transition-name` with `z-index` above the page group, so an opaque sliding page never covers it. Page content does not animate in while the page itself slides (`html[data-vt]`). Fields are at least 16px on touch (unlayered `!important`). Autofocus on touch waits for the sheet slide to end (280ms); dialogs and popovers do not auto-focus on open; never add a second scroll-into-view on top of the browser's own. Popover sheets slide up from the bottom, no zoom.
+
 ## People pickers (v66)
 Every people field uses one ordered list: Me, then pinned people in their set order, then everyone else A-Z. Pinned rows show a small pin and are never dropped by the six-row limit. New tasks default the assignee to Me.
 

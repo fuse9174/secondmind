@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v70', date: '2026/12/09', note: 'Phone: tab bar, plus button and top bar stay visible while a page slides; fields never zoom (16px floor everywhere); the keyboard waits for the sheet to finish sliding in; popover sheets rise from the bottom' },
   { v: 'v69', date: '2026/12/09', note: 'Phone: switching tabs no longer shows two pages overlapping; the + button is now Quick add (with a Full form button for the long form); bottom sheets extend under the keyboard and follow it smoothly' },
   { v: 'v68', date: '2026/12/09', note: 'Scrollbars are hidden everywhere and a thin floating indicator shows only while scrolling, so nothing shifts or loses width' },
   { v: 'v67', date: '2026/12/09', note: 'The selected-tasks action bar now sits under the table at its exact width, centred, instead of floating at a fixed offset' },

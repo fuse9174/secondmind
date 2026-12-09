@@ -1,6 +1,7 @@
 import { Check, ChevronsUpDown, Pin } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
+import { coarse } from '@/lib/focus'
 import { useT } from '@/lib/i18n'
 import { Input } from './input'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
@@ -15,7 +16,7 @@ export function OptionList({ options, value, onPick, onClear, className, pinned 
   const fresh = q.trim() && !options.some((o) => o.toLowerCase() === q.trim().toLowerCase())
   return (
     <form className={cn('grid w-52 gap-1', className)} onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); /* portaled forms still bubble to the dialog's form */ const v = fresh ? q.trim() : hits[0]; if (v) onPick(v) }}>
-      <Input autoFocus className="h-8" value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('Search')} />
+      <Input autoFocus={!coarse()} className="h-8" value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('Search')} />
       {hits.map((o) => <button key={o} type="button" onClick={() => onPick(o)} className={cn(row, o === value && 'bg-secondary')}>{o}{pinned.includes(o) && <Pin className="ml-auto size-3 shrink-0 text-muted-foreground" />}</button>)}
       {fresh && <button type="submit" className={row}>{t('Use')} “{q.trim()}”</button>}
       {value && onClear && <button type="button" onClick={onClear} className={cn(row, 'text-muted-foreground')}>{t('Clear')}</button>}

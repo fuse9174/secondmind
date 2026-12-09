@@ -74,6 +74,12 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v70
+- Phone page switch: the tab bar, + button and top bar have their own view-transition names, so they are drawn above the sliding page and never disappear (the v69 opaque page was covering them). Cards inside the page no longer fade or rise during the switch.
+- Fields: the 16px minimum that stops iOS zooming is now unlayered and `!important`, so no `text-xs` or `text-sm` on a field can beat it (the Releases notes, Tools inputs and JQL box were 12-14px).
+- Keyboard: on touch screens autofocus waits 280ms (`src/lib/focus.ts`, `useAutoFocus`) so the keyboard does not rise while a sheet is still sliding; dialogs and popovers do not steal focus on open; picker search boxes do not open the keyboard by themselves; the extra smooth scroll-into-view is gone (the browser already scrolls, the two fought and made the page drift).
+- Popover sheets slide up from the bottom (260ms) instead of the desktop zoom.
+
 ## v69
 - Phone: the page that slides in is opaque and no longer fades, so the old page never shows through it during a tab switch.
 - Phone: the floating + opens Quick add (the header Quick add button is desktop only); Quick add has a Full form button that opens the New task dialog with the first line as the title.

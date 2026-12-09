@@ -252,7 +252,7 @@ export default function App() {
         </div>
       </aside>
 
-      <div className="panel-pop sticky top-0 z-30 border-b lg:hidden">
+      <div className="topbar panel-pop sticky top-0 z-30 border-b lg:hidden">
         <div className="flex h-14 items-center gap-2 px-4 pt-[env(safe-area-inset-top)]">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-sm text-primary-foreground" aria-hidden>T</span>
           <h1 className="min-w-0 flex-1 truncate text-xl tracking-tight">{t(view)}</h1>

@@ -272,8 +272,6 @@ html[data-kb] .tabbar, html[data-kb] .fab { display: none; }
 
 @layer base {
   @media (pointer: coarse) {
-    /* iOS zooms the page when a field under 16px takes focus */
-    input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select { font-size: 16px; }
     /* tap targets: grow the hit area to 44px without changing the layout */
     button:not(.absolute, .fixed, .sticky), [role='tab'], [role='checkbox'], a { position: relative; }
     button::after, [role='tab']::after, [role='checkbox']::after {
@@ -281,3 +279,28 @@ html[data-kb] .tabbar, html[data-kb] .fab { display: none; }
     }
   }
 }
+
+/* iOS zooms the page when a field under 16px takes focus. Unlayered and important so no text-xs / text-sm utility on a field can win. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), textarea, select { font-size: 16px !important; }
+}
+
+/* Phone chrome keeps its place while the page slides: named so they are drawn above the page snapshot and never fade or blink */
+@media (max-width: 1023px) {
+  .tabbar { view-transition-name: tabbar; }
+  .fab { view-transition-name: fab; }
+  .topbar { view-transition-name: topbar; }
+  ::view-transition-group(tabbar), ::view-transition-group(fab), ::view-transition-group(topbar) { z-index: 10; animation: none; }
+  ::view-transition-old(tabbar), ::view-transition-old(fab) { display: none; }
+  ::view-transition-new(tabbar), ::view-transition-new(fab) { animation: none; }
+  /* popover sheets rise from the bottom instead of the desktop zoom */
+}
+@media (max-width: 639px) {
+  @keyframes sheet-up { from { transform: translateY(100%); } }
+  @keyframes sheet-down { to { transform: translateY(100%); } }
+  [data-slot='popover-content'][data-state='open'] { animation: sheet-up 260ms cubic-bezier(.32, .72, 0, 1) both; }
+  [data-slot='popover-content'][data-state='closed'] { animation: sheet-down 180ms ease-in both; }
+}
+@media (prefers-reduced-motion: reduce) { [data-slot='popover-content'] { animation: none !important; } }
+
+html[data-vt] main .animate-in, html[data-vt] main .rise, html[data-vt] main .grow-x, html[data-vt] main .grow-y, html[data-vt] main .draw { animation: none !important; }

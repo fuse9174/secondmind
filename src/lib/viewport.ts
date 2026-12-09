@@ -19,8 +19,8 @@ export function trackViewport() {
   addEventListener('resize', sync)
   addEventListener('focusin', (e) => {
     sync()
-    // keep the focused field in view once the keyboard has finished opening
-    if (coarse.matches && editable(e.target as Element)) setTimeout(() => (e.target as HTMLElement).scrollIntoView({ block: 'center', behavior: 'smooth' }), 320)
+    // the browser already scrolls a focused field into view; a second smooth scroll made the page drift, so only a field hidden behind the keyboard gets a plain nudge
+    if (coarse.matches && editable(e.target as Element) && !(e.target as Element).closest('[data-slot=dialog-content],[data-slot=popover-content]')) setTimeout(() => (e.target as HTMLElement).scrollIntoView({ block: 'nearest' }), 320)
   })
   addEventListener('focusout', () => setTimeout(sync, 50))
   sync()

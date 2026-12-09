@@ -20,7 +20,10 @@ export const SPRING = { type: 'spring', stiffness: 520, damping: 38 } as const
  */
 export function transition(fn: () => void, page = false) {
   if (!page || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return fn()
+  // the page itself moves during a switch, so the cards inside it must not also fade or rise (that read as a blink)
+  document.documentElement.dataset.vt = ''
   const t = document.startViewTransition(() => flushSync(fn))
+  t.finished.finally(() => delete document.documentElement.dataset.vt)
   // a newer change skips the previous transition; ignore the resulting rejections
   t.ready.catch(() => {}); t.finished.catch(() => {}); t.updateCallbackDone.catch(() => {})
 }
