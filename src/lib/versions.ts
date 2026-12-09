@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v81', date: '2026/12/09', note: 'Pixel pet: a see-through monochrome pet floats around the app. It starts as an egg, hatches into one of six random species and grows as you finish tasks, reminds you to rest after 50 active minutes and now and then mentions tasks that need you. Click it for a menu; hide it in Settings' },
   { v: 'v80', date: '2026/12/09', note: 'Timeline: press on empty space and drag with the mouse to pan it in any direction (cards, day pills and lane chips still click as before)' },
   { v: 'v79', date: '2026/12/09', note: 'Timeline: task titles use the full width of the bar and only end with an ellipsis at the end of the bar, still sliding along while you scroll' },
   { v: 'v78', date: '2026/12/09', note: 'Breathing exercise glow now uses the same colour as the page glow: orange in light mode, blue in dark mode' },

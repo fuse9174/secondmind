@@ -28,6 +28,7 @@ import { CalendarPage } from '@/components/CalendarPage'
 import { ReportingPage } from '@/components/ReportingPage'
 import { Changelog } from '@/components/Changelog'
 import { FloatingClock } from '@/components/FloatingClock'
+import { Pet } from '@/components/Pet'
 import { Weather } from '@/components/Weather'
 import { WeeklyDialog } from '@/components/WeeklyDialog'
 import { QuickAdd } from '@/components/QuickAdd'
@@ -314,6 +315,7 @@ export default function App() {
       right={<ThemeToggle />}
       footer={<><Changelog onOpen={open} /><SettingsPopover onBackup={exportJson} onImport={() => file.current?.click()} onJira={() => setJiraOpen(true)} /><About /></>} />
     <FloatingClock />
+    <Pet onOpen={open} />
     <QuickAdd open={quick} onClose={() => setQuick(false)} onFull={(title) => setEditing({ task: { ...blank(tasks), title }, edit: true })} />
     <JiraDialog open={jiraOpen} onClose={() => setJiraOpen(false)} />
     <CommandMenu open={cmdOpen} onClose={() => setCmdOpen(false)} cmds={cmds} />

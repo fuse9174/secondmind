@@ -6,6 +6,7 @@ import { persist } from 'zustand/middleware'
 import { commit, pruneCross, urgentOf, type Urgent } from '@/lib/tasks'
 import { applyRow, type Row } from '@/lib/jira'
 import { DEFAULT_SETTINGS, migrateState, pruneHolidays, type Settings } from '@/lib/migrate'
+import { cleanPet, doneCount, xpGain, type PetState } from '@/lib/pet'
 import { releaseOf } from '@/lib/projects'
 import { TEMPLATES, type Template } from '@/lib/templates'
 import { DEFAULT_DISPLAY, DEFAULT_TABLE, DEFAULT_TASKS_UI, type Display, type TableLayout, type SavedView, type TasksUi } from '@/lib/views'
@@ -108,6 +109,7 @@ type S = {
   logBreak: (seconds: number) => void
   logBreathe: (seconds: number) => void
   setClock: (c: Partial<Settings['clock']>) => void
+  setPet: (p: Partial<PetState>) => void
   setSettings: (p: Partial<Settings>) => void
   markNotified: (keys: string[]) => void
   markBackup: () => void
@@ -246,6 +248,7 @@ export const useStore = create<S>()(
       logBreak: (seconds) => set((s) => logRest(s, 'break', 'Break', seconds)),
       logBreathe: (seconds) => set((s) => logRest(s, 'breathe', 'Breathing', seconds)),
       setClock: (c) => set((s) => ({ settings: { ...s.settings, clock: { ...s.settings.clock, ...c } } })),
+      setPet: (p) => set((s) => ({ settings: { ...s.settings, pet: { ...s.settings.pet, ...p } } })),
       setSettings: (p) => set((s) => ({ settings: { ...s.settings, ...p } })),
       markNotified: (keys) => set((s) => ({ settings: { ...s.settings, notified: [...s.settings.notified, ...keys].slice(-500) } })),
       markBackup: () => set((s) => ({ settings: { ...s.settings, lastBackup: new Date().toISOString() } })),
@@ -305,7 +308,7 @@ export const useStore = create<S>()(
       // every load and cross-tab sync (migrate only runs on a version change): old holidays go, and a missing calendar falls back to the defaults
       merge: (persisted, current) => {
         const m = { ...current, ...(persisted as object) } as typeof current
-        return { ...m, settings: { ...DEFAULT_SETTINGS, ...m.settings, holidays: pruneHolidays(m.settings.holidays ?? []) } }
+        return { ...m, settings: { ...DEFAULT_SETTINGS, ...m.settings, holidays: pruneHolidays(m.settings.holidays ?? []), pet: cleanPet(m.settings.pet) } }
       },
     },
   ),
@@ -327,6 +330,16 @@ export const useVisible = () => {
   const projects = useStore((s) => s.projects)
   return tasks.filter((t) => matches(t, filter, projects))
 }
+
+// The pet grows with finished tasks. A change that also replaces the pet is a load or a sync from another tab, not a new completion.
+useStore.subscribe((s, prev) => {
+  const pet = s.settings.pet
+  if (!pet.on || pet !== prev.settings.pet || s.tasks === prev.tasks) return
+  const gain = xpGain(doneCount(prev.tasks), doneCount(s.tasks))
+  if (gain) s.setPet({ xp: pet.xp + gain })
+})
+
+if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __store: typeof useStore }).__store = useStore // for browser tests
 
 // Another tab of this browser changed the data: take it over, so an idle tab never overwrites newer edits.
 if (typeof window !== 'undefined') addEventListener('storage', (e) => { if (e.key === 'secondmind-tasks') useStore.persist.rehydrate() })

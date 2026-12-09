@@ -52,6 +52,12 @@ export function FloatingClock() {
   const [pos, setPos] = useState({ x: clock.x, y: clock.y })
   const hidden = clock.hidden
   const w = clock.min ? 150 : W, h = clock.min ? 40 : H
+  // the pet can start a break or a breathing exercise
+  useEffect(() => {
+    const h = (e: Event) => ((e as CustomEvent<string>).detail === 'breathe' ? setBreathing(true) : setBreak(true))
+    addEventListener('secondmind:rest', h)
+    return () => removeEventListener('secondmind:rest', h)
+  }, [])
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(i) }, [])
   useEffect(() => setPos({ x: clock.x, y: clock.y }), [clock.x, clock.y])
   // default is bottom-left: toasts use the bottom-right

@@ -74,6 +74,14 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v81
+- Pixel pet (desktop only, `components/Pet.tsx`, logic in `lib/pet.ts`, art in `lib/petSprites.ts`, drawn by code as inline SVG so there are no image files). A hollow monochrome outline in the text colour with a thin page-colour halo, 2-frame animation at 2 fps, six species (slime, cat, bird, bunny, frog, ghost; picked from a stored random `seed`) and four stages (egg, baby at 3 finished tasks, child at 15, adult at 40; all numbers in `PET`).
+- State lives in `settings.pet` (`on, seed, xp, x, y, seen`), cleaned by `cleanPet` on every load and sync. A store subscription adds the rise in done tasks to `xp`; a jump bigger than 3 (file import) and any change that also replaces the pet (a load or another tab) count for nothing, and `xp` never goes down. Everyone starts from an egg.
+- It glides to a random spot every few seconds (still under reduced motion, while you type, talk, drag it or sleep), sleeps after 10 idle minutes, hops when a task is finished and has its own hatch and grow-up messages. Drag it to set its home spot.
+- It speaks: after 50 active minutes (tab visible, input in the last 5 minutes) it asks you to rest with Break / Breathe / Later buttons (they open the clock overlays through a `secondmind:rest` event); every 15 to 25 minutes it mentions something true from `petLines` (due today, overdue, waiting too long, top priority, tasks finished today; silent on days off unless something is due), click the bubble to open the task. Later or the cross silences it for 30 minutes.
+- Click the pet for a menu (stage, count, Rest now, Quiet for an hour, Hide). Settings has a Pixel pet switch; off means nothing runs.
+- Fix found on the way: the xp subscription must skip updates that replace the pet, otherwise a page load looked like a completion.
+
 ## v80
 - Timeline pans by mouse drag: pointer events on the scroll box (`Timeline.tsx`), mouse only (touch keeps native scrolling), ignored when the press starts on a button, link or input, so cards, day pills and lane chips behave as before. Cursor is grab / grabbing.
 

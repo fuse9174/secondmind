@@ -143,6 +143,10 @@ html.dark .react-flow { color-scheme: dark; }
 .shake { animation: shake 320ms ease-in-out; }
 .seg-on { color: color-mix(in oklab, var(--c) 62%, var(--foreground)); font-weight: 500; }
 @media (prefers-reduced-motion: reduce) { .swap, .pop, .shake { animation: none; } }
+/* the pet's cheer: two stepped hops, like a toy */
+@keyframes pet-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.pet-hop { animation: pet-hop 0.6s steps(2, jump-none) 3; }
+@media (prefers-reduced-motion: reduce) { .pet-hop { animation: none; } }
 
 /* Settings-like pages switch tabs with no enter animation */
 .no-enter [class*="animate-in"] { animation: none; }

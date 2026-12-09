@@ -7,9 +7,10 @@ import { tpl, type Template } from './templates'
 const EMPTY_FILTER = { project: '', env: '', tag: '', release: '', assignee: '', q: '' } // same as EMPTY in store.ts (not imported: store imports this file)
 import { DEFAULT_TASKS_UI, normalizeDisplay, normalizeTable, TASK_TABS, type Display, type SavedView, type TableLayout, type TasksUi } from './views'
 import { normalizeDash } from './dashboard'
+import { cleanPet, DEFAULT_PET, type PetState } from './pet'
 
-export type Settings = { urgentDays: number; workDays: number[]; holidays: string[]; staleDays: number; lang: 'en' | 'th'; mapOpacity: number; lastBackup: string; notify: boolean; notified: string[]; autoBackup: boolean; jira?: { site: string; email: string; token: string; map?: Partial<JiraMap> }; awake?: boolean; sidebarMin?: boolean; projectsOpen?: boolean; releasesOpen?: boolean; viewsOpen?: boolean; clock: { x: number; y: number; min: boolean; hidden: boolean } }
-export const DEFAULT_SETTINGS: Settings = { urgentDays: 3, workDays: [1, 2, 3, 4, 5], holidays: [], staleDays: 7, lang: 'en', mapOpacity: 0.8, lastBackup: '', notify: false, notified: [], autoBackup: false, clock: { x: -1, y: -1, min: false, hidden: false } }
+export type Settings = { urgentDays: number; workDays: number[]; holidays: string[]; staleDays: number; lang: 'en' | 'th'; mapOpacity: number; lastBackup: string; notify: boolean; notified: string[]; autoBackup: boolean; jira?: { site: string; email: string; token: string; map?: Partial<JiraMap> }; awake?: boolean; sidebarMin?: boolean; projectsOpen?: boolean; releasesOpen?: boolean; viewsOpen?: boolean; clock: { x: number; y: number; min: boolean; hidden: boolean }; pet: PetState }
+export const DEFAULT_SETTINGS: Settings = { urgentDays: 3, workDays: [1, 2, 3, 4, 5], holidays: [], staleDays: 7, lang: 'en', mapOpacity: 0.8, lastBackup: '', notify: false, notified: [], autoBackup: false, clock: { x: -1, y: -1, min: false, hidden: false }, pet: DEFAULT_PET }
 const todayYmd = () => format(new Date(), 'yyyy-MM-dd')
 /** Holidays before today can never change a result (the count looks forward from today), so they are dropped. Today stays. */
 export const pruneHolidays = (list: string[], today = todayYmd()) => list.filter((h) => h >= today)
@@ -43,7 +44,7 @@ export function migrateState(raw: unknown) {
   return {
     ...s,
     tasks: rawTasks.map((t) => normalizeTask(t)),
-    settings: { ...DEFAULT_SETTINGS, ...(s.settings ?? {}), ...workCalendar(s.settings as Partial<Settings> | undefined), clock: { ...DEFAULT_SETTINGS.clock, ...((s.settings as Partial<Settings> | undefined)?.clock ?? {}) } },
+    settings: { ...DEFAULT_SETTINGS, ...(s.settings ?? {}), ...workCalendar(s.settings as Partial<Settings> | undefined), clock: { ...DEFAULT_SETTINGS.clock, ...((s.settings as Partial<Settings> | undefined)?.clock ?? {}) }, pet: cleanPet((s.settings as Partial<Settings> | undefined)?.pet) },
     dash: normalizeDash(s.dash),
     releases, projects, contacts: Object.fromEntries(Object.entries(s.contacts ?? {}).map(([n, c]) => [n, { ...c, role: c.role ?? '' }])),
     templates: (s.templates ?? []).filter((t) => OLD_TEMPLATES[t.id] !== t.label).map(tpl),

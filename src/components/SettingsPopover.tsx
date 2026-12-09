@@ -32,7 +32,8 @@ export function SettingsPopover({ onBackup, onImport, onJira }: { onBackup: () =
   const t = useT()
   const count = useStore((s) => s.tasks.length)
   const reset = useStore((s) => s.reset)
-  const { notify: remind, autoBackup, awake } = useStore((s) => s.settings)
+  const { notify: remind, autoBackup, awake, pet } = useStore((s) => s.settings)
+  const setPet = useStore((s) => s.setPet)
   const setSettings = useStore((s) => s.setSettings)
   const [denied, setDenied] = useState(false)
   const toggleRemind = async (on: boolean) => {
@@ -103,6 +104,8 @@ export function SettingsPopover({ onBackup, onImport, onJira }: { onBackup: () =
           <Section>
             <label className="flex items-start gap-2 text-sm"><Checkbox className="mt-0.5" checked={remind} onCheckedChange={(v) => toggleRemind(!!v)} />
               <span><span className="font-medium">{t('Desktop reminders')}</span><span className="block text-xs text-muted-foreground">{denied ? t('Notifications are blocked in this browser.') : t('Due today, overdue and long waiting. Only while this tab is open.')}</span></span></label>
+            <label className="flex items-start gap-2 text-sm max-lg:hidden"><Checkbox className="mt-0.5" checked={pet.on} onCheckedChange={(v) => setPet({ on: !!v })} />
+              <span><span className="font-medium">{t('Pixel pet')}</span><span className="block text-xs text-muted-foreground">{t('A small pet that grows as you finish tasks and reminds you to rest.')}</span></span></label>
             {wakeLockSupported() && <label className="flex items-start gap-2 text-sm"><Checkbox className="mt-0.5" checked={!!awake} onCheckedChange={(v) => setSettings({ awake: !!v })} />
               <span><span className="font-medium">{t('Keep screen awake')}</span><span className="block text-xs text-muted-foreground">{t('Stops the screen from sleeping while this tab is visible.')}</span></span></label>}
             {autoBackupSupported() && <label className="flex items-start gap-2 text-sm"><Checkbox className="mt-0.5" checked={autoBackup} onCheckedChange={(v) => toggleBackup(!!v)} />
