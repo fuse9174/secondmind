@@ -1,7 +1,8 @@
-import { Download, LayoutTemplate, Settings, Trash2, Upload } from 'lucide-react'
+import { Download, LayoutTemplate, Settings, Trash2, Upload, X } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { DateField } from '@/components/DateField'
 import { Stepper } from '@/components/Stepper'
 import { Checkbox } from '@/components/ui/checkbox'
 import { autoBackupSupported, clearHandle, pickFile, writeBackup } from '@/lib/autobackup'
@@ -11,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { wakeLockSupported } from '@/lib/useWakeLock'
 import { clearWeather } from '@/lib/weather'
 import { useT } from '@/lib/i18n'
-import { cn, navLabel, navRow } from '@/lib/utils'
+import { cn, fd, navLabel, navRow } from '@/lib/utils'
 import { useStore } from '@/store'
 import { JiraSettings } from './JiraSettings'
 import { TemplatesDialog } from './TemplatesDialog'
@@ -19,6 +20,8 @@ import { TemplatesDialog } from './TemplatesDialog'
 export function SettingsPopover({ onBackup, onImport, onJira }: { onBackup: () => void; onImport: () => void; onJira: () => void }) {
   const days = useStore((s) => s.settings.urgentDays)
   const setDays = useStore((s) => s.setUrgentDays)
+  const { workDays, holidays } = useStore((s) => s.settings)
+  const { toggleWorkDay, addHoliday, removeHoliday } = useStore()
   const staleDays = useStore((s) => s.settings.staleDays)
   const setStale = useStore((s) => s.setStaleDays)
   const mapOpacity = useStore((s) => s.settings.mapOpacity)
@@ -62,8 +65,29 @@ export function SettingsPopover({ onBackup, onImport, onJira }: { onBackup: () =
               </div>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0"><h3 className="text-sm font-medium">{t('Urgent window')}</h3><p className="text-xs text-muted-foreground">{t('Days before due, for Urgent set to Auto')}</p></div>
-              <Stepper label={t('Urgent when due within (days)')} min={1} max={30} value={days} onChange={setDays} />
+              <div className="min-w-0"><h3 className="text-sm font-medium">{t('Urgent window')}</h3><p className="text-xs text-muted-foreground">{t('Working days before due, for Urgent set to Auto')}</p></div>
+              <Stepper label={t('Urgent when due within (working days)')} min={1} max={30} value={days} onChange={setDays} />
+            </div>
+            <div className="grid gap-1.5">
+              <div className="min-w-0"><h3 className="text-sm font-medium">{t('Work days')}</h3><p className="text-xs text-muted-foreground">{t('Only these days count toward Urgent')}</p></div>
+              <div role="group" aria-label={t('Work days')} className="flex gap-1">
+                {([[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']] as const).map(([d, l]) => (
+                  <button key={d} type="button" aria-pressed={workDays.includes(d)} onClick={() => toggleWorkDay(d)}
+                    className={cn('h-8 flex-1 rounded-lg border text-xs', workDays.includes(d) ? 'border-transparent bg-foreground text-background' : 'text-muted-foreground hover:bg-hover')}>{t(l)}</button>
+                ))}
+              </div>
+            </div>
+            <div className="grid gap-1.5">
+              <div className="min-w-0"><h3 className="text-sm font-medium">{t('Holidays')}</h3><p className="text-xs text-muted-foreground">{t('Days off that do not count toward Urgent')}</p></div>
+              <DateField value="" label={t('Add holiday')} placeholder={t('Add holiday')} onChange={(v) => v && addHoliday(v)} />
+              {holidays.length > 0 && (
+                <ul className="flex max-h-28 flex-wrap gap-1 overflow-y-auto">
+                  {holidays.map((h) => (
+                    <li key={h} className="inline-flex items-center gap-1 rounded-md bg-secondary py-0.5 pr-0.5 pl-2 font-mono text-xs">{fd(h)}
+                      <button type="button" aria-label={t('Remove {d}', { d: fd(h) })} onClick={() => removeHoliday(h)} className="grid size-5 place-items-center rounded hover:bg-hover"><X className="size-3" /></button></li>
+                  ))}
+                </ul>
+              )}
             </div>
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0"><h3 className="text-sm font-medium">{t('Waiting flag')}</h3><p className="text-xs text-muted-foreground">{t('Days without an update')}</p></div>

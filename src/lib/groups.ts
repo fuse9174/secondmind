@@ -1,5 +1,5 @@
 import { releaseOf } from './projects'
-import { quadrantOf } from './tasks'
+import { quadrantOf, type Urgent } from './tasks'
 import { QUADRANTS, STATUSES, type ProjectConfig, type Task } from './types'
 import { groupByWeek } from './weeks'
 
@@ -7,7 +7,7 @@ export type GroupMode = 'week' | 'priority' | 'status' | 'project' | 'release' |
 export type Group = { key: string; label: string; current?: boolean; tasks: Task[] }
 
 /** Labels are English keys: the table translates them. Callers pass only the tasks to show. */
-export function groupTasks(tasks: Task[], mode: GroupMode, today: string, urgentDays: number, projects: Record<string, ProjectConfig> = {}): Group[] {
+export function groupTasks(tasks: Task[], mode: GroupMode, today: string, urgentDays: number | Urgent, projects: Record<string, ProjectConfig> = {}): Group[] {
   if (mode === 'week') return groupByWeek(tasks, today).map((g) => ({ key: g.key, label: g.label, current: g.current, tasks: g.tasks }))
   if (mode === 'status') return STATUSES.filter((s) => s.id !== 'done').map((s) => ({ key: s.id, label: s.label, tasks: tasks.filter((t) => t.status === s.id) }))
   if (mode === 'priority')

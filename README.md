@@ -74,6 +74,11 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v74
+- Urgent window counts working days: Thursday to next Monday with Sat and Sun off is 2 days, not 4 (`workDaysUntil` in `lib/tasks.ts`). Settings has Work days (Mon to Sun toggles, default Mon to Fri, at least one stays on) and Holidays (dates you add). The default due date of a new task is the first working day past the window, so a new task is not urgent by default.
+- A task with a due date and no priority is treated as Low: far due date = Maybe later, due inside the window = Low and Urgent. Only tasks with neither priority nor due date stay in To sort (dragging a dated task back to To sort therefore puts it in Maybe later).
+- `isUrgent`, `quadrantOf`, `computeStats`, `groupTasks` and `drill` take a number (every day counts, used by old tests) or an `Urgent` object; components get it from `useUrgent()` in `store.ts`.
+
 ## v73
 - Dependencies diagram: React Flow draws its canvas with `light-dark()`, so `.react-flow` now has its `color-scheme` pinned to the app theme (`html.dark`) in `index.css`. Before, it followed the device setting, so the canvas, grid and controls stayed dark when the app was in light mode on a dark device.
 

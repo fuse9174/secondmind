@@ -4,7 +4,7 @@ import { useT } from '@/lib/i18n'
 import { groupDone, groupTasks, type GroupMode } from '@/lib/groups'
 import { cn } from '@/lib/utils'
 import { TASK_TABS, type TasksUi } from '@/lib/views'
-import { useStore, useVisible } from '@/store'
+import { useStore, useUrgent, useVisible } from '@/store'
 import { DepGraph } from './DepGraph'
 import { Board, Matrix } from './Lanes'
 import { TaskTable } from './TaskTable'
@@ -16,7 +16,7 @@ const MODES: [GroupMode, string][] = [['week', 'Due week'], ['priority', 'Priori
 function GroupedTable({ onOpen }: { onOpen: (t: Task) => void }) {
   const t = useT()
   const tasks = useVisible()
-  const days = useStore((s) => s.settings.urgentDays)
+  const days = useUrgent()
   const projects = useStore((s) => s.projects)
   const mode = useStore((s) => s.tasksUi.mode)
   const setMode = (m: GroupMode) => useStore.getState().setTasksUi({ mode: m })

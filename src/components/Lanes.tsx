@@ -7,7 +7,7 @@ import { useT } from '@/lib/i18n'
 import { inRange, isBlocked, quadrantOf, type Range } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn, transition } from '@/lib/utils'
-import { useStore, useVisible } from '@/store'
+import { useStore, useUrgent, useVisible } from '@/store'
 import { Count } from './Count'
 import { CardBody, DueStamp, lightCard, ProjectBadge, StatusText, TagChip, TaskCard, today } from './TaskCard'
 
@@ -94,7 +94,7 @@ function Quad({ q, tasks, focused, onOpen, onAdd, onFocus }: { q: (typeof QUADRA
 export function Matrix({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCreate: (priority: 'high' | 'low', urgent: boolean) => void }) {
   const t = useT()
   const open = useVisible().filter((x) => x.status !== 'done') // done tasks leave the matrix
-  const days = useStore((s) => s.settings.urgentDays)
+  const days = useUrgent()
   const patch = useStore((s) => s.patch)
   const now = today()
   const [focus, setFocus] = useState<string | null>(null)
@@ -104,7 +104,7 @@ export function Matrix({ onOpen, onCreate }: { onOpen: (t: Task) => void; onCrea
     return () => removeEventListener('keydown', k)
   }, [focus])
   const of = (id: string) => open.filter((x) => quadrantOf(x, days, now) === id)
-  const unsorted = open.filter((x) => !x.priority)
+  const unsorted = open.filter((x) => !quadrantOf(x, days, now))
   const drop = (id: string, l: string) => {
     const q = QUADRANTS.find((x) => x.id === l)
     transition(() => patch(id, q ? { priority: q.priority, urgent: q.urgent } : { priority: '', urgent: null }), true)

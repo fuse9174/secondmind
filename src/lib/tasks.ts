@@ -1,4 +1,4 @@
-import { addDays, addWeeks, endOfMonth, endOfWeek, format, parse, parseISO, startOfMonth, startOfWeek } from 'date-fns'
+import { addDays, addWeeks, endOfMonth, endOfWeek, format, getDay, parse, parseISO, startOfMonth, startOfWeek } from 'date-fns'
 import { STATUSES, type Quadrant, type Status, type Task } from './types'
 
 /** True if making `id` depend on `depId` would create a loop (or a self-dependency). */
@@ -48,7 +48,7 @@ const groupBy = (tasks: Task[], keys: (t: Task) => string[]): Group[] => {
   return [...m.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name))
 }
 
-export function computeStats(tasks: Task[], today: string, urgentDays: number, staleDays = 7) {
+export function computeStats(tasks: Task[], today: string, urgentDays: number | Urgent, staleDays = 7) {
   const b = bucketByDue(tasks, today)
   const done = tasks.filter((t) => t.status === 'done').length
   const week = Array.from({ length: 7 }, (_, i) => {
@@ -79,13 +79,38 @@ export function computeStats(tasks: Task[], today: string, urgentDays: number, s
 const ymd = (d: Date) => format(d, 'yyyy-MM-dd')
 
 /** Manual override wins; otherwise urgent when due within `days` of today (overdue included). */
-export const isUrgent = (t: Task, days: number, today: string) =>
-  t.urgent ?? (t.due !== '' && t.due <= ymd(addDays(parseISO(today), days)))
+/** The urgent window: `days` counts working days only. A bare number means every day counts (no work calendar). */
+export type Urgent = { days: number; work?: number[]; holidays?: string[] }
+const win = (u: number | Urgent): Urgent => (typeof u === 'number' ? { days: u } : u)
+export const urgentOf = (s: { urgentDays: number; workDays?: number[]; holidays?: string[] }): Urgent => ({ days: s.urgentDays, work: s.workDays, holidays: s.holidays })
+const isWork = (d: Date, u: Urgent) => (!u.work || u.work.includes(getDay(d))) && !u.holidays?.includes(ymd(d))
+const MAX_SCAN = 3700
 
-export function quadrantOf(t: Task, days: number, today: string): Quadrant | null {
-  if (!t.priority) return null
+/** Working days after `from`, up to and including `to`: Thu to next Mon with a Sat-Sun weekend is 2 (Fri, Mon). Zero when `to` is not after `from`. */
+export function workDaysUntil(from: string, to: string, u: number | Urgent, stopAbove = Infinity): number {
+  const w = win(u)
+  let n = 0, d = parseISO(from)
+  for (let i = 0; i < MAX_SCAN && ymd(d) < to && n <= stopAbove; i++) { d = addDays(d, 1); if (isWork(d, w)) n++ }
+  return n
+}
+
+/** The date that is `n` working days after `from` (for the default due date of a new task). */
+export function addWorkDays(from: string, n: number, u: number | Urgent): string {
+  const w = win(u)
+  let d = parseISO(from), c = 0
+  for (let i = 0; i < MAX_SCAN && c < n; i++) { d = addDays(d, 1); if (isWork(d, w)) c++ }
+  return ymd(d)
+}
+
+export const isUrgent = (t: Task, days: number | Urgent, today: string) =>
+  t.urgent ?? (t.due !== '' && workDaysUntil(today, t.due, days, win(days).days) <= win(days).days)
+
+/** No priority yet but a due date: treated as Low, so it lands in Maybe later (or Low and urgent) instead of To sort. */
+export function quadrantOf(t: Task, days: number | Urgent, today: string): Quadrant | null {
+  const p = t.priority || (t.due ? 'low' : '')
+  if (!p) return null
   const u = isUrgent(t, days, today)
-  return t.priority === 'high' ? (u ? 'q1' : 'q2') : u ? 'q3' : 'q4'
+  return p === 'high' ? (u ? 'q1' : 'q2') : u ? 'q3' : 'q4'
 }
 
 /** Status change with its automatic timestamps. */
@@ -168,10 +193,10 @@ export function normalizeTask(raw: Record<string, unknown>): Task {
   return t
 }
 
-/** Prefill for a new task: due just after the urgent window, project/env from the latest task that has them. */
-export function defaults(tasks: Task[], urgentDays: number, today: string): Pick<Task, 'due' | 'project' | 'env'> {
+/** Prefill for a new task: due just after the urgent window (in working days), project/env from the latest task that has them. */
+export function defaults(tasks: Task[], urgentDays: number | Urgent, today: string): Pick<Task, 'due' | 'project' | 'env'> {
   const last = (k: 'project' | 'env') => [...tasks].reverse().find((t) => t[k])?.[k] ?? ''
-  return { due: ymd(addDays(parseISO(today), urgentDays + 1)), project: last('project'), env: last('env') }
+  return { due: addWorkDays(today, win(urgentDays).days + 1, urgentDays), project: last('project'), env: last('env') }
 }
 
 /** Drops done tasks that have no dependency link to another listed task. */

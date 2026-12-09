@@ -2,7 +2,7 @@ import { format, parseISO } from 'date-fns'
 import { CalendarDays, Flag, Folder, Megaphone, Plus, Server, Timer, UserRound, UserRoundCheck, X, type LucideIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { meOf, peopleOptions, pinnedOf } from '@/lib/contacts'
-import { defaults, wouldCycle } from '@/lib/tasks'
+import { defaults, urgentOf, wouldCycle } from '@/lib/tasks'
 import { GWT, tpl as fill } from '@/lib/templates'
 import { type Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
@@ -23,9 +23,9 @@ import { today } from './TaskCard'
 import { TaskDetail } from './TaskDetail'
 
 /** New task with the due date, project and environment already filled in. */
-export const blank = (tasks: Task[], urgentDays: number): Task => ({
+export const blank = (tasks: Task[]): Task => ({
   id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', priority: '', urgent: null, createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
-  dependsOn: [], links: [], tags: [], estimate: null, assignee: meOf(useStore.getState().contacts), ...defaults(tasks, urgentDays, today()),
+  dependsOn: [], links: [], tags: [], estimate: null, assignee: meOf(useStore.getState().contacts), ...defaults(tasks, urgentOf(useStore.getState().settings), today()),
 })
 
 export type Editing = { task: Task; edit: boolean } | null
@@ -111,7 +111,7 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
     if (exists) return onSaved()
     if (!more) return onClose()
     // Create more: keep where the next task belongs, clear what is specific to this one
-    setT({ ...blank(useStore.getState().tasks, settings.urgentDays), project: t.project, env: t.env, priority: t.priority, due: t.due, assignee: t.assignee })
+    setT({ ...blank(useStore.getState().tasks), project: t.project, env: t.env, priority: t.priority, due: t.due, assignee: t.assignee })
     setLinks([]); setTags([]); setShown((x) => x.filter((k) => k === 'tags')); setDep('')
     title.current?.focus()
   }
@@ -142,7 +142,7 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
           <Section className="gap-0 p-3">
           <Input ref={title} autoFocus aria-label="Title" placeholder="Task title" value={t.title} onChange={(e) => set({ title: e.target.value })} required
             className="h-auto rounded-none border-0 bg-transparent px-0 py-1 text-xl shadow-none focus-visible:ring-0 md:text-xl" />
-          <NotesField value={t.notes} onChange={(notes) => set({ notes })} tasks={tasks} selfId={t.id} project={t.project} onCreate={(title) => save({ ...blank(useStore.getState().tasks, settings.urgentDays), title })} />
+          <NotesField value={t.notes} onChange={(notes) => set({ notes })} tasks={tasks} selfId={t.id} project={t.project} onCreate={(title) => save({ ...blank(useStore.getState().tasks), title })} />
           </Section>
 
           <Section title="Details" className="gap-2.5">

@@ -24,7 +24,7 @@ import { STATUSES } from '@/lib/types'
 export function QuickAdd({ open, onClose, onFull }: { open: boolean; onClose: () => void; onFull?: (title: string) => void }) {
   const t = useT()
   const [text, setText] = useState('')
-  const { tasks, settings, projects, contacts, save } = useStore()
+  const { tasks, projects, contacts, save } = useStore()
   const [caret, setCaret] = useState(0)
   const [pos, setPos] = useState(0)
   const [shut, setShut] = useState(false)
@@ -62,7 +62,7 @@ export function QuickAdd({ open, onClose, onFull }: { open: boolean; onClose: ()
   const add = () => {
     if (!found.length) return
     found.forEach((c) => save({
-      ...blank(tasks, settings.urgentDays), project: '', env: '', title: c.title, tags: c.tags, priority: c.priority, links: c.links,
+      ...blank(tasks), project: '', env: '', title: c.title, tags: c.tags, priority: c.priority, links: c.links,
       ...(c.urgent !== null && { urgent: c.urgent }), ...(c.project && { project: c.project }), ...(c.due && { due: c.due }), ...(c.env && { env: c.env }),
       ...(c.status && { status: c.status }), ...(c.stakeholder && { stakeholder: c.stakeholder }), ...(c.approver && { approver: c.approver }),
       ...(c.assignee && { assignee: c.assignee }), ...(c.estimate !== null && { estimate: c.estimate }),

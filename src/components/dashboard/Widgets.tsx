@@ -213,7 +213,7 @@ export function Widget({ id, c }: { id: WidgetId; c: Ctx }) {
           <>
             <Hint text={t('Open tasks due soon or marked urgent. Click to list them.')}><button onClick={() => c.show(t('Urgent and open'), [{ key: 'urgent' }])} className="mt-4 flex w-fit items-baseline gap-2 text-left"><span className="text-6xl tracking-tighter">{s.urgent.length}</span><span className="text-xs text-background/70">{t('urgent and open')}</span></button></Hint>
             <h3 className="mt-3 text-xl leading-snug">{t('Next up: {title}', { title: top.title })}</h3>
-            <p className="mt-2 text-sm text-background/70">{top.due ? t('Due {d}.', { d: fd(top.due) }) + ' ' : ''}{t('Urgent means due within {n} days or marked urgent.', { n: days })}</p>
+            <p className="mt-2 text-sm text-background/70">{top.due ? t('Due {d}.', { d: fd(top.due) }) + ' ' : ''}{t('Urgent means due within {n} working days or marked urgent.', { n: days })}</p>
           </>
         ) : s.overdue > 0 ? (
           <>

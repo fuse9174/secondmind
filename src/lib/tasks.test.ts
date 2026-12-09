@@ -61,12 +61,14 @@ describe('urgency', () => {
     expect(isUrgent(t('a', { due: '2026-12-08', urgent: false }), 3, today)).toBe(false)
     expect(isUrgent(t('a', { urgent: true }), 3, today)).toBe(true)
   })
-  it('quadrantOf combines priority and urgency; no priority = backlog', () => {
+  it('quadrantOf combines priority and urgency; no priority and no due date = To sort', () => {
     expect(quadrantOf(t('a', { priority: 'high', due: '2026-12-08' }), 3, today)).toBe('q1')
     expect(quadrantOf(t('a', { priority: 'high' }), 3, today)).toBe('q2')
     expect(quadrantOf(t('a', { priority: 'low', due: '2026-12-08' }), 3, today)).toBe('q3')
     expect(quadrantOf(t('a', { priority: 'low' }), 3, today)).toBe('q4')
-    expect(quadrantOf(t('a', { due: '2026-12-08' }), 3, today)).toBeNull()
+    expect(quadrantOf(t('a'), 3, today)).toBeNull()
+    expect(quadrantOf(t('a', { due: '2026-12-08' }), 3, today)).toBe('q3') // no priority counts as low
+    expect(quadrantOf(t('a', { due: '2027-01-30' }), 3, today)).toBe('q4')
   })
 })
 

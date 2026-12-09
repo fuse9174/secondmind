@@ -1,8 +1,9 @@
 import { format } from 'date-fns'
+import { useMemo } from 'react'
 import { newRelease } from '@/lib/releases'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { commit, pruneCross } from '@/lib/tasks'
+import { commit, pruneCross, urgentOf, type Urgent } from '@/lib/tasks'
 import { applyRow, type Row } from '@/lib/jira'
 import { DEFAULT_SETTINGS, migrateState, type Settings } from '@/lib/migrate'
 import { releaseOf } from '@/lib/projects'
@@ -75,6 +76,9 @@ type S = {
   setStatus: (id: string, status: Status) => void
   setUrgentDays: (n: number) => void
   setStaleDays: (n: number) => void
+  toggleWorkDay: (d: number) => void
+  addHoliday: (iso: string) => void
+  removeHoliday: (iso: string) => void
   setLang: (l: 'en' | 'th') => void
   setDash: (d: Partial<Dash>) => void
   setMapOpacity: (n: number) => void
@@ -178,6 +182,12 @@ export const useStore = create<S>()(
           return done(s, s.tasks.map((x) => (x.id === id ? next : x)), [note(`${next.title}: ${next.history.slice(prev.history.length).map((h) => h.text).join('; ')}`, id)])
         }),
       setUrgentDays: (n) => set((s) => ({ settings: { ...s.settings, urgentDays: Math.min(30, Math.max(1, Math.round(n) || 1)) } })),
+      toggleWorkDay: (d) => set((s) => {
+        const on = s.settings.workDays.includes(d), next = on ? s.settings.workDays.filter((x) => x !== d) : [...s.settings.workDays, d].sort()
+        return next.length ? { settings: { ...s.settings, workDays: next } } : s // at least one work day stays
+      }),
+      addHoliday: (iso) => set((s) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) && !s.settings.holidays.includes(iso) ? { settings: { ...s.settings, holidays: [...s.settings.holidays, iso].sort() } } : s)),
+      removeHoliday: (iso) => set((s) => ({ settings: { ...s.settings, holidays: s.settings.holidays.filter((h) => h !== iso) } })),
       setStaleDays: (n) => set((s) => ({ settings: { ...s.settings, staleDays: Math.min(60, Math.max(1, Math.round(n) || 1)) } })),
       setLang: (lang) => set((s) => ({ settings: { ...s.settings, lang } })),
       setMapOpacity: (n) => set((s) => ({ settings: { ...s.settings, mapOpacity: Math.min(1, Math.max(0.3, Number(n) || 0.8)) } })),
@@ -296,6 +306,12 @@ export const useStore = create<S>()(
 export const matches = (t: Task, f: Filter, projects: Record<string, ProjectConfig> = {}) =>
   (!f.project || t.project === f.project) && (!f.env || t.env === f.env) && (!f.tag || t.tags.includes(f.tag)) && (!f.release || releaseOf(t, projects) === f.release) && (!f.assignee || t.assignee === f.assignee) &&
   (!f.q.trim() || [t.title, t.notes, t.project, t.env, releaseOf(t, projects), t.stakeholder, t.approver, t.assignee, ...t.tags, ...t.links].join('\n').toLowerCase().includes(f.q.trim().toLowerCase()))
+
+/** The urgent window with the work calendar: a stable object, new only when days, work days or holidays change. */
+export const useUrgent = (): Urgent => {
+  const days = useStore((s) => s.settings.urgentDays), work = useStore((s) => s.settings.workDays), holidays = useStore((s) => s.settings.holidays)
+  return useMemo(() => urgentOf({ urgentDays: days, workDays: work, holidays }), [days, work, holidays])
+}
 
 export const useVisible = () => {
   const tasks = useStore((s) => s.tasks)

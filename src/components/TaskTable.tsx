@@ -15,7 +15,7 @@ import { checklistProgress, quadrantOf } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Status, type Task } from '@/lib/types'
 import { cn, fd, transition } from '@/lib/utils'
 import { MIN_COL, type ColId } from '@/lib/views'
-import { useStore } from '@/store'
+import { useStore, useUrgent } from '@/store'
 import { Count } from './Count'
 import { DateField } from './DateField'
 import { safe } from './linkKinds'
@@ -160,7 +160,7 @@ function Head({ id, label, width, marked, onLive, onCommit }: { id: ColId; label
 export function TaskTable({ groups, onOpen, panel, empty }: { groups: TableGroup[]; onOpen: (t: Task) => void; panel?: boolean; empty?: string }) {
   const t = useT()
   const dp = useStore((s) => s.display)
-  const urgentDays = useStore((s) => s.settings.urgentDays)
+  const urgentDays = useUrgent()
   const projects = useStore((s) => s.projects)
   const now = today()
   const [sel, setSel] = useState<Set<string>>(new Set())

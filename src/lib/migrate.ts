@@ -7,8 +7,14 @@ const EMPTY_FILTER = { project: '', env: '', tag: '', release: '', assignee: '',
 import { DEFAULT_TASKS_UI, normalizeDisplay, normalizeTable, TASK_TABS, type Display, type SavedView, type TableLayout, type TasksUi } from './views'
 import { normalizeDash } from './dashboard'
 
-export type Settings = { urgentDays: number; staleDays: number; lang: 'en' | 'th'; mapOpacity: number; lastBackup: string; notify: boolean; notified: string[]; autoBackup: boolean; jira?: { site: string; email: string; token: string; map?: Partial<JiraMap> }; awake?: boolean; sidebarMin?: boolean; projectsOpen?: boolean; releasesOpen?: boolean; viewsOpen?: boolean; clock: { x: number; y: number; min: boolean; hidden: boolean } }
-export const DEFAULT_SETTINGS: Settings = { urgentDays: 3, staleDays: 7, lang: 'en', mapOpacity: 0.8, lastBackup: '', notify: false, notified: [], autoBackup: false, clock: { x: -1, y: -1, min: false, hidden: false } }
+export type Settings = { urgentDays: number; workDays: number[]; holidays: string[]; staleDays: number; lang: 'en' | 'th'; mapOpacity: number; lastBackup: string; notify: boolean; notified: string[]; autoBackup: boolean; jira?: { site: string; email: string; token: string; map?: Partial<JiraMap> }; awake?: boolean; sidebarMin?: boolean; projectsOpen?: boolean; releasesOpen?: boolean; viewsOpen?: boolean; clock: { x: number; y: number; min: boolean; hidden: boolean } }
+export const DEFAULT_SETTINGS: Settings = { urgentDays: 3, workDays: [1, 2, 3, 4, 5], holidays: [], staleDays: 7, lang: 'en', mapOpacity: 0.8, lastBackup: '', notify: false, notified: [], autoBackup: false, clock: { x: -1, y: -1, min: false, hidden: false } }
+/** Stored work days and holidays, or the defaults when missing or damaged (at least one work day is always kept). */
+function workCalendar(s?: Partial<Settings>) {
+  const days = Array.isArray(s?.workDays) ? [...new Set(s.workDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : []
+  const holidays = Array.isArray(s?.holidays) ? [...new Set(s.holidays.filter((h) => typeof h === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(h)))].sort() : []
+  return { workDays: days.length ? days : DEFAULT_SETTINGS.workDays, holidays }
+}
 const OLD_TEMPLATES: Record<string, string> = { analysis: 'Feature analysis', uat: 'UAT support', incident: 'Incident review', followup: 'Meeting follow-up' }
 const OLD_APPROVALS = 'Product owner|QA sign-off|Security'
 
@@ -32,7 +38,7 @@ export function migrateState(raw: unknown) {
   return {
     ...s,
     tasks: rawTasks.map((t) => normalizeTask(t)),
-    settings: { ...DEFAULT_SETTINGS, ...(s.settings ?? {}), clock: { ...DEFAULT_SETTINGS.clock, ...((s.settings as Partial<Settings> | undefined)?.clock ?? {}) } },
+    settings: { ...DEFAULT_SETTINGS, ...(s.settings ?? {}), ...workCalendar(s.settings as Partial<Settings> | undefined), clock: { ...DEFAULT_SETTINGS.clock, ...((s.settings as Partial<Settings> | undefined)?.clock ?? {}) } },
     dash: normalizeDash(s.dash),
     releases, projects, contacts: Object.fromEntries(Object.entries(s.contacts ?? {}).map(([n, c]) => [n, { ...c, role: c.role ?? '' }])),
     templates: (s.templates ?? []).filter((t) => OLD_TEMPLATES[t.id] !== t.label).map(tpl),

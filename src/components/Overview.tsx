@@ -10,7 +10,7 @@ import { useT } from '@/lib/i18n'
 import { computeStats, weeklyFlow } from '@/lib/tasks'
 import type { Task } from '@/lib/types'
 import { cn, transition } from '@/lib/utils'
-import { useStore, useVisible } from '@/store'
+import { useStore, useUrgent, useVisible } from '@/store'
 import { CalendarView } from './CalendarView'
 import { DrillDialog, type Drill } from './dashboard/DrillDialog'
 import { Widget, type Ctx } from './dashboard/Widgets'
@@ -41,7 +41,7 @@ function Item({ id, size, sizes, onSize, onRemove, children }: { id: WidgetId; s
 export function Overview({ go, onOpen }: { go: Ctx['go']; onOpen: (t: Task) => void }) {
   const t = useT()
   const tasks = useVisible()
-  const days = useStore((x) => x.settings.urgentDays)
+  const days = useUrgent()
   const staleDays = useStore((x) => x.settings.staleDays)
   const dash = useStore((x) => x.dash)
   const setDash = useStore((x) => x.setDash)
@@ -51,7 +51,7 @@ export function Overview({ go, onOpen }: { go: Ctx['go']; onOpen: (t: Task) => v
   const s = useMemo(() => computeStats(tasks, today, days, staleDays), [tasks, today, days, staleDays])
   const flow = useMemo(() => weeklyFlow(tasks, today, dash.chart.weeks), [tasks, today, dash.chart.weeks])
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
-  const ctx: Ctx = { s, flow, today, days, staleDays, dash, setDash, go, show: (title, parts, hint) => setDrill({ title, parts, hint }) }
+  const ctx: Ctx = { s, flow, today, days: days.days, staleDays, dash, setDash, go, show: (title, parts, hint) => setDrill({ title, parts, hint }) }
   const hidden = (Object.keys(WIDGETS) as WidgetId[]).filter((id) => !dash.items.some((i) => i.id === id))
   const end = (e: DragEndEvent) => {
     if (!e.over || e.active.id === e.over.id) return

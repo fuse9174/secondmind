@@ -1,8 +1,8 @@
 import { addDays, format, parseISO, startOfWeek } from 'date-fns'
-import { bucketByDue, doneIn, isBlocked, isUrgent, openAt, overdueAt, quadrantOf } from './tasks'
+import { bucketByDue, doneIn, isBlocked, isUrgent, openAt, overdueAt, quadrantOf, type Urgent } from './tasks'
 import type { Task } from './types'
 
-export type DrillCtx = { today: string; urgentDays: number }
+export type DrillCtx = { today: string; urgentDays: number | Urgent }
 
 const open = (t: Task) => t.status !== 'done'
 const weekOf = (start: string) => ({ from: start, to: format(addDays(parseISO(start), 6), 'yyyy-MM-dd') })

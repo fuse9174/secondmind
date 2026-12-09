@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Section } from '@/components/ui/section'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { releaseOf } from '@/lib/projects'
-import { checklistProgress, fmtDuration, isStale, isUrgent, linkKind, statusTrail, waitingDays } from '@/lib/tasks'
+import { checklistProgress, fmtDuration, isStale, isUrgent, linkKind, urgentOf, statusTrail, waitingDays } from '@/lib/tasks'
 import { STATUSES, type LogKind, type Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
 import { useT } from '@/lib/i18n'
@@ -87,7 +87,7 @@ export function TaskDetail({ task: t, onEdit, onDuplicate, onOpen }: { task: Tas
   const { tasks, settings, setStatus, toggleResolved, projects } = useStore()
   const release = releaseOf(t, projects)
   const now = today()
-  const urgent = isUrgent(t, settings.urgentDays, now)
+  const urgent = isUrgent(t, urgentOf(settings), now)
   const stale = isStale(t, settings.staleDays, now)
   const openQ = t.history.filter((h) => h.kind === 'question' && !h.resolved).length
   const deps = t.dependsOn.map((id) => tasks.find((x) => x.id === id)).filter((x): x is Task => !!x)

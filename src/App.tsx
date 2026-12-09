@@ -149,7 +149,7 @@ export default function App() {
       alert('Not a valid tasks.json')
     }
   }
-  const newTask = () => setEditing({ task: blank(tasks, settings.urgentDays), edit: true })
+  const newTask = () => setEditing({ task: blank(tasks), edit: true })
   // the installed app's "New task" shortcut opens /?new=1
   useEffect(() => { if (new URLSearchParams(location.search).has('new')) { newTask(); history.replaceState(null, '', '/') } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   act.current = { go, newTask }
@@ -282,11 +282,11 @@ export default function App() {
         {view === 'Overview' && <Overview go={go} onOpen={open} />}
         {view === 'Today' && <Today onOpen={open} />}
         {view === 'Tasks' && (
-          <TasksPage onOpen={open} onCreate={(priority, urgent) => setEditing({ task: { ...blank(tasks, settings.urgentDays), priority, urgent }, edit: true })} />
+          <TasksPage onOpen={open} onCreate={(priority, urgent) => setEditing({ task: { ...blank(tasks), priority, urgent }, edit: true })} />
         )}
-        {view === 'Projects' && <Projects sel={project} onSel={setProject} creating={creating} onCreating={() => setCreating(false)} onOpen={open} onCreate={(project) => setEditing({ task: { ...blank(tasks, settings.urgentDays), project }, edit: true })} />}
+        {view === 'Projects' && <Projects sel={project} onSel={setProject} creating={creating} onCreating={() => setCreating(false)} onOpen={open} onCreate={(project) => setEditing({ task: { ...blank(tasks), project }, edit: true })} />}
         {view === 'Reporting' && <ReportingPage onOpen={open} onProject={(n) => { setProject(n); go('Projects') }} reports={{ daily: () => setDailyOpen(true), weekly: () => setWeeklyOpen(true), project: () => setProjectOpen(true), yearly: () => setReportOpen(true) }} />}
-        {view === 'Calendar' && <CalendarPage onOpen={open} onCreate={(due) => setEditing({ task: { ...blank(tasks, settings.urgentDays), due }, edit: true })} />}
+        {view === 'Calendar' && <CalendarPage onOpen={open} onCreate={(due) => setEditing({ task: { ...blank(tasks), due }, edit: true })} />}
         {view === 'Timeline' && <Timeline onOpen={open} />}
         {view === 'Releases' && <Releases onOpen={open} />}
         {view === 'Contacts' && <Contacts onOpen={open} />}
@@ -314,7 +314,7 @@ export default function App() {
       right={<ThemeToggle />}
       footer={<><Changelog onOpen={open} /><SettingsPopover onBackup={exportJson} onImport={() => file.current?.click()} onJira={() => setJiraOpen(true)} /><About /></>} />
     <FloatingClock />
-    <QuickAdd open={quick} onClose={() => setQuick(false)} onFull={(title) => setEditing({ task: { ...blank(tasks, settings.urgentDays), title }, edit: true })} />
+    <QuickAdd open={quick} onClose={() => setQuick(false)} onFull={(title) => setEditing({ task: { ...blank(tasks), title }, edit: true })} />
     <JiraDialog open={jiraOpen} onClose={() => setJiraOpen(false)} />
     <CommandMenu open={cmdOpen} onClose={() => setCmdOpen(false)} cmds={cmds} />
     <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />

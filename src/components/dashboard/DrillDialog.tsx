@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { drill } from '@/lib/drill'
 import { useT } from '@/lib/i18n'
 import type { Task } from '@/lib/types'
-import { useStore, useVisible } from '@/store'
+import { useUrgent, useVisible } from '@/store'
 import { Count } from '../Count'
 import { DueStamp, ProjectBadge, StatusChip, today } from '../TaskCard'
 
@@ -13,7 +13,7 @@ export type Drill = { title: string; hint?: string; parts: { label?: string; key
 export function DrillDialog({ drill: d, onClose, onOpen }: { drill: Drill; onClose: () => void; onOpen: (t: Task) => void }) {
   const t = useT()
   const tasks = useVisible()
-  const urgentDays = useStore((s) => s.settings.urgentDays)
+  const urgentDays = useUrgent()
   const sections = useMemo(() => (d ? d.parts.map((p) => ({ label: p.label, list: drill(p.key, tasks, { today: today(), urgentDays }) })) : []), [d, tasks, urgentDays])
   const total = sections.reduce((n, s) => n + s.list.length, 0)
   return (

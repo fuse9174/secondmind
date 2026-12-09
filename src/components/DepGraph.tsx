@@ -8,7 +8,7 @@ import { useT } from '@/lib/i18n'
 import { criticalPath, downstream, hideLoneDone, isBlocked, isReady, quadrantOf, scheduleConflicts, topBlockers, upstream, wouldCycle } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
-import { useStore, useVisible } from '@/store'
+import { useStore, useUrgent, useVisible } from '@/store'
 import { Hint } from '@/components/ui/tooltip'
 import { DueStamp, lightCard, ProjectBadge, TagChip, today } from './TaskCard'
 
@@ -120,7 +120,7 @@ function Graph({ onOpen }: { onOpen: (t: Task) => void }) {
   const mapOpacity = useStore((s) => s.settings.mapOpacity)
   const rf = useReactFlow()
   const all = useStore((s) => s.tasks)
-  const days = useStore((s) => s.settings.urgentDays)
+  const days = useUrgent()
   const save = useStore((s) => s.save)
   const notify = useStore((s) => s.notify)
   const visible = useVisible()
