@@ -1,24 +1,19 @@
 import { useMemo, useRef, useState } from 'react'
-import { linkQuery } from '@/lib/links'
-import { score } from '@/lib/commands'
+import { linkCandidates, linkQuery } from '@/lib/links'
 import { useT } from '@/lib/i18n'
 import type { Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { Textarea } from '@/components/ui/textarea'
 
-const MAX = 6
-
 /** The notes box: typing `[[` offers matching tasks (and a new one) and writes `[[Title]]`. */
-export function NotesField({ value, onChange, tasks, selfId, onCreate }: { value: string; onChange: (v: string) => void; tasks: Task[]; selfId: string; onCreate: (title: string) => void }) {
+export function NotesField({ value, onChange, tasks, selfId, project, onCreate }: { value: string; onChange: (v: string) => void; tasks: Task[]; selfId: string; project: string; onCreate: (title: string) => void }) {
   const t = useT()
   const ref = useRef<HTMLTextAreaElement>(null)
   const [caret, setCaret] = useState(0)
   const [pos, setPos] = useState(0)
   const [closed, setClosed] = useState(false)
   const q = closed ? null : linkQuery(value, caret)
-  const found = useMemo(() => q
-    ? tasks.filter((x) => x.id !== selfId).map((x) => ({ x, s: score(q.query, x.title) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).slice(0, MAX).map((r) => r.x)
-    : [], [q?.query, tasks, selfId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const found = useMemo(() => q ? linkCandidates(tasks, selfId, q.query, project) : [], [q?.query, tasks, selfId, project]) // eslint-disable-line react-hooks/exhaustive-deps
   const exact = q && tasks.some((x) => x.title.toLowerCase() === q.query.trim().toLowerCase())
   const items = q ? [...found.map((x) => ({ key: x.id, label: x.title, title: x.title, create: false })), ...(q.query.trim() && !exact ? [{ key: 'new', label: t('Create "{title}" as a new task', { title: q.query.trim() }), title: q.query.trim(), create: true }] : [])] : []
   const pick = (i: number) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { backlinks, linkQuery, parseLinks, resolve } from './links'
+import { backlinks, linkCandidates, linkQuery, parseLinks, resolve } from './links'
 import { normalizeTask } from './tasks'
 
 const t = (id: string, title: string, notes = '', status = 'backlog') => normalizeTask({ id, title, notes, status })
@@ -25,5 +25,19 @@ describe('links', () => {
     expect(linkQuery('a [[fi', 6)).toEqual({ query: 'fi', from: 2 })
     expect(linkQuery('a [[fi]] b', 10)).toBeNull()
     expect(linkQuery('a [[fi', 3)).toBeNull()
+  })
+})
+
+describe('linkCandidates', () => {
+  const mk = (id: string, title: string, project: string, createdAt: string, status = 'backlog') => normalizeTask({ id, title, project, createdAt, status })
+  const ts = [mk('1', 'Old A', 'A', '2026-01-01'), mk('2', 'New B', 'B', '2026-03-01'), mk('3', 'Mid A', 'A', '2026-02-01'), mk('4', 'Done A', 'A', '2026-04-01', 'done'), mk('5', 'Self', 'A', '2026-05-01')]
+  it('empty query: open tasks of the same project first, newest first, done left out', () => {
+    expect(linkCandidates(ts, '5', '', 'A').map((x) => x.id)).toEqual(['3', '1', '2'])
+  })
+  it('no project yet: newest open task first', () => {
+    expect(linkCandidates(ts, '5', '', '').map((x) => x.id)).toEqual(['2', '3', '1'])
+  })
+  it('typed query keeps done tasks but last', () => {
+    expect(linkCandidates(ts, '5', 'a', 'A').map((x) => x.id)).toEqual(['3', '1', '4'])
   })
 })

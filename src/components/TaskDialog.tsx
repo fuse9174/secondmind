@@ -142,7 +142,7 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
           <Section className="gap-0 p-3">
           <Input ref={title} autoFocus aria-label="Title" placeholder="Task title" value={t.title} onChange={(e) => set({ title: e.target.value })} required
             className="h-auto rounded-none border-0 bg-transparent px-0 py-1 text-xl shadow-none focus-visible:ring-0 md:text-xl" />
-          <NotesField value={t.notes} onChange={(notes) => set({ notes })} tasks={tasks} selfId={t.id} onCreate={(title) => save({ ...blank(useStore.getState().tasks, settings.urgentDays), title })} />
+          <NotesField value={t.notes} onChange={(notes) => set({ notes })} tasks={tasks} selfId={t.id} project={t.project} onCreate={(title) => save({ ...blank(useStore.getState().tasks, settings.urgentDays), title })} />
           </Section>
 
           <Section title="Details" className="gap-2.5">

@@ -1,3 +1,4 @@
+import { score } from './commands'
 import type { Task } from './types'
 
 const RE = /\[\[([^\[\]\n]+?)\]\]/g
@@ -30,4 +31,15 @@ export function backlinks(task: Task, tasks: Task[]): { task: Task; snippet: str
 export function linkQuery(text: string, caret: number): { query: string; from: number } | null {
   const m = /\[\[([^\[\]\n]*)$/.exec(text.slice(0, caret))
   return m ? { query: m[1], from: m.index } : null
+}
+
+/** Tasks to offer after `[[`: open ones first, the current project's before the rest, then best match, then newest. An empty query lists open tasks only. */
+export function linkCandidates(tasks: Task[], selfId: string, query: string, project: string, max = 6): Task[] {
+  const open = (x: Task) => x.status !== 'done'
+  return tasks
+    .filter((x) => x.id !== selfId && (query.trim() || open(x)))
+    .map((x) => ({ x, s: score(query, x.title) }))
+    .filter((r) => r.s > 0)
+    .sort((a, b) => +open(b.x) - +open(a.x) || +(!!project && b.x.project === project) - +(!!project && a.x.project === project) || b.s - a.s || b.x.createdAt.localeCompare(a.x.createdAt))
+    .slice(0, max).map((r) => r.x)
 }

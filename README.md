@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v72
+- Notes: `[[` suggests open tasks of the same project first (newest created first), then other open tasks; with no project selected it lists the newest open tasks. Typing still filters; done tasks only appear when they match what you typed, after the open ones (`linkCandidates` in `lib/links.ts`).
+
 ## v71
 - Calendar: on a phone it fills the bottom sheet (7 equal columns, arrows at the edges, month and year centred) instead of sitting in the left half; applies to every date picker.
 - Phone sheets (popovers and dialogs) have a solid background, so the + button and page text no longer show through.
