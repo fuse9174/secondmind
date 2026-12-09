@@ -5,7 +5,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { commit, pruneCross, urgentOf, type Urgent } from '@/lib/tasks'
 import { applyRow, type Row } from '@/lib/jira'
-import { DEFAULT_SETTINGS, migrateState, type Settings } from '@/lib/migrate'
+import { DEFAULT_SETTINGS, migrateState, pruneHolidays, type Settings } from '@/lib/migrate'
 import { releaseOf } from '@/lib/projects'
 import { TEMPLATES, type Template } from '@/lib/templates'
 import { DEFAULT_DISPLAY, DEFAULT_TABLE, DEFAULT_TASKS_UI, type Display, type TableLayout, type SavedView, type TasksUi } from '@/lib/views'
@@ -186,7 +186,7 @@ export const useStore = create<S>()(
         const on = s.settings.workDays.includes(d), next = on ? s.settings.workDays.filter((x) => x !== d) : [...s.settings.workDays, d].sort()
         return next.length ? { settings: { ...s.settings, workDays: next } } : s // at least one work day stays
       }),
-      addHoliday: (iso) => set((s) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) && !s.settings.holidays.includes(iso) ? { settings: { ...s.settings, holidays: [...s.settings.holidays, iso].sort() } } : s)),
+      addHoliday: (iso) => set((s) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) && iso >= format(new Date(), 'yyyy-MM-dd') && !s.settings.holidays.includes(iso) ? { settings: { ...s.settings, holidays: [...s.settings.holidays, iso].sort() } } : s)),
       removeHoliday: (iso) => set((s) => ({ settings: { ...s.settings, holidays: s.settings.holidays.filter((h) => h !== iso) } })),
       setStaleDays: (n) => set((s) => ({ settings: { ...s.settings, staleDays: Math.min(60, Math.max(1, Math.round(n) || 1)) } })),
       setLang: (lang) => set((s) => ({ settings: { ...s.settings, lang } })),
@@ -299,6 +299,11 @@ export const useStore = create<S>()(
       version: 15,
       partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, docs: s.docs, docTypes: s.docTypes, changelog: s.changelog, templates: s.templates, display: s.display, table: s.table, pinnedReleases: s.pinnedReleases, views: s.views, tasksUi: s.tasksUi, journal: s.journal, notes: s.notes, notesSeenAt: s.notesSeenAt }),
       migrate: (state) => migrateState(state) as never,
+      // every load and cross-tab sync (migrate only runs on a version change): old holidays go, and a missing calendar falls back to the defaults
+      merge: (persisted, current) => {
+        const m = { ...current, ...(persisted as object) } as typeof current
+        return { ...m, settings: { ...DEFAULT_SETTINGS, ...m.settings, holidays: pruneHolidays(m.settings.holidays ?? []) } }
+      },
     },
   ),
 )

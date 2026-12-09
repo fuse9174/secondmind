@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v76
+- Holidays before today are dropped on every load and sync (`pruneHolidays` in `lib/migrate.ts`, applied in the store's persist `merge`, in `migrateState` for imports, and `addHoliday` ignores past dates). They never affected a result (the count looks forward from today), so this only keeps the stored list and the per-task `includes` scan small. Today and later dates stay.
+
 ## v75
 - Fix: v74 added `workDays` and `holidays` to settings but the stored-data version stayed at 14, so `migrateState` never ran for existing browsers and the app crashed with `Cannot read properties of undefined (reading 'includes')`. The store version is now 15, so old data is upgraded on load (rule: any new field in `Settings` or the persisted state needs a version bump).
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addWorkDays, isUrgent, quadrantOf, urgentOf, workDaysUntil } from './tasks'
-import { migrateState } from './migrate'
+import { migrateState, pruneHolidays } from './migrate'
+import { useStore } from '../store'
 import { normalizeTask } from './tasks'
 
 const t = (due: string, p: object = {}) => normalizeTask({ id: 'a', title: 'x', due, ...p })
@@ -32,9 +33,9 @@ describe('working days', () => {
     expect(isUrgent(t(addWorkDays('2026-12-10', 4, MON_FRI)), MON_FRI, '2026-12-10')).toBe(false)
   })
   it('settings: damaged work days fall back, at least one stays', () => {
-    const s = migrateState({ settings: { workDays: [], holidays: ['x', '2026-12-25'] } }).settings
+    const s = migrateState({ settings: { workDays: [], holidays: ['x', '2099-12-25'] } }).settings
     expect(s.workDays).toEqual([1, 2, 3, 4, 5])
-    expect(s.holidays).toEqual(['2026-12-25'])
+    expect(s.holidays).toEqual(['2099-12-25'])
     expect(urgentOf(s).work).toEqual([1, 2, 3, 4, 5])
   })
 })
@@ -45,5 +46,19 @@ describe('stored data from before work days existed', () => {
     expect(s.workDays).toEqual([1, 2, 3, 4, 5])
     expect(s.holidays).toEqual([])
     expect(s.urgentDays).toBe(5)
+  })
+})
+
+describe('past holidays', () => {
+  it('pruneHolidays keeps today and later, drops earlier, keeps order', () => {
+    expect(pruneHolidays(['2026-12-01', '2026-12-09', '2026-12-25'], '2026-12-09')).toEqual(['2026-12-09', '2026-12-25'])
+  })
+  it('migrateState drops a past holiday', () => {
+    expect(migrateState({ settings: { holidays: ['2020-01-01', '2099-01-01'] } }).settings.holidays).toEqual(['2099-01-01'])
+  })
+  it('addHoliday ignores a past date', () => {
+    useStore.getState().reset()
+    useStore.getState().addHoliday('2020-01-01'); useStore.getState().addHoliday('2099-01-01')
+    expect(useStore.getState().settings.holidays).toEqual(['2099-01-01'])
   })
 })

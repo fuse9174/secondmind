@@ -1,4 +1,5 @@
 import { Download, LayoutTemplate, Settings, Trash2, Upload, X } from 'lucide-react'
+import { format } from 'date-fns'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -79,7 +80,7 @@ export function SettingsPopover({ onBackup, onImport, onJira }: { onBackup: () =
             </div>
             <div className="grid gap-1.5">
               <div className="min-w-0"><h3 className="text-sm font-medium">{t('Holidays')}</h3><p className="text-xs text-muted-foreground">{t('Days off that do not count toward Urgent')}</p></div>
-              <DateField value="" label={t('Add holiday')} placeholder={t('Add holiday')} onChange={(v) => v && addHoliday(v)} />
+              <DateField value="" min={format(new Date(), 'yyyy-MM-dd')} label={t('Add holiday')} placeholder={t('Add holiday')} onChange={(v) => v && addHoliday(v)} />
               {holidays.length > 0 && (
                 <ul className="flex max-h-28 flex-wrap gap-1 overflow-y-auto">
                   {holidays.map((h) => (

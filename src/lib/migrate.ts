@@ -1,3 +1,4 @@
+import { format } from 'date-fns'
 import { blankProject, PALETTE } from './projects'
 import type { JiraMap } from './jira'
 import { normalizeTask } from './tasks'
@@ -9,10 +10,14 @@ import { normalizeDash } from './dashboard'
 
 export type Settings = { urgentDays: number; workDays: number[]; holidays: string[]; staleDays: number; lang: 'en' | 'th'; mapOpacity: number; lastBackup: string; notify: boolean; notified: string[]; autoBackup: boolean; jira?: { site: string; email: string; token: string; map?: Partial<JiraMap> }; awake?: boolean; sidebarMin?: boolean; projectsOpen?: boolean; releasesOpen?: boolean; viewsOpen?: boolean; clock: { x: number; y: number; min: boolean; hidden: boolean } }
 export const DEFAULT_SETTINGS: Settings = { urgentDays: 3, workDays: [1, 2, 3, 4, 5], holidays: [], staleDays: 7, lang: 'en', mapOpacity: 0.8, lastBackup: '', notify: false, notified: [], autoBackup: false, clock: { x: -1, y: -1, min: false, hidden: false } }
+const todayYmd = () => format(new Date(), 'yyyy-MM-dd')
+/** Holidays before today can never change a result (the count looks forward from today), so they are dropped. Today stays. */
+export const pruneHolidays = (list: string[], today = todayYmd()) => list.filter((h) => h >= today)
+
 /** Stored work days and holidays, or the defaults when missing or damaged (at least one work day is always kept). */
 function workCalendar(s?: Partial<Settings>) {
   const days = Array.isArray(s?.workDays) ? [...new Set(s.workDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : []
-  const holidays = Array.isArray(s?.holidays) ? [...new Set(s.holidays.filter((h) => typeof h === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(h)))].sort() : []
+  const holidays = Array.isArray(s?.holidays) ? pruneHolidays([...new Set(s.holidays.filter((h) => typeof h === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(h)))].sort()) : []
   return { workDays: days.length ? days : DEFAULT_SETTINGS.workDays, holidays }
 }
 const OLD_TEMPLATES: Record<string, string> = { analysis: 'Feature analysis', uat: 'UAT support', incident: 'Incident review', followup: 'Meeting follow-up' }
