@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v67
+- Tasks table: the bulk action bar (N selected) is sticky inside the table column, so it matches the table width and stays centred with the sidebar collapsed or the detail panel open (it was fixed at a hard-coded 504px offset).
+
 ## v66
 - Contacts: pin people (drag to reorder) and mark one as **Me**. Every people field (task dialog, quick add, table, templates) lists Me, then pinned, then everyone else A-Z; pinned rows are never cut from the short list. New tasks default their assignee to Me.
 - Docs: **Type** is a label that groups and filters links. The list is editable (Manage types: add, rename, recolour, reorder, delete; Other stays) and saved in backups. The Docs page has type filter chips.

@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v67', date: '2026/12/09', note: 'The selected-tasks action bar now sits under the table at its exact width, centred, instead of floating at a fixed offset' },
   { v: 'v66', date: '2026/12/09', note: 'Pin people and mark Me so they lead every people picker; editable doc types with filter chips; Jira field and value mapping; overview flow chart rebuilt from task history; project badge in the drill list' },
   { v: 'v65', date: '2026/12/09', note: 'Release timeline: hover highlight with date tooltip, diamond no longer clipped; icon-only Close, Pin, Configure buttons that expand on hover; Jira settings stay inside their border' },
   { v: 'v64', date: '2026/12/09', note: 'Release config: dates no longer wrap or get cut off (short range format for periods)' },
