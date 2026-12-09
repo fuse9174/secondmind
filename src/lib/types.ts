@@ -40,7 +40,7 @@ export const DOC_TYPES: DocTypeDef[] = [{ id: 'spec', label: 'Spec', color: '#3b
 export type Doc = { title: string; type: DocType; project: string; pinned: boolean; addedAt: string }
 /** pin = order among favourites (absent = not pinned); me = the person using the app */
 export type Contact = { role: string; team: string; email: string; phone: string; pin?: number; me?: boolean }
-export type ChangeKind = 'contact' | 'task' | 'project' | 'release' | 'break' | 'data'
+export type ChangeKind = 'contact' | 'task' | 'project' | 'release' | 'break' | 'breathe' | 'data'
 export type ChangeEntry = { id: string; at: string; kind: ChangeKind; text: string; taskId?: string }
 
 export type ChecklistItem = { id: string; text: string; done: boolean }

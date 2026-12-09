@@ -174,6 +174,9 @@ The round + is Quick add (a Full form button leads to the long form). Bottom she
 ## Phone motion rules (v70)
 Persistent chrome (top bar, tab bar, round +) gets its own `view-transition-name` with `z-index` above the page group, so an opaque sliding page never covers it. Page content does not animate in while the page itself slides (`html[data-vt]`). Fields are at least 16px on touch (unlayered `!important`). Autofocus on touch waits for the sheet slide to end (280ms); dialogs and popovers do not auto-focus on open; never add a second scroll-into-view on top of the browser's own. Popover sheets slide up from the bottom, no zoom.
 
+## Calm full-screen overlays (v77)
+Break and Breathe are full-screen overlays: one moving element at most (the breathing circle, cool `--q2-dot` tint), a text cue, a big countdown, Esc or a cross to end, time from `Date.now()`, reduced-motion fallback (fade, not scale). Both log to the changelog.
+
 ## Phone sheets (v71)
 Sheets are solid (no blur, no see-through). A Calendar inside a sheet fills the width. Toolbar buttons that carry words on desktop (Print, Excel, Copy) become icon-only with aria-label and title on a phone and stay on the same row as their selector. Dialog footers are one row on a phone.
 

@@ -720,4 +720,11 @@ export const TH: Record<string, string> = {
   'Sat': 'ส.',
   'Sun': 'อา.',
   'Urgent means due within {n} working days or marked urgent.': 'เร่งด่วนหมายถึงครบกำหนดภายใน {n} วันทำงานหรือทำเครื่องหมายไว้',
+  'Breathing exercise': 'ฝึกหายใจ',
+  'Stop breathing exercise': 'หยุดฝึกหายใจ',
+  'Breathe in': 'หายใจเข้า',
+  'Breathe out': 'หายใจออก',
+  'Press Esc or the cross to stop': 'กด Esc หรือกากบาทเพื่อหยุด',
+  'Breathe': 'หายใจ',
+  'Rest': 'พัก',
 }

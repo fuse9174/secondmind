@@ -310,3 +310,11 @@ html[data-kb] .tabbar, html[data-kb] .fab { display: none; }
 @media (prefers-reduced-motion: reduce) { [data-slot='popover-content'] { animation: none !important; } }
 
 html[data-vt] main .animate-in, html[data-vt] main .rise, html[data-vt] main .grow-x, html[data-vt] main .grow-y, html[data-vt] main .draw { animation: none !important; }
+
+/* Breathing exercise: 10 s cycle, in for 4 s (to 40%), out for 6 s */
+@keyframes breathe { 0% { transform: scale(0.55); opacity: 0.7; } 40% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.55); opacity: 0.7; } }
+.breathe-orb { animation: breathe 10s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes breathe-fade { 0% { opacity: 0.4; } 40% { opacity: 1; } 100% { opacity: 0.4; } }
+  .breathe-orb { animation: breathe-fade 10s ease-in-out infinite; }
+}

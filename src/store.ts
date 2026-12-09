@@ -17,6 +17,13 @@ export type Filter = { project: string; env: string; tag: string; release: strin
 export type Note = { id: string; at: string; text: string; taskId?: string }
 export const EMPTY: Filter = { project: '', env: '', tag: '', release: '', assignee: '', q: '' }
 const note = (text: string, taskId?: string): Note => ({ id: crypto.randomUUID(), at: new Date().toISOString(), text, taskId })
+/** A rest (break, breathing exercise) goes to the changelog and the journal notes; under 5 s is ignored. */
+const logRest = (s: { changelog: ChangeEntry[]; notes: Note[] }, kind: 'break' | 'breathe', label: string, seconds: number) => {
+  if (seconds < 5) return s
+  const m = Math.floor(seconds / 60), r = seconds % 60
+  const text = `${label} ${m ? `${m}m ` : ''}${r}s`
+  return { changelog: [...s.changelog, entry(kind, text)].slice(-CAP), notes: [...s.notes, note(text)].slice(-100) }
+}
 const entry = (kind: ChangeKind, text: string, taskId?: string): ChangeEntry => ({ id: crypto.randomUUID(), at: new Date().toISOString(), kind, text, taskId })
 const CAP = 5000
 /** Keeps the dependency rule (same project only), the notification list and the changelog in one place. */
@@ -99,6 +106,7 @@ type S = {
   removeChange: (id: string) => void
   clearChangelog: () => void
   logBreak: (seconds: number) => void
+  logBreathe: (seconds: number) => void
   setClock: (c: Partial<Settings['clock']>) => void
   setSettings: (p: Partial<Settings>) => void
   markNotified: (keys: string[]) => void
@@ -235,13 +243,8 @@ export const useStore = create<S>()(
       logChange: (kind, text, taskId) => set((s) => ({ changelog: [...s.changelog, entry(kind, text, taskId)].slice(-CAP) })),
       removeChange: (id) => set((s) => ({ changelog: s.changelog.filter((e) => e.id !== id) })),
       clearChangelog: () => set({ changelog: [] }),
-      logBreak: (seconds) =>
-        set((s) => {
-          if (seconds < 5) return s
-          const m = Math.floor(seconds / 60), r = seconds % 60
-          const text = `Break ${m ? `${m}m ` : ''}${r}s`
-          return { changelog: [...s.changelog, entry('break', text)].slice(-CAP), notes: [...s.notes, note(text)].slice(-100) }
-        }),
+      logBreak: (seconds) => set((s) => logRest(s, 'break', 'Break', seconds)),
+      logBreathe: (seconds) => set((s) => logRest(s, 'breathe', 'Breathing', seconds)),
       setClock: (c) => set((s) => ({ settings: { ...s.settings, clock: { ...s.settings.clock, ...c } } })),
       setSettings: (p) => set((s) => ({ settings: { ...s.settings, ...p } })),
       markNotified: (keys) => set((s) => ({ settings: { ...s.settings, notified: [...s.settings.notified, ...keys].slice(-500) } })),

@@ -1,7 +1,10 @@
 import { format } from 'date-fns'
-import { Coffee, GripHorizontal, Maximize2, Minus, X } from 'lucide-react'
+import { Coffee, GripHorizontal, Maximize2, Minus, Wind, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { ButtonGroup } from '@/components/ui/button-group'
+import { Hint } from '@/components/ui/tooltip'
+import { Breathe } from './Breathe'
 import { useT } from '@/lib/i18n'
 import { useStore } from '@/store'
 
@@ -41,8 +44,10 @@ export function FloatingClock() {
   const { clock } = useStore((s) => s.settings)
   const setClock = useStore((s) => s.setClock)
   const logBreak = useStore((s) => s.logBreak)
+  const logBreathe = useStore((s) => s.logBreathe)
   const [now, setNow] = useState(new Date())
   const [onBreak, setBreak] = useState(false)
+  const [breathing, setBreathing] = useState(false)
   const drag = useRef<{ dx: number; dy: number } | null>(null)
   const [pos, setPos] = useState({ x: clock.x, y: clock.y })
   const hidden = clock.hidden
@@ -73,6 +78,7 @@ export function FloatingClock() {
           <div className="flex h-10 items-center gap-1 pl-3" onPointerDown={down} onPointerMove={move} onPointerUp={up} tabIndex={0} onKeyDown={key} aria-label={t('Drag to move')}>
             <span className="flex-1 cursor-grab font-mono text-sm tabular-nums">{time.slice(0, 5)}</span>
             <Button variant="ghost" size="icon" className={btn} aria-label={t('Break')} onClick={() => setBreak(true)}><Coffee className="size-4" /></Button>
+            <Button variant="ghost" size="icon" className={btn} aria-label={t('Breathe')} onClick={() => setBreathing(true)}><Wind className="size-4" /></Button>
             <Button variant="ghost" size="icon" className={btn} aria-label={t('Expand clock')} onClick={() => setClock({ min: false })}><Maximize2 className="size-4" /></Button>
           </div>
         ) : (
@@ -84,13 +90,17 @@ export function FloatingClock() {
             <div className="px-3 pb-3">
               <p className="font-mono text-2xl tabular-nums">{time}</p>
               <div className="mt-1 flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">{format(now, 'EEE, d MMM yyyy')}</span>
-                <Button variant="outline" size="sm" className="h-7 rounded-lg px-2" onClick={() => setBreak(true)}><Coffee />{t('Break')}</Button>
+                <span className="text-xs whitespace-nowrap text-muted-foreground">{format(now, 'EEE, d MMM yyyy')}</span>
+                <ButtonGroup aria-label={t('Rest')}>
+                  <Hint text={t('Break')}><Button variant="outline" size="icon" className="size-7" aria-label={t('Break')} onClick={() => setBreak(true)}><Coffee className="size-4" /></Button></Hint>
+                  <Hint text={t('Breathing exercise')}><Button variant="outline" size="icon" className="size-7" aria-label={t('Breathe')} onClick={() => setBreathing(true)}><Wind className="size-4" /></Button></Hint>
+                </ButtonGroup>
               </div>
             </div>
           </>
         )}
       </div>}
+      {breathing && <Breathe onEnd={(s) => { setBreathing(false); logBreathe(s) }} />}
       {onBreak && <Break onEnd={(s) => { setBreak(false); logBreak(s) }} />}
     </>
   )
