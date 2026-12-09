@@ -2,7 +2,7 @@ import { format } from 'date-fns'
 import { BellOff, Coffee, EyeOff, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '@/lib/i18n'
-import { doneCount, nextStage, nudgeDelay, PET, petLines, PRAISE, speciesOf, stageOf } from '@/lib/pet'
+import { doneCount, nextStage, nudgeDelay, PET, petLines, PRAISE, roamTarget, speciesOf, stageOf } from '@/lib/pet'
 import type { Species } from '@/lib/petSprites'
 import type { Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -32,8 +32,7 @@ function PetInner({ onOpen }: { onOpen: (t: Task) => void }) {
   const pet = useStore((s) => s.settings.pet)
   const setPet = useStore((s) => s.setPet)
   const still = useRef(matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const home = useRef<Pos>(pet.x >= 0 ? { x: pet.x, y: pet.y } : { x: Math.round(innerWidth * 0.55), y: innerHeight - BOX - 16 })
-  const [pos, setPos] = useState<Pos>(() => clamp(home.current))
+  const [pos, setPos] = useState<Pos>(() => clamp(pet.x >= 0 ? { x: pet.x, y: pet.y } : { x: Math.round(innerWidth * 0.55), y: innerHeight - BOX - 16 }))
   const [dur, setDur] = useState(0)
   const [flip, setFlip] = useState(false)
   const [tick, setTick] = useState(0)
@@ -126,16 +125,15 @@ function PetInner({ onOpen }: { onOpen: (t: Task) => void }) {
     return () => { clearTimeout(id); clearTimeout(hello) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Roaming: slow glides to a random spot, never while talking, dragged, asleep or while you type.
+  // Roaming: slow glides to a random spot anywhere on the screen, never while talking, dragged, asleep or while you type.
   useEffect(() => {
     if (still.current) return
     let id = 0
     const go = () => {
       const calm = document.hidden || sleepingRef.current || busy.current || typing() || Date.now() - lastInput.current < 2500 || msgRef.current || menuRef.current
       if (!calm) {
-        const h = home.current, far = pet.x < 0
-        const to = clamp(far ? { x: rand(16, innerWidth - BOX - 16), y: rand(innerHeight * 0.5, innerHeight - BOX - 8) } : { x: h.x + rand(-220, 220), y: h.y + rand(-120, 120) })
-        const from = posRef.current, d = Math.hypot(to.x - from.x, to.y - from.y), secs = Math.max(1.5, d / 34)
+        const to = roamTarget(innerWidth, innerHeight, BOX, Math.random(), Math.random())
+        const from = posRef.current, d = Math.hypot(to.x - from.x, to.y - from.y), secs = Math.max(1.5, d / 40)
         setFlip(to.x > from.x); setDur(secs); setPos(to); busy.current = true
         timers.current.push(window.setTimeout(() => { busy.current = false; setDur(0) }, secs * 1000))
       }
@@ -143,7 +141,7 @@ function PetInner({ onOpen }: { onOpen: (t: Task) => void }) {
     }
     id = window.setTimeout(go, rand(3000, 6000))
     return () => clearTimeout(id)
-  }, [pet.x]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const posRef = useRef(pos), sleepingRef = useRef(sleeping), msgRef = useRef(msg), menuRef = useRef(menu)
   posRef.current = pos; sleepingRef.current = sleeping; msgRef.current = msg; menuRef.current = menu
 
@@ -171,7 +169,7 @@ function PetInner({ onOpen }: { onOpen: (t: Task) => void }) {
   }
   const up = () => {
     const d = drag.current
-    if (d?.moved) { home.current = pos; setPet({ x: Math.round(pos.x), y: Math.round(pos.y) }); busy.current = false }
+    if (d?.moved) { setPet({ x: Math.round(pos.x), y: Math.round(pos.y) }); busy.current = false }
   }
   const click = () => {
     if (drag.current?.moved) { drag.current = null; return }
@@ -182,7 +180,7 @@ function PetInner({ onOpen }: { onOpen: (t: Task) => void }) {
   const next = nextStage(pet.xp)
   const lbl = `${t('Pet')}: ${t(STAGE_NAMES[stage])}${stage === 'egg' ? '' : ' ' + t(NAMES[species])}`
   const right = pos.x > innerWidth - 260, below = pos.y < 170
-  const card = 'absolute z-10 w-60 rounded-md border-2 border-foreground bg-card p-2.5 font-mono text-xs leading-snug text-foreground shadow-md'
+  const card = 'absolute z-10 w-60 rounded-md border-2 border-foreground panel-raised backdrop-blur-sm p-2.5 font-mono text-xs leading-snug text-foreground shadow-md'
   const side = right ? 'right-1' : 'left-1'
   const vert = below ? 'top-[calc(100%-14px)]' : 'bottom-[calc(100%-14px)]'
   return (
@@ -214,7 +212,7 @@ function PetInner({ onOpen }: { onOpen: (t: Task) => void }) {
           </div>
         )}
         <button type="button" aria-label={lbl} aria-expanded={menu} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={click} className="pointer-events-auto block size-full cursor-grab touch-none rounded-lg text-foreground outline-offset-[-8px] active:cursor-grabbing">
-          <PetSprite species={species} stage={stage} frame={sleeping ? 1 : (tick % 2) as 0 | 1} closed={tick % 8 === 0} sleep={sleeping} cheer={cheer} cracked={stage === 'egg' && pet.xp > 0} flip={flip} className={cn(cheer && 'pet-hop')} />
+          <PetSprite species={species} stage={stage} frame={sleeping ? 1 : (tick % 2) as 0 | 1} closed={tick % 8 === 0} sleep={sleeping} cheer={cheer} cracked={stage === 'egg' && pet.xp > 0} flip={flip} />
         </button>
       </div>
     </div>

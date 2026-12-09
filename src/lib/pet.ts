@@ -39,6 +39,12 @@ export const xpGain = (before: number, after: number) => (after - before > PET.m
 /** Milliseconds until the next task message (random, 15 to 25 minutes). `r` is a 0..1 random number. */
 export const nudgeDelay = (r: number) => Math.round((PET.nudgeMin + r * (PET.nudgeMax - PET.nudgeMin)) * 60_000)
 
+/** A random spot anywhere in the window for the whole-screen walk (`r1`, `r2` are 0..1 randoms). The sprite has 16 px of empty room in its box, so with a margin of -8 it can nearly touch the edges. A window smaller than the box pins to the corner. */
+export const roamTarget = (w: number, h: number, box: number, r1: number, r2: number, m = -8) => ({
+  x: m + r1 * Math.max(0, w - box - 2 * m),
+  y: m + r2 * Math.max(0, h - box - 2 * m),
+})
+
 export type Line = { text: string; vars?: Record<string, string | number>; taskId?: string }
 
 const workday = (day: string, work: number[], holidays: string[]) => work.includes(parseISO(day).getDay()) && !holidays.includes(day)

@@ -74,6 +74,11 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v82
+- The pet roams the whole window (`roamTarget` in `lib/pet.ts`, margin -8 so the sprite nearly touches every edge) instead of the bottom half or a patch around where it was dragged; a dragged spot only sets where it starts next time. Speed 40 px/s.
+- Pixel ground shadow (`shadow()` in `lib/petSprites.ts`): two dithered rows at 28% ink, one empty row below the feet, wider for bigger forms. `PetSprite` is now two stacked SVGs: a static shadow layer (squashes and fades during the hop) under the body layer (bob, hop, page-colour halo).
+- The pet and its shadow follow Settings > Opacity through `opacity: max(var(--panel-a, 1), 0.5)` on the sprite, so there is no extra state and it never fades below half. The bubble and menu use `panel-raised backdrop-blur-sm` like the clock, so they follow the same setting with the text kept opaque.
+
 ## v81
 - Pixel pet (desktop only, `components/Pet.tsx`, logic in `lib/pet.ts`, art in `lib/petSprites.ts`, drawn by code as inline SVG so there are no image files). A hollow monochrome outline in the text colour with a thin page-colour halo, 2-frame animation at 2 fps, six species (slime, cat, bird, bunny, frog, ghost; picked from a stored random `seed`) and four stages (egg, baby at 3 finished tasks, child at 15, adult at 40; all numbers in `PET`).
 - State lives in `settings.pet` (`on, seed, xp, x, y, seen`), cleaned by `cleanPet` on every load and sync. A store subscription adds the rise in done tasks to `xp`; a jump bigger than 3 (file import) and any change that also replaces the pet (a load or another tab) count for nothing, and `xp` never goes down. Everyone starts from an egg.

@@ -117,3 +117,11 @@ export function pixels(rows: string[], o: { frame?: 0 | 1; closed?: boolean } = 
   }))
   return out
 }
+
+/** The pixel ground shadow: two dithered rows under the feet (rows 16 and 17, one empty row below the feet so it reads as floating), wider for bigger forms. It never moves with the body. */
+const HALF = { egg: 3, baby: 3, child: 4, adult: 6 } as const
+export function shadow(stage: Stage): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = []
+  for (const [y, hw] of [[16, HALF[stage]], [17, HALF[stage] - 1]] as const) for (let x = SIZE / 2 - hw; x < SIZE / 2 + hw; x++) if ((x + y) % 2 === 0) out.push({ x, y })
+  return out
+}

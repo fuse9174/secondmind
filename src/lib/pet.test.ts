@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { migrateState } from './migrate'
-import { cleanPet, DEFAULT_PET, nextStage, nudgeDelay, PET, petLines, speciesOf, stageOf, xpGain } from './pet'
-import { pixels, sprite, SIZE, SPECIES, type Stage } from './petSprites'
+import { cleanPet, DEFAULT_PET, nextStage, nudgeDelay, PET, petLines, roamTarget, speciesOf, stageOf, xpGain } from './pet'
+import { pixels, shadow, sprite, SIZE, SPECIES, type Stage } from './petSprites'
 import { normalizeTask } from './tasks'
 import { useStore } from '../store'
 
@@ -33,6 +33,19 @@ describe('pet growth', () => {
   it('the next message comes in 15 to 25 minutes', () => {
     expect(nudgeDelay(0)).toBe(15 * 60_000)
     expect(nudgeDelay(1)).toBe(25 * 60_000)
+  })
+})
+
+describe('roaming', () => {
+  it('reaches every corner of the window and never leaves it', () => {
+    const box = 96, w = 1400, h = 900
+    const c = [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]].map(([a, b]) => roamTarget(w, h, box, a, b))
+    expect(c[0]).toEqual({ x: -8, y: -8 })
+    expect(c[3]).toEqual({ x: w - box + 8, y: h - box + 8 })
+    for (const p of c) { expect(p.x).toBeGreaterThanOrEqual(-8); expect(p.x + box).toBeLessThanOrEqual(w + 8); expect(p.y).toBeGreaterThanOrEqual(-8); expect(p.y + box).toBeLessThanOrEqual(h + 8) }
+  })
+  it('a window smaller than the pet pins it to the corner', () => {
+    expect(roamTarget(50, 50, 96, 0.7, 0.7)).toEqual({ x: -8, y: -8 })
   })
 })
 
@@ -73,6 +86,15 @@ describe('sprites', () => {
   })
   it('the bob and the blink never push a pixel off the grid', () => {
     for (const sp of SPECIES) for (const st of stages) expect(Math.max(...pixels(sprite(sp, st), { frame: 1 }).map((p) => p.y))).toBeLessThan(SIZE)
+  })
+  it('the shadow sits below every body pixel and inside the view box', () => {
+    for (const sp of SPECIES) for (const st of stages) {
+      const sh = shadow(st), feet = Math.max(...pixels(sprite(sp, st), { frame: 1 }).map((p) => p.y))
+      expect(sh.length).toBeGreaterThan(4)
+      expect(Math.min(...sh.map((p) => p.y))).toBeGreaterThan(feet)
+      expect(sh.every((p) => p.x >= 0 && p.x < SIZE && p.y < SIZE + 4)).toBe(true)
+    }
+    expect(shadow('adult').length).toBeGreaterThan(shadow('baby').length)
   })
   it('closed eyes remove the eye pixels', () => {
     const g = sprite('cat', 'adult')
