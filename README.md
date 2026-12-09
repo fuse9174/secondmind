@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v79
+- Timeline card titles: the sticky title wrapper is capped at `70vw` instead of 18rem, so a title fills the bar and only truncates with an ellipsis at the bar end (it still slides with the scroll).
+
 ## v78
 - The breathing orb takes its colour from `--glow-tint`, the same variable the page glow uses (`--primary` in light mode, `--q2-dot` in dark mode), so the two always match.
 

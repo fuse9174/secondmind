@@ -161,7 +161,7 @@ function CardView({ c, left, width, top, now, onOpen, showProject, flow }: { c: 
       {/* the ring and title stick to the left edge while the card's start is scrolled out of view */}
       {/* sticky stays inside this wrapper, so the title can never slide under the avatars */}
       <span className="flex min-w-0 flex-1">
-        <span className="sticky left-8 z-[1] flex min-w-0 max-w-72 items-center gap-3">
+        <span className="sticky left-8 z-[1] flex min-w-0 max-w-[70vw] items-center gap-3">
           <Ring status={k.status} pct={pct} />
           {width >= 90 && (
             <span className="min-w-0">
