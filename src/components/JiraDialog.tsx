@@ -29,7 +29,7 @@ export function JiraDialog({ open, onClose }: { open: boolean; onClose: () => vo
     setBusy(true); setErr('')
     try {
       const r = await fetchJira(c, jql)
-      setPlan({ ...planImport(tasks, r.issues, r.site), found: r.issues.length }); setOff(new Set())
+      setPlan({ ...planImport(tasks, r.issues, r.site, c.map), found: r.issues.length }); setOff(new Set())
     } catch (e) { setErr((e as Error).message) }
     setBusy(false)
   }

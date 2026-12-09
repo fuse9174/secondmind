@@ -26,3 +26,16 @@ export function groupByTeam(people: Person[]): { team: string; people: Person[] 
   const rest = people.filter((p) => !p.cfg?.team)
   return [...teams.map((team) => ({ team, people: people.filter((p) => p.cfg?.team === team) })), ...(rest.length ? [{ team: '', people: rest }] : [])]
 }
+
+/** Pinned names in display order: Me first, then favourites by their pin order. */
+export const pinnedOf = (contacts: Record<string, Contact>): string[] =>
+  Object.entries(contacts).filter(([, c]) => c.me || c.pin !== undefined).sort(([a, x], [b, y]) => Number(!!y.me) - Number(!!x.me) || (x.pin ?? 0) - (y.pin ?? 0) || a.localeCompare(b)).map(([n]) => n)
+
+export const meOf = (contacts: Record<string, Contact>): string => Object.entries(contacts).find(([, c]) => c.me)?.[0] ?? ''
+
+/** Every name a people field can take: Me, pinned, then everyone else A-Z. The one list all pickers share. */
+export function peopleOptions(tasks: Task[], contacts: Record<string, Contact>): string[] {
+  const top = pinnedOf(contacts)
+  const rest = [...new Set([...Object.keys(contacts), ...tasks.flatMap((t) => [t.stakeholder, t.approver, t.assignee])].map((n) => n.trim()).filter(Boolean))].filter((n) => !top.includes(n)).sort((a, b) => a.localeCompare(b))
+  return [...top, ...rest]
+}

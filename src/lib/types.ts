@@ -31,11 +31,15 @@ export type Phase = { id: string; name: string; start: string; end: string } // 
 export type ReleaseConfig = { deployDate: string; phases: Phase[]; approvals: { id: string; label: string; done: boolean }[]; rollback: string; go: '' | 'go' | 'nogo'; closedAt: string }
 
 export type ProjectConfig = { color: string; description: string; status: 'planned' | 'active' | 'done'; release: string; pinned?: boolean }
-export type DocType = 'spec' | 'design' | 'pr' | 'meeting' | 'other'
-export const DOC_TYPES: { id: DocType; label: string }[] = [{ id: 'spec', label: 'Spec' }, { id: 'design', label: 'Design' }, { id: 'pr', label: 'Pull request' }, { id: 'meeting', label: 'Meeting notes' }, { id: 'other', label: 'Other' }]
+/** A doc type is a label that groups and filters links; the list is editable in the Docs page and stored with the data. */
+export type DocType = string
+export type DocTypeDef = { id: DocType; label: string; color: string }
+export const OTHER_TYPE = 'other'
+export const DOC_TYPES: DocTypeDef[] = [{ id: 'spec', label: 'Spec', color: '#3b82f6' }, { id: 'design', label: 'Design', color: '#8b5cf6' }, { id: 'pr', label: 'Pull request', color: '#10a37f' }, { id: 'meeting', label: 'Meeting notes', color: '#e8a317' }, { id: OTHER_TYPE, label: 'Other', color: '#64748b' }]
 /** Extra facts about a URL (stored apart from the tasks, keyed by the URL); the app keeps links only, never files. */
 export type Doc = { title: string; type: DocType; project: string; pinned: boolean; addedAt: string }
-export type Contact = { role: string; team: string; email: string; phone: string }
+/** pin = order among favourites (absent = not pinned); me = the person using the app */
+export type Contact = { role: string; team: string; email: string; phone: string; pin?: number; me?: boolean }
 export type ChangeKind = 'contact' | 'task' | 'project' | 'release' | 'break' | 'data'
 export type ChangeEntry = { id: string; at: string; kind: ChangeKind; text: string; taskId?: string }
 

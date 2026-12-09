@@ -1,4 +1,4 @@
-import { Check, Copy, Pencil, Pin, PinOff, Plus } from 'lucide-react'
+import { Check, Copy, Pencil, Pin, PinOff, Plus, Settings2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -6,12 +6,13 @@ import { Combobox } from '@/components/ui/combobox'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { docRows, groupDocs, type DocGroup, type DocRow } from '@/lib/docs'
+import { docRows, groupDocs, typeOf, type DocGroup, type DocRow } from '@/lib/docs'
 import { useT } from '@/lib/i18n'
-import { DOC_TYPES, type DocType, type Task } from '@/lib/types'
+import { OTHER_TYPE, type Task } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useStore, useVisible } from '@/store'
 import { Count } from './Count'
+import { DocTypesDialog } from './DocTypesDialog'
 import { LINKS, safe } from './linkKinds'
 
 const shown = (u: string) => u.replace(/^https?:\/\//i, '').replace(/\/$/, '')
@@ -19,13 +20,14 @@ const GROUPS: [DocGroup, string][] = [['project', 'Project'], ['type', 'Type'], 
 const chip = 'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
 
 /** Add a doc, or edit the details of one (the URL itself never changes). */
-function DocDialog({ row, project, onClose }: { row?: DocRow; project: string; onClose: () => void }) {
+function DocDialog({ row, project, type: first, onClose }: { row?: DocRow; project: string; type: string; onClose: () => void }) {
   const t = useT()
-  const { docs, projects, tasks, saveDoc, removeDoc } = useStore()
+  const { docs, projects, tasks, docTypes, saveDoc, removeDoc } = useStore()
+  const [manage, setManage] = useState(false)
   const cur = row?.doc
   const [url, setUrl] = useState(row?.url ?? '')
   const [title, setTitle] = useState(cur?.title ?? '')
-  const [type, setType] = useState<DocType>(cur?.type ?? 'other')
+  const [type, setType] = useState(cur ? typeOf(docTypes, cur.type).id : first)
   const [proj, setProj] = useState(cur?.project ?? row?.project ?? project)
   const names = useMemo(() => [...new Set([...Object.keys(projects), ...tasks.map((x) => x.project)].filter(Boolean))].sort(), [projects, tasks])
   const u = url.trim()
@@ -43,15 +45,17 @@ function DocDialog({ row, project, onClose }: { row?: DocRow; project: string; o
           <Field label={t('Title')} htmlFor="doc-title"><Input id="doc-title" autoFocus={!!row} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={u ? shown(u) : ''} /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label={t('Type')}>
-              <Select value={type} onValueChange={(v) => setType(v as DocType)}><SelectTrigger className="w-full" aria-label={t('Type')}><SelectValue /></SelectTrigger><SelectContent>{DOC_TYPES.map((x) => <SelectItem key={x.id} value={x.id}>{t(x.label)}</SelectItem>)}</SelectContent></Select></Field>
+              <Select value={type} onValueChange={setType}><SelectTrigger className="w-full" aria-label={t('Type')}><SelectValue /></SelectTrigger><SelectContent>{docTypes.map((x) => <SelectItem key={x.id} value={x.id}>{t(x.label)}</SelectItem>)}</SelectContent></Select></Field>
             <Field label={t('Project')} htmlFor="doc-proj"><Combobox id="doc-proj" value={proj} options={names} onChange={setProj} placeholder={t('None')} /></Field>
           </div>
+          <p className="-mt-1 text-xs text-muted-foreground">{t('Type groups and filters your docs.')} <button type="button" className="underline underline-offset-4 hover:text-foreground" onClick={() => setManage(true)}>{t('Manage types')}</button></p>
           <DialogFooter className="items-center sm:justify-between">
             {cur ? <Button type="button" variant="ghost" className="text-destructive" onClick={() => { removeDoc(row!.url); onClose() }}>{t('Remove details')}</Button> : <span />}
             <div className="flex gap-2"><Button type="button" variant="ghost" className="rounded-xl" onClick={onClose}>{t('Cancel')}</Button><Button type="submit" className="rounded-xl bg-foreground text-background hover:bg-foreground/90">{t('Save')}</Button></div>
           </DialogFooter>
         </form>
       </DialogContent>
+      {manage && <DocTypesDialog onClose={() => setManage(false)} />}
     </Dialog>
   )
 }
@@ -63,13 +67,18 @@ export function Docs({ onOpen, project }: { onOpen: (t: Task) => void; project?:
   const docs = useStore((s) => s.docs)
   const projects = useStore((s) => s.projects)
   const saveDoc = useStore((s) => s.saveDoc)
+  const docTypes = useStore((s) => s.docTypes)
+  const [tf, setTf] = useState('')
+  const [manage, setManage] = useState(false)
   const [by, setBy] = useState<DocGroup>(project === undefined ? 'project' : 'type')
   const [dlg, setDlg] = useState<{ row?: DocRow } | null>(null)
   const [copied, setCopied] = useState('')
-  const rows = useMemo(() => docRows(all, docs, project), [all, docs, project])
-  const groups = useMemo(() => groupDocs(rows, by), [rows, by])
+  const every = useMemo(() => docRows(all, docs, project), [all, docs, project])
+  const rows = useMemo(() => (tf ? every.filter((r) => r.doc && typeOf(docTypes, r.doc.type).id === tf) : every), [every, tf, docTypes])
+  const groups = useMemo(() => groupDocs(rows, by, docTypes), [rows, by, docTypes])
+  const counts = useMemo(() => { const m: Record<string, number> = {}; for (const r of every) if (r.doc) { const k = typeOf(docTypes, r.doc.type).id; m[k] = (m[k] ?? 0) + 1 } return m }, [every, docTypes])
   const copy = (url: string) => { navigator.clipboard?.writeText(url); setCopied(url); setTimeout(() => setCopied(''), 1200) }
-  const pin = (r: DocRow) => saveDoc(r.url, { title: r.doc?.title ?? '', type: r.doc?.type ?? 'other', project: r.doc?.project ?? r.project, pinned: !r.doc?.pinned, addedAt: r.doc?.addedAt || new Date().toISOString() })
+  const pin = (r: DocRow) => saveDoc(r.url, { title: r.doc?.title ?? '', type: r.doc?.type ?? OTHER_TYPE, project: r.doc?.project ?? r.project, pinned: !r.doc?.pinned, addedAt: r.doc?.addedAt || new Date().toISOString() })
   const icon = 'grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none'
   return (
     <section className="grid grid-cols-[minmax(0,1fr)] gap-5">
@@ -79,6 +88,11 @@ export function Docs({ onOpen, project }: { onOpen: (t: Task) => void; project?:
           <span className="text-muted-foreground">{t('Group by')}</span>
           {GROUPS.map(([k, l]) => <button key={k} role="radio" aria-checked={by === k} onClick={() => setBy(k)} className={cn(chip, by === k ? 'bg-foreground text-background hover:bg-foreground' : 'text-muted-foreground')}>{t(l)}</button>)}
         </div>
+      </div>
+      <div role="group" aria-label={t('Type')} className="-mt-1 flex flex-wrap items-center gap-2 text-sm">
+        <button aria-pressed={!tf} onClick={() => setTf('')} className={cn(chip, !tf ? 'bg-foreground text-background hover:bg-foreground' : 'text-muted-foreground')}>{t('All')}<Count n={every.length} /></button>
+        {docTypes.filter((x) => counts[x.id] || tf === x.id).map((x) => <button key={x.id} aria-pressed={tf === x.id} onClick={() => setTf(tf === x.id ? '' : x.id)} className={cn(chip, tf === x.id ? 'bg-foreground text-background hover:bg-foreground' : 'text-muted-foreground')}><span className="size-2 rounded-full" style={{ background: x.color }} />{t(x.label)}<Count n={counts[x.id] ?? 0} /></button>)}
+        <button onClick={() => setManage(true)} className={cn(chip, 'text-muted-foreground')}><Settings2 className="size-4" />{t('Manage types')}</button>
       </div>
       <p className="-mt-3 text-xs text-muted-foreground">{t('The app keeps links only. Keep files in your own drive and add their URL here.')}</p>
       {rows.length === 0 && <p className="text-sm text-muted-foreground">{t('No docs yet. Add one, or put URLs under Links when you edit a task.')}</p>}
@@ -98,7 +112,7 @@ export function Docs({ onOpen, project }: { onOpen: (t: Task) => void; project?:
                     {safe(r.url) ? <a href={r.url} target="_blank" rel="noreferrer" className="block truncate underline underline-offset-4">{r.doc?.title || shown(r.url)}</a> : <span className="block truncate">{r.doc?.title || r.url}</span>}
                     {r.doc?.title && <span className="block truncate font-mono text-xs text-muted-foreground">{shown(r.url)}</span>}
                   </div>
-                  {r.doc && <span className="rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">{t(DOC_TYPES.find((x) => x.id === r.doc!.type)!.label)}</span>}
+                  {r.doc && (() => { const ty = typeOf(docTypes, r.doc.type); return <span className="inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground"><span className="size-2 rounded-full" style={{ background: ty.color }} />{t(ty.label)}</span> })()}
                   {by !== 'project' && r.project && <span className="text-xs text-muted-foreground">{r.project}</span>}
                   <div className="flex flex-wrap gap-1.5">
                     {r.tasks.map((x) => (
@@ -116,7 +130,8 @@ export function Docs({ onOpen, project }: { onOpen: (t: Task) => void; project?:
           </ul>
         </div>
       ))}
-      {dlg && <DocDialog key={dlg.row?.url ?? 'new'} row={dlg.row} project={project ?? ''} onClose={() => setDlg(null)} />}
+      {dlg && <DocDialog key={dlg.row?.url ?? 'new'} row={dlg.row} project={project ?? ''} type={tf || OTHER_TYPE} onClose={() => setDlg(null)} />}
+      {manage && <DocTypesDialog onClose={() => setManage(false)} />}
     </section>
   )
 }

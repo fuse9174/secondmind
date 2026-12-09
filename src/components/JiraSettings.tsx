@@ -6,6 +6,7 @@ import { Section } from '@/components/ui/section'
 import { testJira } from '@/lib/jiraApi'
 import { useT } from '@/lib/i18n'
 import { useStore } from '@/store'
+import { JiraMapping } from './JiraMapping'
 
 /** Jira Cloud connection (site, email, API token), kept in this browser only and never part of a backup. */
 export function JiraSettings({ onImport }: { onImport: () => void }) {
@@ -35,6 +36,7 @@ export function JiraSettings({ onImport }: { onImport: () => void }) {
         <Button type="button" variant="outline" size="sm" className="h-8 min-w-fit flex-1 rounded-lg" disabled={!ready || busy} onClick={test}><Plug />{t('Test connection')}</Button>
         <Button type="button" size="sm" className="h-8 min-w-fit flex-1 rounded-lg bg-foreground text-background hover:bg-foreground/90" disabled={!ready} onClick={onImport}>{t('Import from Jira')}</Button>
       </div>
+      <JiraMapping />
       {msg && <p role="status" className={msg.ok ? 'text-xs text-emerald-600 dark:text-emerald-400' : 'text-xs text-destructive'}>{msg.text}</p>}
     </Section>
   )

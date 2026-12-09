@@ -144,7 +144,7 @@ export default function App() {
       const data = Array.isArray(raw) ? raw : raw?.tasks // older backups are a bare task list
       if (!Array.isArray(data) || !data.every((t) => t && typeof t.id === 'string' && typeof t.title === 'string')) throw 0
       const m = migrateState({ tasks: data, ...(Array.isArray(raw) ? {} : { releases: raw.releases, projects: raw.projects, contacts: raw.contacts, docs: raw.docs }) })
-      if (confirm(`Replace ${tasks.length} current tasks with ${data.length} imported?`)) replaceAll(m.tasks, { releases: m.releases, projects: m.projects, contacts: m.contacts, docs: m.docs })
+      if (confirm(`Replace ${tasks.length} current tasks with ${data.length} imported?`)) replaceAll(m.tasks, { releases: m.releases, projects: m.projects, contacts: m.contacts, docs: m.docs, docTypes: m.docTypes })
     } catch {
       alert('Not a valid tasks.json')
     }

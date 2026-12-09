@@ -1,22 +1,26 @@
 import { blankProject, PALETTE } from './projects'
+import type { JiraMap } from './jira'
 import { normalizeTask } from './tasks'
-import { DOC_TYPES, type ChangeEntry, type Contact, type Doc, type ProjectConfig, type ReleaseConfig, type Task } from './types'
+import { DOC_TYPES, OTHER_TYPE, type ChangeEntry, type Contact, type Doc, type DocTypeDef, type ProjectConfig, type ReleaseConfig, type Task } from './types'
 import { tpl, type Template } from './templates'
 const EMPTY_FILTER = { project: '', env: '', tag: '', release: '', assignee: '', q: '' } // same as EMPTY in store.ts (not imported: store imports this file)
 import { DEFAULT_TASKS_UI, normalizeDisplay, normalizeTable, TASK_TABS, type Display, type SavedView, type TableLayout, type TasksUi } from './views'
 import { normalizeDash } from './dashboard'
 
-export type Settings = { urgentDays: number; staleDays: number; lang: 'en' | 'th'; mapOpacity: number; lastBackup: string; notify: boolean; notified: string[]; autoBackup: boolean; jira?: { site: string; email: string; token: string }; awake?: boolean; sidebarMin?: boolean; projectsOpen?: boolean; releasesOpen?: boolean; viewsOpen?: boolean; clock: { x: number; y: number; min: boolean; hidden: boolean } }
+export type Settings = { urgentDays: number; staleDays: number; lang: 'en' | 'th'; mapOpacity: number; lastBackup: string; notify: boolean; notified: string[]; autoBackup: boolean; jira?: { site: string; email: string; token: string; map?: Partial<JiraMap> }; awake?: boolean; sidebarMin?: boolean; projectsOpen?: boolean; releasesOpen?: boolean; viewsOpen?: boolean; clock: { x: number; y: number; min: boolean; hidden: boolean } }
 export const DEFAULT_SETTINGS: Settings = { urgentDays: 3, staleDays: 7, lang: 'en', mapOpacity: 0.8, lastBackup: '', notify: false, notified: [], autoBackup: false, clock: { x: -1, y: -1, min: false, hidden: false } }
 const OLD_TEMPLATES: Record<string, string> = { analysis: 'Feature analysis', uat: 'UAT support', incident: 'Incident review', followup: 'Meeting follow-up' }
 const OLD_APPROVALS = 'Product owner|QA sign-off|Security'
 
-type Raw = Record<string, unknown> & { tasks?: Record<string, unknown>[]; settings?: object; releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact>; templates?: Template[]; display?: Partial<Display>; table?: Partial<TableLayout>; pinnedReleases?: unknown[]; views?: Partial<SavedView>[]; tasksUi?: Partial<TasksUi>; journal?: Record<string, unknown>; changelog?: ChangeEntry[]; docs?: Record<string, Partial<Doc>> }
+type Raw = Record<string, unknown> & { tasks?: Record<string, unknown>[]; settings?: object; releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact>; templates?: Template[]; display?: Partial<Display>; table?: Partial<TableLayout>; pinnedReleases?: unknown[]; views?: Partial<SavedView>[]; tasksUi?: Partial<TasksUi>; journal?: Record<string, unknown>; changelog?: ChangeEntry[]; docs?: Record<string, Partial<Doc>>; docTypes?: Partial<DocTypeDef>[] }
 
 /** Brings stored state (any older version) up to date: release moves from tasks to projects, preset templates and sign-offs go away. */
 export function migrateState(raw: unknown) {
   const s = (raw ?? {}) as Raw
   const rawTasks = s.tasks ?? []
+  // doc types: keep valid stored ones, always keep Other so a doc has somewhere to fall back to
+  const stored = (s.docTypes ?? []).filter((x): x is DocTypeDef => !!x && typeof x.id === 'string' && typeof x.label === 'string' && x.id !== '')
+  const docTypes: DocTypeDef[] = stored.length ? [...stored.map((x) => ({ id: x.id, label: x.label, color: x.color || '#64748b' })), ...(stored.some((x) => x.id === OTHER_TYPE) ? [] : DOC_TYPES.slice(-1))] : DOC_TYPES
   // owner, start and end are gone: a project's dates come from its tasks
   const projects: Record<string, ProjectConfig> = Object.fromEntries(Object.entries(s.projects ?? {}).map(([k, { color, description, status, release, pinned }]) => [k, { color, description, status, release, ...(pinned && { pinned: true }) }]))
   for (const t of rawTasks) {
@@ -40,6 +44,7 @@ export function migrateState(raw: unknown) {
     journal: Object.fromEntries(Object.entries(s.journal ?? {}).filter(([, v]) => typeof v === 'string' && v.trim())),
     notes: s.notes ?? [], notesSeenAt: s.notesSeenAt ?? '',
     changelog: s.changelog ?? [],
-    docs: Object.fromEntries(Object.entries(s.docs ?? {}).map(([url, d]) => [url, { title: d.title ?? '', type: DOC_TYPES.some((x) => x.id === d.type) ? d.type : 'other', project: d.project ?? '', pinned: !!d.pinned, addedAt: d.addedAt ?? '' }])),
-  } as { tasks: Task[]; settings: Settings; dash: ReturnType<typeof normalizeDash>; releases: Record<string, ReleaseConfig>; projects: Record<string, ProjectConfig>; contacts: Record<string, Contact>; templates: Template[]; display: Display; table: TableLayout; pinnedReleases: string[]; views: SavedView[]; tasksUi: TasksUi; journal: Record<string, string>; notes: unknown[]; notesSeenAt: string; changelog: ChangeEntry[]; docs: Record<string, Doc> }
+    docTypes,
+    docs: Object.fromEntries(Object.entries(s.docs ?? {}).map(([url, d]) => [url, { title: d.title ?? '', type: docTypes.some((x) => x.id === d.type) ? d.type! : OTHER_TYPE, project: d.project ?? '', pinned: !!d.pinned, addedAt: d.addedAt ?? '' }])),
+  } as { tasks: Task[]; settings: Settings; dash: ReturnType<typeof normalizeDash>; releases: Record<string, ReleaseConfig>; projects: Record<string, ProjectConfig>; contacts: Record<string, Contact>; templates: Template[]; display: Display; table: TableLayout; pinnedReleases: string[]; views: SavedView[]; tasksUi: TasksUi; journal: Record<string, string>; notes: unknown[]; notesSeenAt: string; changelog: ChangeEntry[]; docs: Record<string, Doc>; docTypes: DocTypeDef[] }
 }

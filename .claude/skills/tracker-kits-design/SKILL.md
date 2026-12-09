@@ -166,6 +166,11 @@ Order: period switch; delivery card (one main chart, two series with legend and 
 ## Docs list (v38)
 One bordered card per group (Pinned first), rows `divide-y`: app icon, title with the short URL under it, type pill, task chips, then 32px icon buttons Pin / Edit / Copy. Links only; say so once in a muted line under the toolbar.
 
+Doc **types** are an editable list (label + colour dot, stored with the data, Other undeletable); the Docs page filters by them with chips and a Manage types dialog.
+
+## People pickers (v66)
+Every people field uses one ordered list: Me, then pinned people in their set order, then everyone else A-Z. Pinned rows show a small pin and are never dropped by the six-row limit. New tasks default the assignee to Me.
+
 ## Quick add anatomy (v39)
 Smart text box (chips drawn behind a transparent textarea: both layers share one wrapping recipe, size the textarea in JS, never `field-sizing`), then a row of 32px property chips that show the current line's value and open a small picker, a collapsed cheatsheet with keycaps, a compact preview (one row per task, neutral chips), and a footer with the `Ctrl Enter` hint. Token colours use theme variables: accent = project, amber = dates, destructive = priority, muted = the rest.
 

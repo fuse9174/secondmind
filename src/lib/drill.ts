@@ -1,5 +1,5 @@
 import { addDays, format, parseISO, startOfWeek } from 'date-fns'
-import { bucketByDue, isBlocked, isUrgent, quadrantOf } from './tasks'
+import { bucketByDue, doneIn, isBlocked, isUrgent, openAt, overdueAt, quadrantOf } from './tasks'
 import type { Task } from './types'
 
 export type DrillCtx = { today: string; urgentDays: number }
@@ -10,7 +10,7 @@ const within = (iso: string, w: { from: string; to: string }) => !!iso && iso.sl
 
 /**
  * The tasks behind a dashboard number. Keys: open, overdue, today, inprogress, waiting, blocked, urgent,
- * doneWeek, q:<q1..q4>, due:<yyyy-MM-dd>, project:<name>, env:<name>, tag:<name>, created:<weekStart>, done:<weekStart>,
+ * doneWeek, q:<q1..q4>, due:<yyyy-MM-dd>, project:<name>, env:<name>, tag:<name>, created:<weekStart>, done:<weekStart>, openat:<date>, overdueat:<date> (end-of-week balances),
  * One place for these rules, so a count and its list cannot disagree.
  */
 export function drill(key: string, tasks: Task[], { today, urgentDays }: DrillCtx): Task[] {
@@ -30,7 +30,9 @@ export function drill(key: string, tasks: Task[], { today, urgentDays }: DrillCt
     case 'env': return tasks.filter((t) => t.env === arg)
     case 'tag': return tasks.filter((t) => t.tags.includes(arg))
     case 'created': return tasks.filter((t) => within(t.createdAt, weekOf(arg)))
-    case 'done': return tasks.filter((t) => t.status === 'done' && within(t.finishedAt, weekOf(arg)))
+    case 'done': return tasks.filter((t) => doneIn(t, weekOf(arg).from, weekOf(arg).to))
+    case 'openat': return tasks.filter((t) => openAt(t, arg))
+    case 'overdueat': return tasks.filter((t) => overdueAt(t, arg))
     default: return []
   }
 }

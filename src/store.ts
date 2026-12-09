@@ -9,7 +9,8 @@ import { releaseOf } from '@/lib/projects'
 import { TEMPLATES, type Template } from '@/lib/templates'
 import { DEFAULT_DISPLAY, DEFAULT_TABLE, DEFAULT_TASKS_UI, type Display, type TableLayout, type SavedView, type TasksUi } from '@/lib/views'
 import { DEFAULT_DASH, type Dash } from '@/lib/dashboard'
-import type { ChangeEntry, ChangeKind, Contact, Doc, LogKind, ProjectConfig, ReleaseConfig, Status, Task } from '@/lib/types'
+import { blankContact } from '@/lib/contacts'
+import { DOC_TYPES, type ChangeEntry, type ChangeKind, type Contact, type Doc, type DocTypeDef, type LogKind, type ProjectConfig, type ReleaseConfig, type Status, type Task } from '@/lib/types'
 
 export type Filter = { project: string; env: string; tag: string; release: string; assignee: string; q: string } // '' = all / no search
 export type Note = { id: string; at: string; text: string; taskId?: string }
@@ -42,7 +43,9 @@ type S = {
   projects: Record<string, ProjectConfig>
   contacts: Record<string, Contact>
   docs: Record<string, Doc>
+  docTypes: DocTypeDef[]
   saveDoc: (url: string, d: Doc) => void
+  saveDocTypes: (types: DocTypeDef[]) => void
   removeDoc: (url: string) => void
   changelog: ChangeEntry[]
   templates: Template[]
@@ -83,6 +86,9 @@ type S = {
   saveContact: (name: string, c: Contact) => void
   renameContact: (from: string, to: string) => void
   removeContact: (name: string) => void
+  togglePin: (name: string) => void
+  setMe: (name: string) => void
+  reorderPins: (names: string[]) => void
   patchMany: (ids: string[], p: Partial<Task> | ((t: Task) => Partial<Task>), label: string) => void
   deleteMany: (ids: string[]) => void
   logChange: (kind: ChangeKind, text: string, taskId?: string) => void
@@ -104,7 +110,7 @@ type S = {
   clearNotes: () => void
   remove: (id: string) => void
   setFilter: (f: Partial<Filter>) => void
-  replaceAll: (t: Task[], extra?: { releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact>; docs?: Record<string, Doc> }) => void
+  replaceAll: (t: Task[], extra?: { releases?: Record<string, ReleaseConfig>; projects?: Record<string, ProjectConfig>; contacts?: Record<string, Contact>; docs?: Record<string, Doc>; docTypes?: DocTypeDef[] }) => void
   importJira: (rows: Row[]) => void
   reset: () => void
 }
@@ -121,6 +127,8 @@ export const useStore = create<S>()(
       projects: {},
       contacts: {},
       docs: {},
+      docTypes: DOC_TYPES,
+      saveDocTypes: (docTypes) => set((s) => ({ docTypes, changelog: [...s.changelog, entry('data', 'Doc types updated')].slice(-CAP) })),
       saveDoc: (url, d) => set((s) => ({ docs: { ...s.docs, [url]: d }, changelog: [...s.changelog, entry('data', `Doc ${s.docs[url] ? 'updated' : 'added'}: ${d.title || url}`)].slice(-CAP) })),
       removeDoc: (url) => set((s) => { const { [url]: gone, ...rest } = s.docs; return { docs: rest, changelog: [...s.changelog, entry('data', `Doc removed: ${gone?.title || url}`)].slice(-CAP) } }),
       changelog: [],
@@ -193,6 +201,16 @@ export const useStore = create<S>()(
           return { contacts: cfg ? { ...rest, [to]: cfg } : rest, tasks: s.tasks.map((t) => ({ ...t, assignee: swap(t.assignee), stakeholder: swap(t.stakeholder), approver: swap(t.approver) })), changelog: [...s.changelog, entry('contact', `Contact renamed: ${from} → ${to}`)].slice(-CAP) }
         }),
       removeContact: (name) => set((s) => { const { [name]: _, ...rest } = s.contacts; return { contacts: rest, changelog: [...s.changelog, entry('contact', `Contact ${name}: details removed`)].slice(-CAP) } }),
+      togglePin: (name) => set((s) => {
+        const { pin, ...c } = s.contacts[name] ?? blankContact()
+        const next = pin === undefined ? { ...c, pin: Math.max(-1, ...Object.values(s.contacts).map((x) => x.pin ?? -1)) + 1 } : c
+        return { contacts: { ...s.contacts, [name]: next }, changelog: [...s.changelog, entry('contact', `Contact ${name}: ${pin === undefined ? 'pinned' : 'unpinned'}`)].slice(-CAP) }
+      }),
+      setMe: (name) => set((s) => ({
+        contacts: Object.fromEntries([...Object.entries(s.contacts).map(([n, { me: _, ...c }]) => [n, c] as const), ...(name ? [[name, { ...(s.contacts[name] ?? blankContact()), me: true }] as const] : [])]),
+        changelog: [...s.changelog, entry('contact', name ? `Contact ${name}: set as me` : 'Contact: me cleared')].slice(-CAP),
+      })),
+      reorderPins: (names) => set((s) => ({ contacts: Object.fromEntries(Object.entries(s.contacts).map(([n, c]) => [n, names.includes(n) ? { ...c, pin: names.indexOf(n) } : c])) })),
       patchMany: (ids, p, label) =>
         set((s) => {
           const set = new Set(ids)
@@ -260,16 +278,16 @@ export const useStore = create<S>()(
         const added = rows.filter((r) => !r.existing).length
         return undoable(s, done(s, next, [note(`Imported from Jira: ${added} new, ${rows.length - added} updated`)]))
       }),
-      replaceAll: (tasks, extra) => set((s) => { const d = undoable(s, done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)])); return { ...d, ...(extra?.releases && { releases: extra.releases }), ...(extra?.projects && { projects: extra.projects }), ...(extra?.contacts && { contacts: extra.contacts }), ...(extra?.docs && { docs: extra.docs }) } }),
+      replaceAll: (tasks, extra) => set((s) => { const d = undoable(s, done(s, tasks, [note(`Imported ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`)])); return { ...d, ...(extra?.releases && { releases: extra.releases }), ...(extra?.projects && { projects: extra.projects }), ...(extra?.contacts && { contacts: extra.contacts }), ...(extra?.docs && { docs: extra.docs }), ...(extra?.docTypes && { docTypes: extra.docTypes }) } }),
       reset: () => {
-        set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, contacts: {}, docs: {}, changelog: [], templates: TEMPLATES, display: DEFAULT_DISPLAY, table: DEFAULT_TABLE, pinnedReleases: [], releaseUi: { mode: 'release', pick: null }, views: [], tasksUi: DEFAULT_TASKS_UI, journal: {}, notes: [], notesSeenAt: '', filter: EMPTY })
+        set({ tasks: [], settings: DEFAULT_SETTINGS, dash: DEFAULT_DASH, releases: {}, projects: {}, contacts: {}, docs: {}, docTypes: DOC_TYPES, changelog: [], templates: TEMPLATES, display: DEFAULT_DISPLAY, table: DEFAULT_TABLE, pinnedReleases: [], releaseUi: { mode: 'release', pick: null }, views: [], tasksUi: DEFAULT_TASKS_UI, journal: {}, notes: [], notesSeenAt: '', filter: EMPTY })
         useStore.persist?.clearStorage() // absent when there is no localStorage (tests, private modes)
       },
     }),
     {
       name: 'secondmind-tasks',
       version: 14,
-      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, docs: s.docs, changelog: s.changelog, templates: s.templates, display: s.display, table: s.table, pinnedReleases: s.pinnedReleases, views: s.views, tasksUi: s.tasksUi, journal: s.journal, notes: s.notes, notesSeenAt: s.notesSeenAt }),
+      partialize: (s) => ({ tasks: s.tasks, settings: s.settings, dash: s.dash, releases: s.releases, projects: s.projects, contacts: s.contacts, docs: s.docs, docTypes: s.docTypes, changelog: s.changelog, templates: s.templates, display: s.display, table: s.table, pinnedReleases: s.pinnedReleases, views: s.views, tasksUi: s.tasksUi, journal: s.journal, notes: s.notes, notesSeenAt: s.notesSeenAt }),
       migrate: (state) => migrateState(state) as never,
     },
   ),

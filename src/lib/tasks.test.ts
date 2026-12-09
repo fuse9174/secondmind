@@ -299,3 +299,43 @@ describe('laneOrder', () => {
     expect(laneOrder(['No project', 'Alpha', 'Zed'], 'No project')).toEqual(['Alpha', 'Zed', 'No project'])
   })
 })
+
+import { dueAt, openAt, overdueAt, statusAt } from './tasks'
+describe('history-based flow', () => {
+  const task = (o: Partial<Task>): Task => ({ ...normalizeTask({ id: 'h', title: 'x' }), createdAt: '2026-11-02T09:00:00Z', ...o })
+  const reopened = task({
+    status: 'inprogress', startedAt: '2026-11-03T00:00:00Z',
+    history: [{ at: '2026-11-02T09:00:00Z', text: 'Created' }, { at: '2026-11-10T09:00:00Z', text: 'Backlog → Done' }, { at: '2026-11-24T09:00:00Z', text: 'Done → In progress' }],
+  })
+  it('a task done and later reopened was not open while it was done', () => {
+    expect(statusAt(reopened, '2026-11-15')).toBe('done')
+    expect(openAt(reopened, '2026-11-15')).toBe(false)
+    expect(openAt(reopened, '2026-11-08')).toBe(true)
+    expect(openAt(reopened, '2026-11-30')).toBe(true)
+  })
+  it('counts the week it entered Done even though it is open now', () => {
+    const f = weeklyFlow([reopened], '2026-11-30', 4)
+    expect(f.map((w) => w.done)).toEqual([1, 0, 0, 0]) // weeks of 11/09 ... 11/30, oldest first
+  })
+  it('overdue uses the due date it had then', () => {
+    const moved = task({ due: '2026-12-20', history: [{ at: '2026-11-02T09:00:00Z', text: 'Created' }, { at: '2026-11-20T09:00:00Z', text: 'Due Fri, 13 Nov 2026 → Sun, 20 Dec 2026' }] })
+    expect(dueAt(moved, '2026-11-15')).toBe('2026-11-13')
+    expect(overdueAt(moved, '2026-11-15')).toBe(true)
+    expect(overdueAt(moved, '2026-11-25')).toBe(false)
+  })
+  it('falls back to the current values without history lines', () => {
+    const imported = task({ due: '2026-11-05', status: 'backlog' })
+    expect(overdueAt(imported, '2026-11-10')).toBe(true)
+    expect(dueAt(imported, '2026-11-01')).toBe('2026-11-05')
+  })
+})
+
+describe('running week balance', () => {
+  it('the current week uses today, so its overdue matches the Overdue card', () => {
+    const t = [normalizeTask({ id: 'x', title: 'x', status: 'inprogress', due: '2026-12-12', createdAt: '2026-11-01T00:00:00.000Z' })]
+    const w = weeklyFlow(t, '2026-12-09', 2)
+    expect(w[1].end).toBe('2026-12-09')
+    expect(w[1].overdue).toBe(0)
+    expect(overdueAt(t[0], '2026-12-13')).toBe(true)
+  })
+})

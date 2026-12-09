@@ -9,6 +9,7 @@ import { Combobox } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useT } from '@/lib/i18n'
+import { peopleOptions, pinnedOf } from '@/lib/contacts'
 import { releaseOf } from '@/lib/projects'
 import { checklistProgress, quadrantOf } from '@/lib/tasks'
 import { QUADRANTS, STATUSES, type Status, type Task } from '@/lib/types'
@@ -33,8 +34,8 @@ function Panel({ id, onClose, onOpen }: { id: string; onClose: () => void; onOpe
   const contacts = useStore((s) => s.contacts)
   if (!task) return null
   const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))].sort()
-  const people = uniq([...Object.keys(contacts), ...all.flatMap((x) => [x.stakeholder, x.approver, x.assignee])])
-  const pick = (key: 'assignee' | 'stakeholder' | 'approver' | 'env', options: string[]) => <Combobox className="h-8" label={t(key === 'env' ? 'Environment' : key === 'stakeholder' ? 'Requested by' : key === 'assignee' ? 'Assignee' : 'Approver')} value={task[key]} options={options} onChange={(v) => patch(task.id, { [key]: v })} placeholder="—" />
+  const people = peopleOptions(all, contacts), pinned = pinnedOf(contacts)
+  const pick = (key: 'assignee' | 'stakeholder' | 'approver' | 'env', options: string[]) => <Combobox className="h-8" label={t(key === 'env' ? 'Environment' : key === 'stakeholder' ? 'Requested by' : key === 'assignee' ? 'Assignee' : 'Approver')} value={task[key]} options={options} pinned={options === people ? pinned : undefined} onChange={(v) => patch(task.id, { [key]: v })} placeholder="—" />
   const { done, total } = checklistProgress(task)
   const row = (label: string, v: React.ReactNode) => <div className="grid grid-cols-[6rem_1fr] items-center gap-2 text-sm"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="min-w-0">{v || <span className="text-muted-foreground">—</span>}</dd></div>
   return (

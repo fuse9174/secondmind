@@ -100,7 +100,7 @@ function Flow({ c }: { c: Ctx }) {
   const w = hi === null ? null : data[hi]
   const toggle = (s: Series) => c.setDash({ chart: { ...c.dash.chart, series: series.includes(s) ? (series.length > 1 ? series.filter((x) => x !== s) : series) : [...series, s] } })
   return (
-    <Panel title={t('Created vs done')} sub={t('Tasks per week')} action={
+    <Panel title={t('Created vs done')} sub={t('Created and done count each week; open and overdue are end-of-week balances')} action={
       <Select value={String(weeks)} onValueChange={(v) => c.setDash({ chart: { ...c.dash.chart, weeks: Number(v) } })}>
         <SelectTrigger size="sm" className="h-8 w-32" aria-label={t('Time range')}><SelectValue /></SelectTrigger>
         <SelectContent>{WEEKS.map((k) => <SelectItem key={k} value={String(k)}>{t('Last {n} weeks', { n: k })}</SelectItem>)}</SelectContent>
@@ -141,7 +141,7 @@ function Flow({ c }: { c: Ctx }) {
         )}
         {data.map((wk, i) => (
           <rect key={wk.start} x={x(i) - (W - L - R) / Math.max(1, n - 1) / 2} y={T} width={(W - L - R) / Math.max(1, n - 1)} height={H - T - B} fill="transparent" className="cursor-pointer"
-            onMouseEnter={() => setHi(i)} onClick={() => c.show(t('Week of {d}', { d: wk.label }), [{ label: t('Created'), key: `created:${wk.start}` }, { label: t('Done'), key: `done:${wk.start}` }])} />
+            onMouseEnter={() => setHi(i)} onClick={() => c.show(t('Week of {d}', { d: wk.label }), [{ label: t('Created'), key: `created:${wk.start}` }, { label: t('Done'), key: `done:${wk.start}` }, ...(series.includes('open') ? [{ label: t('Open at end of week'), key: `openat:${wk.end}` }] : []), ...(series.includes('overdue') ? [{ label: t('Overdue at end of week'), key: `overdueat:${wk.end}` }] : [])])} />
         ))}
       </svg>
       <table className="sr-only"><caption>{t('Tasks per week')}</caption><thead><tr><th>{t('Week')}</th>{on.map((s) => <th key={s}>{t(META[s].label)}</th>)}</tr></thead>

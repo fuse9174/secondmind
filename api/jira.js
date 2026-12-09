@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   if (!test && (typeof jql !== 'string' || !jql.trim() || jql.length > 1000)) return res.status(400).json({ error: 'JQL is required (max 1000 characters)' })
   const url = test
     ? `https://${site}/rest/api/3/myself`
-    : `https://${site}/rest/api/3/search/jql?${new URLSearchParams({ jql, maxResults: '100', fields: 'summary,status,priority,assignee,duedate,labels,project,description,timetracking' })}`
+    : `https://${site}/rest/api/3/search/jql?${new URLSearchParams({ jql, maxResults: '100', fields: 'summary,status,priority,assignee,duedate,labels,project,description,timetracking,reporter,components,fixVersions,issuetype' })}`
   try {
     const r = await fetch(url, { headers: { Authorization: 'Basic ' + Buffer.from(`${email}:${token}`).toString('base64'), Accept: 'application/json' } })
     const body = await r.json().catch(() => ({}))

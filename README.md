@@ -74,6 +74,13 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v66
+- Contacts: pin people (drag to reorder) and mark one as **Me**. Every people field (task dialog, quick add, table, templates) lists Me, then pinned, then everyone else A-Z; pinned rows are never cut from the short list. New tasks default their assignee to Me.
+- Docs: **Type** is a label that groups and filters links. The list is editable (Manage types: add, rename, recolour, reorder, delete; Other stays) and saved in backups. The Docs page has type filter chips.
+- Settings > Jira > Field mapping: choose where Reporter, Assignee, Labels, Project, Components, Fix versions and Issue type go (Assignee, Requested by, Approver, Environment, Tags, Project or Ignore) and map Jira status or priority names to app values. Defaults equal the old behaviour. Custom fields are not mapped.
+- Overview Created vs done: Open and Overdue are end-of-week balances rebuilt from each task history (reopened tasks and moved due dates no longer rewrite the past); clicking a week lists Open and Overdue at that week end.
+- Drill list rows show the project badge before the title.
+
 ## v65
 - Release timeline: hovering a bar or the deployment diamond highlights its row and shows the name with the date or date range; the diamond is clamped so the card edge never cuts it.
 - Release and Project headers: Close release, Pin and Configure are icon-only and unfold their label on hover or focus (always labelled on touch screens). Order: Close release, Pin, Configure.

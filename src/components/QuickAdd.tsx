@@ -13,6 +13,7 @@ import { Section } from '@/components/ui/section'
 import { parseCapture, setToken, suggest, tokenize, type Slot, type Suggestion, type TokenKind } from '@/lib/capture'
 import { cn } from '@/lib/utils'
 import { tagColor } from '@/lib/tags'
+import { peopleOptions, pinnedOf } from '@/lib/contacts'
 import { useStore } from '@/store'
 import { blank } from './TaskDialog'
 import { today } from './TaskCard'
@@ -37,7 +38,7 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
   const src = useMemo(() => ({
     projects: [...new Set([...Object.keys(projects), ...tasks.map((x) => x.project)].filter(Boolean))],
     tags: [...new Set(tasks.flatMap((x) => x.tags))], envs: [...new Set(tasks.map((x) => x.env).filter(Boolean))],
-    people: [...new Set([...Object.keys(contacts), ...tasks.flatMap((x) => [x.stakeholder, x.approver, x.assignee])].filter(Boolean))],
+    people: peopleOptions(tasks, contacts), pinned: pinnedOf(contacts),
   }), [projects, tasks, contacts])
   const sug = shut ? null : suggest(text, caret, src)
   const items = sug?.items ?? []
@@ -173,7 +174,7 @@ function Prop({ icon: Icon, label, value, children }: { icon: LucideIcon; label:
 }
 
 /** Clickable shortcuts for the tokens, so nobody has to remember the syntax. */
-function Chips({ cur, src, put }: { cur: Cur; src: { projects: string[]; tags: string[]; envs: string[]; people: string[] }; put: (slot: Slot, token: string) => void }) {
+function Chips({ cur, src, put }: { cur: Cur; src: { projects: string[]; tags: string[]; envs: string[]; people: string[]; pinned: string[] }; put: (slot: Slot, token: string) => void }) {
   const t = useT()
   const us = (v: string) => v.replace(/\s+/g, '_')
   const list = (items: [string, string][], now: string, slot: Slot) => (done: () => void) => (
@@ -190,7 +191,7 @@ function Chips({ cur, src, put }: { cur: Cur; src: { projects: string[]; tags: s
   )
   const prio = cur?.priority ? (cur.urgent ? t('High') + ' · ' + t('Urgent') : cur.priority === 'high' ? t('High') : t('Low')) : ''
   const pick = (slot: Slot, prefix: string, options: string[], now: string) => (done: () => void) => (
-    <OptionList options={options} value={now} onPick={(v) => { put(slot, prefix + us(v)); done() }} onClear={() => { put(slot, ''); done() }} />
+    <OptionList pinned={options === src.people ? src.pinned : []} options={options} value={now} onPick={(v) => { put(slot, prefix + us(v)); done() }} onClear={() => { put(slot, ''); done() }} />
   )
   return (
     <div role="group" aria-label={t('Properties')} className="flex flex-wrap gap-1.5">

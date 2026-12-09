@@ -1,6 +1,7 @@
 import { format, parseISO } from 'date-fns'
 import { CalendarDays, Flag, Folder, Megaphone, Plus, Server, Timer, UserRound, UserRoundCheck, X, type LucideIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { meOf, peopleOptions, pinnedOf } from '@/lib/contacts'
 import { defaults, wouldCycle } from '@/lib/tasks'
 import { GWT, tpl as fill } from '@/lib/templates'
 import { type Task } from '@/lib/types'
@@ -24,7 +25,7 @@ import { TaskDetail } from './TaskDetail'
 /** New task with the due date, project and environment already filled in. */
 export const blank = (tasks: Task[], urgentDays: number): Task => ({
   id: crypto.randomUUID(), title: '', notes: '', status: 'backlog', priority: '', urgent: null, createdAt: '', startedAt: '', waitingAt: '', finishedAt: '', history: [], stakeholder: '', approver: '', checklist: [],
-  dependsOn: [], links: [], tags: [], estimate: null, assignee: '', ...defaults(tasks, urgentDays, today()),
+  dependsOn: [], links: [], tags: [], estimate: null, assignee: meOf(useStore.getState().contacts), ...defaults(tasks, urgentDays, today()),
 })
 
 export type Editing = { task: Task; edit: boolean } | null
@@ -66,8 +67,8 @@ function Chip({ icon: Icon, label, value, children }: { icon: LucideIcon; label:
 }
 
 /** Known values first, or a new one; picking closes the popover. */
-const Suggest = ({ value, options, onChange, done }: { value: string; options: string[]; onChange: (v: string) => void; done: () => void }) => (
-  <OptionList options={options} value={value} onPick={(v) => { onChange(v); done() }} onClear={() => { onChange(''); done() }} />
+const Suggest = ({ value, options, onChange, done, pinned }: { value: string; options: string[]; onChange: (v: string) => void; done: () => void; pinned?: string[] }) => (
+  <OptionList pinned={pinned} options={options} value={value} onPick={(v) => { onChange(v); done() }} onClear={() => { onChange(''); done() }} />
 )
 
 function Group({ title, onRemove, children }: { title: string; onRemove: () => void; children: React.ReactNode }) {
@@ -99,7 +100,7 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
     .filter((o) => `${o.project} ${o.title}`.toLowerCase().includes(dep.toLowerCase()) || t.dependsOn.includes(o.id))
     .sort((x, y) => x.project.localeCompare(y.project) || x.title.localeCompare(y.title))
   const contacts = useStore((s) => s.contacts)
-  const people = [...new Set([...Object.keys(contacts), ...tasks.flatMap((x) => [x.stakeholder, x.approver, x.assignee])].filter(Boolean))].sort()
+  const people = peopleOptions(tasks, contacts), pinned = pinnedOf(contacts)
   const projectCfg = useStore((s) => s.projects)
   const uniq = (k: 'project' | 'env') => [...new Set([...(k === 'project' ? Object.keys(projectCfg) : []), ...tasks.map((x) => x[k])].filter(Boolean))].sort()
 
@@ -178,9 +179,9 @@ function Form({ task, onClose, onSaved }: { task: Task; onClose: () => void; onS
             <Chip icon={Server} label="Environment" value={t.env}>{(done) => <Suggest done={done} value={t.env} options={uniq('env')} onChange={(v) => set({ env: v })} />}</Chip>
             </div></div>
             <div className="grid gap-1.5 sm:grid-cols-[6rem_1fr] sm:items-center"><span className="text-xs text-muted-foreground">People</span><div className="flex flex-wrap gap-2">
-            <Chip icon={UserRound} label="Assignee" value={t.assignee}>{(done) => <Suggest done={done} value={t.assignee} options={people} onChange={(v) => set({ assignee: v })} />}</Chip>
-            <Chip icon={Megaphone} label="Requested by" value={t.stakeholder}>{(done) => <Suggest done={done} value={t.stakeholder} options={people} onChange={(v) => set({ stakeholder: v })} />}</Chip>
-            <Chip icon={UserRoundCheck} label="Approver" value={t.approver}>{(done) => <Suggest done={done} value={t.approver} options={people} onChange={(v) => set({ approver: v })} />}</Chip>
+            <Chip icon={UserRound} label="Assignee" value={t.assignee}>{(done) => <Suggest done={done} pinned={pinned} value={t.assignee} options={people} onChange={(v) => set({ assignee: v })} />}</Chip>
+            <Chip icon={Megaphone} label="Requested by" value={t.stakeholder}>{(done) => <Suggest done={done} pinned={pinned} value={t.stakeholder} options={people} onChange={(v) => set({ stakeholder: v })} />}</Chip>
+            <Chip icon={UserRoundCheck} label="Approver" value={t.approver}>{(done) => <Suggest done={done} pinned={pinned} value={t.approver} options={people} onChange={(v) => set({ approver: v })} />}</Chip>
             </div></div>
           </Section>
 

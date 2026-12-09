@@ -1,4 +1,4 @@
-import { addDays, addWeeks, endOfMonth, endOfWeek, format, parseISO, startOfMonth, startOfWeek } from 'date-fns'
+import { addDays, addWeeks, endOfMonth, endOfWeek, format, parse, parseISO, startOfMonth, startOfWeek } from 'date-fns'
 import { STATUSES, type Quadrant, type Status, type Task } from './types'
 
 /** True if making `id` depend on `depId` would create a loop (or a self-dependency). */
@@ -291,22 +291,60 @@ export function pruneCross(tasks: Task[]): { tasks: Task[]; removed: number } {
 }
 
 const day = (iso: string) => iso.slice(0, 10)
-/** Created by `d` and not finished by `d` (finished tasks without a finish stamp count as finished). */
-const openAt = (t: Task, d: string) => day(t.createdAt) <= d && !(t.status === 'done' && (!t.finishedAt || day(t.finishedAt) <= d))
 
-/** Per week (Monday start), oldest first, ending with the week of `today`: created, done, and open / overdue counted at the week's last day. */
+const byLabel = Object.fromEntries(STATUSES.map((s) => [s.label, s.id])) as Record<string, Status>
+/** Status moves ("A → B") and due-date moves ("Due a → b") that `commit` wrote to the history, oldest first. */
+function moves(t: Task) {
+  const st: { at: string; from: Status; to: Status }[] = []
+  const due: { at: string; from: string; to: string }[] = []
+  const iso = (s: string) => { if (s === 'none') return ''; const d = parse(s, 'EEE, d MMM yyyy', new Date()); return Number.isNaN(d.getTime()) ? null : format(d, 'yyyy-MM-dd') }
+  for (const h of t.history) {
+    const m = /^(.+) → (.+)$/.exec(h.text)
+    if (m && byLabel[m[1]] && byLabel[m[2]]) { st.push({ at: h.at, from: byLabel[m[1]], to: byLabel[m[2]] }); continue }
+    const d = /^Due (.+) → (.+)$/.exec(h.text)
+    const [f, to] = d ? [iso(d[1]), iso(d[2])] : [null, null]
+    if (d && f !== null && to !== null) due.push({ at: h.at, from: f, to })
+  }
+  return { st, due }
+}
+
+/** Status at the end of day `d`, replayed from the history. Without status lines (imports, old data) the finish stamp decides. */
+export function statusAt(t: Task, d: string): Status {
+  const { st } = moves(t)
+  if (!st.length) return t.status === 'done' && (!t.finishedAt || day(t.finishedAt) <= d) ? 'done' : t.status === 'done' ? 'backlog' : t.status
+  const last = st.filter((m) => day(m.at) <= d).at(-1)
+  return last ? last.to : st[0].from
+}
+/** Due date as it was at the end of day `d`; the current one when its changes were never logged. */
+export function dueAt(t: Task, d: string): string {
+  const { due } = moves(t)
+  if (!due.length) return t.due
+  const last = due.filter((m) => day(m.at) <= d).at(-1)
+  return last ? last.to : due[0].from
+}
+/** Created by `d` and not Done on `d`. */
+export const openAt = (t: Task, d: string) => day(t.createdAt) <= d && statusAt(t, d) !== 'done'
+/** Open on `d` and past the due date it had then. */
+export const overdueAt = (t: Task, d: string) => { const due = dueAt(t, d); return openAt(t, d) && due !== '' && due < d }
+/** Moved to Done between `from` and `to` (inclusive); finish stamp when no status lines exist. */
+export const doneIn = (t: Task, from: string, to: string) => {
+  const { st } = moves(t)
+  const within = (iso: string) => !!iso && day(iso) >= from && day(iso) <= to
+  return st.length ? st.some((m) => m.to === 'done' && within(m.at)) : t.status === 'done' && within(t.finishedAt)
+}
+
+/** Per week (Monday start), oldest first, ending with the week of `today`: created, done, and open / overdue at the week's last day, or today for the running week (rebuilt from each task's history). */
 export function weeklyFlow(tasks: Task[], today: string, weeks = 8) {
   return Array.from({ length: weeks }, (_, k) => {
     const start = startOfWeek(addWeeks(parseISO(today), k - (weeks - 1)), { weekStartsOn: 1 })
     const from = format(start, 'yyyy-MM-dd'), to = format(addDays(start, 6), 'yyyy-MM-dd')
-    const within = (iso: string) => !!iso && day(iso) >= from && day(iso) <= to
-    const open = tasks.filter((t) => openAt(t, to))
+    const end = to > today ? today : to // the running week is judged as of today, not its future last day
     return {
-      start: from, label: format(start, 'MM/dd'),
-      created: tasks.filter((t) => within(t.createdAt)).length,
-      done: tasks.filter((t) => t.status === 'done' && within(t.finishedAt)).length,
-      open: open.length,
-      overdue: open.filter((t) => t.due !== '' && t.due < to).length,
+      start: from, end, label: format(start, 'MM/dd'),
+      created: tasks.filter((t) => !!t.createdAt && day(t.createdAt) >= from && day(t.createdAt) <= to).length,
+      done: tasks.filter((t) => doneIn(t, from, to)).length,
+      open: tasks.filter((t) => openAt(t, end)).length,
+      overdue: tasks.filter((t) => overdueAt(t, end)).length,
     }
   })
 }

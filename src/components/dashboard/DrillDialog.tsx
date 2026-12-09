@@ -5,7 +5,7 @@ import { useT } from '@/lib/i18n'
 import type { Task } from '@/lib/types'
 import { useStore, useVisible } from '@/store'
 import { Count } from '../Count'
-import { DueStamp, StatusChip, today } from '../TaskCard'
+import { DueStamp, ProjectBadge, StatusChip, today } from '../TaskCard'
 
 export type Drill = { title: string; hint?: string; parts: { label?: string; key: string }[] } | null
 
@@ -31,10 +31,9 @@ export function DrillDialog({ drill: d, onClose, onOpen }: { drill: Drill; onClo
               <ul>
                 {s.list.map((x) => (
                   <li key={x.id}>
-                    <button onClick={() => { onClose(); onOpen(x) }} className="grid w-full grid-cols-[minmax(0,1fr)_6.5rem_8rem] items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover-row sm:grid-cols-[minmax(0,1fr)_6.5rem_7rem_8rem]">
-                      <span className="truncate">{x.title}</span>
+                    <button onClick={() => { onClose(); onOpen(x) }} className="grid w-full grid-cols-[minmax(0,1fr)_6.5rem_8rem] items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover-row">
+                      <span className="truncate"><ProjectBadge project={x.project} className="mr-1.5 max-w-[6rem]" />{x.title}</span>
                       <StatusChip status={x.status} />
-                      <span className="hidden truncate text-xs text-muted-foreground sm:block">{x.project}</span>
                       <DueStamp task={x} />
                     </button>
                   </li>

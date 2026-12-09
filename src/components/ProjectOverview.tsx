@@ -1,12 +1,13 @@
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { ArrowRight } from 'lucide-react'
 import { useMemo } from 'react'
+import { typeOf } from '@/lib/docs'
 import { useT } from '@/lib/i18n'
 import { daysToDeploy } from '@/lib/releases'
 import { projectHealth, projectSpan, projectStats } from '@/lib/projects'
 import { isBlocked, isStale } from '@/lib/tasks'
 import { hue, initials, people } from '@/lib/timeline'
-import { DOC_TYPES, STATUSES, type ProjectConfig, type Task } from '@/lib/types'
+import { STATUSES, type ProjectConfig, type Task } from '@/lib/types'
 import { cn, fd } from '@/lib/utils'
 import { useStore } from '@/store'
 import { today } from './TaskCard'
@@ -36,6 +37,7 @@ export function ProjectOverview({ tasks, all, cfg, project, status, onOpen, onTa
   const releases = useStore((s) => s.releases)
   const staleDays = useStore((s) => s.settings.staleDays)
   const docs = useStore((s) => s.docs)
+  const docTypes = useStore((s) => s.docTypes)
   const pinned = Object.entries(docs).filter(([, d]) => d.pinned && d.project === project)
   const now = today()
   const st = projectStats(tasks)
@@ -168,7 +170,7 @@ export function ProjectOverview({ tasks, all, cfg, project, status, onOpen, onTa
           {pinned.map(([url, d]) => (
             <a key={url} href={/^https?:/i.test(url) ? url : undefined} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm hover-row">
               <span className="min-w-0 flex-1 truncate">{d.title || url.replace(/^https?:\/\//i, '')}</span>
-              <span className="text-xs text-muted-foreground">{t(DOC_TYPES.find((x) => x.id === d.type)!.label)}</span>
+              <span className="text-xs text-muted-foreground">{t(typeOf(docTypes, d.type).label)}</span>
             </a>
           ))}
         </Card>
