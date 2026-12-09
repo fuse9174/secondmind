@@ -703,4 +703,5 @@ export const TH: Record<string, string> = {
   'Created and done count each week; open and overdue are end-of-week balances': 'สร้างและเสร็จนับตามสัปดาห์ ส่วนค้างและเลยกำหนดคือยอดคงเหลือสิ้นสัปดาห์',
   'Open at end of week': 'ค้างอยู่สิ้นสัปดาห์',
   'Overdue at end of week': 'เลยกำหนดสิ้นสัปดาห์',
+  'Full form': 'ฟอร์มเต็ม',
 }

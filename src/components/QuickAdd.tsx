@@ -20,7 +20,7 @@ import { today } from './TaskCard'
 import { useT } from '@/lib/i18n'
 import { STATUSES } from '@/lib/types'
 
-export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function QuickAdd({ open, onClose, onFull }: { open: boolean; onClose: () => void; onFull?: (title: string) => void }) {
   const t = useT()
   const [text, setText] = useState('')
   const { tasks, settings, projects, contacts, save } = useStore()
@@ -135,6 +135,7 @@ export function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void
         </Collapse>
         <DialogFooter>
           <span className="mr-auto hidden items-center gap-1 text-xs text-muted-foreground sm:flex"><Kbd>Ctrl</Kbd><Kbd>Enter</Kbd>{t('to add')}</span>
+          {onFull && <Button type="button" variant="ghost" className="rounded-xl lg:hidden" onClick={() => { const title = found[0]?.title ?? ''; setText(''); onClose(); onFull(title) }}>{t('Full form')}</Button>}
           <Button className="rounded-xl bg-foreground text-background hover:bg-foreground/90" disabled={!found.length} onClick={add}>{found.length === 1 ? t('Add 1 task') : t('Add {n} tasks', { n: found.length || '' })}</Button>
         </DialogFooter>
       </DialogContent>

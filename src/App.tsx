@@ -274,7 +274,7 @@ export default function App() {
               <span className="max-lg:hidden"><SearchBox inputRef={search} onOpen={open} /></span>
               <FilterMenu />
               {view === 'Tasks' && tasksUi.tab !== 'Dependencies' && <DisplayMenu />}
-              <Button variant="outline" className="h-9 shrink-0 rounded-xl" onClick={() => setQuick(true)} title={t('Quick add') + ' (C)'}><Zap /> {t('Quick add')}</Button>
+              <Button variant="outline" className="h-9 shrink-0 rounded-xl max-lg:hidden" onClick={() => setQuick(true)} title={t('Quick add') + ' (C)'}><Zap /> {t('Quick add')}</Button>
               <Button className="h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90 max-lg:hidden" onClick={newTask}><Plus /> {t('New task')}</Button>
             </>
           )}
@@ -305,7 +305,7 @@ export default function App() {
     <WeeklyDialog open={weeklyOpen} onClose={() => setWeeklyOpen(false)} />
     <ProjectReportDialog open={projectOpen} onClose={() => setProjectOpen(false)} />
     <DailyDialog open={dailyOpen} onClose={() => setDailyOpen(false)} />
-    {view !== 'Tools' && <button onClick={newTask} aria-label={t('New task')} className="fab fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-full bg-foreground text-background shadow-[var(--shadow-float-lg)] transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none lg:hidden"><Plus className="size-6" /></button>}
+    {view !== 'Tools' && <button onClick={() => setQuick(true)} aria-label={t('Quick add')} className="fab fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-full bg-foreground text-background shadow-[var(--shadow-float-lg)] transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none lg:hidden"><Plus className="size-6" /></button>}
     <MobileNav view={view} go={(id) => go(id as (typeof VIEWS)[number])} open={more} onOpen={() => setMore(true)} onClose={() => setMore(false)}
       tabs={TABS.map((id) => ({ id, label: id, icon: ICONS[id] }))} more={MORE.map((id) => ({ id, label: id, icon: ICONS[id] }))} library={LIBRARY.map((id) => ({ id, label: id, icon: ICONS[id] }))}
       saved={views.map((v): Kid => ({ key: v.id, label: v.name, on: view === 'Tasks' && isActiveView(v, { tasksUi, filter, display, table }), open: () => applyView(v.id) }))}
@@ -314,7 +314,7 @@ export default function App() {
       right={<ThemeToggle />}
       footer={<><Changelog onOpen={open} /><SettingsPopover onBackup={exportJson} onImport={() => file.current?.click()} onJira={() => setJiraOpen(true)} /><About /></>} />
     <FloatingClock />
-    <QuickAdd open={quick} onClose={() => setQuick(false)} />
+    <QuickAdd open={quick} onClose={() => setQuick(false)} onFull={(title) => setEditing({ task: { ...blank(tasks, settings.urgentDays), title }, edit: true })} />
     <JiraDialog open={jiraOpen} onClose={() => setJiraOpen(false)} />
     <CommandMenu open={cmdOpen} onClose={() => setCmdOpen(false)} cmds={cmds} />
     <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />

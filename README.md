@@ -74,6 +74,11 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v69
+- Phone: the page that slides in is opaque and no longer fades, so the old page never shows through it during a tab switch.
+- Phone: the floating + opens Quick add (the header Quick add button is desktop only); Quick add has a Full form button that opens the New task dialog with the first line as the title.
+- Phone bottom sheets (dialogs and pickers) anchor to the screen bottom and pad by the keyboard height (`--kb`) with a short transition, so no page content shows between a sheet and the keyboard.
+
 ## v68
 - Scrollbars: native bars are hidden (no layout space, no reserved gutter); `src/lib/scrollbars.ts` draws a thin floating thumb on whatever scrolls, visible for about 0.8s after the last scroll. Indicator only, not draggable; wheel, trackpad, touch and keyboard scroll as before.
 

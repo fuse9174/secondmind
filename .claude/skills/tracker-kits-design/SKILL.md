@@ -168,6 +168,9 @@ One bordered card per group (Pinned first), rows `divide-y`: app icon, title wit
 
 Doc **types** are an editable list (label + colour dot, stored with the data, Other undeletable); the Docs page filters by them with chips and a Manage types dialog.
 
+## Phone capture and sheets (v69)
+The round + is Quick add (a Full form button leads to the long form). Bottom sheets anchor to `bottom: 0` and add the keyboard height as padding-bottom, with a 200ms transition, so the sheet fills the gap above the keyboard bar. Page slides are opaque (background on the view-transition pseudo-elements) and never fade.
+
 ## People pickers (v66)
 Every people field uses one ordered list: Me, then pinned people in their set order, then everyone else A-Z. Pinned rows show a small pin and are never dropped by the six-row limit. New tasks default the assignee to Me.
 

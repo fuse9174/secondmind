@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v69', date: '2026/12/09', note: 'Phone: switching tabs no longer shows two pages overlapping; the + button is now Quick add (with a Full form button for the long form); bottom sheets extend under the keyboard and follow it smoothly' },
   { v: 'v68', date: '2026/12/09', note: 'Scrollbars are hidden everywhere and a thin floating indicator shows only while scrolling, so nothing shifts or loses width' },
   { v: 'v67', date: '2026/12/09', note: 'The selected-tasks action bar now sits under the table at its exact width, centred, instead of floating at a fixed offset' },
   { v: 'v66', date: '2026/12/09', note: 'Pin people and mark Me so they lead every people picker; editable doc types with filter chips; Jira field and value mapping; overview flow chart rebuilt from task history; project badge in the drill list' },
