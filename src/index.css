@@ -193,8 +193,11 @@ html.dark .react-flow { color-scheme: dark; }
 .panel-raised { background-color: color-mix(in oklab, var(--card-raised) calc(max(var(--panel-a, 1), var(--panel-floor, 0)) * 100%), transparent); }
 
 /* Page glow that follows the pointer: a warm tint in light mode, a calm blue in dark mode, never bright */
-.glow { background: radial-gradient(38rem circle at var(--mx, 70%) var(--my, 25%), color-mix(in oklab, var(--primary) 13%, transparent), transparent 70%); }
-.dark .glow { background: radial-gradient(40rem circle at var(--mx, 70%) var(--my, 25%), color-mix(in oklab, var(--q2-dot) 12%, transparent), transparent 70%); }
+/* the mood colour of the page glow and the breathing orb: warm in light mode, calm blue in dark mode */
+:root { --glow-tint: var(--primary); }
+.dark { --glow-tint: var(--q2-dot); }
+.glow { background: radial-gradient(38rem circle at var(--mx, 70%) var(--my, 25%), color-mix(in oklab, var(--glow-tint) 13%, transparent), transparent 70%); }
+.dark .glow { background: radial-gradient(40rem circle at var(--mx, 70%) var(--my, 25%), color-mix(in oklab, var(--glow-tint) 12%, transparent), transparent 70%); }
 
 /* Calendar: busier days are a deeper accent, so the load reads at a glance */
 .heat { border-radius: 0.5rem; }

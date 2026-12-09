@@ -34,8 +34,8 @@ export function Breathe({ onEnd }: { onEnd: (seconds: number) => void }) {
     <div role="dialog" aria-modal="true" aria-label={t('Breathing exercise')} className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-8 bg-background">
       <Button variant="ghost" size="icon" className="absolute top-4 right-4 size-10" aria-label={t('Stop breathing exercise')} onClick={() => end.current()}><X className="size-6" /></Button>
       <div className="relative grid size-72 place-items-center sm:size-96" aria-hidden>
-        <div className={done ? 'size-full rounded-full border border-[var(--q2-dot)]/40 bg-[var(--q2-dot)]/15' : 'breathe-orb size-full rounded-full border border-[var(--q2-dot)]/40 bg-[var(--q2-dot)]/15 shadow-[0_0_80px_-10px_var(--q2-dot)]'} />
-        <Wind className="absolute size-10 text-[var(--q2-dot)]" />
+        <div className={done ? 'size-full rounded-full border border-[var(--glow-tint)]/40 bg-[var(--glow-tint)]/15' : 'breathe-orb size-full rounded-full border border-[var(--glow-tint)]/40 bg-[var(--glow-tint)]/15 shadow-[0_0_80px_-10px_var(--glow-tint)]'} />
+        <Wind className="absolute size-10 text-[var(--glow-tint)]" />
       </div>
       <h2 className="text-3xl font-medium" aria-live="off">{done ? t('Done') : phase === 'in' ? t('Breathe in') : t('Breathe out')}</h2>
       <p className="font-mono text-5xl tabular-nums text-muted-foreground" role="timer" aria-live="off">{pad(Math.floor(left / 60))}:{pad(left % 60)}</p>

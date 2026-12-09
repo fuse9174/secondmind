@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v78', date: '2026/12/09', note: 'Breathing exercise glow now uses the same colour as the page glow: orange in light mode, blue in dark mode' },
   { v: 'v77', date: '2026/12/09', note: 'Breathing exercise on the clock: a one-minute full-screen guide (4 seconds in, 6 seconds out) with a countdown, Esc to stop, and a log entry; Break and Breathe are now a button group' },
   { v: 'v76', date: '2026/12/09', note: 'Holidays in the past are removed automatically when the app loads, and past dates cannot be added' },
   { v: 'v75', date: '2026/12/09', note: 'Fix: Something broke after v74 for data saved before work days existed; stored data is now upgraded on load' },

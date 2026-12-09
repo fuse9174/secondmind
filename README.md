@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v78
+- The breathing orb takes its colour from `--glow-tint`, the same variable the page glow uses (`--primary` in light mode, `--q2-dot` in dark mode), so the two always match.
+
 ## v77
 - Breathing exercise: the clock has a Breathe button next to Break (a joined icon group, the clock keeps its size; the small pill gets a third icon). It opens a full-screen one-minute guide (`components/Breathe.tsx`): a soft circle grows for 4 s (in) and shrinks for 6 s (out), six breaths in the minute, a text cue and a countdown. Esc or the cross stops early; at 0:00 it shows Done for 2 s and closes. Reduced motion: the circle fades instead of scaling.
 - It is logged like a break (`logBreathe`, changelog kind `breathe` with a wind icon, plus a journal note: `Breathing 1m 0s` or `Breathing 35s`; under 5 s is ignored). `logBreak` and `logBreathe` share one helper in `store.ts`.
