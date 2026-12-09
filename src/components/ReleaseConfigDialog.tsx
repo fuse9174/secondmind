@@ -23,7 +23,7 @@ function PeriodRow({ p, onSet, onRemove }: { p: PhaseT; onSet: (id: string, p: P
     <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} className={`grid grid-cols-[auto_1fr_auto_auto] items-center gap-2 max-sm:grid-cols-[auto_1fr_auto] ${isDragging ? 'relative z-10 rounded-xl bg-card-raised shadow-lg' : ''}`}>
       <button type="button" {...attributes} {...listeners} aria-label={t('Drag to reorder period')} title={t('Drag to reorder period')} className="grid size-9 cursor-grab touch-none place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none active:cursor-grabbing"><GripVertical className="size-4" /></button>
       <Input className="h-9" value={p.name} placeholder={t('Name, e.g. UAT')} aria-label={t('Period name')} onChange={(e) => onSet(p.id, { name: e.target.value })} />
-      <RangeField className="w-56 max-sm:col-start-2 max-sm:w-full" start={p.start} end={p.end} label={t('Period dates')} onChange={(start, end) => onSet(p.id, { start, end })} />
+      <RangeField compact className="w-60 max-sm:col-start-2 max-sm:w-full" start={p.start} end={p.end} label={t('Period dates')} onChange={(start, end) => onSet(p.id, { start, end })} />
       <Button type="button" variant="ghost" size="icon" className="size-9" aria-label={t('Remove period')} onClick={onRemove}><Trash2 className="size-4" /></Button>
     </li>
   )
@@ -48,7 +48,7 @@ export function ReleaseConfigDialog({ name, value, exists, onSave, onDelete, onC
         </DialogHeader>
         <Section title={t('Deployment')}>
           <label className="flex items-center justify-between gap-3 text-sm">{t('Deployment date')}
-            <DateField className="w-44" value={c.deployDate} label={t('Deployment date')} onChange={(v) => setC((x) => ({ ...x, deployDate: v }))} />
+            <DateField className="w-52" value={c.deployDate} label={t('Deployment date')} onChange={(v) => setC((x) => ({ ...x, deployDate: v }))} />
           </label>
           {c.deployDate && <Button type="button" variant="ghost" size="sm" className="justify-self-start rounded-lg" onClick={() => setC((x) => ({ ...x, phases: defaultPhases(x.deployDate) }))}>{t('Suggest dates from deployment')}</Button>}
         </Section>

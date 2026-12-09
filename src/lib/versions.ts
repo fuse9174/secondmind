@@ -1,5 +1,6 @@
 /** One line per release, newest first. Edit this list when you ship; Thai text lives in th.ts. */
 export const VERSIONS = [
+  { v: 'v64', date: '2026/12/09', note: 'Release config: dates no longer wrap or get cut off (short range format for periods)' },
   { v: 'v63', date: '2026/12/08', note: 'Phone polish: round New task button, sliding tab bar and page transitions, draggable More sheet, keyboard-safe sheets, 44px tap targets, installable app (PWA) with offline shell' },
   { v: 'v62', date: '2026/12/08', note: 'Phone layout: bottom tab bar with a More sheet, slim top bar, chip row, floating New task, bottom-sheet dialogs and card rows in the table' },
   { v: 'v61', date: '2027/01/19', note: 'Import tasks from Jira Cloud: enter site, email and API token in Settings, test the connection, run a JQL query, then review the list and untick or remove tasks before importing; existing tasks are matched by the issue link and updated, and Undo works' },

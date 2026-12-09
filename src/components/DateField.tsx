@@ -18,7 +18,7 @@ export function DateField({ value, onChange, label, min, className, placeholder 
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button" aria-label={label}
-          className={cn('inline-flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card-raised px-3 text-left font-mono text-sm shadow-xs hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none', !value && 'font-sans text-muted-foreground', className)}>
+          className={cn('inline-flex whitespace-nowrap h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card-raised px-3 text-left font-mono text-sm shadow-xs hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none', !value && 'font-sans text-muted-foreground', className)}>
           {value ? fd(value) : placeholder ?? 'Pick a date'}<CalendarDays className="size-4 shrink-0 text-muted-foreground" />
         </button>
       </PopoverTrigger>

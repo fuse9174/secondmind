@@ -74,6 +74,9 @@ Settings → Language: English (default) or ไทย. Thai covers the interface
 - Status pills are coloured; Matrix cards show status and tags; project dialog previews light/dark; project status is one click.
 - Settings: keep screen awake (Screen Wake Lock, works while the tab is visible).
 
+## v64
+- Release > Configure: the deployment date no longer wraps and period dates show as `25 Jan – 29 Jan 2027` (weekday dropped, shared year) so the end date is never cut off.
+
 ## v63
 - Phone: New task is a round + button; overview calendar fills the width and no longer links to the Calendar page; the tab bar pill slides between tabs; pages slide in over the old one (no flash); the More sheet opens and closes with a slide and can be dragged down to close.
 - Keyboard: `interactive-widget=resizes-content`, plus `--vvh`/`--kb` (see `src/lib/viewport.ts`) keep sheets above the keyboard and scrollable; the tab bar and + button hide while typing; inputs are 16px (no iOS zoom); small controls get a 44px tap area.

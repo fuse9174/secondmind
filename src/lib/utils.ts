@@ -36,5 +36,12 @@ export function download(name: string, text: string, type: string) {
 
 /** Display format for a stored yyyy-MM-dd date (storage stays ISO so sorting and old backups keep working). */
 export const fd = (iso: string) => (iso ? format(iso.length > 10 ? new Date(iso) : parseISO(iso), 'EEE, d MMM yyyy') : '')
+/** Short range for narrow fields: `25 Jan – 29 Jan 2027`, `25 Dec 2026 – 8 Jan 2027`, one day `25 Jan 2027`. */
+export function fdRange(start: string, end: string) {
+  if (!start) return ''
+  const a = parseISO(start), b = parseISO(end || start)
+  if (start === (end || start)) return format(a, 'd MMM yyyy')
+  return a.getFullYear() === b.getFullYear() ? `${format(a, 'd MMM')} – ${format(b, 'd MMM yyyy')}` : `${format(a, 'd MMM yyyy')} – ${format(b, 'd MMM yyyy')}`
+}
 /** Date and time for a stored ISO timestamp. */
 export const fdt = (iso: string) => (iso ? format(new Date(iso), 'EEE, d MMM yyyy, HH:mm') : '')

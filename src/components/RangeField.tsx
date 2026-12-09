@@ -5,12 +5,12 @@ import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useT } from '@/lib/i18n'
-import { cn, fd } from '@/lib/utils'
+import { cn, fd, fdRange } from '@/lib/utils'
 
 const iso = (d: Date) => format(d, 'yyyy-MM-dd')
 
 /** One field for a from/to pair. First click sets the start (a one-day range), second click sets the other end and closes. */
-export function RangeField({ start, end, onChange, label, className }: { start: string; end: string; onChange: (start: string, end: string) => void; label: string; className?: string }) {
+export function RangeField({ start, end, onChange, label, className, compact }: { start: string; end: string; onChange: (start: string, end: string) => void; label: string; className?: string; compact?: boolean }) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const [pending, setPending] = useState<string | null>(null) // first click, waiting for the second
@@ -20,13 +20,14 @@ export function RangeField({ start, end, onChange, label, className }: { start: 
     onChange(...((pending <= v ? [pending, v] : [v, pending]) as [string, string]))
     setPending(null); setOpen(false)
   }
+  const text = !start ? '' : compact ? fdRange(start, end) : `${fd(start)}${end && end !== start ? ` – ${fd(end)}` : ''}`
   const done = (v: string, e = v) => { onChange(v, e); setPending(null); setOpen(false) }
   return (
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setPending(null) }}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={label}
-          className={cn('inline-flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card-raised px-3 text-left font-mono text-sm shadow-xs hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none', !start && 'font-sans text-muted-foreground', className)}>
-          <span className="truncate">{start ? `${fd(start)}${end && end !== start ? ` – ${fd(end)}` : ''}` : t('Pick dates')}</span><CalendarDays className="size-4 shrink-0 text-muted-foreground" />
+        <button type="button" aria-label={label} title={text || undefined}
+          className={cn('inline-flex whitespace-nowrap h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card-raised px-3 text-left font-mono text-sm shadow-xs hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none', !start && 'font-sans text-muted-foreground', className)}>
+          <span className="truncate">{text || t('Pick dates')}</span><CalendarDays className="size-4 shrink-0 text-muted-foreground" />
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
