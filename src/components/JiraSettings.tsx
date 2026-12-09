@@ -31,9 +31,9 @@ export function JiraSettings({ onImport }: { onImport: () => void }) {
         <Input className="h-9 pr-9" type={show ? 'text' : 'password'} value={jira.token} placeholder={t('API token')} aria-label={t('API token')} autoComplete="off" onChange={(e) => set({ token: e.target.value.trim() })} />
         <button type="button" onClick={() => setShow(!show)} aria-label={t(show ? 'Hide token' : 'Show token')} className="absolute top-1/2 right-1 grid size-7 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground">{show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button>
       </div>
-      <div className="flex gap-2">
-        <Button type="button" variant="outline" size="sm" className="h-8 flex-1 rounded-lg" disabled={!ready || busy} onClick={test}><Plug />{t('Test connection')}</Button>
-        <Button type="button" size="sm" className="h-8 flex-1 rounded-lg bg-foreground text-background hover:bg-foreground/90" disabled={!ready} onClick={onImport}>{t('Import from Jira')}</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" size="sm" className="h-8 min-w-fit flex-1 rounded-lg" disabled={!ready || busy} onClick={test}><Plug />{t('Test connection')}</Button>
+        <Button type="button" size="sm" className="h-8 min-w-fit flex-1 rounded-lg bg-foreground text-background hover:bg-foreground/90" disabled={!ready} onClick={onImport}>{t('Import from Jira')}</Button>
       </div>
       {msg && <p role="status" className={msg.ok ? 'text-xs text-emerald-600 dark:text-emerald-400' : 'text-xs text-destructive'}>{msg.text}</p>}
     </Section>
